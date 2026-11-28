@@ -56,6 +56,10 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
   their own framing, not an invented training/test split.
 - Describe implementation only when it changes the research design, evidence
   or interpretation. Keep material limitations once, where they matter.
+- Whenever a post explains how a weight or score is calculated, give the
+  formula and define each term where it first appears, including units where
+  relevant. Add a short worked example if it helps the reader follow the
+  calculation or interpret the result.
 - Choose worked examples that expose the mechanism the article is about.
   Define symbols where they first enter and show the steps that connect the
   example to the general formula. Use portfolio results to explain mechanisms
