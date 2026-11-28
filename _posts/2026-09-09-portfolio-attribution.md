@@ -144,16 +144,44 @@ The market dominates risk on each leg. Combining the legs offsets much of that m
 
 ### Uncertainty in P&L and risk shares
 
-I draw consecutive 21-session blocks with replacement to rebuild the sample, using the same dates for both legs and every factor. For each resample I recalculate annual P&L and the covariance shares. The middle 95% of 8,000 draws gives intervals of 8.1 to 18.5 points a year for long gross P&L and −7.8 to +2.4 for short gross P&L. The combined momentum variance share spans 27.7% to 34.4%, against 3.6% to 6.7% for reversal. The paired interval for reversal minus momentum annual P&L is −1.9 to +3.1 points.
+Momentum accounted for much more of the book’s swings than reversal, yet their annual P&L was close. Before treating either result as a property of the strategy, I ask how precisely the daily regression splits the P&L and how sensitive the comparison is to the trading dates in the backtest.
 
-These intervals hold the fitted payoffs and factor definitions fixed. They measure sensitivity to which dates were observed. The separation in realized risk is much clearer than the ranking by P&L.
+#### Uncertainty in the daily factor fit
 
-Figure 2 lets me make the same comparison over a selected period.
+In §14.2 of *The Elements of Quantitative Investing*, Giuseppe Paleologo starts with a given set of stocks, factor loadings and realized returns. The fitted payoffs have estimation error. If the regression overstates a factor’s P&L by 20 basis points, the total assigned to the other pieces must fall by 20 basis points. With the other fitted payoffs held fixed, all 20 go to the residual. He recommends reporting standard errors so readers can see how precise the split is. [The Elements of Quantitative Investing, §§14.2.2–14.2.3](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459)
+
+Paleologo derives the payoff-error covariance for generalized least squares. Write $$X$$ for the full-rank matrix of stock loadings and $$\Omega$$ for the known covariance of the stock residuals. The covariance of the fitted payoff error $$\widehat\theta_t-\theta_t$$ is $$(X^\top\Omega^{-1}X)^{-1}$$. He uses each day’s portfolio exposures to turn that covariance into a standard error for attributed P&L. I follow the same idea with the cap-based weights above and estimate the covariance using HC3. This adjustment allows stocks to have different residual variances and gives extra weight to residuals from stocks with high leverage in the regression.
+
+For each day, let $$X_t$$ be the prior-close design in an identified basis, $$Q_t=\operatorname{diag}(q_{i,t-1})$$ the diagonal matrix of loss weights, and $$h_{i,t}$$ each stock’s leverage, the corresponding diagonal of the weighted hat matrix. With $$A_t=(X_t^\top Q_t X_t)^{-1}X_t^\top Q_t$$, the covariance estimate is
+
+$$
+\widehat V_t=A_t\,\operatorname{diag}\!\left(\frac{\widehat e_{i,t}^{\,2}}{(1-h_{i,t})^2}\right)A_t^\top.
+$$
+
+I express this covariance in the same market, sector and style coordinates as the attribution. For a style, the vector $$a_{j,t}$$ keeps its opening exposure on the long side, the negative of its opening exposure on the short side, or their sum for the book, as in the P&L formula above. Other entries are zero. A group keeps all its exposures and their covariance terms. The remainder uses the negative of the full exposure vector, since gross P&L is fixed. The same payoff estimate applies to all three schedules, so I average their exposures before calculating the error. The daily estimated error variance is $$a_{j,t}^{\top}\widehat V_t a_{j,t}$$. For reversal minus momentum, I take the difference between their vectors before applying this formula.
+
+I use the same idea for variance shares. Annual P&L and variance share are both weighted sums of the daily contributions when I hold the gross P&L series $$R_t$$ fixed. For $$T$$ sessions and the selected leg or book, the weights and the resulting standard error are
+
+$$
+u_t^{\rm P\&L}=\frac{252\times100}{T},\qquad
+u_t^{\rm share}=\frac{100(R_t-\bar R)}{\sum_{s=1}^T(R_s-\bar R)^2},\qquad
+\widehat{\rm SE}=\sqrt{\sum_{t=1}^T u_t^2\,a_{j,t}^{\top}\widehat V_t a_{j,t}}.
+$$
+
+The **Factor-fit interval** shows the estimate plus or minus 1.96 standard errors. This calculation conditions on the chosen factors, exposures and realized gross P&L. It treats residual errors as independent across stocks for each fit and payoff estimation errors as independent across days. Common omitted drivers or correlated stock residuals can make the intervals too narrow.
+
+#### Uncertainty across trading dates
+
+The regression can identify a payoff fairly precisely on a given day, while an entire stretch of history may favor one style. I keep the fitted payoffs and daily holdings together and resample 21-session blocks. Each draw picks block starts uniformly from the observed sessions, wraps at the end of the sample, and stops when it has the original number of sessions. I use the same dates for both legs and all contributions so their co-movement survives the draw. I recompute annual P&L and the covariance shares and take the 2.5th and 97.5th percentiles of 8,000 draws. The calculation treats the observed blocks as representative of the selected period and preserves dependence within blocks.
+
+Over the full history, the combined momentum variance share is 31.0%. The factor-fit interval is 30.3% to 31.7% and the date-block interval is 27.7% to 34.4%. Reversal accounts for 5.0%, with a date-block interval of 3.6% to 6.7%. To compare P&L directly, I subtract momentum from reversal inside each draw. The observed edge is 0.50 points a year. The factor-fit interval for that difference is −0.25 to +1.25 points and the paired date-block interval is −1.9 to +3.1 points.
+
+Momentum was a much bigger source of the book’s swings. The backtest gives me less reason to say which of the two styles paid more. Changing to 42- or 63-session blocks leaves that reading intact.
 
 <div class="research-figure responsive-figure">
-  {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="1" label="Annual gross P&L and variance share by factor family and selected dates." %}
+  {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="2" label="Annual gross P&L and variance share by factor family, with 95% date-block or factor-fit intervals for preset periods." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Gross P&amp;L and share of gross variance.</span></p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Gross P&amp;L and share of gross variance.</span> Whiskers show pointwise 95% intervals. The full history and both preset periods offer date-block and factor-fit intervals for each leg and the combined book. Other windows show point estimates.</p>
 
 ## Follow exposure and payoff together
 

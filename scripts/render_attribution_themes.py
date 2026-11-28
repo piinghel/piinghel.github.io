@@ -17,7 +17,11 @@ def theme_overview(aggregates: dict, *, dark: bool, mobile: bool, output: Path) 
     """Use the daily gross contributions for annual P&L and variance shares."""
     c = colors(dark)
     series = {item["id"]: item for item in aggregates["series"]}
-    selected = [series["total_" + key] for key in aggregates["charts"]["themes"]["series"]]
+    config = aggregates["charts"]["themes"]
+    keys = config["series"]
+    selected = [series["total_" + key] for key in keys]
+    dates = aggregates["dates"]
+    interval = config["intervals"][f"{dates[0]}/{dates[-1]}"]["total"]
     gross = series["gross"]["values"]
     gross_mean = sum(gross) / len(gross)
     centered = [value - gross_mean for value in gross]
@@ -30,13 +34,16 @@ def theme_overview(aggregates: dict, *, dark: bool, mobile: bool, output: Path) 
     with plt.rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "none", "svg.hashsalt": "theme-overview"}):
         fig, axes = plt.subplots(1, 2, sharey=True, figsize=(4.75, 3.6) if mobile else (8, 3.9))
         fig.set_facecolor(c["bg"])
-        for axis, title, values, marker, hue in zip(axes, ("Return / year", "Risk share"), (annual, risk),
-                                                    ("o", "D"), (c["pos"], c["neg"]), strict=True):
+        panels = zip(axes, ("Gross P&L / year", "Variance share"), (annual, risk),
+                     ("o", "D"), (c["pos"], c["neg"]), strict=True)
+        for index, (axis, title, values, marker, hue) in enumerate(panels):
             axis.set_facecolor(c["bg"])
             axis.spines[:].set_visible(False)
             axis.set_title(title, loc="left", fontsize=10.5, color=c["ink"], pad=6)
             axis.axvline(0, color=c["muted"], lw=.7)
             axis.grid(axis="x", color=c["grid"], lw=.5)
+            low, high = zip(*(interval[key][index] for key in keys), strict=True)
+            axis.hlines(range(len(labels)), low, high, color=hue, linewidth=1.45)
             axis.plot(values, range(len(labels)), linestyle="none", marker=marker, color=hue, markersize=4.7)
             axis.tick_params(length=0, colors=c["ink"], labelsize=9)
             axis.xaxis.set_major_locator(plt.MaxNLocator(3))

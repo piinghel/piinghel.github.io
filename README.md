@@ -154,8 +154,12 @@ The exporters consume completed aggregate outputs; they never run backtests:
 python3 scripts/export_predictor_data.py --evidence /path/to/regression/evidence
 python3 scripts/export_combining_predictors_charts.py --article /path/to/regression/article
 python3 scripts/export_joint_sizing_charts.py --inputs /path/to/optimizer/figure_inputs
-python3 scripts/export_calibrated_attribution.py /path/to/daily.parquet /path/to/factors.parquet /path/to/episodes.csv assets/portfolio-attribution/calibrated /path/to/summary.json
+python3 scripts/export_calibrated_attribution.py /path/to/daily.parquet /path/to/factors.parquet /path/to/episodes.csv assets/portfolio-attribution/calibrated /path/to/summary.json --fit-intervals /path/to/calibrated_ridge_fit_intervals.json
 ```
+
+The attribution exporter computes date-block bounds from the plotted daily
+series. The Ridge study’s fit interval evidence is checked against the exact
+portfolio and leg ledgers before its aggregate bounds are included.
 
 Regenerate the reference with:
 

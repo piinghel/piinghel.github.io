@@ -39,6 +39,34 @@ test('calibrated Ridge reuses the same daily P&L in both attribution articles',(
   }
 });
 
+test('Ridge fit intervals are centered on each plotted leg and trading window',()=>{
+  const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/portfolio-attribution/calibrated',name+'.json')));
+  const styles=read('styles'),legs=read('legs');
+  const rows=new Map([...styles.series,...legs.series].map(series=>[series.id,series.values]));
+  const {intervals,fitIntervals,episodes}=styles.charts.themes;
+  const later=styles.dates.find(day=>day>=episodes[1][1]);
+  assert.ok(later>episodes[1][1]);
+  assert.ok(intervals[later+'/'+styles.dates.at(-1)]);
+  assert.deepEqual(Object.keys(fitIntervals),Object.keys(intervals));
+  for(const [window,sides] of Object.entries(fitIntervals)){
+    const [first,last]=window.split('/').map(day=>styles.dates.indexOf(day));
+    for(const [side,groups] of Object.entries(sides)){
+      const gross=rows.get(side==='total'?'gross':side+'_gross').slice(first,last+1);
+      const mean=gross.reduce((a,b)=>a+b,0)/gross.length;
+      const demeaned=gross.map(value=>value-mean);
+      const squares=demeaned.reduce((a,b)=>a+b*b,0);
+      for(const [key,[[pnlLow,pnlHigh],[riskLow,riskHigh]]] of Object.entries(groups)){
+        const values=rows.get(side+'_'+key).slice(first,last+1);
+        const pnl=values.reduce((a,b)=>a+b,0)/values.length/styles.scale*styles.annualization*100;
+        const risk=values.reduce((a,b,i)=>a+b*demeaned[i],0)/squares*100;
+        assert.ok(pnlLow<=pnlHigh && riskLow<=riskHigh);
+        assert.ok(Math.abs((pnlLow+pnlHigh)/2-pnl)<.00001);
+        assert.ok(Math.abs((riskLow+riskHigh)/2-risk)<.00001);
+      }
+    }
+  }
+});
+
 test('one-dollar growth rebases at each opening close with readable ticks on short windows',()=>{
   const returns=[0,.1,-.2,.05];
   for(const first of [0,1,2]) {

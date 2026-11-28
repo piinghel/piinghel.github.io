@@ -655,6 +655,7 @@
     const extra=element(cfg.controlsInline?'div':'details','blog-chart-options');
     if(!cfg.controlsInline)extra.append(element('summary','','Explore'));ui.append(extra);
     const full=[data.dates[0],data.dates.at(-1)];let range=[...full],leg='total',view=cfg.compareDefault?'compare':'full',busy=false,pending=false;
+    let intervalType='dates';
     let focus=cfg.focus||null;
     let featuredOnly=Boolean(cfg.featured);
     const expanded=new Set(focus?[focus]:[]),componentControls=new Map();
@@ -689,6 +690,11 @@
         } catch {select.value=leg;const status=host.querySelector('.blog-chart-status');status.hidden=false;status.textContent='The selected leg could not load. The current view is retained.';}
         finally {select.disabled=false;}
       };choices.append(select);
+    }
+    if(cfg.fitIntervals) {
+      const select=element('select');select.setAttribute('aria-label','Confidence interval method');
+      select.add(new Option('Date-block interval','dates'));select.add(new Option('Factor-fit interval','fit'));
+      select.onchange=()=>{intervalType=select.value;draw();};choices.append(select);
     }
     if(cfg.featured) {
       const themes=element('select');themes.setAttribute('aria-label','Themes to display');
@@ -804,33 +810,46 @@
               customdata:rows.map(row=>row.label),hovertemplate:'%{customdata}<br>%{x:.2f}'+(regimes?'% per year':' points')+'<extra>'+name+'</extra>'});
           });
         } else {
-          const specs=[['Return / year','return'],['Risk share','risk']];
+          const specs=[['Gross P&L / year','return'],['Variance share','risk']];
+          const windowKey=ids.length?data.dates[ids[0]]+'/'+data.dates[ids.at(-1)]:null;
+          const intervalWindows=intervalType==='fit'?cfg.fitIntervals:cfg.intervals;
+          const intervals=intervalWindows?.[windowKey]?.[leg];
           const stacked=host.clientWidth<295;
           layout.height=(shown.length*(mobile?25:27)+75)*(stacked?2:1);
           layout.margin={l:mobile?115:153,r:10,t:34,b:30};
           specs.forEach(([label,kind],i)=>{
             const suffix=i?String(i+1):'',x='x'+suffix,y='y'+suffix;
             const values=shown.map(series=>metric(series,ids,kind));
+            const bounds=intervals?keys.map(key=>intervals[key][i]):null;
+            const hue=kind==='return'?COLORS.long:COLORS.short;
             const xd=stacked?[0,1]:i?[.57,1]:[0,.43],yd=stacked?(i?[0,.43]:[.57,1]):[0,1];
-            const lo=Math.min(0,...values),hi=Math.max(0,...values),pad=(hi-lo||1)*.12;
+            const extent=[0,...values,...(bounds?.flat()||[])];
+            const lo=Math.min(...extent),hi=Math.max(...extent),pad=(hi-lo||1)*.12;
             layout['xaxis'+suffix]={domain:xd,anchor:y,range:[lo-pad,hi+pad],gridcolor:grid,zerolinecolor:COLORS.short,nticks:mobile?3:5,ticksuffix:'%'};
             const names=shown.map((s,j)=>{
               const name=mobile?s.label.replace('Medium- and long-term return','Med./long-term<br>return'):s.label;
               return nested(keys[j])?'↳ '+name:name;
             });
             layout['yaxis'+suffix]={domain:yd,anchor:x,type:'category',autorange:'reversed',tickvals:shown.map(s=>s.label),
-              ticktext:names,showticklabels:stacked||i===0,automargin:true};
+              ticktext:names,showticklabels:stacked||i===0,showgrid:false,automargin:true};
             title(label,xd[0],yd[1]+.02);
             if(!ids.length)title('No observations',xd[0],(yd[0]+yd[1])/2);
+            if(bounds)traces.push({type:'scatter',mode:'lines',x:bounds.flatMap(pair=>[...pair,null]),
+              y:shown.flatMap(s=>[s.label,s.label,null]),xaxis:x,yaxis:y,
+              line:{color:hue,width:1.6},hoverinfo:'skip'});
             traces.push({type:'scatter',mode:'markers',x:values,y:shown.map(s=>s.label),xaxis:x,yaxis:y,
-              marker:{size:7,color:kind==='return'?COLORS.long:COLORS.short,symbol:kind==='return'?'circle':'diamond'},
-              hovertemplate:'%{y}<br>%{x:.2f}'+(kind==='risk'?'% of book variance':'% per year')+'<extra></extra>'});
+              marker:{size:7,color:hue,symbol:kind==='return'?'circle':'diamond'},
+              customdata:bounds,
+              hovertemplate:'%{y}<br>%{x:.2f}'+(kind==='risk'?'% of gross variance':' points per year')+
+                (bounds?'<br>95% interval [%{customdata[0]:.2f}, %{customdata[1]:.2f}]':'')+'<extra></extra>'});
           });
         }
         graph.style.height=layout.height+'px';
         await Plotly.react(graph,traces,layout,{responsive:true,displayModeBar:false});
         windowLabel.hidden=view!=='window';
-        windowLabel.textContent=(cfg.kind==='attribution-drawdowns'?'Selected-period P&L · ':cfg.kind==='attribution-years'?'Selected observations, annualized · ':'')+range[0]+' – '+range[1];
+        const windowKey=ids.length?data.dates[ids[0]]+'/'+data.dates[ids.at(-1)]:null;
+        const prefix=cfg.kind==='attribution-drawdowns'?'Selected-period P&L · ':cfg.kind==='attribution-years'?'Selected observations, annualized · ':cfg.intervals&&!cfg.intervals[windowKey]?'Custom dates, point estimates · ':'';
+        windowLabel.textContent=prefix+range[0]+' – '+range[1];
         host.querySelector('.blog-chart-status').hidden=true;host.querySelector('.blog-chart-fallback').hidden=true;
       } finally {busy=false;if(pending){pending=false;draw();}}
     }

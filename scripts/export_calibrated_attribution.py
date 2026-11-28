@@ -2,6 +2,7 @@
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import matplotlib.dates as mdates
 import numpy as np
 import polars as pl
 
+from attribution_intervals import chart_intervals, fit_chart_intervals
 from blog_charts import dates_with_opening_mark, series, write_chart
 from figure_svg import save_svg, svg_path
 from export_ridge_family_history import draw as draw_family_fallback
@@ -206,7 +208,7 @@ def report(
     return out
 
 
-def export(output, daily, books, masks, windows, labels, components):
+def export(output, daily, books, masks, windows, labels, components, fit_evidence):
     days = daily["date"].to_list()
     dates = [day.isoformat() for day in days]
     first = dates[0]
@@ -280,6 +282,12 @@ def export(output, daily, books, masks, windows, labels, components):
     gross = series(
         "gross", "Book, gross", "strategy", daily["long_short_gross"].to_list()
     )
+    rows = {item["id"]: item["values"] for item in [*all_rows["total"], *all_rows["long"], *all_rows["short"], gross]}
+    charts["themes"]["intervals"] = chart_intervals(dates, rows, charts["themes"])
+    if fit_evidence is not None:
+        charts["themes"]["fitIntervals"] = fit_chart_intervals(
+            fit_evidence, dates, charts["themes"]["intervals"]
+        )
     write_chart(output / "styles.json", dates, [*all_rows["total"], gross], charts)
     write_chart(
         output / "legs.json", dates, [*all_rows["long"], *all_rows["short"]], {}
@@ -535,13 +543,21 @@ def export_history(output, daily, books, leg_path, labels, components):
 
 def main(args, families, labels, components):
     daily, books, exposures = load_books(args.daily, args.factors, "usual", families)
+    fit_evidence = None
+    if args.fit_intervals:
+        fit_evidence = json.loads(args.fit_intervals.read_text())
+        for name, path in (("daily", args.daily), ("legs", args.factors)):
+            with path.open("rb") as handle:
+                source_hash = hashlib.file_digest(handle, "sha256").hexdigest()
+            if fit_evidence["source_sha256"][name] != source_hash:
+                raise ValueError(f"Fit interval evidence does not match {path}")
     masks, observations = classify(daily, args.episodes)
     windows = drawdown_windows(daily)
     notes = report(
         daily, books, exposures, masks, observations, windows, families, components, 252
     )
     args.summary.write_text(json.dumps(notes, indent=2, allow_nan=False) + "\n")
-    export(args.output, daily, books, masks, windows, labels, components)
+    export(args.output, daily, books, masks, windows, labels, components, fit_evidence)
     render(args.output, daily, notes, labels, components, 252)
     export_history(args.output, daily, books, args.factors, labels, components)
 
@@ -550,6 +566,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("daily", "factors", "episodes", "output", "summary"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--fit-intervals", type=Path, help="Reconciled daily fit interval evidence")
     args = parser.parse_args()
     styles = {
         "momentum": ("Momentum", "momentum"),
