@@ -16,7 +16,7 @@ github_repositories:
 
 In the spring of 2009, the long side of a Russell 1000 momentum portfolio made money while the long–short portfolio lost more than half its value. The stocks on the long side gained 13% from 9 March to 29 May. The stocks sold short gained 134%. The momentum spread lost 57%.
 
-That rebound matters for a portfolio that never explicitly sets out to trade momentum. About fifteen of the [Ridge model’s 80 predictors]({% link _posts/2025-02-09-combining-predictors.md %}#the-predictors) measure trends. When they favour the same stocks, the portfolio tends to buy past winners and short past losers. On momentum’s 30 worst trading days from September 1998 through December 2021, Ridge lost a total of 15.5 points of capital. I wanted to see how much of that loss could have been avoided with information available before each trade, and what the protection would have cost the rest of the time.
+About fifteen of the [Ridge model’s 80 predictors]({% link _posts/2025-02-09-combining-predictors.md %}#the-predictors) measure trends. When they favour the same stocks, the portfolio tends to buy past winners and short past losers. On momentum’s 30 worst trading days from September 1998 through December 2021, Ridge lost a total of 15.5 points of capital. I wanted to see how much of that loss could have been avoided with information available before each trade, and what the protection would have cost the rest of the time.
 
 ## The short side of a momentum crash
 
