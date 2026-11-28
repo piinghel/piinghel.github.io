@@ -61,5 +61,3 @@ The two deepest drawdowns show how the offsets can break down. I sum daily net P
 From July 2008 to September 2009 the book lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. The shorts lost 10.75 gross points and the longs lost 1.17. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers had concentrated both legs in the same spread.
 
 From February 2020 to January 2021 the book lost 11.34 net points while the index gained 18.70 points. The longs lost 9.69 gross points and the shorts lost 1.02. The market contribution was +1.47 points, against −3.59 from beta style and −4.90 from residual volatility, for a subtotal of −7.02. Most of the residual-volatility loss came from the shorts even though the longs had the larger total loss. Looking only at leg P&L would miss the short book’s role in that style loss.
-
-The cross-leg momentum loss shows the concentration addressed by the [style-budget test]({% link _posts/2026-11-20-factor-risk-sizing.md %}#how-much-of-the-risk-came-from-momentum), which measures how much return the book gave up to reduce it.
