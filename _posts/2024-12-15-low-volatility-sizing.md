@@ -28,12 +28,14 @@ market exposure, lowering their expected returns.[^bab]
 ## Returns and risk across volatility deciles
 {: #what-the-ranking-selects }
 
-I rank point-in-time Russell 1000 constituents priced above $5 by their
-average one-, three- and six-month volatility;
-blending horizons gives a steadier ranking and less turnover than any single
-window.[^windows] I re-form the deciles every three weeks and trade at the next
-close, so every trade uses only information available at the signal. The
-backtest assumes the selected shorts can be borrowed.
+I sort Russell 1000 stocks priced above $5 from the quietest to the most volatile. For stock $$i$$ at date $$t$$, the ranking score is
+
+$$
+v_{i,t}=\operatorname{clip}\!\left(
+\frac{1}{|H|}\sum_{h\in H}\widehat\sigma_{i,t,h},\;0.05,\;2.00\right).
+$$
+
+Here $$H$$ contains the available windows of 21, 63 and 126 sessions. Each $$\widehat\sigma_{i,t,h}$$ is the standard deviation of daily stock returns over that window, multiplied by $$\sqrt{252}$$. I average the estimates and limit the score to the range from 5% to 200% annual volatility. Blending horizons gave a steadier ranking and less turnover than any single window.[^windows] I use the index membership known at the time, re-form the deciles every three weeks and trade at the next close. The backtest assumes the selected shorts can be borrowed.
 
 In Figure 1, read from the hundred or so least volatile stocks on the left to the most volatile on the right. For each group, compare its annual return with its annual volatility and its Sharpe ratio. Compounded returns are almost flat across the seven least volatile
 deciles, 10.5–11.6% a year, while volatility nearly doubles. After that, returns
@@ -68,19 +70,17 @@ its ex-ante beta. Giving both legs equal capital leaves the higher-beta shorts w
 ## Inverse-volatility sizing
 {: #sizing-the-two-books }
 
-I scale each stock's equal-weight allocation by a reference volatility divided
-by its estimated volatility. Including a position cap, the absolute allocation is
+Within each book, a stock at 20% annual volatility starts at its equal weight. A stock with twice that volatility starts at half the weight. I calculate the initial allocation $$a_i$$ and signed portfolio weight $$w_i$$ at each rebalance as
 
 $$
-a_{i,t}=\min\left(\frac{1}{N}\times
-\frac{\sigma_{\mathrm{ref}}}{\widehat{\sigma}_{i,t}},\;a_{\max}\right).
+\begin{aligned}
+a_i &= \min\!\left(0.04,\frac{1}{N}
+                 \frac{0.20}{\max(0.05,\widehat\sigma_i)}\right),\\
+w_i &= \frac{d\,a_i}{\max(1,\sum_{j\in L}a_j)}.
+\end{aligned}
 $$
 
-Here $N$ is the number of stocks in the book, $\sigma_{\mathrm{ref}}=20\%$
-and $a_{\max}=4\%$. I estimate each stock's volatility over about three months,
-with a 5% floor.[^windows] If
-a book's gross exceeds 100%, I scale it down proportionally; otherwise I leave
-it as calculated.
+Here $$L$$ is one book of $$N$$ stocks, $$d=+1$$ for longs and $$-1$$ for shorts, and $$\widehat\sigma_i$$ is annualized volatility over the past 60 sessions. The 5% floor limits how much a low volatility estimate can raise a position. The 4% cap applies to each stock. The second line cuts the whole book proportionally if its gross weight exceeds 100%. With 100 stocks, a 40%-volatility name starts at 0.5% of capital before that last step.
 
 With a 20% reference, the long book comes in at about 97% gross, just under the
 100% limit, while the short book shrinks to 34%. Total gross falls from 200% to about
@@ -93,9 +93,13 @@ In this sample, the ratio of the two deciles’ volatilities was close to the ra
 ## Comparing the portfolios with a beta hedge
 {: #what-improves }
 
-Because the two rules take such different market exposures, I also hedge each
-portfolio's beta with the Russell 1000 at every rebalance, using trailing
-ex-ante betas.[^beta-check] Table 2 compares all four. Before the hedge, two-way
+At each rebalance I add a Russell 1000 position to offset the stock portfolio’s estimated market beta. Its signed weight in units of portfolio capital is
+
+$$
+h_t=-\sum_i w_{i,t}\widehat\beta_{i,t}.
+$$
+
+Here $$w_{i,t}$$ is the signed stock weight and $$\widehat\beta_{i,t}$$ its trailing 252-session beta to the index.[^beta-check] A stock book with estimated beta −0.40 needs a long index position worth 40% of capital. Table 2 compares all four portfolios. Before the hedge, two-way
 stock turnover is about 19 times capital a year with equal weights and 12 times
 with inverse volatility. The hedge adds 1.3 and 0.6 times capital, respectively.
 

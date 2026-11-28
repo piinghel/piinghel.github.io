@@ -44,17 +44,18 @@ markets.
 The universe is point-in-time Russell 1000 membership, excluding stocks below
 five dollars, announced merger targets and duplicate share classes.
 
-The target is each stock's forward 20-session Sharpe ratio: mean daily return
-divided by daily return volatility over the next 20 sessions, roughly a
-trading month. I use a
-risk-adjusted target because the portfolio sizes positions by inverse
-volatility, so return per unit of risk is what it earns. Twenty sessions is
-short enough for predictors built from prices and trading activity, many of
-which change within weeks, and close to the portfolio's three-week rebalance.
-I rank the target within each date and sector, so that the weights are fitted
-to picking stocks among sector peers rather than to sector swings, and map the
-ranks into $(-1,1]$. The portfolio still selects across sectors, so it can
-take sector tilts the target never rewarded.
+For each stock $$i$$ on date $$t$$, I calculate a forward Sharpe ratio $$u_{i,t}$$. Its rank among sector peers gives the prediction target $$y_{i,t}$$.
+
+$$
+\begin{aligned}
+u_{i,t}&=\frac{252\,\bar r_{i,t}}{\min(10,\sqrt{252}\,\sigma_{i,t})},\\
+y_{i,t}&=2\frac{R_{i,t}}{R_{\max,t}^{\,\mathrm{sector}(i)}}-1 .
+\end{aligned}
+$$
+
+Here $$\bar r_{i,t}$$ and $$\sigma_{i,t}$$ are the mean and standard deviation of the next 20 daily stock returns. I annualize both and cap annual volatility at 10 in decimal units (1,000%). In the second line, $$R_{i,t}$$ is the stock’s ascending rank on that ratio and the denominator is the highest rank in its sector that day. Rank 75 out of 100 gives a target of 0.50.
+
+The 20-session horizon is close to the three-week rebalance. I use return per unit of risk because positions are sized by inverse volatility. Fitting within sectors rewards picking stocks among peers, although the portfolio can still take sector tilts when it selects across sectors.
 
 The choice matters for what the model learns. For a given positive return,
 lower volatility raises the target. The fitted scores strongly favour
@@ -129,8 +130,13 @@ each predictor whose average IC over 1998–2021 is negative. Lower volatility
 predicts a higher target, for example, so I use negative volatility. After the
 flip, a positive correlation means two predictors favour the same stocks.
 
-To follow whole themes, I also combine each theme into one composite: the
-equal-weight sum of its signed, standardized predictor ranks. Figure 1 lets
+For a theme $$G$$, I add its predictors after aligning their signs:
+
+$$
+C_{i,G,t}=\sum_{j\in G} d_j\,z_{i,j,t}.
+$$
+
+Here $$z_{i,j,t}$$ is stock $$i$$’s rank on predictor $$j$$, standardized across stocks on date $$t$$. The sign $$d_j$$ is negative for predictors with negative average development IC and positive for the others. Every predictor in the theme gets the same absolute weight. Figure 1 lets
 you pick a period and switch between all 80 predictors and the seven theme
 composites. The predictors are ordered by a dendrogram, which joins the most
 similar predictors first using average linkage on 1 − |ρ|. The colour strip identifies each theme. The
@@ -191,11 +197,13 @@ in one decade into the next.
 ## Three ways to combine them
 {: #combining-them }
 
-The simplest thing to do is give every predictor the same weight, 1/80. The
-*equal-weight* score learns only a direction from the data: each predictor
-enters with the sign of its correlation with the target in the training window,
-so lower volatility counts in a stock's favour because it did so in the past. Medium- and long-term return then carries 26 of the 80
-weights simply because it has the most predictors.
+For the equal-weight benchmark, I fit just the direction of each predictor. Within one training fit, the score for stock $$i$$ is
+
+$$
+s_{i,t}^{\rm EW}=\frac{1}{80}\sum_{j=1}^{80}d_j^{\rm fit}\,x_{i,j,t}.
+$$
+
+Here $$x_{i,j,t}$$ is the predictor rank mapped to the bounded scale above. The sign $$d_j^{\rm fit}$$ comes from that predictor’s correlation with the target over the training observations for this fit. A volatility rank of +0.80 with a negative training correlation subtracts 0.01 from the score. Medium- and long-term return accounts for 26 of the 80 weights because it has the most predictors.
 
 The regressions learn the weights instead. Fitting them jointly makes each one
 conditional: the coefficient on the 12-month return measures its relationship
@@ -210,12 +218,10 @@ and OLS can assign large, opposing coefficients that mostly fit noise.
 Ridge adds a penalty on the size of the coefficients:
 
 $$
-\min_{a,\,\boldsymbol\beta}\;\frac1n\sum_{i,t}\bigl(y_{i,t}-a-\mathbf z_{i,t}^\top\boldsymbol\beta\bigr)^2+c\lVert\boldsymbol\beta\rVert_2^2 ,
+\min_{a,\,\boldsymbol\beta}\;\frac1n\sum_{i,t}\bigl(y_{i,t}-a-\mathbf x_{i,t}^\top\boldsymbol\beta\bigr)^2+c\lVert\boldsymbol\beta\rVert_2^2 ,
 $$
 
-where $\mathbf z_{i,t}$ holds stock $i$'s 80 predictor ranks on date $t$, $n$
-is the number of stock-date rows and the intercept $a$ is unpenalized; $c=0$
-gives OLS. Ridge shrinks most along directions in which the predictors barely
+The fitted score is $$a+\mathbf x_{i,t}^{\top}\boldsymbol\beta$$. The vector $$\mathbf x_{i,t}$$ contains the same 80 bounded predictor ranks, $$\boldsymbol\beta$$ gives their fitted weights, and $$n$$ counts the stock-date observations. The intercept $$a$$ is unpenalized. Setting $$c=0$$ gives OLS. Ridge shrinks most along directions in which the predictors barely
 vary, such as the difference between two nearly identical momentum horizons
 ([Hastie](https://arxiv.org/abs/2006.00371) explains this view well). As $c$ grows, each coefficient becomes proportional
 to its predictor's own covariance with the target, so a heavily penalized Ridge

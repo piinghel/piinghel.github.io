@@ -93,14 +93,18 @@ and $$\epsilon$$ is the part these loadings don't explain. A risk model runs the
 regression with returns on the left, and then $$x$$ is the day's factor returns;
 the attribution articles do exactly that for the book's P&L.
 
-How the loadings are estimated matters. Each raw characteristic in Table 1 uses
-data up to that day's close. Then, on every date and across all stocks, each of
-the six styles is put on a common scale in four steps:
+A style loading measures how far a stock sits from the market on one characteristic. I start with the raw values in Table 1 as of that day’s close. I clip outliers at five scaled median absolute deviations from the median, using 1.4826 to scale the median absolute deviation. For beta, residual volatility, momentum, size and liquidity, I fill missing values with the capitalization-weighted mean of the available stocks. For reversal I use stocks with an observed value.
 
-1. Winsorize at five median absolute deviations from the median (the MAD scaled by 1.4826, so it matches a standard deviation for normal data).
-2. Fill a missing value of beta, residual volatility, momentum, size or liquidity with the capitalization-weighted average.
-3. Centre it so that the capitalization-weighted average is zero, which means the cap-weighted market has no style exposure.
-4. Scale it to an equal-weighted standard deviation of one, so one unit is one cross-sectional standard deviation for every style.
+Let $$v_i$$ be that prepared value for stock $$i$$ and $$c_i$$ its market capitalization. The standardized loading is
+
+$$
+\begin{aligned}
+\bar v_{\rm cap}&=\frac{\sum_j c_j v_j}{\sum_j c_j},\\
+B_i&=\frac{v_i-\bar v_{\rm cap}}{\operatorname{sd}_{\rm EW}(v)}.
+\end{aligned}
+$$
+
+The numerator centres the cap-weighted market at zero. The denominator is the cross-sectional standard deviation, giving every stock equal weight. A loading of +1 puts the stock one such standard deviation above the cap-weighted mean.
 
 Residual volatility gets one more step: it is regressed on beta and size and only
 the residual is kept, because volatile stocks also tend to be small and high-beta,
@@ -119,11 +123,13 @@ and without this it would partly duplicate those two.
   </tbody>
 </table>
 
-The regression is weighted least squares with square-root market-cap weights, the
-usual practical stand-in for inverse idiosyncratic variance in a return
-regression;[^wls] with a forecast on the left-hand side the weighting is a choice.
-Every stock has exactly one sector loading of 1, so the sector columns act as
-the intercept.
+To fit the daily score $$y_i$$ on the row of sector and style loadings $$B_i$$, I choose the coefficient vector $$x$$ that minimizes
+
+$$
+\sum_i \sqrt{c_i}\,(y_i-B_ix)^2 .
+$$
+
+A stock with four times the market cap gets twice the weight in the fit. Square-root capitalization is a common proxy for return precision.[^wls] Here the response is a forecast, so the weights specify whose scores the fit tracks most closely. Every stock belongs to one sector, and the sector columns supply the intercept.
 
 Removal subtracts a share $$\lambda$$ of the fitted style part and keeps the
 sector part and the residual:

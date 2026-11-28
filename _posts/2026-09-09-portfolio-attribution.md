@@ -81,19 +81,30 @@ Here $$m_t$$ is the common market move, $$d_{g(i),t}$$ the adjustment for stock 
 The fit treats market, sector and style effects as additive and holds the opening loadings fixed over the session. A style payoff $$f_{j,t}$$ is the fitted return to one unit of that style conditional on the other inputs. It varies by date. Gross factor P&L per dollar of fixed capital is
 
 $$
-C^L_{j,t}=E^L_{j,t-1}f_{j,t},\qquad
-C^S_{j,t}=-E^S_{j,t-1}f_{j,t},\qquad
-C^B_{j,t}=C^L_{j,t}+C^S_{j,t},
+\begin{aligned}
+C^L_{j,t}&=E^L_{j,t-1} f_{j,t},\\
+C^S_{j,t}&=-E^S_{j,t-1} f_{j,t},\\
+C^B_{j,t}&=C^L_{j,t}+C^S_{j,t},
+\end{aligned}
 $$
 
 where $$B$$ denotes the combined book. At the average momentum loadings in Table 1, a 1% momentum payoff contributes 0.44 points on the long side and $$-(-0.71)\times 1\%=0.71\%$$ on the short side. The short side earns here because its average momentum loading is negative. In Table 2, annual P&L uses the mean of each day’s contribution, $$252\times100\,\overline{C_j^v}$$, for view $$v\in\{L,S,B\}$$.
 
 ### Market, beta style and residual volatility
 
-I estimate each stock’s beta and residual volatility from a trailing 252-session regression on the Russell 1000.
+I estimate each stock’s market beta and residual volatility from the same trailing 252-session regression on the Russell 1000. For the beta style, I give less weight to a slope that was estimated imprecisely:
+
+$$
+\begin{aligned}
+a_i &= \frac{0.25}{0.25+v_i},\\
+\beta_i^* &= 1+a_i(\widehat\beta_i-1).
+\end{aligned}
+$$
+
+Here $$\widehat\beta_i$$ is the fitted slope, $$v_i$$ its estimated sampling variance and 0.25 the prior variance. If $$v_i=0.25$$, a fitted beta of 1.6 becomes 1.3. I clip the result at ±4 before standardizing it across stocks.
 
 - **Market** uses the fitted common return $$m_t$$. Each covered stock has a loading of one, so the market contribution is $$m_t$$ times the net weight in covered stocks.
-- **Beta style** uses each stock’s estimated sensitivity to the Russell 1000, shrunk toward one before standardization. The book’s tilt toward lower-beta stocks earns when those stocks outperform higher-beta stocks after accounting for the other factors.
+- **Beta style** uses that standardized beta. The book’s tilt toward lower-beta stocks earns when those stocks outperform higher-beta stocks after accounting for the other factors.
 - **Residual volatility** uses the log of the root-mean-square residual before standardization. Its daily style payoff captures how stocks with larger residual swings performed relative to stocks with smaller swings, conditional on the other factors.
 
 I group these three because a beta hedge can leave the lower-risk tilt with net long dollars. For example, a dollar of longs at beta 0.8 and 80 cents of shorts at beta 1.0 give estimated beta exposure $$1.00\times0.8-0.80\times1.0=0$$ and leave 20 cents net long. Ridge’s shorts also have higher residual volatility. The **Market + risk styles** subtotal shows what the net dollars and both relative stock-risk tilts earned together.
@@ -163,9 +174,11 @@ I express this covariance in the same market, sector and style coordinates as th
 I use the same idea for variance shares. Annual P&L and variance share are both weighted sums of the daily contributions when I hold the gross P&L series $$R_t$$ fixed. For $$T$$ sessions and the selected leg or book, the weights and the resulting standard error are
 
 $$
-u_t^{\rm P\&L}=\frac{252\times100}{T},\qquad
-u_t^{\rm share}=\frac{100(R_t-\bar R)}{\sum_{s=1}^T(R_s-\bar R)^2},\qquad
-\widehat{\rm SE}=\sqrt{\sum_{t=1}^T u_t^2\,a_{j,t}^{\top}\widehat V_t a_{j,t}}.
+\begin{aligned}
+u_t^{\rm P\&L}&=\frac{252\times100}{T},\\
+u_t^{\rm share}&=\frac{100(R_t-\bar R)}{\sum_{s=1}^T(R_s-\bar R)^2},\\
+\widehat{\rm SE}&=\sqrt{\sum_{t=1}^T u_t^2\,a_{j,t}^{\top}\widehat V_t a_{j,t}}.
+\end{aligned}
 $$
 
 The **Factor-fit interval** shows the estimate plus or minus 1.96 standard errors. This calculation conditions on the chosen factors, exposures and realized gross P&L. It treats residual errors as independent across stocks for each fit and payoff estimation errors as independent across days. Common omitted drivers or correlated stock residuals can make the intervals too narrow.

@@ -104,8 +104,13 @@ on a −1 to +1 scale.
 For the target, I take each stock’s Sharpe ratio over the following
 20 trading days and rank it on the same scale within its sector
 on that date. The models are trying to identify which stocks are
-likely to do best against their sector peers. Kumo predicts a set
-of quantiles for this target, which I average into one score per stock.
+likely to do best against their sector peers. To put Kumo’s forecasts into the same stock ranking, I use
+
+$$
+s_{i,t}=\frac{1}{K}\sum_{k=1}^{K}\widehat q_{i,t}(\tau_k).
+$$
+
+Here $$\widehat q_{i,t}(\tau_k)$$ is the predicted sector-relative target for stock $$i$$ on date $$t$$ at quantile level $$\tau_k$$. The score averages all $$K$$ quantiles returned by the model, each with equal weight.
 I describe the predictors and target in more detail in
 [*Combining Multiple Predictors: The Linear Case*]({% link _posts/2025-02-09-combining-predictors.md %}#what-i-ask-the-model-to-predict).
 

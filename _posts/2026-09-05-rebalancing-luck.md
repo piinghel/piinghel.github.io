@@ -88,17 +88,16 @@ a rebalance every week, with one third of the notional due each time.
   <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One book rebalances each week.</span> Dots mark scheduled rebalances. Holidays can shift the signal and fill dates.</figcaption>
 </figure>
 
-The backtest scales each standalone book's executed positions and trades to a
-third of their original size. If $$r_{j,t}$$ is the daily net P&L of book
-$$j$$ per unit of its fixed notional, the blend earns
+Each schedule gets one third of the fixed notional. Its share of a stock position and its share of daily P&L enter the blend the same way:
 
 $$
-r_{\mathrm{combined},t}=\frac{r_{1,t}+r_{2,t}+r_{3,t}}{3}.
+\begin{aligned}
+w_{i,t}^{\rm blend}&=\tfrac13\sum_{j=1}^{3}w_{i,t}^{(j)},\\
+r_t^{\rm blend}&=\tfrac13\sum_{j=1}^{3}r_{j,t}.
+\end{aligned}
 $$
 
-The blend earns exactly the average daily net return of its three books.
-With the average return fixed, I can focus on how much volatility the
-three books take out when I hold them together.
+The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in book $$j$$ on day $$t$$ as a fraction of that book’s notional. If two books are 3% and 1.5% long a stock and the third holds none, the blend is 1.5% long. Likewise, $$r_{j,t}$$ is each book’s daily net P&L per unit of its own notional. Averaging fixes the blend’s daily return, but its volatility also depends on how the three books move together.
 
 ## Lower volatility
 {: #staggering-the-books-lowers-volatility }

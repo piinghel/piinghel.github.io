@@ -140,7 +140,19 @@ For a principal direction $$q$$ with variance $$\lambda$$, its contribution is t
 
 Return to A and B. The sample correlation of 0.6 comes from two pieces. The direction that moves them together contributes $$1.6(1/\sqrt{2})(1/\sqrt{2})=0.8$$. The direction that moves them apart contributes −0.2. Keep just the common component and the A–B correlation rises to 0.8. Each stock’s volatility stays at 2% because the remaining variance goes back on the diagonal. That gives the short more credit as a hedge and brings the spread’s variance down to 1.4. Keeping fewer components can make the hedge estimate more aggressive.
 
-Every year I compared each forecast with the same pairs’ correlations over the next 252 sessions. I use root mean squared error so large misses count for more, and the result stays in correlation points. Each cohort gets equal weight. Figure 4 measures the change in that error relative to predicting zero correlation. Read within a panel to compare methods for the same kind of stock pair. Values below zero mean the estimate improved on the zero forecast. For pairs in the same sector and group, carrying the trailing correlation forward reduced development error from about 17 to 12 correlation points against a forecast of zero. For pairs in different sectors and groups, predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
+I score each forecast against the correlations observed over the following 252 sessions. For a given pair group, I first calculate the mean squared error within each formation year, then combine the years:
+
+$$
+\begin{aligned}
+M_y &= \frac{1}{N_y}\sum_{(i,j)\in P_y}
+   (\widehat\rho_{ij,y}-\rho_{ij,y}^{\,\rm next})^2,\\
+E &= \sqrt{\frac{1}{Y}\sum_{y=1}^{Y}M_y}.
+\end{aligned}
+$$
+
+Here $$P_y$$ is the set of $$N_y$$ stock pairs in the group in year $$y$$. The two correlations are the forecast at formation and the subsequent observation. Each of the $$Y$$ years gets the same weight even when one has more pairs. Taking the square root last puts the error $$E$$ back in correlation units.
+
+Figure 4 measures the change in that error relative to predicting zero correlation. Read within a panel to compare methods for the same kind of stock pair. Values below zero mean the estimate improved on the zero forecast. For pairs in the same sector and group, carrying the trailing correlation forward reduced development error from about 17 to 12 correlation points against a forecast of zero. For pairs in different sectors and groups, predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/pair-errors" mobile="/assets/residual-risk/pair-errors_mobile" version="1" alt="Changes in next-year pair correlation error versus forecasting zero. All estimators improved on zero for stocks in the same sector and cluster. The cross-sector, different-cluster forecasts increased error in both periods." %}

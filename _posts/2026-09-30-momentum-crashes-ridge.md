@@ -77,13 +77,27 @@ From September 1998 to May 2026, the original spread compounded at 4.1% a year, 
 
 A standalone momentum strategy has only one trade to resize. In a portfolio that combines momentum with dozens of other predictors, cutting every position will also cut the other bets. Moreira and Muir studied sizing by inverse variance, which reduces exposure faster than volatility targeting. Daniel and Moskowitz also allowed the expected momentum premium to change with market conditions. Both ideas give a reason to vary exposure, but the choice of *which positions* to resize still matters for Ridge. [Moreira and Muir](https://www.nber.org/papers/w22208) · [Daniel and Moskowitz](https://doi.org/10.1016/j.jfineco.2015.12.002)
 
-The [Ridge portfolio]({% link _posts/2026-08-29-joint-sizing.md %}) already has a 7% annual volatility budget when the optimizer sizes positions. I checked what an additional cut to *all* the positions would have achieved over 1998–2021. One rule followed the portfolio’s own risk. When its trailing 63-session volatility rose above its historical median, it multiplied the whole book by the median divided by the latest volatility. That brought realized volatility from 7.0% to 6.1% and Sharpe from 1.32 to 1.37. A second rule cut the whole book when the *momentum spread* became volatile, using the inverse-variance rule below. Realized volatility fell further, to 4.9%, with a Sharpe of 1.36. Both rules use expanding historical medians. The calculations use lagged risk estimates, cap the multiplier at one and scale the baseline’s net daily returns. They omit the additional cost of trading to change exposure.
+The [Ridge portfolio]({% link _posts/2026-08-29-joint-sizing.md %}) already has a 7% annual volatility budget at rebalance. I compared two additional rules that multiply the whole book’s daily net return by a single weight. The first uses the book’s own volatility:
+
+$$
+\ell_t=\min\!\left(1,\frac{M_{t-1}}{\widehat\sigma_{t-1}}\right).
+$$
+
+Here $$\widehat\sigma_{t-1}$$ is the annualized standard deviation of the book’s previous 63 daily returns and $$M_{t-1}$$ is its expanding historical median. If volatility doubles relative to that median, the rule holds half the book. Over 1998–2021 it cut realized volatility from 7.0% to 6.1% and raised Sharpe from 1.32 to 1.37.
+
+The second rule uses $$\ell_t=1/g_t^2$$, where $$g_t$$ measures the momentum spread’s volatility relative to its history, as defined below. It cut realized volatility to 4.9%, with a Sharpe of 1.36. Both comparisons scale the baseline’s net daily returns and omit the additional trading costs of changing exposure.
 
 Scaling every position also cuts exposure to the other predictors in Ridge. That matters here because even on days when momentum volatility exceeded twice its historical median, the baseline portfolio still had a positive Sharpe of 0.69. This motivated a narrower intervention. I kept the portfolio’s risk budget and changed how much influence past returns could have on its holdings.
 
 ## Three ways to reduce the momentum tilt
 
-I measure the portfolio’s tilt by ranking stocks on momentum within each sector, on a scale from −1 to 1, then taking the position-weighted sum of those ranks per dollar of gross exposure. A long position in a winner and a short position in a loser both contribute a positive tilt. The baseline tilt averaged 0.33 in calm markets and reached 0.45 in the months after the March 2009 low. A linear regression gives each trend predictor one coefficient between refits, so a jump in momentum risk alone leaves the fitted weights unchanged.
+I rank stocks across the universe on their past return from 12 months ago to one month ago, on a scale from −1 to 1. For each stock I subtract its sector’s average rank to get $$m_{i,t}$$. The portfolio’s momentum tilt per dollar of gross exposure is
+
+$$
+T_t=\frac{\sum_i w_{i,t}\,m_{i,t}}{\sum_i |w_{i,t}|}.
+$$
+
+Here $$w_{i,t}$$ is the signed position in stock $$i$$ on day $$t$$. A long in a stock ranked above its sector average and a short in one ranked below it both add to the tilt. The baseline tilt averaged 0.33 in calm markets and reached 0.45 in the months after the March 2009 low. Between refits, Ridge gives each trend predictor a fixed coefficient.
 
 <table id="table-1" class="research-table settings-table approach-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Where each rule changes the portfolio.</span></caption>
@@ -97,7 +111,16 @@ I measure the portfolio’s tilt by ranking stocks on momentum within each secto
 
 ### Adjusting the scores
 
-The score overlay starts with the volatility of daily WML returns over the previous 126 sessions. I divide it by its expanding historical median, floor the ratio at one, lag it by a session and smooth it over five sessions. Call the resulting ratio $$g_t$$. If expected momentum returns stay constant while variance rises, a mean–variance investor would keep a fraction $$1/g_t^2$$ of the original exposure. I borrow that rule to set the strength of the score adjustment. When volatility is twice its usual level, I remove three quarters of the scores’ positive momentum tilt. At or below the median the unsmoothed rule calls for no reduction.
+For the score adjustment, I compare the momentum spread’s 126-session volatility $$\sigma_t$$ with its expanding median $$M_t^{\rm mom}$$. I smooth that comparison so that a single volatile session changes the adjustment gradually:
+
+$$
+\begin{aligned}
+u_t&=\max(1,\sigma_t/M_t^{\rm mom}),\\
+g_t&=\tfrac23 g_{t-1}+\tfrac13 u_{t-1}.
+\end{aligned}
+$$
+
+The first line uses the annualized root mean square of daily spread returns, as in the spread-scaling rule above. The second is a five-session-span exponential average. On day $$t$$ it uses spread returns only through the previous close. If expected momentum returns stay constant, inverse-variance sizing keeps the fraction $$1/g_t^2$$ of the exposure. I apply the same fraction to the part of the Ridge score that favours winners.
 
 On each date I regress the Ridge scores $$y_i$$ on the sector-demeaned momentum ranks $$m_i$$ across stocks. The slope $$\beta_t$$ measures the score advantage associated with a higher momentum rank. The adjusted score is
 
@@ -111,7 +134,15 @@ The positive-part term preserves a ranking that already favours losers. At the e
 
 The second approach changes the forecasts themselves. I add one interaction for each of the fifteen trend predictors. If a predictor has coefficient $$\beta_k$$, its effective weight becomes $$\beta_k+\gamma_k(s_t-\bar s)$$. The new coefficient $$\gamma_k$$ tells us how the weight changes as conditions move away from the training-period average $$\bar s$$.
 
-Here $$s_t$$ averages three measures. Two track where market volatility (21 sessions) and momentum volatility (126 sessions) sit between their historical medians and 90th percentiles, with values capped at zero and one. The third equals one after a negative two-year market return. I lag and smooth the state as above. Within each training window I centre the state and rescale each interaction to the dispersion of its base predictor so the Ridge penalty treats them comparably. I chose this combination after comparing five definitions in development. The comparison therefore changes both the inputs used to measure risk and the way Ridge responds to them.
+The interaction state combines market risk, momentum risk and a two-year market decline. Before lagging and smoothing, the three inputs have equal weight:
+
+$$
+a_t=\tfrac13\left[V(p_t^{\rm mkt})+V(p_t^{\rm mom})+D_t\right].
+$$
+
+The two $$p$$’s are the historical percentile ranks of 21-session market volatility and 126-session momentum volatility through day $$t$$. Each runs from zero to one. For either rank $$p$$, set $$x=\min(1,\max(0,(p-0.50)/0.40))$$ and $$V(p)=x^2(3-2x)$$. A volatility reading at the median contributes zero, one at the 70th percentile contributes 0.5, and one at or above the 90th contributes one. The indicator $$D_t$$ equals one if the market lost money over the past 504 sessions and zero otherwise.
+
+I take the same lagged exponential average of $$a_t$$ to get $$s_t$$. Within each training window I centre the state and rescale each interaction to the dispersion of its base predictor so the Ridge penalty treats them comparably. I chose this combination after comparing five definitions in development.
 
 ### Limiting the tilt in the optimizer
 

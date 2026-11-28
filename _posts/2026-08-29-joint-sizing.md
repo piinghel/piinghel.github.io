@@ -189,11 +189,18 @@ their side.[^drift] Table 1 lists all settings.
 
 Table 2 compares four portfolio rules, from the regression article's rule to
 joint sizing with trading controls. The Ridge ranking stays the same throughout.
-The first row is that article's rule: equal signal weights within each book, scaled by
-volatility. The second gives stronger scores larger signal weights.
-The third sizes the stocks jointly. The fourth adds two trading controls,
-explained in the next section: a rank buffer that keeps existing holdings
-eligible, and a penalty on trading.
+The first two rules start with different weights inside each selected book. Row 1 gives every stock the same share. Row 2 starts from the Ridge scores:
+
+$$
+\begin{aligned}
+u_i&=\frac{1}{1+\exp(-2d z_i)},\\
+p_i&=\min\!\left(0.10,\frac{u_i}{\sum_{j\in L}u_j}\right).
+\end{aligned}
+$$
+
+Here $$L$$ is one selected book and $$z_i$$ is the stock’s Ridge score in standard deviations from that book’s mean. For longs $$d=+1$$. For shorts $$d=-1$$, so a lower score gets more weight. A long one standard deviation above average gets $$0.88/0.50\approx1.76$$ times the signal weight of an average long before the 10% cap. I then apply the volatility scaling and final position limits in Table 1 to these shares $$p_i$$.
+
+Row 3 sizes the stocks jointly. Row 4 adds a rank buffer that keeps existing holdings eligible and a penalty on trading.
 
 I compound returns and use a zero cash rate for Sharpe. I annualize two-way turnover by dividing total traded notional by capital and elapsed calendar years.
 

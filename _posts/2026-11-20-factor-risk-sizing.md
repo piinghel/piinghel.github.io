@@ -193,7 +193,7 @@ At rebalance, new longs come from the top 75 scores in the Russell 1000 universe
 
 To see what modeling co-movement adds, I compare a stock-by-stock sizing rule with three joint rules that use different covariance estimates.
 
-- Volatility scaling starts with equal weights on each side and multiplies each by 20% divided by its trailing 60-session annualized volatility, with a 5% volatility floor. A 40%-volatility stock starts at half its equal weight. Each sleeve is capped at one dollar per dollar of capital.
+- Volatility scaling gives stock $$i$$ an initial absolute weight $$a_i=N^{-1}\times0.20/\max(0.05,\widehat\sigma_i)$$, before position limits. Here $$N$$ is the number of names on its side and $$\widehat\sigma_i$$ is its trailing 60-session annualized volatility. A 40%-volatility stock starts at half its equal weight. Each side can hold up to one dollar per dollar of capital.
 - Stock shrinkage halves pairwise correlations estimated over 756 sessions. Stock volatilities use 21 sessions and the reference backtest’s fixed risk adjustment.
 - Sector and style factors use $$\Sigma=BFB^\top+\Omega$$ with a diagonal $$\Omega$$.
 - Factor target keeps the stock-shrinkage volatilities and averages the historical correlations with factor-based correlations that include shrunk residual co-movement.
