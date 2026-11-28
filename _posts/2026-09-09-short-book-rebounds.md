@@ -22,7 +22,7 @@ The short book lost money over the full calibrated Ridge replay. Its value depen
 
 I classify sessions using the Russell 1000. Declines run from the session after a local peak to the trough of a fall greater than 15%, before a 15% recovery from the trough. Strong rallies merge overlapping 63-session windows where the index gained more than 13%. Volatility spikes use trailing 21-session volatility above its sample 90th percentile. I assign sessions in that order, then put the rest in the base row.
 
-For a set of sessions $$S$$, I annualize the mean daily P&L of each leg or factor $$j$$ as $$252\,|S|^{-1}\sum_{t\in S}C_{j,t}$$. The episode loss count uses the sum of the book’s net P&L over the sessions assigned to that episode.
+For a set of sessions $$S$$, I annualize the mean daily P&L of each leg or factor $$j$$ as $$252\,\lvert S\rvert^{-1}\sum_{t\in S}C_{j,t}$$. The episode loss count uses the sum of the book’s net P&L over the sessions assigned to that episode.
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-1" class="research-table comparison-table compact-table">

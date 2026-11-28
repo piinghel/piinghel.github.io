@@ -224,16 +224,15 @@ $$
 \text{subject to}\quad & A\,w^\top\Sigma w \le \sigma_{\rm target}^2 \\
 & \lVert w\rVert_1 \le G_{\max},\quad |\mathbf{1}^\top w| \le N_{\max} \\
 & |\beta^\top w| \le \beta_{\max} \\
-& |w_i| \le w_{\max} \quad \text{for each stock }i \\
-& |a_g^\top w| \le S_{\max} \quad \text{for each sector }g \\
-& \lVert w_{g\cap\ell}\rVert_1 \le q_{\max}\lVert w_\ell\rVert_1
-  \quad \text{for each sector }g\text{ and sleeve }\ell.
+& |w_i| \le w_{\max} \\
+& |a_g^\top w| \le S_{\max} \\
+& \lVert w_{g\cap\ell}\rVert_1 \le q_{\max}\lVert w_\ell\rVert_1 .
 \end{aligned}
 $$
 
 Here $$w$$ gives the signed target weights and $$w_{\rm prev}$$ the weights held at rebalance. Eligible longs have nonnegative weights, eligible shorts have nonpositive weights, and other weights are zero. The term $$\mu^\top w$$ adds up each stock’s sizing score times its position. The penalty multiplies the sum of absolute weight changes, $$\lVert w-w_{\rm prev}\rVert_1$$, by $$c$$, the charge per unit of two-way turnover. Trading fees apply separately to fills.
 
-The covariance estimate enters through the first constraint, which uses $$A=252$$ to annualize daily variance and caps it at $$\sigma_{\rm target}^2$$. The other limits apply to gross exposure, net exposure, market beta, single stocks and sectors. Here $$\beta$$ holds the stock betas, $$a_g$$ selects sector $$g$$, and $$w_{g\cap\ell}$$ holds the positions in that sector and the long or short sleeve $$\ell$$.
+The first constraint uses $$A=252$$ to annualize daily variance and caps it at $$\sigma_{\rm target}^2$$. The next limits cap gross exposure, net exposure and market beta using stock betas $$\beta$$. The last three apply to each stock $$i$$, each sector $$g$$ selected by $$a_g$$, and each sector’s share of gross exposure within the long or short sleeve $$\ell$$.
 
 <table class="research-table constraint-settings" id="table-1">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Optimizer settings.</span></caption>
@@ -411,11 +410,11 @@ The same distinction applies to market risk. The optimizer limits estimated beta
 
 Momentum helped explain the return difference at similar overall volatility. It accounted for 39.3% of realized variance in the calibrated stock-shrinkage book from January 2022 to May 2026, averaging the shares across schedules. It also earned 4.23 gross points a year. A separate style budget lets me measure what it cost to reduce that concentration while keeping the same Ridge forecasts and stock shrinkage.
 
-At rebalance I calculate each style’s standalone volatility as its absolute net exposure $$|x_j(w)|$$ times its estimated annual volatility $$\hat\sigma_j$$. A style with variance allowance $$s_j$$ has a standalone volatility allowance of $$\sigma_{\rm target}\sqrt{s_j}$$. With a 7% target and a 20% allowance that is $$7\%\sqrt{0.20}=3.13\%$$. I subtract a quadratic charge for any excess across the seven styles.
+At rebalance I calculate style $$j$$’s standalone volatility $$v_j=\lvert x_j(w)\rvert\hat\sigma_j$$ using its net exposure $$x_j(w)$$ and estimated annual volatility $$\hat\sigma_j$$. Its allowance is $$a_j=\sigma_{\rm target}\sqrt{s_j}$$, where $$s_j$$ is its fraction of target variance. With a 7% target and a 20% allowance that is $$7\%\sqrt{0.20}=3.13\%$$. I subtract a quadratic charge for any excess across the seven styles.
 
 $$
 \mathrm{Charge}(w) =
-\sum_{j=1}^7 \gamma\left(\frac{\max\{0,\,|x_j(w)|\hat\sigma_j-\sigma_{\rm target}\sqrt{s_j}\}}{0.01}\right)^2.
+\sum_{j=1}^7 \gamma\left(\frac{\max(0,\,v_j-a_j)}{0.01}\right)^2.
 $$
 
 At $$\gamma=2.5$$ basis points, an excess of one volatility point costs 2.5 basis points in the objective. An excess of two costs $$2.5\times 2^2=10$$. The optimizer can exceed the allowance if the forecast justifies the charge. Trading fees apply to fills.
