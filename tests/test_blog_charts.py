@@ -2,14 +2,47 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
+import polars as pl
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from blog_charts import series, statistics, write_chart
+from export_momentum_charts import MomentumEvidence, momentum_history
 from export_predictor_data import export_results
 
 
 class ChartExportTests(unittest.TestCase):
+    def test_momentum_sizing_uses_the_previous_month_and_caps_each_template(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            states = root / "states"
+            states.mkdir()
+            dates = [date(2025, 1, 30), date(2025, 1, 31), date(2025, 2, 3),
+                     date(2025, 2, 28), date(2025, 3, 3)]
+            pl.DataFrame({"date": dates, "wml": [0.02, 0.02, 0.5, 0.5, 0.2]}).write_parquet(
+                states / "wml_returns.parquet"
+            )
+            stock = root / "stock.parquet"
+            pl.DataFrame({
+                "date": dates, "stock_wml": [0.005, 0.005, 0.4, 0.4, 0.2],
+                "gross_winner": 0.6, "gross_loser": 0.5,
+                "max_weight_winner": 0.03, "max_weight_loser": 0.02,
+                "names_winner": 100, "names_loser": 100,
+            }).write_parquet(stock)
+            history = momentum_history(MomentumEvidence(
+                holdout=root, stock_sizing=stock, start=dates[2], later_end=dates[-1],
+                risk_window=2, annual_sessions=1, target_volatility=0.01,
+            ))
+
+        self.assertEqual(history["date"].to_list(), dates[2:])
+        for index in (0, 1):
+            self.assertAlmostEqual(history["scaled_multiplier"][index], 0.5)
+            self.assertAlmostEqual(history["scaled_stock_multiplier"][index], 0.04 / 0.03)
+            self.assertAlmostEqual(history["scaled_stock_max_weight"][index], 0.04)
+        self.assertAlmostEqual(history["scaled_multiplier"][2], 0.02)
+        self.assertAlmostEqual(history["scaled_stock_multiplier"][2], 0.025)
+
     def test_coefficients_rank_by_magnitude_and_keep_refits_aligned(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -147,8 +147,8 @@ def render_momentum_paths(out: Path, dark: bool, mobile: bool, *, settings: Mome
          (("losers", "Losers", "base", "--"), ("winners", "Winners", "overlay", "-"),
           ("wml", "Long–short", "ink", "-"))),
         ("spread", settings.start, settings.later_end, settings.start - dt.timedelta(days=1),
-         (("wml", "Equal weight", "ink", "-"), ("scaled", "Spread scaling", "learned", "-"),
-          ("stock_wml", "Stock sizing", "cap", "-"))),
+         (("wml", "Equal weight", "ink", "-"), ("scaled", "Portfolio scaling", "learned", "-"),
+          ("scaled_stock", "Stock sizing", "cap", "-"))),
     )
     with plt.rc_context({"svg.fonttype": "none", "svg.hashsalt": "momentum-history", "font.family": "DejaVu Sans"}):
         for name, first, last, opening, lines in windows:
