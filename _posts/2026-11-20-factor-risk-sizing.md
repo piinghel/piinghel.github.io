@@ -437,19 +437,26 @@ From January 2022 to May 2026, momentum accounted for 39.3% of the calibrated st
 
 I kept the Ridge forecasts and stock-correlation shrinkage and added a soft budget for each of the seven styles. At each rebalance I multiplied the portfolio’s signed exposure to a style by its estimated annual volatility. For a portfolio with a 7% volatility budget, a 20% allocation of its variance budget gives one style a standalone volatility allowance of 7% × √0.20 = 3.13%. Above the allowance, a one-percentage-point excess costs 2.5 basis points in the optimizer’s objective. A two-point excess costs 10. The optimizer can still hold the position when the forecast justifies the charge. Actual trading fees enter the portfolio return separately.
 
-The realized share answers a different question. I take each day’s signed exposure from the opening holdings, multiply it by that day’s fitted factor return, and measure how the resulting P&L moved with the gross portfolio. Its covariance with the portfolio divided by total portfolio variance gives the style’s share, including its co-movement with the other holdings. I calculate the two paths below over the preceding 252 sessions at each month end and average the three schedules. The P&L path sums gross return contributions in percentage points.
+The realized share answers a different question. I take each day’s signed exposure from the opening holdings, multiply it by that day’s fitted factor return, and measure how the resulting P&L moved with the gross portfolio. Its covariance with the portfolio divided by total portfolio variance gives the style’s share, including its co-movement with the other holdings. At each month end I average the three schedules’ trailing 252-session risk shares. The P&L view uses the same window and sums each family’s gross contribution in percentage points. Signed exposures are averaged over 21 sessions. Including market, sectors and the unexplained remainder accounts for the whole portfolio.
+
+{% include blog-chart.html chart="family-history" source="/assets/factor-risk-sizing/family-history.json" base="/assets/factor-risk-sizing/family-history" mobile="/assets/factor-risk-sizing/family-history_mobile" version="1" label="Ridge risk and P&L over time by family. Choose realized risk share, gross P&L or signed exposure and a style budget." %}
+
+<details markdown="1"><summary>Compare momentum across budgets</summary>
 
 {% include blog-chart.html chart="momentum-risk-share" source="/assets/factor-risk-sizing/momentum-risk-share.json" base="/assets/factor-risk-sizing/momentum-risk-share" mobile="/assets/factor-risk-sizing/momentum-risk-share_mobile" version="1" label="Trailing one-year momentum share of gross Ridge portfolio variance under stock shrinkage and three soft style budgets." %}
 
 {% include blog-chart.html chart="momentum-pnl" source="/assets/factor-risk-sizing/momentum-pnl.json" base="/assets/factor-risk-sizing/momentum-pnl" mobile="/assets/factor-risk-sizing/momentum-pnl_mobile" version="1" label="Trailing one-year gross momentum return contribution under stock shrinkage and three soft style budgets." %}
 
+</details>
+
 <div class="research-table-scroll" markdown="0">
 <table id="table-7" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 7.</span> <span class="caption-title">Ridge portfolios under four style budgets.</span> Each cell shows the full January 1999–May 2026 result followed by January 2022–May 2026. Returns are compounded annual rates. The largest style share is the average of the largest of the seven trailing variance shares on each day with a complete window.</caption>
+  <caption><span class="caption-number">Table 7.</span> <span class="caption-title">Ridge portfolios under soft style budgets.</span> Each cell shows the full January 1999–May 2026 result followed by January 2022–May 2026. Returns are compounded annual rates. The largest style share is the average of the largest of the seven trailing variance shares on each day with a complete window.</caption>
   <thead><tr><th scope="col">Budget per style</th><th scope="col">Gross return</th><th scope="col">Net return</th><th scope="col">Net Sharpe</th><th scope="col">Largest style share</th></tr></thead>
   <tbody>
     <tr><th scope="row">Usual shrinkage</th><td>10.96% / 6.97%</td><td>9.20% / 6.07%</td><td>1.23 / 0.86</td><td>27.5% / 38.4%</td></tr>
     <tr><th scope="row">20%</th><td>9.84% / 4.98%</td><td>8.12% / 4.09%</td><td>1.17 / 0.67</td><td>16.9% / 23.6%</td></tr>
+    <tr><th scope="row">20%, half charge</th><td>9.92% / 5.03%</td><td>8.19% / 4.15%</td><td>1.18 / 0.67</td><td>17.5% / 24.2%</td></tr>
     <tr><th scope="row">25%</th><td>10.11% / 5.35%</td><td>8.38% / 4.47%</td><td>1.19 / 0.71</td><td>18.7% / 26.1%</td></tr>
     <tr><th scope="row">30%</th><td>10.35% / 5.76%</td><td>8.61% / 4.87%</td><td>1.21 / 0.76</td><td>20.2% / 28.3%</td></tr>
   </tbody>
@@ -457,6 +464,8 @@ The realized share answers a different question. I take each day’s signed expo
 </div>
 
 In the later period, the 20% rule cut average signed momentum exposure from 0.88 to 0.57 in standardized loading units. Momentum’s share of variance fell to 21.9% and its annual contribution fell to 2.59 points. The residual-volatility loss narrowed by 0.34 points, partly offsetting the lost momentum earnings. The portfolio also carried less gross exposure, 1.08 times capital against 1.19, while trading fees stayed near 0.84% of capital per year. The lower return came mainly from what the portfolio held.
+
+Halving the charge at the same 20% allowance lifted later annual net return from 4.09% to 4.15%. Momentum’s annual contribution moved from 2.59 to 2.66 points, and its share of variance from 21.9% to 22.5%. Changing the width of the allowance had a larger effect than halving the price of a breach in this sample.
 
 The 20% setting still finished above a 20% realized share for at least one style on 66% of later-period days. It bought a measurable reduction in concentration at a historical cost of 1.97 points of annual net return. The paired 95% interval for the later net Sharpe change ran from −0.46 to +0.06 using 21-session blocks. I would use the two paths together when deciding what that protection is worth.
 

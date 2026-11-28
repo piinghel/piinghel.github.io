@@ -331,6 +331,7 @@
       const cfg=data.charts[host.dataset.chart], bars=['bars','grouped-bars'].includes(cfg.kind);
       if(cfg.kind==='rank-bars'){rankBars(host,cfg);return;}
       await plotly();
+      if(cfg.kind==='family-history'){await familyHistory(host,cfg);return;}
       if(cfg.kind==='decile-profiles'){await decileProfiles(host,cfg);return;}
       if(cfg.kind==='matrix'){await matrix(host,cfg);return;}
       if(cfg.kind==='panels'){await panels(host,cfg);return;}
@@ -933,6 +934,74 @@
     new ResizeObserver(()=>{if(width!==host.clientWidth){width=host.clientWidth;draw();}}).observe(host);
   }
   // Small fixed comparisons: hover exposes estimates and their observed ranges.
+  async function familyHistory(host,cfg) {
+    const ui=host.querySelector('.blog-chart-ui');
+    ui.hidden=false;
+    const controls=element('div','blog-chart-controls');
+    ui.append(controls);
+    function choice(label,options) {
+      const select=element('select');
+      select.setAttribute('aria-label',label);
+      for(const [value,name] of options)select.add(new Option(name,value));
+      controlRow(controls,label).append(select);
+      select.onchange=draw;
+      return select;
+    }
+    const measure=choice('Measure',Object.entries(cfg.measures));
+    const book=choice('Portfolio',Object.entries(cfg.books).sort(([a],[b])=>Number(b==='usual')-Number(a==='usual')).map(([k,v])=>[k,v.label]));
+    book.value='usual';
+    const period=choice('Period',[['all','Full history'],['early','Through 2021'],['later','2022–2026']]);
+    const graph=element('div','blog-chart-plot');
+    ui.append(graph);
+    async function draw() {
+      const key=measure.value,values=cfg.books[book.value].values[key];
+      const families=Object.keys(cfg.families).filter(f=>f in values);
+      const indices=cfg.dates.flatMap((day,i)=>(period.value==='all'||(period.value==='early'?day<'2022':day>='2022'))?[i]:[]);
+      const dates=indices.map(i=>cfg.dates[i]);
+      const dark=isDark(),ink=dark?'#dce6e4':'#213b3d',line=dark?'#9ad1c9':'#28595c';
+      const pos=dark?'#37695f':'#a6cdc5',neg=dark?'#925e4d':'#e2ae96',grid=dark?'#303b40':'#e7eceb';
+      const cols=host.clientWidth<490?1:2,rows=Math.ceil(families.length/cols);
+      const suffix=key==='risk'?'%':key==='pnl'?' pp':'';
+      let low=0,high=0;
+      for(const stored of Object.values(cfg.books))for(const series of Object.values(stored.values[key]))
+        for(const v of series)if(v!==null){low=Math.min(low,v);high=Math.max(high,v);}
+      const pad=(high-low||1)*.04;
+      const traces=[],layout={height:rows*(cols===1?105:115)+32,showlegend:false,dragmode:false,hovermode:'closest',
+        margin:{l:46,r:9,t:25,b:26},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),
+        font:{family:'Bricolage Grotesque, sans-serif',size:11,color:ink},annotations:[]};
+      families.forEach((family,i)=>{
+        const col=i%cols,row=Math.floor(i/cols),id=i?String(i+1):'',x='x'+id,y='y'+id;
+        const xd=cols===1?[0,1]:col?[.55,1]:[0,.45];
+        const yd=[1-(row+1)/rows,1-row/rows-.25/rows];
+        layout['xaxis'+id]={domain:xd,anchor:y,type:'date',range:[dates[0],dates.at(-1)],
+          showticklabels:i+cols>=families.length,tickformat:'%Y',nticks:cols===1?5:4,showgrid:false,fixedrange:true};
+        layout['yaxis'+id]={domain:yd,anchor:x,range:[low-pad,high+pad],nticks:3,ticksuffix:suffix,
+          gridcolor:grid,zerolinecolor:line,showticklabels:col===0,fixedrange:true};
+        if(key==='risk'){
+          layout['yaxis'+id].range=[Math.min(-40,low-pad),high+pad];
+          layout['yaxis'+id].tickmode='array';
+          layout['yaxis'+id].tickvals=[-80,-40,0,40,80,120].filter(v=>v>=layout['yaxis'+id].range[0]&&v<=high+pad);
+        }
+        layout.annotations.push({x:xd[0],y:yd[1],xanchor:'left',yanchor:'bottom',xref:'paper',yref:'paper',
+          text:'<b>'+cfg.families[family]+'</b>',showarrow:false,font:{size:12,color:ink}});
+        const series=indices.map(j=>values[family][j]);
+        const base={type:'scatter',mode:'lines',x:dates,xaxis:x,yaxis:y};
+        for(const [side,fill] of [[1,pos],[-1,neg]])traces.push({...base,y:series.map(v=>v===null?null:side*Math.max(0,side*v)),
+          line:{width:0},fill:'tozeroy',fillcolor:fill,hoverinfo:'skip'});
+        traces.push({...base,y:series,name:cfg.families[family],line:{color:line,width:1.3},
+          hovertemplate:'%{x|%b %Y}<br>%{y:.2f}'+suffix+'<extra>%{fullData.name}</extra>'});
+      });
+      graph.style.height=layout.height+'px';
+      await Plotly.react(graph,traces,layout,{responsive:true,displayModeBar:false});
+    }
+    await draw();
+    host.querySelector('.blog-chart-status').hidden=true;
+    host.querySelector('.blog-chart-fallback').hidden=true;
+    new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    let width=host.clientWidth;
+    new ResizeObserver(()=>{if(width!==host.clientWidth){width=host.clientWidth;draw();}}).observe(host);
+  }
+
   async function panels(host,cfg) {
     const ui=host.querySelector('.blog-chart-ui');ui.hidden=false;
     const inPeriod=refitPeriod(ui,cfg.panels.flatMap(p=>p.x),Number(host.dataset.refitSplit),draw);
