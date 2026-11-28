@@ -974,9 +974,11 @@
         for(const v of series)if(v!==null){low=Math.min(low,v);high=Math.max(high,v);}
       const pad=(high-low||1)*.04;
       const traces=[],layout={height:rows*(cols===1?105:115)+32,showlegend:compareLegs,dragmode:false,hovermode:'closest',
-        legend:{orientation:'h',x:0,y:1.035,yanchor:'bottom',itemclick:false,itemdoubleclick:false},
+        legend:{orientation:'h',x:1,xanchor:'right',y:1.035,yanchor:'bottom',itemclick:false,itemdoubleclick:false},
         margin:{l:46,r:9,t:compareLegs?51:25,b:26},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),
         font:{family:'Bricolage Grotesque, sans-serif',size:11,color:ink},annotations:[]};
+      if(compareLegs)layout.annotations.push({x:0,y:1.035,xref:'paper',yref:'paper',xanchor:'left',yanchor:'bottom',
+        text:'Loading per $1 of capital',showarrow:false});
       families.forEach((family,i)=>{
         const col=i%cols,row=Math.floor(i/cols),id=i?String(i+1):'',x='x'+id,y='y'+id;
         const xd=cols===1?[0,1]:col?[.55,1]:[0,.45];
@@ -997,9 +999,9 @@
         const base={type:'scatter',mode:'lines',x:dates,xaxis:x,yaxis:y};
         const hover='%{x|%b %Y}<br>%{y:.2f}'+suffix+'<extra>%{fullData.name}</extra>';
         if(compareLegs){
-          for(const [leg,color,dash] of [['long',dark?'#9ac9bf':'#28595c','solid'],['short',dark?'#dfa895':'#944d3b','dash']]){
+          for(const [leg,color] of [['long',dark?'#9ac9bf':'#28595c'],['short',dark?'#dfa895':'#944d3b']]){
             traces.push({...base,y:indices.map(j=>cfg.books[leg].values.exp[family][j]),
-              name:cfg.books[leg].label,showlegend:i===0,line:{color,dash,width:1.45},hovertemplate:hover});
+              name:cfg.books[leg].label,showlegend:i===0,line:{color,width:1.45},hovertemplate:hover});
           }
         } else {
           const series=indices.map(j=>values[family][j]);
