@@ -16,7 +16,7 @@ github_repositories:
 
 In the spring of 2009, the long side of a Russell 1000 momentum portfolio made money while the long–short portfolio lost more than half its value. The stocks on the long side gained 13% from 9 March to 29 May. The stocks sold short gained 134%. The momentum spread lost 57%.
 
-About fifteen of the [Ridge model’s 80 predictors]({% link _posts/2025-02-09-combining-predictors.md %}#the-predictors) measure trends. When they favour the same stocks, the portfolio tends to buy past winners and short past losers. On momentum’s 30 worst trading days from September 1998 through December 2021, Ridge lost a total of 15.5 points of capital. I wanted to see how much of that loss could have been avoided with information available before each trade, and what the protection would have cost the rest of the time.
+About fifteen of the [Ridge model’s 80 predictors]({% link _posts/2025-02-09-combining-predictors.md %}#the-predictors) measure price trends, so momentum is part of the forecast by design. On momentum’s 30 worst trading days from September 1998 through December 2021, Ridge lost a total of 15.5 points of capital. I wanted to know how much momentum exposure to keep when its risk rises, and how much return a smaller position would give up in other periods.
 
 ## The short side of a momentum crash
 
@@ -33,9 +33,32 @@ Daniel and Moskowitz found the same pattern in US data going back to the 1920s. 
 
 The equal-weight spread earned about 2.0% a year before costs from September 1998 through December 2021. Its worst loss was much larger than the spring 2009 episode alone suggests. From its peak on 14 July 2008 to its trough on 16 September 2009, it lost 77.7%. A portfolio starting at 100 at that peak was worth just 22 at the trough.
 
-Barroso and Santa-Clara offer a simple starting point. Keep the same winners and losers and scale both sides together. At each month end I estimate annualized momentum volatility from the mean squared daily spread return over the last 126 trading sessions. I divide a 12% target by that estimate and apply the multiplier to each daily spread return in the following month. At 24% estimated volatility I hold half the ordinary long and short positions. In quiet months the multiplier can exceed one. This applies their monthly sizing idea to the daily Russell 1000 series. [Momentum Has Its Moments](https://doi.org/10.1016/j.jfineco.2014.11.010)
+*Spread scaling.* I apply Barroso and Santa-Clara’s monthly sizing rule to daily Russell 1000 momentum returns. Let $$t$$ be the last trading day of the month and $$r_d$$ the equal-weight winner-minus-loser return on day $$d$$. For each trading day $$d$$ of the following month,
 
-The [low-volatility study]({% link _posts/2024-12-15-low-volatility-sizing.md %}#sizing-the-two-books) suggests a different way to size the same trade. Keep the momentum rankings and the month-end deciles, but give volatile stocks smaller positions. I multiply each stock’s equal weight by 20% divided by its own trailing 60-session volatility, with a 5% floor on volatility and a 4% cap per name. If one side exceeds 100% of capital I scale it down. Otherwise I leave the unused capital in cash. In a decile of 100 stocks, a stock at 40% volatility thus gets a 0.5% position. The long and short legs can end up with different dollar exposures.
+$$
+\begin{aligned}
+\widehat{\sigma}_{t}
+  &= \sqrt{\frac{252}{126}\sum_{j=0}^{125} r_{t-j}^{\,2}},\\
+r_d^{\mathrm{scaled}}
+  &= \frac{0.12}{\widehat{\sigma}_{t}}\,r_d .
+\end{aligned}
+$$
+
+At 24% estimated annual volatility, the multiplier is ½ on both legs. Below 12%, it exceeds one. [Momentum Has Its Moments](https://doi.org/10.1016/j.jfineco.2014.11.010)
+
+*Stock sizing.* I keep the same month-end winners and losers and size each stock using the rule from the low-volatility study. For a leg $$L$$ containing $$N_L$$ stocks, let $$\widehat{\sigma}_{i,t}$$ be stock $$i$$’s trailing 60-session sample standard deviation of daily returns, annualized by multiplying by $$\sqrt{252}$$. Its initial allocation $$a_{i,t}$$ and final absolute weight are
+
+$$
+\begin{aligned}
+a_{i,t}
+  &= \min\!\left(0.04,\,
+      \frac{1}{N_L}\frac{0.20}{\max(0.05,\widehat{\sigma}_{i,t})}\right),\\
+|w_{i,t}|
+  &= \frac{a_{i,t}}{\max\!\left(1,\sum_{j\in L}a_{j,t}\right)} .
+\end{aligned}
+$$
+
+In a 100-stock leg, a stock at 40% volatility gets an initial weight of 0.5%. The denominator reduces the weights only if that leg exceeds 100% of capital, so the long and short legs can carry different dollar exposures. [Inverse-volatility sizing]({% link _posts/2024-12-15-low-volatility-sizing.md %}#sizing-the-two-books)
 
 [Figure 2](#figure-2) compares three ways of holding the same momentum trade. *Equal weight* puts 100% of capital on each side. *Spread scaling* changes both sides together. *Stock sizing* applies the inverse-volatility rule to each name. The upper panel compounds gross returns from 100. The lower panel shows the percentage loss from each line’s own previous peak. Both reset at the start of the chosen period. Select the 2009 rebound to see the cost of holding the full position as losers rallied, or select 2022–May 2026 to see what scaling gave up when momentum paid. The buttons above the plot also let you inspect the underlying winner and loser deciles. These are gross factor backtests. Each day uses the weights set at the preceding month end, with missing held returns treated as zero. The underlying stock-return series clips daily moves at −90% and +500%. The comparison gives cash a zero return and omits the costs of maintaining positions, borrowing stocks and financing leverage.
 
