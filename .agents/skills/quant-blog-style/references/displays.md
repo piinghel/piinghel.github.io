@@ -13,10 +13,11 @@ aim for roughly 12–14 CSS px ticks/legends and 14–16 px variable labels. Jud
 the rendered result, not the export's nominal point size. Use modest semibold
 panel labels; reserve larger type for article headings.
 
-Pieter-Jan prefers short horizontal panel headings to rotated y-axis titles.
-Put the variable and compact unit above the plotting area; if a y-axis title is
-needed, keep it very short. Keep headings and legends clear of data lines.
-On phones, allow text columns to wrap so names never run into numeric columns.
+Put the y-axis measure and unit horizontally at the top left of the plotting
+area. Use short panel and series labels where they help the reader. Keep
+titles, subtitles, explanations and source notes in the caption or prose.
+Keep labels and legends clear of data lines. On phones, allow text columns
+to wrap so names never run into numeric columns.
 
 Site palette: a white canvas with slate text in light mode and the site's dark
 surface with light text in dark mode; the site's muted blue for longs and slate
@@ -38,9 +39,9 @@ without searching elsewhere. Arrange panels around the relationship the reader
 needs to compare, align shared dates, and keep colors and comparable scales
 consistent. Remove repeated titles, units and annotations when shared context
 already makes them clear. Judge the whole composition, not each panel alone.
-Comparable models receive similar prominence; a designated reference may be
-thinner but remains readable. Use solid/dashed lines when two models nearly
-overlap. Keep the time axis common across vertically aligned panels.
+Give comparable models similar prominence and keep reference lines readable.
+Prefer solid lines. Use dashes selectively when close paths need a second cue.
+Keep the time axis common across vertically aligned panels.
 
 Check whether compared strategies take different amounts of risk. State that
 growth paths retain their actual exposures/volatilities, and point to the

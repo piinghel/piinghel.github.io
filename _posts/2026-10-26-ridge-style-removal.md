@@ -145,13 +145,13 @@ removal at 50% lowers Sharpe by 0.10 and adds half a point of volatility.
 I want to see how much of the ranking moves with the fitted styles before
 the optimizer sizes any positions. On each date, let $$s$$ and $$a$$ be the
 fitted style and sector components of the score $$y$$. I use the same
-square-root capitalization weights $$w$$ as in the regression.
+square-root capitalization weights $$w$$ as in the regression. The chart
+shows the style share $$h_s$$ and the sector share including overlap $$h_a$$.
 
 $$
 \begin{aligned}
-\text{Style share}&=\frac{\operatorname{Var}_w(s)}{\operatorname{Var}_w(y)},\\
-\text{Sector + overlap share}
-&=\frac{\operatorname{Var}_w(a)+2\operatorname{Cov}_w(a,s)}{\operatorname{Var}_w(y)}.
+h_s&=\frac{\operatorname{Var}_w(s)}{\operatorname{Var}_w(y)},\\
+h_a&=\frac{\operatorname{Var}_w(a)+2\operatorname{Cov}_w(a,s)}{\operatorname{Var}_w(y)}.
 \end{aligned}
 $$
 
