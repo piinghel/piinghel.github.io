@@ -87,6 +87,8 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
   "I found"; refer to related articles by their title or topic.
 - Write for a systematic-equity reader: use "two-way turnover", "traded
   notional", and other normal domain terms. Define the convention once.
+- Call historical strategy simulations "backtests". Replace "replay" with
+  "backtest" in article prose, headings, captions, and chart labels.
 - Use short, natural headings and introduce each practical problem before its
   equation. Avoid formulaic process language and the word "fresh" in prose.
 - Keep revision logs, archive searches, hashes, and renderer details in project
@@ -132,6 +134,9 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
 
 ## Figures
 
+- Introduce each figure by number in the prose immediately before it. Explain
+  what it shows and how to read it before discussing the result. Identify
+  the panels, axes, units, or comparisons the reader needs to follow it.
 - Prefer short horizontal panel headings to rotated y-axis titles. Keep any
   remaining axis title very short; preserve units. Keep labels clear of lines
   and allow table text to wrap on phones without overlapping adjacent columns.
