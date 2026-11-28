@@ -27,3 +27,14 @@
   white-space: normal;
 }
 .attribution-exposures td.attribution-reading { min-width: 12rem; }
+
+.research-table.attribution-summary thead th[scope="colgroup"] {
+  border-bottom: 0;
+  text-align: center;
+}
+.research-table.attribution-summary thead th[rowspan] { vertical-align: bottom; }
+.research-table.attribution-summary .attribution-subtotal > *,
+.research-table.attribution-summary tfoot :is(th, td) {
+  border-top: 1px solid var(--rule);
+  font-weight: 600;
+}

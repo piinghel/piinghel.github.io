@@ -419,7 +419,10 @@
         for(const s of plottedSeries.filter(s=>visible.get(s.id)&&!s.contribution)) {
           const m=stats(s.returns.slice(first+(bars?0:1),last+1),data.annualization,s.additive);
           const row=element('tr'),label=element('th','',bars&&s.id.startsWith('decile_')?'Decile '+s.label:s.label);label.scope='row';row.append(label);
-          for(const key of ['annual_return','volatility','sharpe','drawdown'])row.append(element('td','',m?(s.additive&&key==='drawdown'?(m[key]*100).toFixed(1)+' pp':format(m[key],key!=='sharpe')):'—'));
+          for(const key of ['annual_return','volatility','sharpe','drawdown']){
+            const points=s.additive&&(key==='annual_return'||key==='drawdown');
+            row.append(element('td','',m?(points?(m[key]*100).toFixed(1)+' pts':format(m[key],key!=='sharpe')):'—'));
+          }
           if(cfg.drawdown)row.append(element('td','',m?String(m.underwater_sessions):'—'));
           body.append(row);
         }

@@ -55,10 +55,13 @@ fill or one lightly filled primary series. Avoid several overlapping filled
 areas. Include the initial index level in peak/drawdown calculations; changing
 an existing calculation requires an explicit evidence reconciliation.
 
-Keep the full economically meaningful range, including extreme losses. Label
-log scales explicitly. Use “Growth of $1” for an appropriate compounded wealth
-index, or “Net growth index (log scale)” for a fixed-notional P&L construction
-that should not imply funded-account wealth. Drawdown labels state percent.
+Keep the full economically meaningful range, including extreme losses. The
+default in Pieter-Jan’s articles is fixed capital. Sum daily P&L per dollar
+of fixed capital for cumulative P&L, annualize the daily mean, and measure
+drawdown in points from the running cumulative peak. Use the same convention
+for paths, tables and prose. Use a compounded wealth index and percentage
+drawdown when a study has a specific reinvestment assumption, and state
+that assumption. Label log scales explicitly.
 Mark a development/later boundary with a quiet line and short label. Make
 development-only scope visible in the caption or a compact scope label.
 

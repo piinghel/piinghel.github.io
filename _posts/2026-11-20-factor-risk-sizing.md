@@ -302,29 +302,29 @@ Calibration can help when a model consistently under- or overestimates risk on t
 ## The portfolio comparison after fees
 {: #how-the-risk-estimate-changes-the-portfolio}
 
-I now let each risk estimate choose its own positions and compare the portfolios after trading fees. I calculate Table 3’s drawdown for each schedule before averaging. Figure 4 follows the portfolio that combines their daily returns.
+I now let each risk estimate choose its own positions and compare the books on fixed capital after trading fees. If $R_t$ is daily P&L per dollar of capital, annual P&L is $25200\,\overline{R}$ points. The cumulative path is $P_t=100\sum_{s=1}^{t}R_s$ and drawdown is $P_t-\max_{0\le u\le t}P_u$. Table 3 averages the statistics of the three schedules. Figure 4 gives each schedule equal capital and sums their mean daily P&L.
 
 <table id="table-3" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Portfolio outcomes before and after fees.</span> Three-schedule means. Returns are compounded and annualized. Return and Sharpe are net above, gross below. Volatility and drawdown use net returns. Turnover is two-way, in multiples of capital per year.</caption>
-  <thead><tr><th>Sizing rule</th><th>Return</th><th>Vol.</th><th>Sharpe</th><th>Drawdown</th><th>Turnover</th></tr></thead>
+  <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Portfolio outcomes before and after fees.</span> Three-schedule means. Annual P&L and Sharpe are net above, gross below. Volatility and drawdown use net P&L. Turnover is two-way, in multiples of capital per year.</caption>
+  <thead><tr><th>Sizing rule</th><th>P&amp;L (pts/yr)</th><th>Vol.</th><th>Sharpe</th><th>Drawdown (pts)</th><th>Turnover</th></tr></thead>
   <tbody>
     <tr class="period-heading"><th colspan="6">January 1999 – December 2021</th></tr>
-    <tr><th scope="row">Volatility scaling</th><td>7.11%<span class="secondary-metric">9.33%</span></td><td>8.08%</td><td>0.89<span class="secondary-metric">1.15</span></td><td>20.06%</td><td>28.48×</td></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>10.78%<span class="secondary-metric">12.92%</span></td><td>8.73%</td><td>1.22<span class="secondary-metric">1.44</span></td><td>18.34%</td><td>25.64×</td></tr>
-    <tr><th scope="row">Sector and style factors</th><td>7.93%<span class="secondary-metric">10.07%</span></td><td>8.12%</td><td>0.98<span class="secondary-metric">1.22</span></td><td>19.30%</td><td>26.27×</td></tr>
-    <tr><th scope="row">Factor target</th><td>9.39%<span class="secondary-metric">11.44%</span></td><td>7.43%</td><td>1.24<span class="secondary-metric">1.50</span></td><td>15.80%</td><td>25.05×</td></tr>
+    <tr><th scope="row">Volatility scaling</th><td>7.19<span class="secondary-metric">9.24</span></td><td>8.08%</td><td>0.89<span class="secondary-metric">1.15</span></td><td>21.75</td><td>28.48×</td></tr>
+    <tr><th scope="row">Stock shrinkage</th><td>10.62<span class="secondary-metric">12.53</span></td><td>8.73%</td><td>1.22<span class="secondary-metric">1.44</span></td><td>19.39</td><td>25.64×</td></tr>
+    <tr><th scope="row">Sector and style factors</th><td>7.95<span class="secondary-metric">9.92</span></td><td>8.12%</td><td>0.98<span class="secondary-metric">1.22</span></td><td>20.65</td><td>26.27×</td></tr>
+    <tr><th scope="row">Factor target</th><td>9.25<span class="secondary-metric">11.11</span></td><td>7.43%</td><td>1.24<span class="secondary-metric">1.50</span></td><td>16.82</td><td>25.05×</td></tr>
     <tr class="period-heading"><th colspan="6">January 2022 – May 2026</th></tr>
-    <tr><th scope="row">Volatility scaling</th><td>6.96%<span class="secondary-metric">8.47%</span></td><td>10.16%</td><td>0.71<span class="secondary-metric">0.85</span></td><td>9.41%</td><td>24.35×</td></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>7.45%<span class="secondary-metric">8.68%</span></td><td>9.65%</td><td>0.79<span class="secondary-metric">0.91</span></td><td>9.88%</td><td>18.71×</td></tr>
-    <tr><th scope="row">Sector and style factors</th><td>2.70%<span class="secondary-metric">3.85%</span></td><td>8.28%</td><td>0.36<span class="secondary-metric">0.50</span></td><td>10.44%</td><td>18.04×</td></tr>
-    <tr><th scope="row">Factor target</th><td>4.64%<span class="secondary-metric">5.69%</span></td><td>7.25%</td><td>0.66<span class="secondary-metric">0.80</span></td><td>7.55%</td><td>16.46×</td></tr>
+    <tr><th scope="row">Volatility scaling</th><td>7.25<span class="secondary-metric">8.65</span></td><td>10.16%</td><td>0.71<span class="secondary-metric">0.85</span></td><td>9.79</td><td>24.35×</td></tr>
+    <tr><th scope="row">Stock shrinkage</th><td>7.64<span class="secondary-metric">8.78</span></td><td>9.65%</td><td>0.79<span class="secondary-metric">0.91</span></td><td>10.32</td><td>18.71×</td></tr>
+    <tr><th scope="row">Sector and style factors</th><td>2.99<span class="secondary-metric">4.10</span></td><td>8.28%</td><td>0.36<span class="secondary-metric">0.50</span></td><td>10.83</td><td>18.04×</td></tr>
+    <tr><th scope="row">Factor target</th><td>4.79<span class="secondary-metric">5.78</span></td><td>7.25%</td><td>0.66<span class="secondary-metric">0.80</span></td><td>7.80</td><td>16.46×</td></tr>
   </tbody>
 </table>
 
 <div id="figure-4" class="research-figure portfolio-path-figure responsive-figure">
-  {% include blog-chart.html chart="performance" source="/assets/factor-risk-sizing/performance.json" initial_wealth=1 base="/assets/factor-risk-sizing/performance" mobile="/assets/factor-risk-sizing/performance_mobile" version="4" label="Growth of one dollar after fees and drawdown for the three Ridge portfolios. Choose the full history, development period, later period or custom dates." %}
+  {% include blog-chart.html chart="performance" source="/assets/factor-risk-sizing/performance.json" base="/assets/factor-risk-sizing/performance" mobile="/assets/factor-risk-sizing/performance_mobile" version="5" label="Fixed-capital net P&L and drawdown for the Ridge portfolios over the selected dates." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Growth and drawdown after fees.</span> Each window starts at $1 and compounds the mean daily return across three schedules. Drawdown is measured from the peak within that window.</p>
+<p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Net cumulative P&amp;L and drawdown.</span> Each window starts at zero. Drawdown is the point loss from the peak within that window.</p>
 
 From January 2022 through May 2026, the factor target realized 7.25% volatility, close to the 7% budget. Stock shrinkage realized 9.65% and earned more after fees. It also held a bigger book, which gives me a way to test how much of the volatility gap came from sizing.
 
@@ -353,15 +353,15 @@ The fraction compares forecast variances. If the two forecasts are 7% and 10% vo
 A common multiplier preserves every correlation and the relative volatilities of the stocks. I also do the reverse, putting stock shrinkage at the factor target’s level. Then each optimizer gets to choose its own holdings again.
 
 <table id="table-4" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 4.</span> <span class="caption-title">Portfolio outcomes at a common risk scale.</span> Each cell gives annualized net compound return and realized volatility. Rows share the forecast scale named above their block.</caption>
+  <caption><span class="caption-number">Table 4.</span> <span class="caption-title">Portfolio outcomes at a common risk scale.</span> Each cell gives annual net P&amp;L in points and realized volatility in percent. Rows share the forecast scale named above their block.</caption>
   <thead><tr><th scope="col">Stock relationships</th><th scope="col">1999–2021</th><th scope="col">2022–26</th></tr></thead>
   <tbody>
     <tr class="period-heading"><th colspan="3">Stock-shrinkage risk level</th></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>10.78% / 8.73%</td><td>7.45% / 9.65%</td></tr>
-    <tr><th scope="row">Factor target</th><td>10.42% / 8.81%</td><td>6.06% / 9.69%</td></tr>
+    <tr><th scope="row">Stock shrinkage</th><td>10.62 / 8.73%</td><td>7.64 / 9.65%</td></tr>
+    <tr><th scope="row">Factor target</th><td>10.31 / 8.81%</td><td>6.34 / 9.69%</td></tr>
     <tr class="period-heading"><th colspan="3">Factor-target risk level</th></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>9.66% / 7.44%</td><td>5.91% / 7.28%</td></tr>
-    <tr><th scope="row">Factor target</th><td>9.39% / 7.43%</td><td>4.64% / 7.25%</td></tr>
+    <tr><th scope="row">Stock shrinkage</th><td>9.50 / 7.44%</td><td>6.00 / 7.28%</td></tr>
+    <tr><th scope="row">Factor target</th><td>9.25 / 7.43%</td><td>4.79 / 7.25%</td></tr>
   </tbody>
 </table>
 
@@ -380,17 +380,17 @@ This minimizes mean QLIKE after replacing $$v_i$$ with $$k v_i$$. For example, i
 A fixed adjustment estimated through 2021 also brought the stock-shrinkage book close to the budget later, at 7.5% realized volatility. The rolling adjustment brought it to 7.1%. Both replays point to the importance of the risk level, with less evidence for the value of updating the adjustment.
 
 <table id="table-5" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 5.</span> <span class="caption-title">Portfolios after rolling risk calibration.</span> Return and Sharpe are net above, gross below. Gross exposure counts both longs and shorts at market value per dollar of capital.</caption>
-  <thead><tr><th>Sizing rule</th><th>Return</th><th>Vol.</th><th>Sharpe</th><th>Gross exposure</th></tr></thead>
+  <caption><span class="caption-number">Table 5.</span> <span class="caption-title">Portfolios after rolling risk calibration.</span> Annual P&amp;L and Sharpe are net above, gross below. Gross exposure counts both longs and shorts at market value per dollar of capital.</caption>
+  <thead><tr><th>Sizing rule</th><th>P&amp;L (pts/yr)</th><th>Vol.</th><th>Sharpe</th><th>Gross exposure</th></tr></thead>
   <tbody>
     <tr class="period-heading"><th colspan="5">January 1999 – December 2021</th></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>9.80%<span class="secondary-metric">11.74%</span></td><td>7.41%</td><td>1.30<span class="secondary-metric">1.54</span></td><td>1.64</td></tr>
-    <tr><th scope="row">Sector and style factors</th><td>7.57%<span class="secondary-metric">9.55%</span></td><td>7.25%</td><td>1.04<span class="secondary-metric">1.29</span></td><td>1.44</td></tr>
-    <tr><th scope="row">Factor target</th><td>9.34%<span class="secondary-metric">11.33%</span></td><td>7.11%</td><td>1.29<span class="secondary-metric">1.55</span></td><td>1.62</td></tr>
+    <tr><th scope="row">Stock shrinkage</th><td>9.63<span class="secondary-metric">11.37</span></td><td>7.41%</td><td>1.30<span class="secondary-metric">1.54</span></td><td>1.64</td></tr>
+    <tr><th scope="row">Sector and style factors</th><td>7.56<span class="secondary-metric">9.38</span></td><td>7.25%</td><td>1.04<span class="secondary-metric">1.29</span></td><td>1.44</td></tr>
+    <tr><th scope="row">Factor target</th><td>9.18<span class="secondary-metric">10.99</span></td><td>7.11%</td><td>1.29<span class="secondary-metric">1.55</span></td><td>1.62</td></tr>
     <tr class="period-heading"><th colspan="5">January 2022 – May 2026</th></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>6.07%<span class="secondary-metric">6.97%</span></td><td>7.13%</td><td>0.86<span class="secondary-metric">0.98</span></td><td>1.19</td></tr>
-    <tr><th scope="row">Sector and style factors</th><td>2.48%<span class="secondary-metric">3.44%</span></td><td>6.93%</td><td>0.39<span class="secondary-metric">0.52</span></td><td>0.96</td></tr>
-    <tr><th scope="row">Factor target</th><td>4.52%<span class="secondary-metric">5.53%</span></td><td>7.00%</td><td>0.67<span class="secondary-metric">0.80</span></td><td>1.19</td></tr>
+    <tr><th scope="row">Stock shrinkage</th><td>6.14<span class="secondary-metric">6.99</span></td><td>7.13%</td><td>0.86<span class="secondary-metric">0.98</span></td><td>1.19</td></tr>
+    <tr><th scope="row">Sector and style factors</th><td>2.67<span class="secondary-metric">3.61</span></td><td>6.93%</td><td>0.39<span class="secondary-metric">0.52</span></td><td>0.96</td></tr>
+    <tr><th scope="row">Factor target</th><td>4.66<span class="secondary-metric">5.61</span></td><td>7.00%</td><td>0.67<span class="secondary-metric">0.80</span></td><td>1.19</td></tr>
   </tbody>
 </table>
 
@@ -421,23 +421,23 @@ After trading, I divide the covariance of daily momentum P&L with the gross book
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-6" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 6.</span> <span class="caption-title">Ridge portfolios under soft style budgets.</span> Each cell shows the full January 1999–May 2026 result followed by January 2022–May 2026. Returns are compounded annual rates. The largest style share is the average of the largest of the seven trailing variance shares on each day with a complete window.</caption>
+  <caption><span class="caption-number">Table 6.</span> <span class="caption-title">Ridge portfolios under soft style budgets.</span> Each cell shows the full January 1999–May 2026 result followed by January 2022–May 2026. P&amp;L is in points of fixed capital per year. The largest style share is the average of the largest of the seven trailing variance shares on each day with a complete window.</caption>
   <thead><tr><th scope="col">Budget per style</th><th scope="col">Gross return</th><th scope="col">Net return</th><th scope="col">Net Sharpe</th><th scope="col">Largest style share</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Usual shrinkage</th><td>10.96% / 6.97%</td><td>9.20% / 6.07%</td><td>1.23 / 0.86</td><td>27.5% / 38.4%</td></tr>
-    <tr><th scope="row">20%</th><td>9.84% / 4.98%</td><td>8.12% / 4.09%</td><td>1.17 / 0.67</td><td>16.9% / 23.6%</td></tr>
-    <tr><th scope="row">20%, half charge</th><td>9.92% / 5.03%</td><td>8.19% / 4.15%</td><td>1.18 / 0.67</td><td>17.5% / 24.2%</td></tr>
-    <tr><th scope="row">25%</th><td>10.11% / 5.35%</td><td>8.38% / 4.47%</td><td>1.19 / 0.71</td><td>18.7% / 26.1%</td></tr>
-    <tr><th scope="row">30%</th><td>10.35% / 5.76%</td><td>8.61% / 4.87%</td><td>1.21 / 0.76</td><td>20.2% / 28.3%</td></tr>
+    <tr><th scope="row">Usual shrinkage</th><td>10.67 / 6.99</td><td>9.07 / 6.14</td><td>1.23 / 0.86</td><td>27.5% / 38.4%</td></tr>
+    <tr><th scope="row">20%</th><td>9.62 / 5.05</td><td>8.04 / 4.21</td><td>1.17 / 0.67</td><td>16.9% / 23.6%</td></tr>
+    <tr><th scope="row">20%, half charge</th><td>9.69 / 5.11</td><td>8.11 / 4.27</td><td>1.18 / 0.67</td><td>17.5% / 24.2%</td></tr>
+    <tr><th scope="row">25%</th><td>9.87 / 5.42</td><td>8.29 / 4.58</td><td>1.19 / 0.71</td><td>18.7% / 26.1%</td></tr>
+    <tr><th scope="row">30%</th><td>10.09 / 5.81</td><td>8.51 / 4.97</td><td>1.21 / 0.76</td><td>20.2% / 28.3%</td></tr>
   </tbody>
 </table>
 </div>
 
 In the later period, the 20% rule cut momentum’s realized variance share to 21.9% and its annual contribution to 2.59 points. The residual-volatility loss narrowed by 0.34 points, partly offsetting the lost momentum earnings. The portfolio also carried less gross exposure, 1.08 times capital against 1.19, while trading fees stayed near 0.84% of capital per year. The lower return came mainly from what the portfolio held.
 
-Halving the charge at the 20% allowance lifted later annual net return from 4.09% to 4.15% and moved momentum’s variance share from 21.9% to 22.5%. Widening the allowance moved both measures more in this sample.
+Halving the charge at the 20% allowance lifted later annual net P&L from 4.21 to 4.27 points and moved momentum’s variance share from 21.9% to 22.5%. Widening the allowance moved both measures more in this sample.
 
-Even with the soft charge, at least one style accounted for more than 20% of realized variance on 66% of later-period days. The rule reduced concentration at a cost of 1.97 points of annual net return. The paired 95% interval for the later net Sharpe change ran from −0.46 to +0.06 using 21-session blocks.
+Even with the soft charge, at least one style accounted for more than 20% of realized variance on 66% of later-period days. The rule reduced concentration at a cost of 1.93 points of annual net P&L. The paired 95% interval for the later net Sharpe change ran from −0.46 to +0.06 using 21-session blocks.
 
 ## What changes when the risk model changes
 

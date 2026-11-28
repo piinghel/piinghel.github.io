@@ -141,8 +141,8 @@ def classify(daily, episode_path):
 
 
 def drawdown_windows(daily):
-    wealth = np.r_[1.0, np.cumprod(1 + daily["long_short_net"].to_numpy())]
-    drawdown = wealth / np.maximum.accumulate(wealth) - 1
+    cumulative = np.r_[0.0, daily["long_short_net"].cum_sum().to_numpy()]
+    drawdown = cumulative - np.maximum.accumulate(cumulative)
     underwater = drawdown < 0
     edges = np.flatnonzero(np.diff(np.r_[False, underwater, False]))
     episodes = []
@@ -196,9 +196,6 @@ def report(
             for col in ("long_gross", "short_gross", "long_short_net", "benchmark")
         }
         control["short_gross"] *= -1
-        control["index_compounded_pct"] = float(
-            100 * (np.prod(1 + sub["benchmark"].to_numpy()) - 1)
-        )
         out["periods"][name] = dict(
             factors=factor_rows,
             book=control,

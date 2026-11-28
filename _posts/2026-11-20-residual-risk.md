@@ -166,27 +166,27 @@ On the filled books, dropping residual correlations moved the factor target’s 
 In the replay, the residual estimate can change which stocks the optimizer holds. I keep the Ridge scores, trading penalty and [limits from Part 1]({% link _posts/2026-11-20-factor-risk-sizing.md %}#the-objective-and-constraints) fixed, including the 3.5% absolute target weight per stock. I compare what the resulting portfolios delivered after fees.
 
 <table id="table-1" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Portfolios across residual risk estimates.</span> Annual results after fees. The residual methods share factors and specific volatilities. Stock shrinkage is the stock-level reference.</caption>
-  <thead><tr><th>Risk estimate</th><th>Net return</th><th>Volatility</th><th>Sharpe</th></tr></thead>
+  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Portfolios across residual risk estimates.</span> Net P&amp;L is in annual points of fixed capital. The residual methods share factors and specific volatilities.</caption>
+  <thead><tr><th>Risk estimate</th><th>Net P&amp;L (pts/yr)</th><th>Volatility</th><th>Sharpe</th></tr></thead>
   <tbody>
     <tr class="period-heading"><th colspan="4">January 1999 – December 2021</th></tr>
-    <tr><th scope="row">Diagonal residuals</th><td>7.93%</td><td>8.12%</td><td>0.98</td></tr>
-    <tr><th scope="row">One residual PC</th><td>7.94%</td><td>8.02%</td><td>0.99</td></tr>
-    <tr><th scope="row">Residual shrinkage</th><td>7.89%</td><td>7.89%</td><td>1.00</td></tr>
-    <tr><th scope="row">One PC + shrinkage</th><td>7.89%</td><td>7.86%</td><td>1.00</td></tr>
-    <tr><th scope="row">Five PCs + shrinkage</th><td>7.89%</td><td>7.83%</td><td>1.01</td></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>10.78%</td><td>8.73%</td><td>1.22</td></tr>
+    <tr><th scope="row">Diagonal residuals</th><td>7.95</td><td>8.12%</td><td>0.98</td></tr>
+    <tr><th scope="row">One residual PC</th><td>7.96</td><td>8.02%</td><td>0.99</td></tr>
+    <tr><th scope="row">Residual shrinkage</th><td>7.90</td><td>7.89%</td><td>1.00</td></tr>
+    <tr><th scope="row">One PC + shrinkage</th><td>7.90</td><td>7.86%</td><td>1.00</td></tr>
+    <tr><th scope="row">Five PCs + shrinkage</th><td>7.90</td><td>7.83%</td><td>1.01</td></tr>
+    <tr><th scope="row">Stock shrinkage</th><td>10.62</td><td>8.73%</td><td>1.22</td></tr>
     <tr class="period-heading"><th colspan="4">January 2022 – May 2026</th></tr>
-    <tr><th scope="row">Diagonal residuals</th><td>2.70%</td><td>8.28%</td><td>0.36</td></tr>
-    <tr><th scope="row">One residual PC</th><td>3.03%</td><td>8.24%</td><td>0.40</td></tr>
-    <tr><th scope="row">Residual shrinkage</th><td>3.96%</td><td>8.04%</td><td>0.52</td></tr>
-    <tr><th scope="row">One PC + shrinkage</th><td>3.90%</td><td>8.06%</td><td>0.52</td></tr>
-    <tr><th scope="row">Five PCs + shrinkage</th><td>3.98%</td><td>7.99%</td><td>0.53</td></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>7.45%</td><td>9.65%</td><td>0.79</td></tr>
+    <tr><th scope="row">Diagonal residuals</th><td>2.99</td><td>8.28%</td><td>0.36</td></tr>
+    <tr><th scope="row">One residual PC</th><td>3.31</td><td>8.24%</td><td>0.40</td></tr>
+    <tr><th scope="row">Residual shrinkage</th><td>4.20</td><td>8.04%</td><td>0.52</td></tr>
+    <tr><th scope="row">One PC + shrinkage</th><td>4.14</td><td>8.06%</td><td>0.52</td></tr>
+    <tr><th scope="row">Five PCs + shrinkage</th><td>4.22</td><td>7.99%</td><td>0.53</td></tr>
+    <tr><th scope="row">Stock shrinkage</th><td>7.64</td><td>9.65%</td><td>0.79</td></tr>
   </tbody>
 </table>
 
-Ordinary residual shrinkage improved on diagonal residuals in the later sample. Annual return after fees went from 2.7% to 4.0%, with a modest drop in volatility. In development it also lowered volatility, with a small decline in return. Adding five components barely moved later net Sharpe, and the paired interval allowed small gains or losses.
+Ordinary residual shrinkage improved on diagonal residuals in the later sample. Net P&amp;L rose from 3.0 to 4.2 points a year, with a modest drop in volatility. Earlier in the sample it lowered volatility with a small decline in P&amp;L. Adding five components barely moved later net Sharpe, and the paired interval allowed small gains or losses.
 
 The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five fitted directions at full strength overstated their forward risk. In a long/short book, the sign of each position determines which of those relationships actually matters for total risk.
 

@@ -28,13 +28,14 @@ def portfolio_paths(daily: Path, portfolios: tuple) -> pl.DataFrame:
 def export_interactive(returns, portfolios, output):
     dates = dates_with_opening_mark(returns["date"].to_list())
     lines = [
-        series(key, label, role, [0.0, *returns[key]], dash=dash, visible=visible)
-        for key, label, role, dash, visible in portfolios
+        series(key, label, role, [0.0, *returns[key]], additive=True, visible=visible)
+        for key, label, role, _, visible in portfolios
     ]
-    chart = dict(kind="performance", series=[line["id"] for line in lines], log=True, drawdown=True,
+    chart = dict(kind="performance", series=[line["id"] for line in lines], additive=True, drawdown=True,
+                 unit="Net P&L (points)",
                  episodes=[["Development", dates[0], "2021-12-31"],
                            ["Later period", "2021-12-31", dates[-1]]],
-                 note="Compounded mean daily net return of the three schedules. Table entries average each schedule’s own statistic.")
+                 note="Cumulative P&L from equal capital in each schedule. The article table averages each schedule’s own statistic.")
     write_chart(output / "performance.json", dates,
                 lines, {"performance": chart})
 
@@ -46,21 +47,21 @@ def render_performance(returns, portfolios, destination, *, colors, grid, mobile
         2, 1, figsize=(4.5 if mobile else 8.4, 4.7),
         layout="constrained", sharex=True,
     )
-    for (key, label, _, _, _), color, dash in zip(
-        portfolios[:3], colors, ("-", "--", "-."), strict=True,
+    for (key, label, _, _, _), color in zip(
+        portfolios[:3], colors, strict=True,
     ):
-        wealth = np.r_[1, np.cumprod(1 + returns[key].to_numpy())]
-        growth.plot(dates, wealth, color=color, ls=dash, lw=1.15)
+        cumulative = np.r_[0.0, 100 * returns[key].cum_sum().to_numpy()]
+        growth.plot(dates, cumulative, color=color, lw=1.15)
         if mobile and key == "factor":
             label = "Sector and\nstyle factors"
         growth.annotate(
-            label, (dates[-1], wealth[-1]), xytext=(5, 0), textcoords="offset points",
+            label, (dates[-1], cumulative[-1]), xytext=(5, 0), textcoords="offset points",
             ha="left", va="center", annotation_clip=False,
             color=color, fontsize=9 if mobile else 10,
         )
         drawdown.plot(
-            dates, wealth / np.maximum.accumulate(wealth) - 1,
-            color=color, ls=dash, lw=0.8, alpha=0.85,
+            dates, cumulative - np.maximum.accumulate(cumulative),
+            color=color, lw=0.8, alpha=0.85,
         )
     for axis in (growth, drawdown):
         axis.spines[:].set_visible(False)
@@ -68,12 +69,9 @@ def render_performance(returns, portfolios, destination, *, colors, grid, mobile
         axis.grid(axis="y", color=grid, linewidth=0.6)
         axis.set_axisbelow(True)
 
-    growth.set_yscale("log")
-    growth.set_yticks([1, 2, 4, 8, 16], labels=["1", "2", "4", "8", "16"])
-    growth.set_title("Growth of $1 after fees", loc="left")
+    growth.set_title("Net P&L (points)", loc="left")
     growth.set_xlim(dates[0], dates[-1])
-    drawdown.set_title("Drawdown from the previous peak", loc="left")
-    drawdown.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    drawdown.set_title("Drawdown (points)", loc="left")
     drawdown.xaxis.set_major_locator(mdates.YearLocator(10 if mobile else 5))
     drawdown.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     save_svg(fig, destination, transparent=True)
