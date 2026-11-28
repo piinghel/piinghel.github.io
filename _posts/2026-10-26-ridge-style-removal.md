@@ -140,24 +140,31 @@ tried $$\lambda$$ = 25%, 50%, 75% and 100%. At 25%, the forecast's variance fall
 by about a fifth. Momentum matters in this comparison: leaving it out of the
 removal at 50% lowers Sharpe by 0.10 and adds half a point of volatility.
 
-The six styles don't directly measure short interest. Heavily shorted stocks can
-share crowding risk, especially in a squeeze, which makes short interest worth
-looking at separately. That doesn't mean removing it will improve a forecast or
-portfolio; I'll come back to the corrected comparison below.
-
 ## Half of the Ridge forecast is style
 
-The same regression splits the forecast's cross-sectional variance into three
-parts. The six styles carry 50% of it on average and 58% since 2019 (Figure 2). One
-possible contributor is the target: the model predicts a forward 20-session
-Sharpe ratio, which can favour low-volatility stocks, depending on their returns.
+I want to see how much of the ranking moves with the fitted styles before
+the optimizer sizes any positions. On each date, let $$s$$ and $$a$$ be the
+fitted style and sector components of the score $$y$$. I use the same
+square-root capitalization weights $$w$$ as in the regression.
 
-That split depends on the predictors, the styles and how they are estimated.
+$$
+\begin{aligned}
+\text{Style share}&=\frac{\operatorname{Var}_w(s)}{\operatorname{Var}_w(y)},\\
+\text{Sector + overlap share}
+&=\frac{\operatorname{Var}_w(a)+2\operatorname{Cov}_w(a,s)}{\operatorname{Var}_w(y)}.
+\end{aligned}
+$$
+
+The regression residual is orthogonal to both fitted components under those
+weights. Its variance share and the two shares above add to one. Averaging
+the daily ratios, the six styles account for 50% across the full period and
+58% from 2019 onward. The forward Sharpe target can help explain the tilt
+because, at the same positive return, it ranks the less volatile stock higher.
 
 <div id="figure-2" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/ridge-style-removal/forecast-style-share" mobile="/assets/ridge-style-removal/forecast-style-share_mobile" alt="The style share ranges from 40% to 65% of forecast variance. Stock-specific variance accounts for most of the remainder." version="4" %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Style share of the Ridge forecast.</span> Annual shares of cross-sectional forecast variance. The dotted line includes sectors and their overlap with the fitted styles.</p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Components of Ridge forecast variance.</span> Annual averages of daily cross-sectional variance shares.</p>
 
 ## The optimizer uses stock-correlation shrinkage
 
