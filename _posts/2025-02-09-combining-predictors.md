@@ -33,10 +33,7 @@ ratio of the same long–short portfolio.
 
 I use September 1998–December 2021 for development and report January
 2022–May 2026 separately. The development returns come from walk-forward
-predictions: each model is fitted only on earlier observations. That sounds
-clean, but I still use those returns to choose predictors and settings, and
-every comparison I run nudges the research a little closer to this particular
-history. Keeping later years aside helps, but only until I use them to revise
+predictions. Each model is fitted only on earlier observations. I used the development returns to choose predictors and settings, so the reported results also reflect those choices. Keeping later years aside helps, but only until I use them to revise
 the design, and the later years here have already been examined in related
 research. The real check is new data, over enough time to see different
 markets.
@@ -394,7 +391,7 @@ holding the other ranks fixed.
 
 <p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Ridge coefficients across refits.</span> The ten largest mean absolute coefficients appear first. Each column averages three training fits and is dated by the start of its prediction block.</p>
 
-The largest weight is a bit of a surprise. It's negative, on the 10/21-day
+The largest coefficient in absolute value is negative. It belongs to the 10/21-day
 MACD, a trend measure whose
 information is split between the last month and the two before, and whose own
 IC is close to zero. Positive weights on the 126-day Sharpe ratio and the

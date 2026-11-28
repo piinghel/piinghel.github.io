@@ -15,8 +15,7 @@ github_repositories:
 
 In [*Sizing a Low-Volatility Portfolio*]({% link _posts/2024-12-15-low-volatility-sizing.md %})
 and [*Combining Multiple Predictors: The Linear Case*]({% link _posts/2025-02-09-combining-predictors.md %}),
-I sized each position using the stock’s own volatility and a cap. That
-simple rule worked surprisingly well. Here I test whether sizing the stocks
+I sized each position using the stock’s own volatility and a cap. Here I test whether sizing the stocks
 together, using estimates of how they move with each other, improves the
 portfolio after trading costs.
 
@@ -299,8 +298,7 @@ Table 4 covers January 2022–May 2026, about four and a half years.
   </tbody>
 </table>
 
-All four rules earn less than in development, which is about what you'd expect
-once you leave the period the rules were chosen on. The optimizer on its own no
+All four rules earned less in the later period than in development. The optimizer on its own no
 longer beats volatility scaling. With the trading controls it has the higher
 Sharpe, 0.87 against 0.73, but the lower net return, 6.4% against 7.1%,
 because it runs at 7.5% volatility instead of 10.2%. It also has the smaller

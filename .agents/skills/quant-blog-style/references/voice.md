@@ -152,6 +152,8 @@ Start from the author's actual question or decision. Preserve useful language
 already in the draft. Use first person where it reveals a choice, motivation,
 doubt or interpretation supported by the conversation or research. Don't invent
 surprise, frustration, expectations, anecdotes or live trading experience.
+When a portfolio exposure follows from the predictors or sizing rule, say how
+it arises. Use the research to explain its magnitude or consequences.
 
 Open with the comparison or question the author wants to examine. Include a
 motivation or prior when it helps and the record supports it; a familiar

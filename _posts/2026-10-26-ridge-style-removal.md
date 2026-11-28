@@ -57,10 +57,7 @@ forecast can change which stocks are selected; portfolio limits control the
 resulting book but can restrict sizing. A factor risk model can keep the
 forecast intact and account for estimated style risk in the optimizer.
 
-Figure 1 follows one score from the fitted model to the optimizer. First I estimate how much of the score comes from common style exposures. I subtract a fraction of that component and pass the adjusted score to the optimizer. I treat the share removed,
-$$\lambda$$, as a dial: the removal strength. I'd like to reduce unwanted common risk without giving up too
-much return. But I need to check whether that actually happens, what risk is
-left, and how much turnover it adds.
+Figure 1 follows one score from the fitted model to the optimizer. First I estimate how much of the score comes from common style exposures. I subtract a fraction of that component and pass the adjusted score to the optimizer. The removal strength, $$\lambda$$, is the fraction subtracted. I vary it to measure what happens to portfolio risk, net return and turnover.
 
 <div id="figure-1" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/ridge-style-removal/removal-diagram" mobile="/assets/ridge-style-removal/removal-diagram_mobile" alt="A fraction of the fitted style contribution is subtracted from the Ridge score before the optimizer sizes the portfolio." version="4" %}

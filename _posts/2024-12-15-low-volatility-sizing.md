@@ -54,9 +54,7 @@ The portfolio buys the lowest-volatility decile and shorts the highest, roughly
 100 names each. I start with equal weights within each book and 100% of capital
 on each side, for 200% gross exposure. As Table 1 shows, the short book has more
 than three times the long book's standalone volatility and almost three times
-its ex-ante beta. The portfolio's realized beta is −1.12. So with equal
-capital, what I meant as a low-volatility portfolio is mostly a big short on
-the market.
+its ex-ante beta. Giving both legs equal capital leaves the higher-beta shorts with more market exposure than the longs. The combined portfolio’s realized beta is −1.12.
 
 <table id="table-1" class="research-table comparison-table leg-risk-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Risk on each side of the book.</span> Beta is measured before applying the short sign, July 1995–May 2026.</caption>
@@ -90,9 +88,7 @@ With a 20% reference, the long book comes in at about 97% gross, just under the
 standalone volatility is about 10%. Their daily P&L partly offsets, and the
 combined portfolio's volatility is also about 10%.
 
-Realized beta comes out at roughly zero, which is nice but mostly luck: the
-volatility ratio between the two deciles happens to be close to their beta
-ratio, so sizing by volatility almost offsets beta.
+In this sample, the ratio of the two deciles’ volatilities was close to the ratio of their betas. Inverse-volatility sizing therefore brought the portfolio’s realized beta close to zero.
 
 ## Comparing the portfolios with a beta hedge
 {: #what-improves }

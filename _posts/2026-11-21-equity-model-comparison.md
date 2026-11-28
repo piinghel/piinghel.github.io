@@ -448,7 +448,6 @@ candidate widths.
 
 ## What I took away
 
-I was surprised by how well Kumo Medium and Large ranked stocks.
 Medium's steadier rank IC after 2021 is what kept it competitive with
 Ridge. For the portfolio comparison I put more weight on net Sharpe,
 where LightGBM led over the full backtest.

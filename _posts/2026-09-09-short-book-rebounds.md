@@ -15,7 +15,7 @@ series_order: 2
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=5">
 
-The shorts lost money over the full calibrated Ridge backtest. I wanted to see when they earned their place. I take the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
+The shorts lost money over the full calibrated Ridge backtest. To see when the shorts cushioned losses on the longs, I use the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
 
 ## When the shorts cushion the longs
 {: #market-regimes }

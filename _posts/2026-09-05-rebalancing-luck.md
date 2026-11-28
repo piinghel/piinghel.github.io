@@ -173,8 +173,7 @@ weakest outcome and gave up the strongest. Picking the weekday still matters.
 ## Week and weekday
 {: #the-week-and-weekday-interact }
 
-I expected the starting week to matter more than the weekday. Then I
-looked at the third starting week after 2021. It was the best of the three
+After 2021, the third starting week was the best of the three
 with Monday signals at 8.80% a year, and the weakest with Friday
 signals at 5.73%. Averaging over weekdays makes the starting-week
 differences look small because those differences can reverse.

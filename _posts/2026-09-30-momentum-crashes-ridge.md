@@ -174,9 +174,9 @@ The spread earned 16.1% a year before costs in this later period. Sustained mome
 
 ## What the protection bought
 
-For reducing the loss in a sharp rebound, the score overlay did what I wanted in 2009 and 2020. As a standing adjustment to Ridge, it has been costly since 2021. The condition that triggers it is elevated volatility. That can be visible months before a reversal, while the trend is still paying.
+The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. The condition that triggers it is elevated volatility. That can be visible months before a reversal, while the trend is still paying.
 
-I would judge the learned interactions separately. They can earn their keep by owning *more* momentum when it pays, which makes their later gain encouraging for return prediction but weak evidence of protection in another crash. The whole-portfolio rules remain a useful benchmark here. Their development results show how much risk a simpler position cut removed. The later comparison covers the three targeted rules only.
+The learned interactions also increased momentum exposure in calm markets. Their gains after 2021 show how they performed when momentum earned high returns. That period provides little evidence about their protection in a crash. The whole-portfolio rules remain a useful benchmark here. Their development results show how much risk a simpler position cut removed. The later comparison covers the three targeted rules only.
 
 ## References
 
