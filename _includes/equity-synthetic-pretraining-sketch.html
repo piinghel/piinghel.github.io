@@ -1,24 +1,19 @@
-{% assign tasks = "Table A|4|8,Table B|7|11" | split: "," %}
-<div class="model-sketch" role="img" aria-label="Two synthetic tasks have the same predictors and different outcomes. In the first table the outcome is twice the first predictor. In the second table it also increases by three when the second predictor is one. The network predicts the hidden outcomes, then the training loss compares those predictions with the known values of 8 and 11 to update the network weights.">
-  <div aria-hidden="true">
-    <div class="model-sketch__pair">
-      {% for task in tasks %}
-        {% assign example = task | split: "|" %}
-        <div>
-          <div class="model-sketch__label">{{ example[0] }}</div>
-          <table>
-            <thead><tr><th>x₁</th><th>x₂</th><th>Outcome</th></tr></thead>
-            <tbody>
-              <tr><td>1</td><td>0</td><td>2</td></tr>
-              <tr><td>2</td><td>1</td><td>{{ example[1] }}</td></tr>
-              <tr><td>3</td><td>0</td><td>6</td></tr>
-              <tr class="model-sketch__query"><td>4</td><td>1</td><td>?</td></tr>
-            </tbody>
-          </table>
-          <div class="model-sketch__step"><span class="model-sketch__arrow">↓</span> Held-out target {{ example[2] }}</div>
-        </div>
-      {% endfor %}
-    </div>
-    <div class="model-sketch__result model-sketch__shared-step">Prediction errors from both tables update the same weights</div>
-  </div>
+<div class="pretraining-example">
+  <table aria-label="Shared predictors and outcomes for two synthetic tasks">
+    <colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+    <thead>
+      <tr><th scope="colgroup" colspan="2">Predictors</th><th scope="colgroup" colspan="2">Outcome</th></tr>
+      <tr><th scope="col">x₁</th><th scope="col">x₂</th><th scope="col">Task A</th><th scope="col">Task B</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>0</td><td>2</td><td>2</td></tr>
+      <tr><td>2</td><td>1</td><td><strong>4</strong></td><td><strong>7</strong></td></tr>
+      <tr><td>3</td><td>0</td><td>6</td><td>6</td></tr>
+      <tr class="pretraining-query"><td>4</td><td>1</td><td aria-label="Hidden outcome">?</td><td aria-label="Hidden outcome">?</td></tr>
+    </tbody>
+  </table>
+  <details>
+    <summary>Reveal the held-out targets</summary>
+    <p>Task A doubles the first predictor, giving 2 × 4 = 8. Task B adds three when the second predictor is one, giving 8 + 3 = 11.</p>
+  </details>
 </div>

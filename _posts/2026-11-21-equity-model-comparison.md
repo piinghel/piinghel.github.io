@@ -51,16 +51,17 @@ Each pretraining example is a whole prediction task. Across tasks,
 the network learns a way to use labeled rows that it can carry over
 to a new table.
 
-Figure 1 places two prediction tasks side by side. Both tables contain the same predictors, but their labeled examples teach different relationships between the predictors and the outcome. Look at the last row. Its predictors are 4 and 1 in both
-tables. In Table A, doubling the first predictor gives a target of 8.
-In Table B, the second predictor adds three when it’s one, giving 11.
-The clue is in the labeled rows. The second row has an outcome of 4
-in Table A and 7 in Table B.
+In Figure 1, look at the second labeled row. Task A gives
+an outcome of 4 and Task B gives 7. That difference is the clue to predicting
+the hidden outcomes in the last row.
 
 <figure id="figure-1" class="research-figure responsive-figure">
   {% include equity-synthetic-pretraining-sketch.html %}
   <figcaption class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Two prediction tasks during pretraining.</span> The predictors are identical. The labeled rows give the model a clue about which relationship applies.</figcaption>
 </figure>
+
+During pretraining the network predicts each hidden outcome. The error in
+each task updates the same set of weights.
 
 ### Using the labeled rows at prediction time
 

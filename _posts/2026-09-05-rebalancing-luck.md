@@ -16,7 +16,7 @@ github_repositories:
     url: https://github.com/piinghel/rebalance-tranching
 ---
 
-<link rel="stylesheet" href="{{ '/assets/css/rebalancing-luck.css' | relative_url }}?v=2">
+<link rel="stylesheet" href="{{ '/assets/css/rebalancing-luck.css' | relative_url }}?v=3">
 
 Rebalance every three weeks and you still have to choose which week to start.
 Suppose I use Friday signals. I can start this Friday, next Friday, or the
@@ -57,10 +57,10 @@ that allows larger positions.
 ## Three staggered books
 {: #split-the-portfolio-across-three-weeks }
 
-Figure 2 lays out six weeks of trades. Each row is a book with one third of the capital. A shaded cell marks the week it rebalances, and a dash means it carries its positions. In week 1, the first book gets a new
-target and the other two carry their positions. In week 2, the second book
-gets its turn. By week 4, the first book is due again. The portfolio has a
-rebalance scheduled each week, while each book keeps its three-week cycle.
+Follow the first book across Figure 2. It gets a new target in week 1,
+carries its positions for two weeks, and rebalances in week 4.
+The other two books start one week apart. Together they give the portfolio
+a rebalance every week, with one third of the notional due each time.
 
 <figure id="figure-2" class="sleeve-figure">
   <table class="sleeve-schedule" aria-label="Two cycles of the staggered rebalance schedule">
@@ -76,16 +76,16 @@ rebalance scheduled each week, while each book keeps its three-week cycle.
         <th scope="row">{{ book }} <small>⅓ notional</small></th>
         {% for week in (1..6) %}
         {% if week == book or week == repeat %}
-        <td><span class="sleeve-trade" role="img" aria-label="Rebalance">↻</span></td>
+        <td><span class="sleeve-trade" role="img" aria-label="Rebalance">●</span></td>
         {% else %}
-        <td><span class="sleeve-hold" role="img" aria-label="Carry positions">—</span></td>
+        <td><span class="sleeve-hold" role="img" aria-label="Carry positions"></span></td>
         {% endif %}
         {% endfor %}
       </tr>
       {% endfor %}
     </tbody>
   </table>
-  <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One book rebalances each week.</span> Shaded cells mark scheduled rebalances. Holidays can shift the signal and fill dates.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One book rebalances each week.</span> Dots mark scheduled rebalances. Holidays can shift the signal and fill dates.</figcaption>
 </figure>
 
 The backtest scales each standalone book's executed positions and trades to a
