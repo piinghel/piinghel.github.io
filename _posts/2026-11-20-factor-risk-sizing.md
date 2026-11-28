@@ -400,7 +400,7 @@ With rolling calibration, stock shrinkage and the factor target both averaged $1
 
 ## What changes when the risk model changes
 
-The factor model improved hedging in the larger matched spreads. In the portfolio replay, the level of the variance forecast explained most of the volatility gap. Calibrating that level brought stock shrinkage and the factor target close to the same risk budget. Similar total risk still left room for different style bets, which I examine in [Performance Attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2).
+The factor model improved hedging in the larger matched spreads. Once the optimizer could choose its holdings, the level of the variance forecast explained most of the volatility gap. Calibration brought the books to similar total risk, with different bets underneath. I trace those exposures and their payoffs in [Performance Attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2).
 
 ## References
 

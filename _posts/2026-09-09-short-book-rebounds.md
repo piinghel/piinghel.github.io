@@ -48,7 +48,7 @@ The [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attrib
 
 In declines, beta style and residual volatility earned 10.38 and 6.86 annualized points, absorbing most of the 19.75-point market loss. The subtotal was −2.50 points. In rallies the market earned 15.25 points, while the two styles cost 8.12 and 4.72, leaving +2.41. Momentum helped in declines, earning 5.75 points. Reversal helped in rallies, earning 4.69.
 
-## Momentum and low-risk tilts account for different drawdowns
+## Momentum and stock-risk tilts account for different drawdowns
 {: #two-drawdowns-with-different-causes }
 
 The two deepest drawdowns show how the offsets can break down. I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined book. I also sum daily index returns over each window for the market comparison.
@@ -60,4 +60,4 @@ The two deepest drawdowns show how the offsets can break down. I sum daily net P
 
 From July 2008 to September 2009 the book lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. The shorts lost 10.75 gross points and the longs lost 1.17. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers had concentrated both legs in the same spread.
 
-From February 2020 to January 2021 the book lost 11.34 net points while the index gained 18.70 points. The longs lost 9.69 gross points and the shorts lost 1.02. The market contribution was +1.47 points, against −3.59 from beta style and −4.90 from residual volatility, for a subtotal of −7.02. Most of the residual-volatility loss came from the shorts even though the longs had the larger total loss. Looking only at leg P&L would miss the short book’s role in that style loss.
+From February 2020 to January 2021 the book lost 11.34 net points while the index gained 18.70 points. The market contribution was +1.47 points, against −3.59 from beta style and −4.90 from residual volatility, for a subtotal of −7.02. The longs lost 9.69 gross points and the shorts lost 1.02. That small total loss on the short leg hides how much it lost specifically on residual volatility.

@@ -88,7 +88,7 @@ where $$B$$ denotes the combined book. At the average momentum loadings in Table
 
 ### Market, beta style and residual volatility
 
-I estimate each stock’s beta and residual volatility from the same trailing 252-session regression on the Russell 1000. The first measures the fitted stock response to the index. The second measures the size of the residuals around that fit.
+I estimate each stock’s beta and residual volatility from a trailing 252-session regression on the Russell 1000.
 
 - **Market** has a loading of one on covered stocks. Its P&L is the common return times their net dollars.
 - **Beta style** uses each stock’s estimated sensitivity to the Russell 1000, shrunk toward one before standardization. The style earns P&L for the book when lower-beta stocks outperform higher-beta stocks conditional on the other factors.
@@ -140,7 +140,7 @@ The longs earned most of their P&L from the market. Size and reversal were their
 
 The market dominates risk on each leg. Combining the legs offsets much of that market risk and reinforces the momentum bet, which accounts for nearly a third of combined variance. Reversal contributed far less variance.
 
-### How precise are these estimates?
+### Uncertainty in P&L and risk shares
 
 I draw consecutive 21-session blocks with replacement to rebuild the sample, using the same dates for both legs and every factor. For each resample I recalculate annual P&L and the covariance shares. The middle 95% of 8,000 draws gives intervals of 8.1 to 18.5 points a year for long gross P&L and −7.8 to +2.4 for short gross P&L. The combined momentum variance share spans 27.7% to 34.4%, against 3.6% to 6.7% for reversal. The paired interval for reversal minus momentum annual P&L is −1.9 to +3.1 points.
 
