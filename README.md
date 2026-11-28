@@ -98,9 +98,9 @@ from scripts.blog_charts import series, write_chart
 
 write_chart(Path("assets/example/performance.json"),
     ["2025-01-02", "2025-01-03", "2025-01-06"],
-    [series("strategy", "Strategy", "strategy", [0.0, 0.01, -0.005])],
+    [series("strategy", "Strategy", "strategy", [0.0, 0.01, -0.005], additive=True)],
     {"performance": {"kind": "performance", "series": ["strategy"],
-                     "drawdown": True, "note": "After costs; zero-cash Sharpe."}})
+                     "additive": True, "drawdown": True}})
 ```
 
 Embed with a retained static fallback:
@@ -108,7 +108,7 @@ Embed with a retained static fallback:
 ```liquid
 {% raw %}{% include blog-chart.html chart="performance"
    source="/assets/example/performance.json"
-   base="/assets/example/performance" label="Strategy growth and drawdown" %}{% endraw %}
+   base="/assets/example/performance" label="Cumulative P&L and drawdown" %}{% endraw %}
 ```
 
 Use `role` for shared colours; `episodes` are `[label, start, end]` triples.
@@ -125,23 +125,23 @@ Selectable coefficient matrices ship all rows in magnitude order; `defaultCount`
 keeps the initial view small and enables search, row selection and a reset. Keep
 the colour scale fixed when selecting predictors.
 
-Performance paths begin at the selected opening close, indexed to 100 or to
-one dollar. Statistics use subsequent daily returns. Prepend a zero-return
-capital anchor to retain the first return in the full history. Bar windows include both endpoints. Return compounds; sample
-volatility and arithmetic zero-cash Sharpe use 252 sessions/year. Linked book
-contributions are not standalone returns. Preserve each article's conventions.
+Performance paths begin at the selected opening close. Fixed-capital paths
+start at zero and sum subsequent daily P&L in points of capital. A study that
+assumes reinvestment can index wealth to 100 or one dollar. Prepend a zero-return
+capital anchor to retain the first daily observation in the full history.
+Bar windows include both endpoints. Use 252 sessions per year for sample
+volatility and arithmetic zero-cash Sharpe.
 Long displays sample weekly endpoints and extremes, but statistics retain every
 daily observation. The pinned Plotly bundle loads once; SVGs are fallbacks.
 Chart data and rendering wait until the figure approaches the viewport. Opening
 a predictor list also loads its definitions immediately. This keeps the article
 opening light without dropping observations or changing the figures.
 
-Fixed-notional attribution uses additive P&L and drawdown in points, with
-arithmetic annual returns. The optimizer preserves its mean of separately
-compounded schedule paths; its window statistics describe that plotted path.
-Theme contributions use return and variance-share displays, not investment
-performance statistics. Regime selections intersect the original episode
-classifications; choosing a window does not reclassify the market.
+Attribution uses additive P&L and drawdown in points, with arithmetic
+annual P&L. The earlier joint-sizing study reports its original mean of
+separately compounded schedule paths. Its window statistics describe that
+path. Theme contributions use P&L and variance shares. Regime selections
+intersect the original episode classifications.
 Long/short theme detail loads on demand. Correlation periods use the retained
 annual matrices, weighted by their observation counts. Keep configuration and
 calculation checks out of the article; state only the conventions a reader needs.
@@ -154,7 +154,7 @@ The exporters consume completed aggregate outputs; they never run backtests:
 python3 scripts/export_predictor_data.py --evidence /path/to/regression/evidence
 python3 scripts/export_combining_predictors_charts.py --article /path/to/regression/article
 python3 scripts/export_joint_sizing_charts.py --inputs /path/to/optimizer/figure_inputs
-python3 scripts/export_attribution_charts.py --themes /path/to/attribution/themes --history /path/to/attribution/history
+python3 scripts/export_calibrated_attribution.py /path/to/daily.parquet /path/to/factors.parquet /path/to/episodes.csv assets/portfolio-attribution/calibrated /path/to/summary.json
 ```
 
 Regenerate the reference with:
@@ -188,8 +188,8 @@ for byte), run the renderer from this directory, then
 | | 2 | `scripts/render_predictor_training_design.py` |
 | | 6 (no-JavaScript fallback) | `scripts/render_panel_fallbacks.py` |
 | Joint sizing | all | `scripts/export_joint_sizing_charts.py` and the shared helper; Figure 1 fallback from `scripts/render_panel_fallbacks.py`, other fallbacks from the private portfolio-optimization project |
-| Attribution Part 1 | 1–3 | `scripts/export_attribution_charts.py` and the shared helper; fallbacks from `scripts/render_attribution_pnl.py` and `scripts/render_attribution_themes.py` |
-| Attribution Part 2 | 1–2 | Same attribution exporter and shared helper; fallbacks from `scripts/render_attribution_themes.py` |
+| Attribution Part 1 | 1–3 | `scripts/export_calibrated_attribution.py` generates the chart data and fallbacks for the calibrated Ridge book |
+| Attribution Part 2 | 1–2 | Same exporter and calibrated Ridge book |
 | Rebalancing luck | 1 and 3 | `rebalance_tranching.ridge_figures` in [rebalance-tranching](https://github.com/piinghel/rebalance-tranching). Figure 2 is the HTML sleeve schedule in the article. |
 | Momentum crashes | 1 and 3 | `scripts/render_momentum_figures.py` |
 | | 2 and 4 | `scripts/export_momentum_charts.py`; Figure 4 SVG fallbacks from `scripts/render_momentum_figures.py` |
@@ -203,13 +203,11 @@ denominator; it includes only the three standalone approaches used in the articl
 
 The regression evidence and its provenance are described in
 [`assets/combining-predictors/evidence`](assets/combining-predictors/evidence/README.md).
-The attribution aggregates come from the private `performance_attribution`
-project, on the 80-predictor Ridge optimizer book:
-`render_attribution_pnl.py --outputs` reads the whole-history ledger
-(`outputs/full-history-ridge80-b3k155-*`), and `render_attribution_themes.py
---outputs` reads the composite theme attribution (`outputs/factors-ranking80-horizon-20260929`,
-study `studies/2026-09-theme-attribution-over-time`). The public files contain
-portfolio aggregates only.
+Both attribution articles use the calibrated stock-shrinkage Ridge replay
+with dated long and short trading fees. The exporter reads the retained
+daily account results, factor contributions and market episodes. The public
+files contain portfolio aggregates only. The superseded attribution and style
+budget exports and scripts remain in [the earlier site revision](https://github.com/piinghel/piinghel.github.io/tree/2fa37aee8a6192f24981b169fcc4b83e3d9c1295).
 
 The tranching calculations and renderer live in rebalance-tranching. Export
 the matched Ridge-80 figures and interactive data directly to this blog's

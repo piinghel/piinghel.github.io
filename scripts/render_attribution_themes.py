@@ -1,24 +1,5 @@
-"""Attribution by theme of the ranking.
+"""Render the factor P&L, variance share and episode comparisons."""
 
-Part 1: full-history return and variance share of each theme (the explorer's
-no-script fallback), and each theme's return per calendar year with the block value
-as a step line.
-Part 2: each theme's return inside market declines and strong rallies, and
-its P&L over the two deepest drawdowns.
-
-`--outputs` reads the theme attribution folder
-(projects/performance_attribution/outputs/factors-composite-*) and writes
-assets/portfolio-attribution/themes.json; rendering reads only that file.
-Returns are gross, in % of capital a year (mean daily contribution x 252).
-A variance share is Cov(theme, gross P&L) / Var(gross P&L).
-"""
-
-from __future__ import annotations
-
-import argparse
-import math
-import csv
-import json
 from pathlib import Path
 
 import matplotlib
@@ -31,66 +12,9 @@ if __package__:
 else:
     from figure_svg import save_svg, svg_path
 
-OUTPUT = Path(__file__).resolve().parents[1] / "assets/portfolio-attribution"
-DATA = OUTPUT / "themes.json"
-# Display order: the ranking's signal themes, the low-risk package (subtotal first), the rest.
-SIGNALS = [
-    "Short interest",
-    "Short-term return",
-    "Medium- and long-term return",
-    "Size",
-    "Trading activity",
-]
-LOW_RISK = ["Low-risk package", "Low volatility", "Beta", "Net market exposure"]
-REST = ["Sector tilt", "Stock-specific", "Unloaded holdings"]
-THEMES = (*SIGNALS, *LOW_RISK, *REST)
-OVERVIEW = (*SIGNALS, "Low-risk package", *REST)
-FIRST_YEAR, LAST_YEAR = 1999, 2026
-
-
-def export(outputs: Path, *, data_path: Path = DATA, themes: tuple[str, ...] = THEMES) -> None:
-    """Collect full-period, block and yearly values per theme from the tidy CSV."""
-    out = {"full": {}, "blocks": {}, "years": {}}
-    with open(outputs / "theme_periods_gross.csv") as f:
-        for row in csv.DictReader(f):
-            if row["theme"] == "Stock-specific (loaded holdings)":
-                row["theme"] = "Stock-specific"
-            if row["theme"] not in themes:
-                continue
-            value = [round(float(row["return_pct"]), 3), round(float(row["risk_share_pct"]), 2)]
-            kind, period = row["period_type"], row["period"]
-            if kind == "full":
-                out["full"][row["theme"]] = value
-            elif kind == "block":
-                out["blocks"].setdefault(period, {})[row["theme"]] = value
-            elif kind == "year":
-                out["years"].setdefault(period, {})[row["theme"]] = value
-    # Regimes: all decline sessions, and strong-rally sessions outside declines.
-    wanted = {("overlapping", "decline"): "Declines",
-              ("exclusive", "strong rally, not decline"): "Strong rallies"}
-    out["regimes"] = {}
-    with open(outputs / "regime_summary.csv") as f:
-        for row in csv.DictReader(f):
-            label = wanted.get((row["scheme"], row["regime"]))
-            if label and row["leg"] == "total" and (row["theme"] in themes or row["theme"] == "Book net"):
-                out["regimes"].setdefault(label, {})[row["theme"]] = round(float(row["per_year_pct"]), 2)
-    out["drawdowns"] = {}
-    with open(outputs / "drawdown_themes.csv") as f:
-        for row in csv.DictReader(f):
-            if row["leg"] == "total" and row["theme"] in themes:
-                label = f"{row['peak'][:4]}\u2013{row['trough'][2:4]} drawdown"
-                out["drawdowns"].setdefault(label, {})[row["theme"]] = round(float(row["pnl_pp"]), 2)
-                window = [row["peak"], row["trough"]]
-                if window not in out.setdefault("windows", []):
-                    out["windows"].append(window)
-    missing = [t for t in themes if t not in out["full"]]
-    if missing:
-        raise ValueError(f"themes missing from {outputs}: {missing}")
-    data_path.write_text(json.dumps(out, indent=1) + "\n")
-
 
 def theme_overview(aggregates: dict, *, dark: bool, mobile: bool, output: Path) -> None:
-    """Use the published daily aggregates, including trading costs, for both axes."""
+    """Use the daily gross contributions for annual P&L and variance shares."""
     c = colors(dark)
     series = {item["id"]: item for item in aggregates["series"]}
     selected = [series["total_" + key] for key in aggregates["charts"]["themes"]["series"]]
@@ -102,8 +26,7 @@ def theme_overview(aggregates: dict, *, dark: bool, mobile: bool, output: Path) 
               for item in selected]
     risk = [sum(v * g for v, g in zip(item["values"], centered, strict=True)) / gross_sum_squares * 100
             for item in selected]
-    labels = [item["label"].replace("Medium- and long-term return", "Med./long-term\nreturn") if mobile
-              else item["label"] for item in selected]
+    labels = [item["label"] for item in selected]
     with plt.rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "none", "svg.hashsalt": "theme-overview"}):
         fig, axes = plt.subplots(1, 2, sharey=True, figsize=(4.75, 3.6) if mobile else (8, 3.9))
         fig.set_facecolor(c["bg"])
@@ -169,77 +92,3 @@ def paired_periods(periods, rows, name, unit, *, dark, mobile, output: Path):
                             bottom=.22 if len(rows)<5 else .14)
         target = svg_path(output / name, mobile=mobile, dark=dark)
         save_svg(fig, target, facecolor=c["bg"])
-
-
-def small_multiples(data: dict, index: int, name: str, unit: str,
-                    dark: bool, mobile: bool, *, themes: tuple[str, ...],
-                    output: Path = OUTPUT, first_year: int = FIRST_YEAR, last_year: int = LAST_YEAR) -> None:
-    """One panel per theme: yearly bars and the five-year block value as a step line.
-
-    The common signed scale includes every annual observation.
-    """
-    c = colors(dark)
-    cols = 1 if mobile else len(themes)
-    rows = -(-len(themes) // cols)
-    all_values = [values[theme][index] for values in data["years"].values() for theme in themes]
-    low, high = min(0, min(all_values)), max(0, max(all_values))
-    step = max(5, math.ceil((high - low) / 20) * 5)
-    bottom, top = min(-step, math.floor(low / step) * step), max(step, math.ceil(high / step) * step)
-    size = 10 if mobile else 10.5
-    years = list(range(first_year, last_year + 1))
-    with plt.rc_context({"font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans"],
-                         "svg.fonttype": "none", "svg.hashsalt": name}):
-        fig, axes = plt.subplots(rows, cols, figsize=(4.75, 1.55 * rows) if mobile else (8.2, 2.1 * rows),
-                                 sharex=True, sharey=True, squeeze=False)
-        fig.set_facecolor(c["bg"])
-        for ax in axes.flat:
-            ax.set_facecolor(c["bg"])
-            ax.spines[:].set_visible(False)
-            ax.tick_params(length=0, colors=c["muted"], labelsize=size - 1.5)
-        for ax, theme in zip(axes.flat, themes):
-            values = [data["years"].get(str(y), {}).get(theme, [0, 0])[index] for y in years]
-            ax.bar(years, values, width=0.75,
-                   color=[c["pos"] if v >= 0 else c["neg"] for v in values])
-            for period, block in data["blocks"].items():
-                a, z = (int(p) for p in period.split("-"))
-                ax.plot([a - 0.45, z + 0.45], [block[theme][index]] * 2, color=c["ink"],
-                        linewidth=1.6, solid_capstyle="butt")
-            ax.axhline(0, color=c["grid"], linewidth=0.9, zorder=0)
-            ax.grid(axis="y", color=c["grid"], linewidth=0.4)
-            ax.set_axisbelow(True)
-            ax.set_title(theme, loc="left", color=c["ink"], fontsize=size, weight="normal", pad=4)
-        for ax in axes.flat[len(themes):]:
-            ax.set_visible(False)
-        axes.flat[0].set_ylim(bottom - step * .06, top + step * .06)
-        axes.flat[0].set_yticks([bottom, 0, top], [f"−{abs(bottom):g}", "0", f"{top:g}"])
-        axes.flat[0].set_xticks([2000, 2010, 2020], ["2000", "2010", "2020"])
-        for ax in axes.flat:
-            ax.tick_params(labelbottom=True)
-        fig.text(0.01, 0.995, unit, ha="left", va="top", color=c["muted"], fontsize=size - 1)
-        fig.subplots_adjust(left=0.09 if mobile else 0.05, right=0.99, top=0.95 if mobile else 0.76,
-                            bottom=0.05 if mobile else 0.17, hspace=0.75, wspace=0.12)
-        path = svg_path(output / name, mobile=mobile, dark=dark)
-        save_svg(fig, path, facecolor=c["bg"])
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--outputs", type=Path, help="theme attribution output folder")
-    args = parser.parse_args()
-    if args.outputs:
-        export(args.outputs)
-    data = json.loads(DATA.read_text())
-    aggregates = json.loads((OUTPUT / "interactive-themes.json").read_text())
-    overview_order = [(t, t) for t in OVERVIEW]
-    for dark in (False, True):
-        for mobile in (False, True):
-            theme_overview(aggregates, dark=dark, mobile=mobile, output=OUTPUT)
-            small_multiples(data, 0, "theme-return-years", "Gross return (% per year)", dark, mobile,
-                            themes=("Short-term return", "Short interest"))
-            regime_rows = [(key, key if i == 0 else "↳ " + key) for i, key in enumerate(LOW_RISK)]
-            paired_periods([(key, data["regimes"][key]) for key in ("Declines", "Strong rallies")],
-                           regime_rows, "theme-regimes", "Return (% of capital per year)",
-                           dark=dark, mobile=mobile, output=OUTPUT)
-            paired_periods([(key.removesuffix(" drawdown"), values) for key, values in sorted(data["drawdowns"].items())],
-                           overview_order, "theme-drawdowns", "P&L (points of capital)",
-                           dark=dark, mobile=mobile, output=OUTPUT)

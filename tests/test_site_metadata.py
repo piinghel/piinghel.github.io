@@ -84,6 +84,15 @@ class SiteMetadataTests(unittest.TestCase):
         (self.root / "other.html").write_text('<h1 id="present">Other</h1>')
         self.assertIn("missing fragment", "\n".join(check_site(self.root)))
 
+    def test_interactive_chart_source_validation(self):
+        destination = self.root / "_site"
+        destination.mkdir()
+        page = '<section class="blog-chart" data-source="/chart.json?v=2"></section>'
+        (destination / "index.html").write_text(page)
+        self.assertIn("missing /chart.json?v=2", "\n".join(check_site(destination)))
+        (destination / "chart.json").write_text("{}")
+        self.assertEqual(check_site(destination), [])
+
     def test_numbered_series_cannot_be_reversed(self):
         self.post(self.first, series_id="series", series_order=1)
         self.post(self.second, series_id="series", series_order=2)

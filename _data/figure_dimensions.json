@@ -63,14 +63,6 @@
     "width": 306,
     "height": 468
   },
-  "/assets/factor-risk-sizing/family-history": {
-    "width": 734,
-    "height": 497
-  },
-  "/assets/factor-risk-sizing/family-history_mobile": {
-    "width": 302,
-    "height": 850
-  },
   "/assets/factor-risk-sizing/fixed-book": {
     "width": 540,
     "height": 324
@@ -86,22 +78,6 @@
   "/assets/factor-risk-sizing/market-exposure_mobile": {
     "width": 324,
     "height": 338
-  },
-  "/assets/factor-risk-sizing/momentum-pnl": {
-    "width": 590,
-    "height": 169
-  },
-  "/assets/factor-risk-sizing/momentum-pnl_mobile": {
-    "width": 317,
-    "height": 169
-  },
-  "/assets/factor-risk-sizing/momentum-risk-share": {
-    "width": 590,
-    "height": 169
-  },
-  "/assets/factor-risk-sizing/momentum-risk-share_mobile": {
-    "width": 317,
-    "height": 169
   },
   "/assets/factor-risk-sizing/performance": {
     "width": 605,
@@ -246,46 +222,6 @@
   "/assets/portfolio-attribution/calibrated/whole-history_mobile": {
     "width": 317,
     "height": 194
-  },
-  "/assets/portfolio-attribution/theme-drawdowns": {
-    "width": 533,
-    "height": 283
-  },
-  "/assets/portfolio-attribution/theme-drawdowns_mobile": {
-    "width": 342,
-    "height": 283
-  },
-  "/assets/portfolio-attribution/theme-pnl": {
-    "width": 576,
-    "height": 281
-  },
-  "/assets/portfolio-attribution/theme-pnl_mobile": {
-    "width": 342,
-    "height": 259
-  },
-  "/assets/portfolio-attribution/theme-regimes": {
-    "width": 533,
-    "height": 168
-  },
-  "/assets/portfolio-attribution/theme-regimes_mobile": {
-    "width": 342,
-    "height": 168
-  },
-  "/assets/portfolio-attribution/theme-return-years": {
-    "width": 590,
-    "height": 151
-  },
-  "/assets/portfolio-attribution/theme-return-years_mobile": {
-    "width": 342,
-    "height": 223
-  },
-  "/assets/portfolio-attribution/whole-history": {
-    "width": 634,
-    "height": 461
-  },
-  "/assets/portfolio-attribution/whole-history_mobile": {
-    "width": 288,
-    "height": 403
   },
   "/assets/rebalancing-luck/ridge-calendars": {
     "width": 720,

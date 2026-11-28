@@ -32,6 +32,8 @@ test('calibrated Ridge reuses the same daily P&L in both attribution articles',(
   assert.ok(styles.charts.themes.replaceExpandedComponents);
   assert.deepEqual(history.books.total.values.exp,{});
   for(const side of ['long','short']){
+    const subtotal=legs.series.find(series=>series.id===side+'_low_risk');
+    assert.equal(subtotal.label,'Market + risk styles');
     const size=history.books[side].values.exp.size.filter(value=>value!==null);
     assert.ok(size.reduce((a,b)=>a+b,0)/size.length<0);
   }
@@ -123,26 +125,23 @@ test('predictor decile windows begin after the performance opening mark', () => 
   assert.deepEqual(deciles.charts.deciles.episodes, expected);
 });
 
-test('non-overlapping attribution totals reconcile daily for every leg',()=>{
-  const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/portfolio-attribution/'+name)));
-  const theme=read('interactive-themes.json'),legs=read('interactive-legs.json');
-  assert.deepEqual(theme.dates,legs.dates);
-  const all=new Map([...theme.series,...legs.series].map(s=>[s.id,s.values]));
-  for(const leg of ['total','long','short'])for(let i=0;i<theme.dates.length;i++) {
-    const sum=theme.charts.themes.series.reduce((total,key)=>total+all.get(leg+'_'+key)[i],0);
-    assert.ok(Math.abs(sum-all.get(leg+'_book')[i])<=6,'Reconciliation failed at '+theme.dates[i]);
-  }
-});
-
-test('regime bars preserve the original classifications and rounded figures',()=>{
-  const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/portfolio-attribution/'+name)));
-  const theme=read('interactive-themes.json'),original=read('themes.json');
-  for(const [key,label] of [['declines','Declines'],['rallies','Strong rallies']]) {
-    const mask=theme.charts.regimes.masks[key],n=mask.reduce((a,b)=>a+b,0);
-    for(const s of theme.series)if(s.id.startsWith('total_')&&original.regimes[label][s.label]!==undefined) {
-      const annual=s.values.reduce((sum,v,i)=>sum+v*mask[i],0)/theme.scale/n*252*100;
-      assert.ok(Math.abs(annual-original.regimes[label][s.label])<.006,s.label);
-    }
+test('calibrated regime bars agree with the article on both legs and the book',()=>{
+  const directory=path.join(__dirname,'../assets/portfolio-attribution/calibrated');
+  const read=name=>JSON.parse(fs.readFileSync(path.join(directory,name+'.json')));
+  const styles=read('styles'),legs=read('legs');
+  const rows=new Map([...styles.series,...legs.series].map(series=>[series.id,series.values]));
+  const keys=['long_gross','short_gross','total_book','total_low_risk'];
+  for(const [regime,sessions,expected] of [
+    ['declines',1284,[-48.14,55.70,6.03,-2.50]],
+    ['rallies',1419,[47.48,-38.00,8.07,2.41]]
+  ]){
+    const mask=styles.charts.regimes.masks[regime];
+    assert.equal(mask.reduce((sum,value)=>sum+value,0),sessions);
+    const annual=keys.map(key=>{
+      const total=rows.get(key).reduce((sum,value,i)=>sum+value*mask[i],0);
+      return Number((total/styles.scale/sessions*styles.annualization*100).toFixed(2));
+    });
+    assert.deepEqual(annual,expected);
   }
 });
 

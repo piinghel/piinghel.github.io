@@ -7,8 +7,8 @@ The Linear Case*. Security-level data stay in the research project.
 
 The section on how the 80 predictors overlap (Figure 1). Written by
 `projects/factor_combination/predictor_structure.py` on the normalized research panel,
-every fifth session from 1998 to the last one with a complete 20-session target
-(24 April 2026; targets end on 28 April); the predictor set is the default of the
+every fifth session from 1998 through the last sampled session (24 April 2026).
+The predictor set is the default of the
 feature organization (core + standard of every family plus 21-day loss frequency).
 Signs, predictor order, the full-period matrix and the dendrogram are fitted on
 1998–2021 (`--base-end` in the script, `BASE_PERIOD` in the exporter); 2022–2026 reuse
@@ -39,9 +39,10 @@ correlation with the target; Ridge runs a penalty grid c = 0.01, 0.1, 1, 10, 100
 (c = 0 is OLS), and the article uses c = 0.1.
 
 - `ranking_summary.csv`: daily rank IC by score and period (written by `sweep_review.py`).
-- `portfolio_table.csv`, `portfolio_by_schedule.csv`: net return, volatility, Sharpe,
-  drawdown, market beta, gross exposure and traded notional, as schedule means and per
-  schedule.
+- `portfolio_table.csv`, `portfolio_by_schedule.csv`: arithmetic annual net P&L,
+  volatility, Sharpe, drawdown, market beta, gross exposure and traded notional,
+  as schedule means and per schedule. Table 4 in the article gives geometric
+  annual returns from the same daily account series.
 - `penalty_ic_summary.csv`, `chosen_penalty_by_refit.csv`, `penalty_coefficient_size.csv`:
   IC by penalty, the penalty chosen at each refit from earlier out-of-sample blocks and
   coefficient size relative to OLS (`penalty_validation.py`). The refit dates in the

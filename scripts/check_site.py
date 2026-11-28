@@ -197,7 +197,7 @@ class Page(HTMLParser):
             self._caption_text = []
         if attributes.get("id"):
             self.ids.add(str(attributes["id"]))
-        for key in ("href", "src"):
+        for key in ("href", "src", "data-source"):
             if attributes.get(key):
                 self.links.append(str(attributes[key]))
         if tag in {"source", "img"} and attributes.get("srcset"):
