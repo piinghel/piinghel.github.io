@@ -101,7 +101,7 @@ That −2% tells us what happened on one day. Suppose we keep today’s exposure
 
 Call the covariance matrix of factor returns $$F$$ and that of stock residuals $$\Omega$$. The market and momentum variances sit on the diagonal of $$F$$. The off-diagonal entry captures whether those two factors tend to move together. A spread with exposure to both can pick up that co-movement even if the volatility of each factor stays the same.
 
-Taking the variance of $$b^\top f_t+w^\top\epsilon_t$$ gives the variance of each term plus twice their covariance. The model assumes factor returns are uncorrelated with stock residuals, so that last term is zero. The variance of the factor return uses the portfolio’s factor exposures $$b$$ as weights. The variance of the residual return uses the stock positions $$w$$. If $$\Sigma$$ denotes the covariance matrix of stock returns, we can write the portfolio variance either directly from the stocks or as those two pieces.
+With factor returns and stock residuals assumed uncorrelated, the variance of the spread is the sum of its factor and residual variances. The factor term uses exposures $$b$$ as weights and the residual term uses stock positions $$w$$. With $$\Sigma$$ the stock return covariance, the two calculations agree.
 
 $$
 w^\top\Sigma w = b^\top F b + w^\top\Omega w.
@@ -143,7 +143,7 @@ For the A–B entry of $$BFB^\top$$, take A’s row from $$BF$$ and stock B’s 
   </div>
 </div>
 
-We now have $$BFB^\top$$, the covariance of the fitted stock returns. To get the covariance of the observed stock returns, $$\Sigma$$, add the matrix of residual covariances $$\Omega$$. The factor and residual returns are assumed to be uncorrelated, just as in the spread calculation.
+The covariance of the fitted stock returns is $$BFB^\top$$. Adding the residual covariance gives the stock return covariance.
 
 $$
 \Sigma=BFB^\top+\Omega.
@@ -183,8 +183,6 @@ The market intercept and sector indicators capture broad moves. The seven styles
 - Beta and residual volatility separate sensitivity to the Russell 1000 from the volatility left after fitting that index alone. Residual volatility is a stock characteristic here. The specific variance in $$\Omega$$ comes from the full factor fit.
 - Size, liquidity and short interest capture differences in market capitalization, trading volume relative to capitalization, and the share of stock sold short. They describe different ways stocks can react together when investors trade or unwind positions.
 
-A characteristic can help explain co-movement even when the return forecast omits it.
-
 ## What goes into a position
 
 So far I’ve held the weights fixed and estimated their risk. To choose new weights, I also need a score for each stock and limits on how much the portfolio can hold and trade.
@@ -200,13 +198,13 @@ To see what modeling co-movement adds, I compare a stock-by-stock sizing rule wi
 - Sector and style factors use $$\Sigma=BFB^\top+\Omega$$ with a diagonal $$\Omega$$.
 - Factor target keeps the stock-shrinkage volatilities and averages the historical correlations with factor-based correlations that include shrunk residual co-movement.
 
-Imagine the historical correlation for a pair is 0.40. How much of it should I count on? Both shrinkage rules move it halfway toward a target. Stock shrinkage aims at zero. The factor target aims at the correlation implied by the factor model, say 0.30 for this pair.
+Suppose the historical correlation for a pair is 0.40 and the factor model gives 0.30. Stock shrinkage moves halfway toward zero, giving 0.20. The factor target moves halfway toward 0.30, giving 0.35.
 
 <div class="matrix-calculation" role="group" aria-label="Two ways to shrink a historical correlation halfway toward a target">
   {% include worked-matrix.html matrix=example.correlation_shrinkage label="Correlation for the same pair" mark_column="Used" %}
 </div>
 
-If I’m short both stocks, the higher correlation of 0.35 gives more weight to the risk that both rally together. If I’m long one and short the other, it gives the pair more credit as a hedge. It’s the same correlation. The sign of the positions changes what it does to variance.
+At 0.35 the optimizer assigns more risk to shorting both stocks and more hedging value to going long one and short the other.
 
 Written as a correlation estimate, both methods take the weighted average
 
@@ -214,7 +212,7 @@ $$
 \widehat R=(1-\lambda)R_{\rm sample}+\lambda R_{\rm target}.
 $$
 
-Here $$R_{\rm sample}$$ is the matrix of historical stock correlations and $$R_{\rm target}$$ is the matrix I shrink toward. For stock shrinkage the target is the identity matrix, with zeros for correlations between different stocks and ones on the diagonal. For factor-target shrinkage it is the factor model’s correlation matrix. I use $$\lambda=1/2$$ in both cases, so each estimated correlation sits halfway between the historical value and its target.
+Here $$R_{\rm sample}$$ is the historical correlation matrix and $$R_{\rm target}$$ is the identity for stock shrinkage or the factor correlation matrix for the factor target. I use $$\lambda=1/2$$.
 
 ### The objective and constraints
 
@@ -256,11 +254,11 @@ These constraints address different risks. A 3% long with beta 1.4 and a 3% shor
 
 For the replay, I stagger the starting week across three schedules to see how sensitive the results are to when the book trades. Each rebalances every three weeks against $5 million. All four rules trade from filled holdings, with next-close execution and a 10% cap on participation in average daily dollar volume for ordinary fills. From 2011 I charge 5 bp on long trades and 7.5 bp on short trades, with higher rates earlier.
 
-The portfolio comparisons use 5,773 common sessions from 26 January 1999 through 31 December 2021 and 1,103 from 3 January 2022 through 27 May 2026. The later period includes history I had already seen in related research.
+The portfolio comparisons use 5,773 common sessions from 26 January 1999 through 31 December 2021 and 1,103 from 3 January 2022 through 27 May 2026.
 
 ## Comparing the hedges on the same stocks
 
-Start with the same stocks on each side and the same overall score. Can one covariance estimate put those stocks together in a way that gives a quieter spread? I compare stock shrinkage with two versions of the factor model, one with diagonal residuals and one with shrunk residual correlations.
+I start with the same stocks and overall score to see which covariance estimate builds a lower-volatility spread. I compare stock shrinkage with two versions of the factor model, using diagonal residuals or shrunk residual correlations.
 
 Each estimate chooses weights to minimize variance $$w^\top\Sigma w$$. The score $$w^\top s$$ stays at the equal-weight spread’s Ridge score. The long and short sides each use 50% of capital, and each position stays between one-quarter and three times its side’s equal weight. If I double every entry of $$\Sigma$$, the forecast variance doubles for every set of weights. The lowest-risk weights stay the same. What matters here is which stocks the model sees as good hedges for one another.
 
@@ -283,11 +281,11 @@ I also compared one session with the three-week holding period used in the portf
   </tbody>
 </table>
 
-At three weeks the smaller spreads gave inconclusive results. The draws vary the stocks and share the same market dates.
+At the three-week horizon, the smaller spreads gave inconclusive results.
 
 ## The same holdings reveal a gap in risk forecasts
 
-A model can find a good hedge and still think it’s safer than it is. To check that, give both models the same positions. The forecasts can differ. The realized returns they’re trying to explain are the same.
+A model can find a good hedge and still misjudge its risk. I compare variance forecasts on identical holdings so both models face the same realized returns.
 
 I use QLIKE to score risk forecasts. Let $$x=u/v$$, where $$u$$ is the mean squared daily return and $$v$$ is the forecast daily variance. The loss $$x-\log x-1$$ is zero when the forecast matches. Forecast half the realized variance and you get a loss of about 0.31. Forecast twice the realized variance and you get about 0.19. Underestimating risk costs more for the same multiplicative error. On identical holdings, $$\log v+u/v$$ gives the same paired comparison.
 
@@ -329,13 +327,11 @@ I now let each risk estimate choose its own positions and compare the portfolios
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Growth and drawdown after fees.</span> Each window starts at $1 and compounds the mean daily return across three schedules. Drawdown is measured from the peak within that window.</p>
 
-From January 2022 through May 2026, the factor target realized 7.25% volatility, close to the 7% budget. Stock shrinkage realized 9.65% and earned more after fees. How much of that difference came from holding a bigger book?
+From January 2022 through May 2026, the factor target realized 7.25% volatility, close to the 7% budget. Stock shrinkage realized 9.65% and earned more after fees. It also held a bigger book, which gives me a way to test how much of the volatility gap came from sizing.
 
 ## Why the same risk budget produced different volatility
 
-Take one set of weights. One model calls it a 7%-volatility portfolio. The other calls it a 10%-volatility portfolio. With the second model I could multiply every weight by 0.7 to get back to 7%, because volatility scales in proportion to position size. An optimizer has another option. It can change which longs and shorts it pairs up. I wanted to see how much of the gap came from sizing the whole book bigger or smaller.
-
-In the later period, gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage.
+Gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage in the later period. To isolate the effect of the forecast scale, I make the two models agree on a reference book while preserving the correlations each uses to choose its holdings.
 
 <div id="figure-5" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/realized-risk" mobile="/assets/factor-risk-sizing/realized-risk_mobile" version="2" alt="Trailing annualized volatility of the original sizing rules before the rolling calibration." %}
@@ -349,7 +345,7 @@ $$
 \frac{w_0^\top\Sigma_s w_0}{w_0^\top\Sigma_f w_0}\,\Sigma_f.
 $$
 
-The fraction compares the two forecasts of **variance** on the reference holdings. With forecasts of 7% and 10% volatility, that means $$7^2/10^2=0.49$$. Here’s what changes for those same weights.
+The fraction compares forecast variances. If the two forecasts are 7% and 10% volatility, multiplying the second covariance by $$7^2/10^2=0.49$$ brings its volatility forecast to 7%.
 
 <div class="matrix-calculation" role="group" aria-label="Illustrative volatility forecasts before and after rescaling the factor target">
   {% include worked-matrix.html matrix=example.reference_risk_scale label="Forecast volatility on the same positions" mark_column="After (%)" %}
@@ -374,9 +370,13 @@ In the later period, moving to the factor target’s forecast scale reduced real
 
 ## Trading with a calibrated risk budget
 
-Matching two forecasts tells us what happens when they agree on the reference holdings. To size to a volatility target, I also want the forecast to agree with the risk those holdings tend to realize. For each of the last 52 completed holding periods, I divide the mean squared daily return $$u$$ by the forecast daily variance $$v$$. I take the average ratio as the multiplier $$k$$ for the next decision. An average ratio of 1.2 means I multiply the covariance estimate by 1.2 before choosing weights.
+Matching the two forecasts isolates scale. For portfolio sizing, I want the scale to reflect the risk the holdings tend to realize. Over the last 52 completed holding periods, let $$u_i$$ be mean squared daily return and $$v_i$$ forecast daily variance. The multiplier for the next decision is
 
-That choice minimizes mean QLIKE on the 52 completed periods. After replacing $$v$$ by $$kv$$, the terms involving $$k$$ are $$\log k+\overline{u/v}/k$$, minimized at $$k=\overline{u/v}$$.
+$$
+k=\frac{1}{52}\sum_{i=1}^{52}\frac{u_i}{v_i}.
+$$
+
+This minimizes mean QLIKE after replacing $$v_i$$ with $$k v_i$$. For example, if the average ratio is 1.2, I multiply the covariance matrix by 1.2 before choosing weights.
 
 A fixed adjustment estimated through 2021 also brought the stock-shrinkage book close to the budget later, at 7.5% realized volatility. The rolling adjustment brought it to 7.1%. Both replays point to the importance of the risk level, with less evidence for the value of updating the adjustment.
 
@@ -397,32 +397,30 @@ A fixed adjustment estimated through 2021 also brought the stock-shrinkage book 
 
 With rolling calibration, stock shrinkage and the factor target both averaged $1.19 of gross exposure per dollar of capital and realized close to 7% volatility. Stock shrinkage still earned more in the later sample. The paired interval for the net Sharpe difference included zero.
 
-The two books took different risks at that size. Using the same factor model on both portfolios’ opening holdings, a 1% rise in momentum at their average exposures would add 0.88% to stock shrinkage and 0.60% to the factor target. A 1% fall would reverse those contributions. Multiplying each day’s exposure by that day’s momentum return gives stock shrinkage a 1.65-point annual advantage from momentum, including 0.97 points from its shorts. Other contributions partly offset that gain. The overall gap before fees was 1.37 points a year on the same additive basis.
+Equal gross exposure still left room for different style bets. Multiplying the difference in opening momentum exposure by each day’s momentum payoff gives stock shrinkage an annual advantage of 1.65 gross points, including 0.97 from its shorts. The overall gross P&L gap was 1.37 points a year, so the other factors and the remainder partly offset the momentum advantage.
 
-Similar overall volatility can come with different market exposure. The estimated beta limit applies at rebalance. Realized beta measures how the filled book moved with the Russell 1000. When measured over the same window, beta equals correlation with the index times the ratio of portfolio to index volatility, $$\beta_{p,m}=\rho_{p,m}\sigma_p/\sigma_m$$. At the same market correlation, a more volatile book has a larger beta in magnitude.
+The same distinction applies to market risk. The optimizer limits estimated beta at rebalance. Realized beta uses the filled book’s returns and the Russell 1000. Over a common window it is $$\beta_{p,m}=\rho_{p,m}\sigma_p/\sigma_m$$, the market correlation times the ratio of portfolio to index volatility.
 
 <div id="figure-6" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/market-exposure" mobile="/assets/factor-risk-sizing/market-exposure_mobile" version="3" alt="Rolling 63-session market beta and 252-session correlation with the Russell 1000 across the full backtest for the three calibrated portfolios." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 6.</span> <span class="caption-title">Market beta and correlation.</span> Monthly observations use 63 sessions for beta and 252 for correlation against the Russell 1000. Both average the three schedules’ net-return estimates.</p>
 
-To understand what market exposure misses, I looked at the deepest drawdown of an equal mix of the calibrated stock-shrinkage and factor-target books. In that early-2023 window, each book lost about 8% while the Russell 1000 rose 11%. The losses came from the short side as its stocks rose.
-
 ## A soft style budget cuts momentum risk
 {: #how-much-of-the-risk-came-from-momentum }
 
-The earlier comparison showed why similar volatility can hide different positions. I now look inside the 7.13% realized volatility of the calibrated stock-shrinkage book from January 2022 to May 2026. Momentum accounted for 39.3% of realized variance on average across the schedules and earned 4.23 gross points a year across both legs. The shorts contributed to that bet. Buying past winners and shorting past losers helps when trends persist and leaves both legs vulnerable to a reversal. How much of that concentration could I cut, and how much return would the book give up?
+Momentum helped explain the return difference at similar overall volatility. It accounted for 39.3% of realized variance in the calibrated stock-shrinkage book from January 2022 to May 2026, averaging the shares across schedules. It also earned 4.23 gross points a year. A separate style budget lets me measure what it cost to reduce that concentration while keeping the same Ridge forecasts and stock shrinkage.
 
-I kept the Ridge forecasts and stock-correlation shrinkage and added a soft budget for each of the seven styles. At each rebalance I multiplied the magnitude of each style’s net exposure by its estimated annual volatility. With a 7% portfolio volatility budget, a 20% allocation of variance gives one style a standalone allowance of 7% × √0.20 = 3.13%. With $$s_j$$ the budget fraction, $$\sigma_*$$ the portfolio volatility target, $$\hat\sigma_j$$ the estimated annual volatility of style $$j$$ and $$x_j$$ its net portfolio loading, I subtract this charge from the optimizer’s objective.
+At rebalance I calculate each style’s standalone volatility as its absolute net exposure $$|x_j(w)|$$ times its estimated annual volatility $$\hat\sigma_j$$. A style with variance allowance $$s_j$$ has a standalone volatility allowance of $$\sigma_{\rm target}\sqrt{s_j}$$. With a 7% target and a 20% allowance that is $$7\%\sqrt{0.20}=3.13\%$$. I subtract a quadratic charge for any excess across the seven styles.
 
 $$
 \mathrm{Charge}(w) =
-\sum_{j=1}^7 \lambda\left(\frac{\max\{0,\,|x_j(w)|\hat\sigma_j-\sigma_*\sqrt{s_j}\}}{0.01}\right)^2.
+\sum_{j=1}^7 \gamma\left(\frac{\max\{0,\,|x_j(w)|\hat\sigma_j-\sigma_{\rm target}\sqrt{s_j}\}}{0.01}\right)^2.
 $$
 
-At $$\lambda=2.5$$ basis points, exceeding the allowance by one volatility point costs 2.5 basis points in the objective. Two points cost 10. The optimizer can exceed the allowance when the forecast justifies the charge. Trading fees enter realized returns separately.
+At $$\gamma=2.5$$ basis points, an excess of one volatility point costs 2.5 basis points in the objective. An excess of two costs $$2.5\times 2^2=10$$. The optimizer can exceed the allowance if the forecast justifies the charge. Trading fees apply to fills.
 
-After trading, I measure how much each style’s daily P&L contributed to gross portfolio variance, including its co-movement with other positions. A style can use more than 20% of realized variance even when it is inside its standalone allowance at rebalance. The chart shows the momentum share over the preceding 252 sessions, measured at month end and averaged across the three schedules. [Performance Attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}#long-and-short-exposures-in-the-calibrated-ridge-book) works through the P&L and shows which leg supplied the exposure.
+After trading, I divide the covariance of daily momentum P&L with the gross book by gross book variance. Co-movement enters that ratio, so the realized share can exceed 20% even when the rebalance estimate is inside its standalone allowance. The chart uses the preceding 252 sessions at each month end, with the ratios averaged across the three schedules. [Performance Attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}#long-and-short-exposures-in-the-calibrated-ridge-book) works through the exposures and P&L on each leg.
 
 {% include blog-chart.html chart="momentum-risk-share" source="/assets/factor-risk-sizing/momentum-risk-share.json" base="/assets/factor-risk-sizing/momentum-risk-share" mobile="/assets/factor-risk-sizing/momentum-risk-share_mobile" version="1" label="Trailing one-year momentum share of gross Ridge portfolio variance under stock shrinkage and three soft style budgets." %}
 
@@ -442,13 +440,13 @@ After trading, I measure how much each style’s daily P&L contributed to gross 
 
 In the later period, the 20% rule cut momentum’s realized variance share to 21.9% and its annual contribution to 2.59 points. The residual-volatility loss narrowed by 0.34 points, partly offsetting the lost momentum earnings. The portfolio also carried less gross exposure, 1.08 times capital against 1.19, while trading fees stayed near 0.84% of capital per year. The lower return came mainly from what the portfolio held.
 
-Halving the charge at the same 20% allowance lifted later annual net return from 4.09% to 4.15%. Momentum’s annual contribution moved from 2.59 to 2.66 points, and its share of variance from 21.9% to 22.5%. Changing the width of the allowance had a larger effect than halving the price of a breach in this sample.
+Halving the charge at the 20% allowance lifted later annual net return from 4.09% to 4.15% and moved momentum’s variance share from 21.9% to 22.5%. Widening the allowance moved both measures more in this sample.
 
 Even with the soft charge, at least one style accounted for more than 20% of realized variance on 66% of later-period days. The rule reduced concentration at a cost of 1.97 points of annual net return. The paired 95% interval for the later net Sharpe change ran from −0.46 to +0.06 using 21-session blocks.
 
 ## What changes when the risk model changes
 
-The covariance estimate does two jobs. It tells the optimizer which positions offset one another, and it determines how much exposure fits inside the risk budget. A model can improve the first job for a broadly diversified spread while pushing the optimizer toward quite different positions once names can be dropped. In the Ridge replay, most of the gap in headline volatility came from how the models priced a dollar of exposure. Matching total volatility still left room for different market exposures and different stock weights.
+In this replay, getting the forecast scale right did more for the total volatility target than changing the estimated correlations. Concentration remained a separate decision. The tighter style budget reduced the reliance on momentum and gave up part of the return it had earned.
 
 ## References
 

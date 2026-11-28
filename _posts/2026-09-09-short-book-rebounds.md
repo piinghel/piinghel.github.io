@@ -15,12 +15,12 @@ series_order: 2
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=5">
 
-[Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) found that the calibrated Ridge portfolio made most of its money on the long side. The shorts still matter if they cushion the book in a sell-off. They can also become a source of losses if the stocks they hold rebound faster than the longs. I use the same daily P&L, factor definitions and dated trading fees to see when each happened.
+The short book lost money over the full calibrated Ridge replay. Its value depends partly on when it pays. I use the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) to see how much protection the shorts provided in sell-offs and where the combined book still lost money.
 
 ## When the shorts cushion the longs
 {: #market-regimes }
 
-I group sessions by what the Russell 1000 did. A decline starts after a local peak and runs to the trough of a fall greater than 15%, before a 15% recovery from that trough. A strong rally merges overlapping 63-session windows with index gains above 13%. Volatility spikes use trailing 21-session index volatility above its 90th percentile. I assign sessions to declines first, then rallies, then volatility spikes. The remaining sessions form the base row.
+I classify sessions using the Russell 1000. Declines run from the session after a local peak to the trough of a fall greater than 15%, before a 15% recovery from the trough. Strong rallies merge overlapping 63-session windows where the index gained more than 13%. Volatility spikes use trailing 21-session volatility above its sample 90th percentile. I assign sessions in that order, then put the rest in the base row.
 
 For a set of sessions $$S$$, I annualize the mean daily P&L of each leg or factor $$j$$ as $$252\,|S|^{-1}\sum_{t\in S}C_{j,t}$$. The episode loss count uses the sum of the book’s net P&L over the sessions assigned to that episode.
 
@@ -37,32 +37,31 @@ For a set of sessions $$S$$, I annualize the mean daily P&L of each leg or facto
 </table>
 </div>
 
-The shorts more than covered the long leg’s losses on average in declines. The direction reverses in strong rallies and the longs more than cover the short leg. The combined book stays profitable in both regime averages. It still loses money in individual episodes, so I want to know which positions provide the offset and when it breaks down.
+On average the shorts more than covered long losses in declines, and the longs did the same for the shorts in rallies. The combined book still lost in three declines and five rallies. To see why the offset was uneven, I break out the market and stock-risk contributions.
 
 ## Market and stock-risk effects offset
 
-I start with the market and low-risk subtotal from [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}#factor-definitions). Net long dollars tend to lose when the market falls. At the same time, a preference for lower-beta longs and higher-beta shorts can pay if the riskier stocks fall further. The attribution lets me see those forces separately.
+The [market and low-risk subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#factor-definitions) captures two forces. Net long dollars tend to lose when the market falls. Lower-beta longs and higher-beta shorts can cushion that loss if the riskier stocks fall further.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="regimes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-regimes" mobile="/assets/portfolio-attribution/calibrated/theme-regimes_mobile" version="1" label="Factor P&L in market declines and strong rallies, with market, beta style and residual volatility available separately." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Factor P&amp;L in declines and strong rallies.</span> Factor contributions are gross. The book observation includes trading fees.</p>
 
-In declines, the market component cost 19.75 annualized points. Beta style and residual volatility earned 10.38 and 6.86 points, leaving the subtotal at −2.50. In rallies, the market earned 15.25 points, while beta style and residual volatility cost 8.12 and 4.72. The subtotal was +2.41. Across these averages, net market exposure and the stock-risk tilts absorbed much of each other’s P&L.
+In declines, beta style and residual volatility earned 10.38 and 6.86 annualized points, absorbing most of the 19.75-point market loss. The subtotal was −2.50 points. In rallies the market earned 15.25 points, while the two styles cost 8.12 and 4.72, leaving +2.41. Momentum helped in declines, earning 5.75 points. Reversal helped in rallies, earning 4.69.
 
-Other styles made the combined book more resilient. Momentum earned 5.75 annualized points in declines and lost 0.22 in strong rallies. Short-term reversal earned 4.69 points in rallies and was close to flat in declines. The book could make money in both regimes through different holdings.
+## Momentum and low-risk tilts account for different drawdowns
+{: #two-drawdowns-with-different-causes }
 
-## Two drawdowns with different causes
-
-A regime average mixes many episodes. I take the two deepest drawdowns of the combined net book and ask which positions lost money in each. If $$W_t$$ is compounded net wealth, drawdown is $$W_t/\max_{u\le t}W_u-1$$. Within a drawdown, I add each factor’s daily P&L from the session after the peak through the trough. Those contributions are points of fixed capital, while the depth is a compounded percentage loss.
+The regime averages show what usually offset. The two deepest book drawdowns show how differently that can play out. I compound daily net returns into $$W_t=W_{t-1}(1+R_t^{\rm net})$$ from $$W_0=1$$ and measure drawdown as $$W_t/\max_{u\le t}W_u-1$$. For a peak at $$p$$ and trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C_{j,t}$$ points of fixed capital.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="drawdowns" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-drawdowns" mobile="/assets/portfolio-attribution/calibrated/theme-drawdowns_mobile" version="1" label="Cumulative factor P&L in the two deepest Ridge drawdowns, compared with the full history." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Gross factor P&amp;L from peak to trough.</span> Each point is measured relative to fixed portfolio capital.</p>
 
-**July 2008 to September 2009.** The book fell 12.56% while the index fell 16.53% over the same peak-to-trough window. The short leg lost 10.75 points and the long leg lost 1.17. Momentum cost 11.72 points. A book that buys past winners and shorts past losers is vulnerable to a rebound in the losers. Short interest cost another 4.42 points, while short-term reversal earned 4.34.
+From July 2008 to September 2009 the book fell 12.56% and the index fell 16.53%. The shorts lost 10.75 points and the longs lost 1.17. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers had concentrated the portfolio in a single spread. Short interest cost another 4.42 points, mostly on the shorts, while reversal earned 4.34.
 
-**February 2020 to January 2021.** The book fell 11.10% while the index rose 13.48% over the same window. This time the long leg lost 9.69 points and the short leg lost 1.02. The market component earned 1.47 points, but beta style and residual volatility cost 3.59 and 4.90, bringing the subtotal to −7.02. Momentum was close to flat. The losses instead centered on the book’s preference for lower-risk stocks, alongside losses from short interest and the unexplained remainder.
+From February 2020 to January 2021 the book fell 11.10% while the index gained 13.48%. The longs lost 9.69 points and the shorts lost 1.02. The market contribution was +1.47 points, against −3.59 from beta style and −4.90 from residual volatility, for a subtotal of −7.02. Most of the residual-volatility loss came from the shorts even though the longs had the larger total loss. Looking only at leg P&L would miss the short book’s role in that style loss.
 
-The two windows point to different questions for portfolio construction. The first puts the focus on concentration in momentum. The second puts it on the combination of market, beta and residual volatility. [Factor Risk Models]({% link _posts/2026-11-20-factor-risk-sizing.md %}#how-much-of-the-risk-came-from-momentum) runs the sizing test for momentum and measures how much return the book gave up to reduce it.
+The cross-leg momentum loss shows the concentration addressed by the [style-budget test]({% link _posts/2026-11-20-factor-risk-sizing.md %}#how-much-of-the-risk-came-from-momentum), which measures how much return the book gave up to reduce it.
