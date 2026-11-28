@@ -700,7 +700,8 @@
     }
     for(const [key,label] of [['low_risk','Low-risk components'],['activity','Trading-activity components']]) {
       if(!cfg.components[key])continue;
-      componentControls.set(key,checkControl(choices,label,false,checked=>{if(checked)expanded.add(key);else expanded.delete(key);draw();}));
+      const caption=key==='low_risk'&&cfg.replaceExpandedComponents?'Show market, beta and residual vol.':label;
+      componentControls.set(key,checkControl(choices,caption,false,checked=>{if(checked)expanded.add(key);else expanded.delete(key);draw();}));
     }
     const graph=element('div','blog-chart-plot');ui.append(graph);
     const windowLabel=element('p','blog-chart-window');windowLabel.setAttribute('aria-live','polite');ui.append(windowLabel);
@@ -723,9 +724,11 @@
         const ink=dark?'#dce3eb':'#27343d',grid=dark?'#36404a':'#e2e7eb';
         for(const [key,{wrap,box}] of componentControls){wrap.hidden=!!focus||featuredOnly;box.checked=expanded.has(key);}
         const baseKeys=focus?[focus]:featuredOnly?cfg.featured:cfg.series;
-        const keys=baseKeys.filter(k=>cfg.kind==='attribution'||k!=='cost').flatMap(k=>expanded.has(k)?(cfg.kind==='attribution-years'?cfg.components[k]:[k,...cfg.components[k]]):[k]);
+        const replaceGroup=cfg.kind==='attribution-years'||cfg.replaceExpandedComponents;
+        const keys=baseKeys.filter(k=>cfg.kind==='attribution'||k!=='cost')
+          .flatMap(k=>expanded.has(k)?(replaceGroup?cfg.components[k]:[k,...cfg.components[k]]):[k]);
         if(cfg.kind==='attribution-regimes'&&!focus)keys.unshift('book');
-        const nested=k=>[...expanded].some(parent=>cfg.components[parent].includes(k));
+        const nested=k=>!replaceGroup&&[...expanded].some(parent=>cfg.components[parent].includes(k));
         const shown=keys.map(k=>all.get(leg+'_'+k));
         const ids=indices(...range),traces=[];
         const layout={autosize:true,margin:{l:mobile?145:160,r:20,t:45,b:45},
@@ -953,16 +956,52 @@
     const measure=choice('Measure',Object.entries(cfg.measures));
     const book=choice(cfg.compareExposureLegs?'Book or leg':'Portfolio',Object.entries(cfg.books).sort(([a],[b])=>Number(b==='usual')-Number(a==='usual')).map(([k,v])=>[k,v.label]));
     book.value=cfg.defaultBook||'usual';
-    const period=choice('Period',[['all','Full history'],['early','Through 2021'],['later','2022–2026']]);
+    const full=cfg.dateBounds||[cfg.dates[0],cfg.dates.at(-1)];
+    const from=element('input'),to=element('input');
+    from.type=to.type='date';
+    function resetDates(){[from.value,to.value]=full;}
+    for(const input of [from,to]){
+      [input.min,input.max]=full;
+      input.onchange=draw;
+    }
+    resetDates();
+    const period=controlRow(controls,'Dates');
+    dateRange(period,from,to);
+    const reset=element('button','','Full history');
+    reset.type='button';
+    reset.onclick=()=>{resetDates();draw();};
+    period.append(reset);
+    const breakdown=Object.keys(cfg.components||{});
+    const parts=new Set(breakdown.flatMap(key=>cfg.components[key]));
+    const marketBreakdown=breakdown.length
+      ?checkControl(controls,'Show market, beta and residual vol.',false,draw)
+      :null;
+    const selectionStatus=element('p','blog-chart-note');
+    selectionStatus.setAttribute('role','status');
     const graph=element('div','blog-chart-plot');
-    ui.append(graph);
+    ui.append(selectionStatus,graph);
     async function draw() {
       const key=measure.value,compareLegs=key==='exp'&&cfg.compareExposureLegs;
       const values=cfg.books[compareLegs?'long':book.value].values[key];
       book.closest('.blog-chart-row').hidden=compareLegs;
-      const families=Object.keys(cfg.families).filter(f=>f in values);
-      const indices=cfg.dates.flatMap((day,i)=>(period.value==='all'||(period.value==='early'?day<'2022':day>='2022'))?[i]:[]);
+      if(marketBreakdown)marketBreakdown.wrap.hidden=compareLegs;
+      const showParts=marketBreakdown?.box.checked;
+      const families=Object.keys(cfg.families).filter(f=>f in values&&
+        (compareLegs||(showParts?!breakdown.includes(f):!parts.has(f))));
+      const start=from.value,end=to.value;
+      const indices=cfg.dates.flatMap((day,i)=>day>=start&&day<=end?[i]:[]);
+      const hasData=families.some(f=>indices.some(i=>values[f][i]!=null))
+        ||compareLegs&&families.some(f=>indices.some(i=>cfg.books.short.values.exp[f][i]!=null));
+      const status=!from.validity.valid||!to.validity.valid||!start||!end?'Choose two dates within the available history.'
+        :start>end?'Start date must be on or before end date.'
+        :!hasData?'No observations for this measure in the selected dates.':'';
+      selectionStatus.textContent=status;
+      selectionStatus.hidden=!status;
+      graph.hidden=Boolean(status);
+      if(status)return;
       const dates=indices.map(i=>cfg.dates[i]);
+      const span=Date.parse(end)-Date.parse(start),day=86400000;
+      const xRange=span?[start,end]:[Date.parse(start)-day,Date.parse(end)+day];
       const dark=isDark(),ink=dark?'#dce6e4':'#213b3d',line=dark?'#adc7c4':'#28595c';
       const pos=dark?'#365751':'#a6cdc5',neg=dark?'#684b42':'#e2ae96',grid=dark?'#303b40':'#e7eceb';
       const zero=dark?'#647a77':'#91aaa6';
@@ -983,8 +1022,8 @@
         const col=i%cols,row=Math.floor(i/cols),id=i?String(i+1):'',x='x'+id,y='y'+id;
         const xd=cols===1?[0,1]:col?[.55,1]:[0,.45];
         const yd=[1-(row+1)/rows,1-row/rows-.25/rows];
-        layout['xaxis'+id]={domain:xd,anchor:y,type:'date',range:[dates[0],dates.at(-1)],
-          showticklabels:i+cols>=families.length,tickformat:'%Y',nticks:cols===1?5:4,showgrid:false,fixedrange:true};
+        layout['xaxis'+id]={domain:xd,anchor:y,type:'date',range:xRange,
+          showticklabels:i+cols>=families.length,tickformat:span<730*day?'%b %Y':'%Y',nticks:cols===1?5:4,showgrid:false,fixedrange:true};
         layout['yaxis'+id]={domain:yd,anchor:x,range:[low-pad,high+pad],nticks:3,ticksuffix:suffix,
           gridcolor:grid,zerolinecolor:zero,showticklabels:col===0,fixedrange:true};
         if(key==='risk'){
@@ -996,18 +1035,18 @@
         }
         layout.annotations.push({x:xd[0],y:yd[1],xanchor:'left',yanchor:'bottom',xref:'paper',yref:'paper',
           text:'<b>'+cfg.families[family]+'</b>',showarrow:false,font:{size:12,color:ink}});
-        const base={type:'scatter',mode:'lines',x:dates,xaxis:x,yaxis:y};
+        const base={type:'scatter',mode:dates.length===1?'markers':'lines',x:dates,xaxis:x,yaxis:y};
         const hover='%{x|%b %Y}<br>%{y:.2f}'+suffix+'<extra>%{fullData.name}</extra>';
         if(compareLegs){
           for(const [leg,color] of [['long',dark?'#9ac9bf':'#28595c'],['short',dark?'#dfa895':'#944d3b']]){
             traces.push({...base,y:indices.map(j=>cfg.books[leg].values.exp[family][j]),
-              name:cfg.books[leg].label,showlegend:i===0,line:{color,width:1.45},hovertemplate:hover});
+              name:cfg.books[leg].label,showlegend:i===0,line:{color,width:1.45},marker:{color,size:5},hovertemplate:hover});
           }
         } else {
           const series=indices.map(j=>values[family][j]);
           for(const [side,fill] of [[1,pos],[-1,neg]])traces.push({...base,y:series.map(v=>v===null?null:side*Math.max(0,side*v)),
-            line:{width:0},fill:'tozeroy',fillcolor:fill,hoverinfo:'skip'});
-          traces.push({...base,y:series,name:cfg.families[family],line:{color:line,width:1.3},hovertemplate:hover});
+            mode:'lines',line:{width:0},fill:'tozeroy',fillcolor:fill,hoverinfo:'skip'});
+          traces.push({...base,y:series,name:cfg.families[family],line:{color:line,width:1.3},marker:{color:line,size:5},hovertemplate:hover});
         }
       });
       graph.style.height=layout.height+'px';

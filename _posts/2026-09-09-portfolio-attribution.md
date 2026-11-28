@@ -13,7 +13,7 @@ series_id: performance-attribution
 series_order: 1
 ---
 
-<link rel="stylesheet" href="/assets/css/performance-attribution.css?v=5">
+<link rel="stylesheet" href="/assets/css/performance-attribution.css?v=6">
 
 The calibrated Ridge book compounded at 9.20% a year after trading fees from 26 January 1999 to 27 May 2026. Which positions earned that return, and which drove its volatility? I use the seven styles from [Factor Risk Models]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) to attribute the stock-shrinkage portfolio’s P&L.
 
@@ -52,22 +52,22 @@ $$
 These are loadings per dollar of portfolio capital. The sign describes the stocks on that side. A negative size loading on the short leg means I short smaller stocks. The effect of shorting enters when I calculate P&L.
 
 <div class="research-table-scroll" markdown="0">
-<table id="table-1" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Average style exposures and annual gross P&amp;L by leg.</span> P&amp;L is in percentage points of capital.</caption>
-  <thead><tr><th scope="col">Style</th><th scope="col">Long loading</th><th scope="col">Short loading</th><th scope="col">Long P&amp;L</th><th scope="col">Short P&amp;L</th></tr></thead>
+<table id="table-1" class="research-table comparison-table compact-table attribution-exposures">
+  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Average style exposures by leg.</span> Loadings per dollar of portfolio capital.</caption>
+  <thead><tr><th scope="col">Style</th><th scope="col">Long</th><th scope="col">Short</th><th scope="col">What Ridge held</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Momentum</th><td>+0.44</td><td>−0.71</td><td>+0.58</td><td>+1.64</td></tr>
-    <tr><th scope="row">Short-term return</th><td>−0.29</td><td>+0.32</td><td>+1.23</td><td>+1.48</td></tr>
-    <tr><th scope="row">Short interest</th><td>≈0.00</td><td>+0.94</td><td>−0.03</td><td>+1.55</td></tr>
-    <tr><th scope="row">Size</th><td>−1.32</td><td>−1.54</td><td>+1.46</td><td>−1.57</td></tr>
-    <tr><th scope="row">Liquidity</th><td>+0.37</td><td>+0.29</td><td>+0.72</td><td>−0.47</td></tr>
-    <tr><th scope="row">Beta style</th><td>−0.15</td><td>+0.19</td><td>−0.23</td><td>−0.03</td></tr>
-    <tr><th scope="row">Residual volatility</th><td>+0.09</td><td>+0.88</td><td>+0.42</td><td>+0.12</td></tr>
+    <tr><th scope="row">Size</th><td>−1.32</td><td>−1.54</td><td class="attribution-reading">Both legs tilted toward smaller stocks.</td></tr>
+    <tr><th scope="row">Momentum</th><td>+0.44</td><td>−0.71</td><td class="attribution-reading">Bought longer-term winners and shorted longer-term losers.</td></tr>
+    <tr><th scope="row">Short-term return</th><td>−0.29</td><td>+0.32</td><td class="attribution-reading">Bought recent dips and shorted recent bounces.</td></tr>
+    <tr><th scope="row">Short interest</th><td>≈0.00</td><td>+0.94</td><td class="attribution-reading">The stocks sold short were already heavily shorted.</td></tr>
+    <tr><th scope="row">Residual volatility</th><td>+0.09</td><td>+0.88</td><td class="attribution-reading">The shorts tilted toward stocks with larger swings after accounting for the index.</td></tr>
+    <tr><th scope="row">Beta style</th><td>−0.15</td><td>+0.19</td><td class="attribution-reading">Bought lower-beta stocks and shorted higher-beta stocks.</td></tr>
+    <tr><th scope="row">Liquidity</th><td>+0.37</td><td>+0.29</td><td class="attribution-reading">Both legs tilted toward stocks that traded more actively relative to their size.</td></tr>
   </tbody>
 </table>
 </div>
 
-Both legs tilt toward smaller stocks, so their size P&L largely offsets. Momentum reinforces across the legs because the book buys longer-term winners and shorts longer-term losers. At the same time it buys recent losers and shorts recent winners, which gives it a reversal tilt over shorter horizons. The short book carries most of the short-interest exposure and earns nearly all of its P&L.
+The signs tell me where to look for offsets. Both legs hold smaller stocks, so the size tilt largely cancels when one leg is sold short. Momentum and short-term reversal reinforce across the legs, each at its own horizon.
 
 ## What those exposures earn
 {: #factor-definitions }
@@ -82,14 +82,21 @@ $$
 
 At the average momentum loadings in Table 1, a day when the momentum factor gains 1% would contribute 0.44 points on the long side and 0.71 points on the short side. Actual P&L uses each day’s own exposures and payoff. This is the same [long–short arithmetic as in the three-stock example]({% link _posts/2026-11-20-factor-risk-sizing.md %}#a-long-and-a-short-can-cancel-one-exposure).
 
-The market and sector terms capture broad moves. The remainder is gross P&L less all fitted contributions and includes holdings outside factor coverage. I read the market, beta style and residual volatility together because the longs have lower relative beta and residual volatility than the shorts. The market return acts on net dollars. Beta style and residual volatility capture the payoff from differences in the stocks on each side.
+### Market, beta style and residual volatility
 
-$$
-C_{\mathrm{group},t}
-  = C_{\mathrm{market},t}+C_{\beta,t}+C_{\mathrm{resvol},t}.
-$$
+- **Market** is the common return from the factor model. Every stock has a market loading of one, so the portfolio’s market P&L is the common return times net long dollars.
+- **Beta style** is the cross-sectional payoff to estimated market sensitivity, holding the other modeled characteristics fixed. The book is positioned to gain when low-beta stocks outperform high-beta stocks on that basis.
+- **Residual volatility** is a stock characteristic measured from the swings left after accounting for the index. Its payoff measures whether stocks with larger residual swings outperform stocks with smaller swings, conditional on the other factors. The short leg carries most of this tilt.
 
-The long leg earned 8.63 points a year from the market and the short leg gave up 6.29, leaving roughly 2.35 points. Adding beta style and residual volatility brings the subtotal to 2.62 gross points a year.
+The **Market + risk styles** subtotal adds those three P&L lines. It shows how the net long dollars and the two stock-risk tilts pay together. The unexplained remainder is what is left after subtracting all fitted market, sector and style contributions from gross book P&L.
+
+### What the book was paid for
+
+The longs earned 13.38 gross points a year, including 8.63 from the market. The shorts lost 2.70 points, with a 6.29-point market drag. The other contributions earned 3.58 points on the short side and offset more than half that drag. Momentum, reversal and short interest did most of the work, while shorting smaller stocks cost 1.57 points.
+
+In the combined book, the net market tilt earned 2.35 of the 10.67 gross points a year. Adding beta style and residual volatility brings the subtotal to 2.62. Momentum and reversal earned 4.94 points between them, and short interest added 1.51. After 1.60 points of fees, the book kept 9.07 points a year on this additive basis.
+
+The residual-volatility style illustrates why the exposure and P&L views tell different parts of the story. The short side had the larger average loading. The long side earned 0.42 of the style’s 0.53 points, based on the exposure and payoff on each day.
 
 ## Momentum drives the largest share of combined risk
 {: #where-the-return-comes-from }
@@ -102,7 +109,7 @@ $$
          {\operatorname{Var}(R^{\mathrm{gross}}_t)}.
 $$
 
-The non-overlapping components add to 100% within each view. A negative share means the component dampened fluctuations in that book. For the market and low-risk subtotal, I use its summed daily P&L in the numerator.
+The contributions add to 100% within each view. A negative share means the component dampened fluctuations. Use the breakdown control to replace the market and risk styles subtotal with its three components.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="1" label="Annual gross P&L and variance share by factor family, with the market and low-risk components available separately." %}
@@ -111,15 +118,15 @@ The non-overlapping components add to 100% within each view. A negative share me
 
 Market moves dominate each leg on its own. The market accounts for 101.5% of long-leg variance and 72.1% of short-leg variance. A component can exceed 100% when other positions dampen its moves. In the combined book, the two legs absorb much of each other’s market risk, leaving the market with 14.5% of gross variance. Adding beta style and residual volatility brings the subtotal to 27.2%.
 
-Momentum earned 2.22 points a year and accounted for 31.0% of combined gross variance. Short-term reversal earned more, at 2.72 points, with 5.0% of variance. That makes momentum concentration a distinct [sizing question]({% link _posts/2026-11-20-factor-risk-sizing.md %}#how-much-of-the-risk-came-from-momentum).
+Momentum accounts for less than 3% of variance on either leg alone and 31.0% of the combined book. The market moves on the two legs mostly offset, while their momentum P&L reinforces. Reversal earned more over the full period on just 5.0% of combined variance. That is the economic case for looking at a separate [momentum budget]({% link _posts/2026-11-20-factor-risk-sizing.md %}#how-much-of-the-risk-came-from-momentum). The unexplained remainder accounts for 19.1% of combined variance.
 
 ## Follow exposure and payoff together
 
-The mix of earnings changed. Momentum earned 1.83 points a year through 2021 and 4.23 from 2022 onward. Reversal went from +3.27 to −0.16. The histories let me compare those shifts with changes in holdings and realized risk.
+From 2022 onward, momentum earned 2.40 points a year more than it did through 2021. Reversal earned 3.43 points less, falling from +3.27 to −0.16. The stronger momentum payoff replaced only part of what the book had earned from reversal.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-3" chart="family-history" source="/assets/portfolio-attribution/calibrated/style-history.json" base="/assets/portfolio-attribution/calibrated/style-history" mobile="/assets/portfolio-attribution/calibrated/style-history_mobile" version="1" label="Ridge factor exposure by leg, gross P&L and realized variance share by month over the full history." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Factor exposures, P&amp;L and realized risk over time.</span> Month-end observations use a trailing 21 sessions for average exposure and 252 for cumulative gross P&amp;L and variance shares. Each leg’s variance share uses that leg’s own gross variance.</p>
+<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Factor exposures, P&amp;L and realized risk over time.</span> The date range selects month-end observations calculated over 21 sessions for exposure and 252 for P&amp;L and variance shares.</p>
 
 [Part 2]({% link _posts/2026-09-09-short-book-rebounds.md %}#two-drawdowns-with-different-causes) follows the offsets between longs and shorts through the two deepest drawdowns.

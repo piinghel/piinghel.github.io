@@ -261,14 +261,14 @@ I start with the same stocks and overall score to see which covariance estimate 
 
 Each estimate chooses weights to minimize variance $$w^\top\Sigma w$$. The score $$w^\top s$$ stays at the equal-weight spread’s Ridge score. The long and short sides each use 50% of capital, and each position stays between one-quarter and three times its side’s equal weight. If I double every entry of $$\Sigma$$, the forecast variance doubles for every set of weights. The lowest-risk weights stay the same. What matters here is which stocks the model sees as good hedges for one another.
 
-I drew 32 groups per weekly decision at 75, 100 and 150 stocks in total and measured gross returns for the session after the next close. The stock draws vary the names on the same dates. Later 150-stock spreads fell from 3.69% to 3.53% annualized volatility when I added shrunk residual correlations to the factor model.
+I repeat the comparison on matched draws of 75, 100 and 150 stocks and measure gross returns after the next close. In the later period, adding shrunk residual correlations to the factor model brought one-session annualized volatility from 3.69% to 3.53% in the 150-stock spreads.
 
 <div id="figure-2" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/stock-draws" mobile="/assets/factor-risk-sizing/stock-draws_mobile" version="1" alt="32 stock selections at each decision. Point estimates of spread volatility favor shrunk residuals at all three stock counts. The left panel compares with stock shrinkage. The right compares with diagonal residuals." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Realized volatility of matched spreads.</span> Negative values favour shrunk residual correlations. The paired 95% intervals account for six comparisons per period.</p>
 
-I also compared one session with the three-week holding period used in the portfolio replay. For the same eight stock paths and 227 later starting dates, the test assumes full fills where the next close has a quote and leaves other allocations in cash. The returns are gross. At 150 stocks, adding shrunk residuals reduced annualized 15-session volatility from 3.35% to 3.22%, a 0.13-point reduction with a simultaneous 95% interval of 0.04 to 0.21 points. Against stock shrinkage the estimate also favored shrunk residuals, but all three stock counts had intervals that crossed zero at 15 sessions.
+At the three-week holding period used in the replay, shrinking residual correlations reduced annualized volatility by 0.13 points in the 150-stock spreads, with a simultaneous 95% interval of 0.04 to 0.21 points. Against stock shrinkage, all three stock counts had intervals that crossed zero at this horizon.
 
 <table id="table-2" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Volatility saved by estimating residual correlations.</span> Percentage points relative to the same factor model with zero residual correlations, 2022–May 2026.</caption>
@@ -286,7 +286,7 @@ At the three-week horizon, the smaller spreads gave inconclusive results.
 
 A model can find a good hedge and still misjudge its risk. I compare variance forecasts on identical holdings so both models face the same realized returns.
 
-I use QLIKE to score risk forecasts. Let $$x=u/v$$, where $$u$$ is the mean squared daily return and $$v$$ is the forecast daily variance. The loss $$x-\log x-1$$ is zero when the forecast matches. Forecast half the realized variance and you get a loss of about 0.31. Forecast twice the realized variance and you get about 0.19. Underestimating risk costs more for the same multiplicative error. On identical holdings, $$\log v+u/v$$ gives the same paired comparison.
+I score variance forecasts with QLIKE. With $$x=u/v$$, where $$u$$ is mean squared daily return and $$v$$ forecast daily variance, the loss is $$x-\log x-1$$. Halving the correct forecast costs about 0.31, while doubling it costs about 0.19, so larger forecast errors on the low side carry more weight.
 
 For a check without Ridge scores, I assigned the longs and shorts at random and gave names equal weights on each side. On these identical holdings, the factor target’s raw forecasts had lower QLIKE than stock shrinkage at 75, 100 and 150 names in the later period. All three paired intervals favored it. At 150 names, stock shrinkage forecast 3.6% volatility and the factor target 3.4%, against 2.7% realized. Both estimates ran high.
 
@@ -398,13 +398,6 @@ With rolling calibration, stock shrinkage and the factor target both averaged $1
 
 Equal gross exposure still left room for different style bets. Multiplying the difference in opening momentum exposure by each day’s momentum payoff gives stock shrinkage an annual advantage of 1.65 gross points, including 0.97 from its shorts. The overall gross P&L gap was 1.37 points a year, so the other factors and the remainder partly offset the momentum advantage.
 
-The same distinction applies to market risk. The optimizer limits estimated beta at rebalance. Realized beta uses the filled book’s returns and the Russell 1000. Over a common window it is $$\beta_{p,m}=\rho_{p,m}\sigma_p/\sigma_m$$, the market correlation times the ratio of portfolio to index volatility.
-
-<div id="figure-6" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/factor-risk-sizing/market-exposure" mobile="/assets/factor-risk-sizing/market-exposure_mobile" version="3" alt="Rolling 63-session market beta and 252-session correlation with the Russell 1000 across the full backtest for the three calibrated portfolios." %}
-</div>
-<p class="figure-caption"><span class="caption-number">Figure 6.</span> <span class="caption-title">Market beta and correlation.</span> Monthly observations use 63 sessions for beta and 252 for correlation against the Russell 1000. Both average the three schedules’ net-return estimates.</p>
-
 ## A soft style budget cuts momentum risk
 {: #how-much-of-the-risk-came-from-momentum }
 
@@ -421,7 +414,10 @@ At $$\gamma=2.5$$ basis points, an excess of one volatility point costs 2.5 basi
 
 After trading, I divide the covariance of daily momentum P&L with the gross book by gross book variance. Co-movement enters that ratio, so the realized share can exceed 20% even when the rebalance estimate is inside its standalone allowance. The chart uses the preceding 252 sessions at each month end, with the ratios averaged across the three schedules. [Performance Attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}#long-and-short-exposures-in-the-calibrated-ridge-book) works through the exposures and P&L on each leg.
 
-{% include blog-chart.html chart="momentum-risk-share" source="/assets/factor-risk-sizing/momentum-risk-share.json" base="/assets/factor-risk-sizing/momentum-risk-share" mobile="/assets/factor-risk-sizing/momentum-risk-share_mobile" version="1" label="Trailing one-year momentum share of gross Ridge portfolio variance under stock shrinkage and three soft style budgets." %}
+<div class="research-figure responsive-figure">
+  {% include blog-chart.html id="figure-6" chart="momentum-risk-share" source="/assets/factor-risk-sizing/momentum-risk-share.json" base="/assets/factor-risk-sizing/momentum-risk-share" mobile="/assets/factor-risk-sizing/momentum-risk-share_mobile" version="1" label="Trailing one-year momentum share of gross Ridge portfolio variance under stock shrinkage and soft style budgets." %}
+</div>
+<p class="figure-caption"><span class="caption-number">Figure 6.</span> <span class="caption-title">Momentum’s realized share of gross variance.</span></p>
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-6" class="research-table comparison-table compact-table">
@@ -449,8 +445,6 @@ In this replay, getting the forecast scale right did more for the total volatili
 
 ## References
 
-- Bloomberg. [*Portfolio & Risk Analytics*](https://professional.bloomberg.com/products/bloomberg-terminal/portfolio-analytics/).
-- MSCI. [*Barra US Equity Model (USE4)*](https://www.msci.com/documents/10199/242721/Barra_US_Equity_Model_USE4.pdf).
 - Paleologo, Giuseppe A. (2021). [*Advanced Portfolio Management: A Quant’s Guide for Fundamental Investors*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802). Wiley, §6.3.
 - Paleologo, Giuseppe A. [“Linear Models of Asset Returns”](https://www.dropbox.com/scl/fi/1nqzz8zfikjace6g5fa5j/FINC_B8420_3_simple.pdf?rlkey=pj6boer325ci9e3bys5rt5vdz&dl=0). Columbia Quantitative Investing, Lecture 3.
 - Pedersen, Lasse Heje, Abhilash Babu, and Ari Levine (2021). “[Enhanced Portfolio Optimization](https://doi.org/10.1080/0015198X.2020.1854543).” *Financial Analysts Journal*.

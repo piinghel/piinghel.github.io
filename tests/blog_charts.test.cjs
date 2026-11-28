@@ -27,6 +27,9 @@ test('calibrated Ridge reuses the same daily P&L in both attribution articles',(
     assert.equal(declines[i]+rallies[i]+spikes[i]+base[i],1);
   }
   const history=read('style-history').charts['family-history'];
+  assert.deepEqual(history.dateBounds,[styles.dates[0],styles.dates.at(-1)]);
+  assert.deepEqual(history.components.low_risk,['market','beta','residual_volatility']);
+  assert.ok(styles.charts.themes.replaceExpandedComponents);
   assert.deepEqual(history.books.total.values.exp,{});
   for(const side of ['long','short']){
     const size=history.books[side].values.exp.size.filter(value=>value!==null);

@@ -255,7 +255,11 @@ def export(output, daily, books, masks, windows, labels, components):
         all_rows[side] = lines
     keys = [k for k in labels if not any(k in comp for comp in components.values())]
     view = dict(
-        series=keys, components=components, episodes=episodes, controlsInline=True
+        series=keys,
+        components=components,
+        episodes=episodes,
+        controlsInline=True,
+        replaceExpandedComponents=True,
     )
     charts = {
         "themes": dict(
@@ -479,7 +483,9 @@ def export_history(output, daily, books, leg_path, labels, components):
     config = dict(
         kind="family-history",
         dates=rolls["total"]["as_of"].cast(pl.String).to_list(),
+        dateBounds=[daily["date"][0].isoformat(), daily["date"][-1].isoformat()],
         families=names,
+        components=components,
         measures={
             "risk": "Realized variance share (%)",
             "pnl": "Gross P&L (points)",
@@ -565,7 +571,7 @@ if __name__ == "__main__":
     components = {"low_risk": ["market", "beta", "residual_volatility"]}
     fields = {
         **{k: v for k, v in styles.items() if k not in components["low_risk"]},
-        "low_risk": ("Market and low-risk", "low_risk"),
+        "low_risk": ("Market + risk styles", "low_risk"),
         **rest,
         **{k: styles[k] for k in ("beta", "residual_volatility")},
     }

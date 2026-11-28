@@ -22,3 +22,8 @@
 .research-table.theme-periods tr.se + tr th, .research-table.theme-periods tr.se + tr td { padding-top: 0.5rem; }
 .research-table.theme-periods tr.se th, .research-table.theme-periods tr.se td { font-style: italic; }
 .research-table.theme-periods tr.total th, .research-table.theme-periods tr.total td { font-weight: 600; border-top: 1px solid var(--rule); padding-top: 0.5rem; padding-bottom: 0.6rem; }
+.attribution-exposures :is(th:last-child,td.attribution-reading) {
+  text-align: left;
+  white-space: normal;
+}
+.attribution-exposures td.attribution-reading { min-width: 12rem; }
