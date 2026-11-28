@@ -49,7 +49,7 @@ math: false
 - [Empirical Asset Pricing via Machine Learning](https://www.nber.org/papers/w25398) — Gu, Kelly, and Xiu (2020).
 - [Artificial Intelligence Asset Pricing Models](https://www.nber.org/papers/w33351) — Kelly, Kuznetsov, Malamud, and Xu (2025; revised 2026).
 - [Building Cross-Sectional Systematic Strategies by Learning to Rank](https://arxiv.org/abs/2012.07149) — Poh, Lim, Zohren, and Roberts (2021).
-- [How Global Is Predictability? The Power of Financial Transfer Learning](https://ssrn.com/abstract=4620157) — Hellum, Pedersen, and Rønn-Nielsen (2023).
-- [Replicating Anomalies](https://ssrn.com/abstract=2961979) — Hou et al. (2017).
+- [How Global Is Predictability? The Power of Financial Transfer Learning](https://research.cbs.dk/en/publications/how-global-is-predictability-the-power-of-financial-transfer-lear/) — Hellum, Pedersen, and Rønn-Nielsen (2025 conference version).
+- [Replicating Anomalies](https://www.nber.org/papers/w23394) — Hou, Xue, and Zhang (2017).
 - [TabPFN-2.5: Advancing the State of the Art in Tabular Foundation Models](https://arxiv.org/abs/2511.08667) — Grinsztajn et al. (2025).
-- [Bottom-Up Capacity Constraints and the Limits of Anomaly Profitability](https://ssrn.com/abstract=5797502) — Cartea et al. (2025).
+- [Bottom-Up Capacity Constraints and the Limits of Anomaly Profitability](https://ssrn.com/abstract=5797502) — Cartea, Cucuringu, Jin, and Zhu (2025, revised 2026).
