@@ -79,6 +79,22 @@
     "width": 324,
     "height": 338
   },
+  "/assets/factor-risk-sizing/momentum-pnl": {
+    "width": 590,
+    "height": 169
+  },
+  "/assets/factor-risk-sizing/momentum-pnl_mobile": {
+    "width": 317,
+    "height": 169
+  },
+  "/assets/factor-risk-sizing/momentum-risk-share": {
+    "width": 590,
+    "height": 169
+  },
+  "/assets/factor-risk-sizing/momentum-risk-share_mobile": {
+    "width": 317,
+    "height": 169
+  },
   "/assets/factor-risk-sizing/performance": {
     "width": 605,
     "height": 338
