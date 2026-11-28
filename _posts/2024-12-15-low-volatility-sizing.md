@@ -117,6 +117,10 @@ with inverse volatility. The hedge adds 1.3 and 0.6 times capital, respectively.
   </tbody>
 </table>
 
+The unhedged equal-weight book averaged 2.2 points a year on fixed capital,
+which explains its positive Sharpe. Compounding the same volatile daily
+returns gave −3.3% a year.
+
 Hedging lifts equal weighting's Sharpe from 0.07 to 0.44, so its short market
 exposure explains much of its weakness, but inverse volatility still reaches
 0.70, with 40% of the volatility and about half the drawdown. The hedge
