@@ -122,10 +122,10 @@ exposure explains much of its weakness, but inverse volatility still reaches
 0.70, with 40% of the volatility and about half the drawdown. The hedge
 brings realized beta close to zero for both rules.
 
-Hedged equal weighting does compound faster, 8.0% a year against 6.6%, but
-don't be fooled: that's only because its large long index hedge is financed
-for free; charging 3% a year on it cuts
-that to 4.6%, while inverse volatility, with its small hedge, barely changes.
+Hedged equal weighting compounds at 8.0% a year against 6.6% for inverse
+volatility in the zero-funding case. That lead is sensitive to what I charge
+for the large long index hedge. At a 3% annual funding rate, equal weighting
+falls to 4.6%. Inverse volatility is much less sensitive because its hedge is small.
 
 Figure 2 shows the paths. The hedge removes equal weighting's market bet but not
 its deep drawdowns.

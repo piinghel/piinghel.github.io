@@ -261,7 +261,7 @@ $$
 From 2022 to May 2026, mean IC was 0.044
 for Ridge, 0.046 for LightGBM and 0.040 for Medium. Medium’s IC
 varied less from one date to the next than Ridge’s, so its ICIR was
-higher, 0.38 versus 0.34. LightGBM led on both measures. Six-week
+higher, 0.38 versus 0.34. LightGBM led on mean IC and ICIR. Six-week
 Small’s mean IC was 0.025, and Rolling Small’s was −0.010.
 
 Large ranked stocks better than Medium in 1999–2021 and fell
@@ -393,10 +393,9 @@ At 100 candidates per side, Medium and LightGBM were closer, with
 after-fee Sharpes of 1.18 and 1.14. At 150, LightGBM moved ahead,
 at 1.24 versus 1.12 for Medium. Both models traded more
 as I gave the optimizer more names. The paired intervals for
-the later Sharpe gap include zero at all three widths. Over
-the full history, LightGBM led these five runs on net Sharpe at every
-width. Medium stayed ahead of Ridge at each width in both the full
-history and the later window.
+the later Sharpe gap include zero at all three widths. LightGBM led on
+full-history net Sharpe at every width. Medium stayed ahead of Ridge at each
+width in both the full history and the later window.
 
 ## How the P&L built up
 
