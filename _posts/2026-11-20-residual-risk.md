@@ -190,6 +190,8 @@ Ordinary residual shrinkage improved on diagonal residuals in the later sample. 
 
 The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five fitted directions at full strength overstated their forward risk. In a long/short book, the sign of each position determines which of those relationships actually matters for total risk.
 
+In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage book and use the factor model to see which exposures earned a return and which drove the book's swings.
+
 ## References
 
 - Letchford, Adrian (2025). “[Statistical Factor Modeling](https://osquant.com/papers/2025/statistical-factor-modelling/).” OSQuant.

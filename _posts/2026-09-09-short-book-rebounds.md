@@ -15,12 +15,12 @@ series_order: 2
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=5">
 
-The short book lost money over the full calibrated Ridge replay. Its value depends partly on when it pays. I use the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) to see how much protection the shorts provided in sell-offs and where the combined book still lost money.
+The shorts lost money over the full calibrated Ridge replay. I wanted to see when they earned their place. I take the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
 
 ## When the shorts cushion the longs
 {: #market-regimes }
 
-I use the Russell 1000 to identify declines and strong rallies. Declines run from the session after a local peak to the trough of a fall greater than 15%, before a 15% recovery from the trough. Strong rallies merge overlapping 63-session windows where the index gained more than 13%. When a session qualifies for both, I count it in the decline.
+I classify declines and strong rallies after observing the Russell 1000 path. Declines run from the session after a local peak to the trough of a fall greater than 15%, before a 15% recovery from the trough. Strong rallies merge overlapping 63-session windows where the index gained more than 13%. When a session qualifies for both, I count it in the decline.
 
 For a set of sessions $$S$$, the annual P&L in points is $$25200\,\lvert S\rvert^{-1}\sum_{t\in S}C_t$$, with $$C_t$$ the leg or factor’s daily P&L per dollar of fixed capital. An episode is a loss if the book’s net P&L sums to a negative number over its assigned sessions.
 
@@ -39,7 +39,7 @@ On average the shorts more than covered long losses in declines, and the longs d
 
 ## Market and stock-risk effects offset
 
-The [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#factor-definitions) shows how the two legs offset. Net long dollars tend to lose when the market falls. Beta style and residual volatility can cushion that loss when higher-risk stocks underperform.
+The [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility) shows how the two legs offset. Net long dollars tend to lose when the market falls. Beta style and residual volatility can cushion that loss when higher-risk stocks underperform.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="regimes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-regimes" mobile="/assets/portfolio-attribution/calibrated/theme-regimes_mobile" version="1" label="Factor P&L in market declines and strong rallies, with market, beta style and residual volatility available separately." %}
@@ -61,3 +61,5 @@ The two deepest drawdowns show how the offsets can break down. I sum daily net P
 From July 2008 to September 2009 the book lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. The shorts lost 10.75 gross points and the longs lost 1.17. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers had concentrated both legs in the same spread.
 
 From February 2020 to January 2021 the book lost 11.34 net points while the index gained 18.70 points. The market contribution was +1.47 points, against −3.59 from beta style and −4.90 from residual volatility, for a subtotal of −7.02. The longs lost 9.69 gross points and the shorts lost 1.02. That small total loss on the short leg hides how much it lost specifically on residual volatility.
+
+Together the episodes show how a book that hedges market declines can still lose when a shared style reverses. In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}), I test what happens when I reduce one of those exposures as its risk rises.

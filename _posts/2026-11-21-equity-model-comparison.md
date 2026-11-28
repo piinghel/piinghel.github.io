@@ -10,17 +10,13 @@ article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
 ---
 
-Tree-based models such as LightGBM, XGBoost, and random forests have
-a long track record on tabular data. LightGBM and XGBoost in particular
-have repeatedly featured in top Kaggle solutions.[^tree-benchmark]
-
-Tabular foundation models such as TabPFN and TabICL caught my
-attention when they started beating tuned tree ensembles on some
-benchmarks.[^new-benchmarks] As these models got better at handling
-larger tables,[^larger-tables] I wanted to see whether the same
-approach could improve stock rankings. I give a tabular foundation
-model the same stock predictors as Ridge and LightGBM, then compare
-their rankings and the portfolios they produce after trading costs.
+With [Ridge as a linear benchmark]({% link _posts/2025-02-09-combining-predictors.md %}),
+I wanted to see how much the choice of model mattered when the stock predictors
+stayed the same. TabPFN and TabICL caught my attention when they started
+beating tuned tree ensembles on some tabular benchmarks.[^new-benchmarks]
+Support for larger tables made the comparison practical.[^larger-tables]
+I compare a tabular foundation model with Ridge and LightGBM, first on their
+stock rankings and then on what those rankings earn after trading costs.
 
 ## Tabular foundation models
 
@@ -334,7 +330,7 @@ sizing rules and fees.
   <label for="equity-breadth-{{ breadth.count }}">{{ breadth.count }}</label>
   {% endfor %}
 </fieldset>
-<div id="table-6" class="research-table-scroll" tabindex="0" role="region" aria-label="Portfolio results before and after execution fees, with turnover">
+<div class="research-table-scroll" tabindex="0" role="region" aria-label="Portfolio results before and after execution fees, with turnover">
 <table id="table-1" class="research-table comparison-table equity-comparison-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Portfolio performance before and after fees.</span> Returns are compounded. Turnover is two-way traded notional per year, in multiples of fixed capital. All figures are annualized.</caption>
   <colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="3"></colgroup><colgroup span="1"></colgroup>
@@ -454,13 +450,9 @@ candidate widths.
 ## What I took away
 
 I was surprised by how well Kumo Medium and Large ranked stocks.
-LightGBM is still the benchmark for me. It led on net Sharpe over
-the full backtest.
-
-I try to stay open to new ideas and skeptical about what they add
-over simpler approaches. Kumo did enough here to keep me interested.
-I’d like to understand what it was picking up in the stock rankings
-and how much of that would hold up in another sample.
+Medium's steadier rank IC after 2021 is what kept it competitive with
+Ridge. For the portfolio comparison I put more weight on net Sharpe,
+where LightGBM led over the full backtest.
 
 ## References
 
@@ -472,10 +464,9 @@ and how much of that would hold up in another sample.
 - Qu, Jingang, et al. (2026). [*NVIDIA Kumo Tabular: Pushing the Accuracy–Efficiency Frontier for Tabular Prediction*](https://arxiv.org/abs/2611.23001v1). arXiv:2611.23001, version 1.
 - Qu, Jingang, David Holzmüller, Gaël Varoquaux, and Marine Le Morvan (2026). [*TabICLv2: A Better, Faster, Scalable, and Open Tabular Foundation Model*](https://proceedings.mlr.press/v306/qu26a.html). *ICML*, PMLR 306, 102477–102555.
 
-[^tree-benchmark]: [LightGBM’s competition results](https://github.com/lightgbm-org/LightGBM/blob/main/examples/README.md) list winning solutions, and [Chen and Guestrin (2016)](https://arxiv.org/abs/1603.02754) document XGBoost’s early Kaggle results. [Ambrosm’s winning Kaggle write-up](https://www.kaggle.com/competitions/bench-tab-v2/writeups/ambrosm-1-solution) uses boosted trees and random forests.
 
 [^new-benchmarks]: See the comparisons with tuned tree models in the [TabPFN-2.5 report](https://arxiv.org/abs/2511.08667) and the [TabICLv2 paper](https://proceedings.mlr.press/v306/qu26a.html).
 
 [^larger-tables]: [TabPFN-2.5](https://arxiv.org/abs/2511.08667) extended the supported table size from 10,000 to 50,000 rows.
 
-[^pfn]: See [Christoph Molnar’s chapter on prior-data fitted networks](https://tabularfoundationmodels.com/prior-data-fitted-networks) and [the original PFN paper by Müller et al.](https://openreview.net/pdf?id=KSugKcbNf9).
+[^pfn]: See [Christoph Molnar’s chapter on prior-data fitted networks](https://tabularfoundationmodels.com/prior-data-fitted-networks) and [the original PFN paper by Müller et al.](https://arxiv.org/abs/2112.10510).

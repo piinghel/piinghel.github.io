@@ -21,7 +21,7 @@ hedge to see how much of the difference comes from market exposure.
 
 Blitz and van Vliet (2007) document higher risk-adjusted returns for less
 volatile stocks in [*The Volatility Effect: Lower Risk Without Lower
-Return*](https://ssrn.com/abstract=980865). Frazzini and Pedersen offer
+Return*](https://repub.eur.nl/pub/10460). Frazzini and Pedersen offer
 one explanation: investors who cannot easily borrow bid up stocks with more
 market exposure, lowering their expected returns.[^bab]
 

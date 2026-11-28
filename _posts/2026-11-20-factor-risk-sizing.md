@@ -17,7 +17,7 @@ Every day we get a new return for each stock. Some days almost everything moves 
 
 A linear factor model gives that a try. Take the day’s market, sector and style moves and add up the parts each stock is exposed to. The difference between that sum and the stock’s actual return is the residual. With three stocks and two factors, we can do the whole fit by hand. Then we can put on a long and a short and see which moves cancel and which ones still matter.
 
-I hold the Ridge forecasts fixed to see how the covariance estimate changes the hedges and the amount of risk the optimizer takes. A calibration test then checks what it takes to bring realized volatility closer to the target.
+I want to know whether a factor covariance estimate gives me better hedges. I start with the same stocks and compare how each estimate sizes the spread. Then I let the optimizer choose its holdings with the same Ridge forecasts. The second test shows how much of the difference comes from the level of the risk estimate.
 
 ## From stock exposures to portfolio risk
 
@@ -172,7 +172,7 @@ w^\top\Sigma w &= (0.5)^2(9)+(-0.5)^2(9) \\
 \end{aligned}
 $$
 
-There are 499,500 distinct pairs in a universe of 1,000 stocks. With diagonal residuals, the model estimates their co-movement through the much smaller factor covariance matrix. That simplification matters when the factors leave a shared move behind. If the model leaves some momentum effects in the residuals, a diagonal $$\Omega$$ omits the covariance they create between stocks. [Part 2]({% link _posts/2026-11-20-residual-risk.md %}) asks whether estimating some of that residual co-movement improves the hedge.
+There are 499,500 distinct pairs in a universe of 1,000 stocks. With diagonal residuals, the model estimates their co-movement through the much smaller factor covariance matrix. If the model leaves some momentum effects in the residuals, a diagonal $$\Omega$$ omits the covariance they create between stocks.
 {: #the-average-residual-hides-groups}
 
 ### The factors in this study
@@ -240,6 +240,7 @@ The first constraint uses $$A=252$$ to annualize daily variance and caps it at $
   <tbody>
     <tr><th scope="row">Sessions per year <var>A</var></th><td>252</td></tr>
     <tr><th scope="row">Annual forecast volatility <var>σ<sub>target</sub></var></th><td>7%</td></tr>
+    <tr><th scope="row">Turnover penalty <var>c</var></th><td>2.5 bp per dollar traded</td></tr>
     <tr><th scope="row">Gross exposure, longs plus absolute shorts <var>G<sub>max</sub></var></th><td>200%</td></tr>
     <tr><th scope="row">Absolute net exposure <var>N<sub>max</sub></var></th><td>25%</td></tr>
     <tr><th scope="row">Absolute Russell 1000 beta <var>β<sub>max</sub></var></th><td>0.05</td></tr>
@@ -251,7 +252,7 @@ The first constraint uses $$A=252$$ to annualize daily variance and caps it at $
 
 These constraints address different risks. A 3% long with beta 1.4 and a 3% short with beta 0.8 add zero net exposure and 0.018 of market beta. The volatility constraint also captures how sector and style exposures combine. If two estimates price the same positions differently, the same volatility target can support different amounts of gross exposure.
 
-For the replay, I stagger the starting week across three schedules to see how sensitive the results are to when the book trades. Each rebalances every three weeks against $5 million. All four rules trade from filled holdings, with next-close execution and a 10% cap on participation in average daily dollar volume for ordinary fills. From 2011 I charge 5 bp on long trades and 7.5 bp on short trades, with higher rates earlier.
+I use the [staggered schedule]({% link _posts/2026-09-05-rebalancing-luck.md %}) here too. Each of the three sleeves rebalances every three weeks against $5 million. All four rules trade from filled holdings, with next-close execution and a 10% cap on participation in average daily dollar volume for ordinary fills. From 2011 I charge 5 bp on long trades and 7.5 bp on short trades, with higher rates earlier.
 
 The portfolio comparisons use 5,773 common sessions from 26 January 1999 through 31 December 2021 and 1,103 from 3 January 2022 through 27 May 2026.
 
@@ -375,7 +376,7 @@ $$
 k=\frac{1}{52}\sum_{i=1}^{52}\frac{u_i}{v_i}.
 $$
 
-This minimizes mean QLIKE after replacing $$v_i$$ with $$k v_i$$. For example, if the average ratio is 1.2, I multiply the covariance matrix by 1.2 before choosing weights.
+This minimizes the average QLIKE loss, $$\log(kv_i)+u_i/(kv_i)$$. If the average variance ratio is 1.2, I multiply the covariance matrix by 1.2 before choosing weights.
 
 A fixed adjustment estimated through 2021 also brought the stock-shrinkage book close to the budget later, at 7.5% realized volatility. The rolling adjustment brought it to 7.1%. Both replays point to the importance of the risk level, with less evidence for the value of updating the adjustment.
 
@@ -396,15 +397,13 @@ A fixed adjustment estimated through 2021 also brought the stock-shrinkage book 
 
 With rolling calibration, stock shrinkage and the factor target both averaged $1.19 of gross exposure per dollar of capital and realized close to 7% volatility. Stock shrinkage still earned more in the later sample. The paired interval for the net Sharpe difference included zero.
 
-<span id="how-much-of-the-risk-came-from-momentum"></span>
-
 ## What changes when the risk model changes
 
-The factor model improved hedging in the larger matched spreads. Once the optimizer could choose its holdings, the level of the variance forecast explained most of the volatility gap. Calibration brought the books to similar total risk, with different bets underneath. I trace those exposures and their payoffs in [Performance Attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2).
+The factor model improved hedging in the larger matched spreads. Once the optimizer could choose its holdings, the level of the variance forecast explained most of the volatility gap. Calibration brought the books to similar total risk, with different bets underneath. I take a closer look at the covariance estimate in [Part 2]({% link _posts/2026-11-20-residual-risk.md %}), where I test which relationships left over after the factor fit persist into the next year.
 
 ## References
 
 - Paleologo, Giuseppe A. (2021). [*Advanced Portfolio Management: A Quant’s Guide for Fundamental Investors*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802). Wiley, §6.3.
 - Paleologo, Giuseppe A. [“Linear Models of Asset Returns”](https://www.dropbox.com/scl/fi/1nqzz8zfikjace6g5fa5j/FINC_B8420_3_simple.pdf?rlkey=pj6boer325ci9e3bys5rt5vdz&dl=0). Columbia Quantitative Investing, Lecture 3.
-- Pedersen, Lasse Heje, Abhilash Babu, and Ari Levine (2021). “[Enhanced Portfolio Optimization](https://doi.org/10.1080/0015198X.2020.1854543).” *Financial Analysts Journal*.
+- Pedersen, Lasse Heje, Abhilash Babu, and Ari Levine (2021). “[Enhanced Portfolio Optimization](https://www.aqr.com/Insights/Research/White-Papers/Enhanced-Portfolio-Optimization).” *Financial Analysts Journal*.
 - Zhang, Ray (2023). “[Modeling Equities Returns: The Linear Case](https://www.hudsonrivertrading.com/hrtbeat/modeling-equities-returns/).” *The HRT Beat*, Hudson River Trading.

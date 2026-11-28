@@ -102,17 +102,13 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
   the analysis, then `grep` every post, chart source and caption for the old
   value and update them in the same commit. The attribution uses exactly the
   80 ranking predictors, set in `descriptors.json` of the attribution study.
-- Quote a portfolio's headline return as a compounded (geometric) annual return,
-  everywhere. Attribution figures are additive averages, because theme
-  contributions only add up that way; label them as averages and state the
-  compounded headline once beside them. Themes are shown before costs, with
-  costs as a separate line.
-- Drawdowns follow one rule. A reported maximum drawdown is compounded,
-  calculated within each schedule and then averaged over schedules, as
-  `financial_evaluation.reference_book.schedule_metrics` does. A drawdown chart
-  shows the compounded mean daily return of the schedules, and its caption says
-  so. Attribution keeps additive points, labelled as points, with the compounded
-  figure stated once beside them.
+- Use fixed capital by default. Sum daily P&L for the path, annualize the
+  daily mean, and measure drawdown from the running peak in points of
+  capital. Use the same basis in the prose, tables and charts. When a study
+  assumes reinvestment, state that assumption beside its compounded results.
+  Label whether a result averages statistics across schedules or describes
+  their combined daily path. Show gross factor contributions and trading
+  costs on their own lines.
 - Books that rebuild a published baseline are checked against it with
   `tools/book_parity.py` before their results are written up. A book that runs
   at a different risk level says so once, in plain terms (realized volatility),

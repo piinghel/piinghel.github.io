@@ -128,7 +128,7 @@ return came with a little less volatility, and the compounded return was
 slightly higher. The drawdown changed very little.
 
 <table id="table-1" class="research-table comparison-table risk-performance-table">
-  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Standalone schedules and weekday blends.</span> Averages across 15 schedules or five blends. Returns are compounded and annualized. Sharpe uses 252 sessions and a zero cash rate.</caption>
+  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Standalone schedules and weekday blends.</span> Averages across 15 schedules or five blends. Return, volatility and drawdown are percentages. Returns are compounded and annualized. Sharpe uses 252 sessions and a zero cash rate.</caption>
   <thead><tr><th>Metric</th><th>Single<br>schedule</th><th>Three<br>tranches</th></tr></thead>
   <tbody>
     <tr class="period-heading"><th colspan="3">September 1998–December 2021</th></tr>

@@ -15,7 +15,9 @@ series_order: 1
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=7">
 
-The calibrated Ridge book earned 9.07 points of fixed capital per year after trading fees from 26 January 1999 to 27 May 2026. Which bets earned that P&L, and which drove its day-to-day swings? I use a seven-style factor model to answer both, giving each of the three rebalancing schedules equal capital and averaging their daily P&L.
+The calibrated Ridge book earned 9.07 points of fixed capital per year after trading fees from 26 January 1999 to 27 May 2026. I wanted to see how much of that came from the market and how much from the kinds of stocks the book held.
+
+I use the [stock-shrinkage replay]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk. I give each of the three rebalancing schedules equal capital and use the seven-style factor model to trace the combined payoffs and day-to-day swings.
 
 ## The longs carry the book
 {: #the-book }
@@ -90,8 +92,8 @@ where $$B$$ denotes the combined book. At the average momentum loadings in Table
 
 I estimate each stock’s beta and residual volatility from a trailing 252-session regression on the Russell 1000.
 
-- **Market** has a loading of one on covered stocks. Its P&L is the common return times their net dollars.
-- **Beta style** uses each stock’s estimated sensitivity to the Russell 1000, shrunk toward one before standardization. The style earns P&L for the book when lower-beta stocks outperform higher-beta stocks conditional on the other factors.
+- **Market** uses the fitted common return $$m_t$$. Each covered stock has a loading of one, so the market contribution is $$m_t$$ times the net weight in covered stocks.
+- **Beta style** uses each stock’s estimated sensitivity to the Russell 1000, shrunk toward one before standardization. The book’s tilt toward lower-beta stocks earns when those stocks outperform higher-beta stocks after accounting for the other factors.
 - **Residual volatility** uses the log of the root-mean-square residual before standardization. Its daily style payoff captures how stocks with larger residual swings performed relative to stocks with smaller swings, conditional on the other factors.
 
 I group these three because a beta hedge can leave the lower-risk tilt with net long dollars. For example, a dollar of longs at beta 0.8 and 80 cents of shorts at beta 1.0 give estimated beta exposure $$1.00\times0.8-0.80\times1.0=0$$ and leave 20 cents net long. Ridge’s shorts also have higher residual volatility. The **Market + risk styles** subtotal shows what the net dollars and both relative stock-risk tilts earned together.
@@ -125,7 +127,7 @@ The daily contributions, including the remainder, add to gross P&L. By linearity
     <tr><th scope="row">Residual volatility</th><td>+0.42</td><td>+0.11</td><td>+0.53</td><td>0.3%</td><td>5.4%</td><td>8.5%</td></tr>
     <tr class="attribution-subtotal"><th scope="row">Market + risk styles subtotal</th><td>+8.82</td><td>−6.20</td><td>+2.62</td><td>96.1%</td><td>84.6%</td><td>27.2%</td></tr>
     <tr><th scope="row">Momentum</th><td>+0.58</td><td>+1.64</td><td>+2.22</td><td>0.7%</td><td>2.9%</td><td>31.0%</td></tr>
-    <tr><th scope="row">Short-term reversal</th><td>+1.23</td><td>+1.48</td><td>+2.72</td><td>1.2%</td><td>−0.1%</td><td>5.0%</td></tr>
+    <tr><th scope="row">Short-term return</th><td>+1.23</td><td>+1.48</td><td>+2.72</td><td>1.2%</td><td>−0.1%</td><td>5.0%</td></tr>
     <tr><th scope="row">Short interest</th><td>−0.03</td><td>+1.55</td><td>+1.51</td><td>0.0%</td><td>2.4%</td><td>10.3%</td></tr>
     <tr><th scope="row">Size</th><td>+1.46</td><td>−1.57</td><td>−0.11</td><td>1.8%</td><td>3.5%</td><td>0.9%</td></tr>
     <tr><th scope="row">Liquidity</th><td>+0.72</td><td>−0.47</td><td>+0.24</td><td>1.0%</td><td>0.1%</td><td>1.1%</td></tr>
@@ -136,7 +138,7 @@ The daily contributions, including the remainder, add to gross P&L. By linearity
 </table>
 </div>
 
-The longs earned most of their P&L from the market. Size and reversal were their largest style gains. On the short side, momentum, reversal and short interest helped earn back more than half the market drag. The two legs’ size contributions largely offset because both held smaller stocks.
+The longs earned most of their P&L from the market. Their largest style gains came from buying smaller names and buying recent dips. The short side earned on recent bounces that faded, on longer-term losers that kept lagging, and on its tilt toward heavily shorted names. Together those three contributions recouped more than half the short leg’s market drag. The size contributions largely offset because both legs held smaller stocks.
 
 The market dominates risk on each leg. Combining the legs offsets much of that market risk and reinforces the momentum bet, which accounts for nearly a third of combined variance. Reversal contributed far less variance.
 

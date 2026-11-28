@@ -186,9 +186,6 @@ It's one-sided. When the scores lean toward winners ($$\beta_t>0$$),
 $$s_t=1$$ removes that linear lean completely; a lean toward losers is left
 alone. I leave the remaining score component unchanged, and the optimizer sizes
 the adjusted scores exactly as before.
-[Removing Style Bets from a Ridge Forecast]({% link _posts/2026-10-26-ridge-style-removal.md %})
-applies the same projection to six styles at a fixed share, not a
-state-dependent one.
 
 Learned interactions. Here I refit the regression with the same target,
 predictors, penalty and walk-forward folds as the baseline, plus fifteen extra
@@ -275,11 +272,8 @@ interventions, even though they use the same momentum-volatility state.
 
 I kept the three specifications fixed for the January 2022–May 2026
 comparison, continuing the original walk-forward estimation and trading rules.
-The portfolios continue across the boundary with their existing holdings.
-The baseline's later history was already familiar from related research, so
-this test adds evidence about the fixed controls on that history.
-Figure 4 shows the accumulated difference against the baseline throughout the
-history; the shaded region marks the test period.
+The portfolios carried their existing holdings into 2022. Figure 4 shows
+the accumulated difference against the baseline, with the later period shaded.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include blog-chart.html chart="added" source="/assets/momentum-crashes-ridge/value-added.json?v=9" base="/assets/momentum-crashes-ridge/value-added" mobile="/assets/momentum-crashes-ridge/value-added_mobile" version="4" label="Cumulative net P&L added by the score overlay, learned interactions and optimizer cap against Ridge, through May 2026, with the test period shaded from 2022." %}
@@ -287,7 +281,7 @@ history; the shaded region marks the test period.
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Cumulative P&amp;L relative to Ridge.</span> Daily net return differences are summed in points of capital and averaged across three schedules. Shading starts in January 2022.</p>
 
 <table id="table-3" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Performance from January 2022 to May 2026.</span> Three-schedule means after 5 bp per dollar traded. Added P&amp;L sums daily net return differences against the baseline in points of capital.</caption>
+  <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Performance from January 2022 to May 2026.</span> Three-schedule means after 5 bp per dollar traded. Net return and drawdown use compounded paths. Added P&amp;L sums daily net return differences against the baseline in points of capital.</caption>
   <thead><tr><th>Rule</th><th>Net Sharpe</th><th>Net return</th><th>Max drawdown</th><th>Added P&amp;L</th></tr></thead>
   <tbody>
     <tr><th scope="row">Baseline</th><td>0.87</td><td>6.37%</td><td>−7.31%</td><td>0.00</td></tr>
@@ -340,7 +334,7 @@ Pedro Barroso and Pedro Santa-Clara,
 *Journal of Financial Economics* 116, 2015, 111–120.
 
 Alan Moreira and Tyler Muir,
-[*Volatility-Managed Portfolios*](https://doi.org/10.1111/jofi.12513),
+[*Volatility-Managed Portfolios*](https://www.nber.org/papers/w22208),
 *Journal of Finance* 72, 2017, 1611–1644.
 
 [^dm]: Daniel and Moskowitz (2016), Tables 1–2 and Section 2.3; value-weighted CRSP deciles, 1927–2013.

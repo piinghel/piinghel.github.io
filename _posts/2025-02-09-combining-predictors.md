@@ -21,10 +21,9 @@ how the stocks are ranked. Volatility is one input alongside momentum,
 liquidity, size and short interest, among other characteristics.
 
 With one characteristic, the ranking is the selection rule. With several, I
-need weights, and the predictors overlap. A stock with strong momentum often
-also has low volatility, and several momentum horizons repeat much of the same
-information. Each predictor's weight has to reflect what the others already
-say.
+need weights, and the predictors overlap. The same price move can lift both
+a six-month and a twelve-month momentum score. Fitting the weights together
+lets each estimate account for the information in the other predictors.
 
 Before fitting anything, I want to get to know the predictors: what they
 measure, how much they overlap and whether their usefulness is stable. Then
@@ -462,21 +461,14 @@ relationship that changed.
 
 ## What learning the weights buys
 
-Fitting the weights jointly beats giving every predictor 1/80. Ridge's Sharpe
-is 0.16 higher than the equal-weight score's through 2021 and 0.21 higher
-after, for a little more trading. The bootstrap intervals run from about zero
-to 0.4, so the advantage is probably real but modest.
-The gain comes from the joint fit, not the penalty: OLS does as well, and a
-heavy penalty pushes Ridge back toward equal weights.
+I got more from estimating the weights jointly than from tuning the penalty.
+The lightly penalized Ridge and OLS rankings had similar Sharpe ratios, and
+a heavy penalty moved the Ridge score back toward equal weights.
 
-It's worth being clear about what that gain is made of, though: much of what
-both scores learn is the low-volatility effect. The Sharpe target asks for it, the deciles sort volatility more cleanly than return, and both
-scores lean toward larger stocks.
-
-Lightly penalized Ridge shrinks unstable coefficient combinations and ended
-up close to OLS on Sharpe. Both rankings also leaned toward large,
-low-volatility stocks, so their performance reflects style exposure as well
-as the weights learned for individual predictors.
+The rankings also tell me what the Sharpe target is picking up. Both favoured
+larger, lower-volatility stocks, and their deciles sorted volatility more
+clearly than return. I use Ridge as the linear reference when I test
+[other ways to rank stocks with the same inputs]({% link _posts/2026-11-21-equity-model-comparison.md %}).
 
 ## References
 

@@ -3,17 +3,15 @@
 - _posts/2024-12-15-low-volatility-sizing.md
 - _posts/2025-02-09-combining-predictors.md
 - _posts/2026-11-21-equity-model-comparison.md
-# Build the portfolio and follow the two-part risk series.
+# Size the positions, then test when they trade.
 - _posts/2026-08-29-joint-sizing.md
+- _posts/2026-09-05-rebalancing-luck.md
+# Follow the two-part risk series.
 - _posts/2026-11-20-factor-risk-sizing.md
 - _posts/2026-11-20-residual-risk.md
-# Return to execution timing once the sizing decisions are in place.
-- _posts/2026-09-05-rebalancing-luck.md
 # Diagnose the resulting portfolio: what it is paid for and where it loses.
 - _posts/2026-09-09-portfolio-attribution.md
 - _posts/2026-09-09-short-book-rebounds.md
 # Then manage the largest single risk the diagnosis exposes, and the style bets behind it.
 - _posts/2026-09-30-momentum-crashes-ridge.md
 - _posts/2026-10-26-ridge-style-removal.md
-# Reference material closes the sequence.
-- _posts/2025-04-20-resources.md

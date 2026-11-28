@@ -356,10 +356,14 @@ the gain depended on the rebalance schedule and the paired interval included
 zero. Realized beta also exceeded the rebalance-time estimate for months at
 a time.
 
+The sensitivity to the starting week is what I examine in
+[*Reducing Rebalancing Luck*]({% link _posts/2026-09-05-rebalancing-luck.md %}).
+I keep the sizing rule fixed there and vary how capital is spread across the schedules.
+
 ## References
 
 Lasse Heje Pedersen, Abhilash Babu and Ari Levine,
-[*Enhanced Portfolio Optimization*](https://doi.org/10.1080/0015198X.2020.1854543),
+[*Enhanced Portfolio Optimization*](https://www.aqr.com/Insights/Research/White-Papers/Enhanced-Portfolio-Optimization),
 *Financial Analysts Journal*, 2021, pp. 129–130.
 
 Giuseppe Paleologo, [*Advanced Portfolio Management*](https://www.wiley-vch.de/en/areas-interest/finance-economics-law/advanced-portfolio-management-978-1-119-78979-6),

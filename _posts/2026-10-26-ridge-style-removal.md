@@ -12,11 +12,11 @@ article_label: Portfolio construction · Style removal
 ---
 
 In [*What the Portfolio Is Paid For*]({% link _posts/2026-09-09-portfolio-attribution.md %}),
-style exposures accounted for a good part of the Ridge portfolio’s return.
-They were also prominent in its deepest drawdowns, as I showed in
-[*When the Portfolio Loses*]({% link _posts/2026-09-09-short-book-rebounds.md %}).
-That made me wonder what would happen if I removed some style from
-the forecast before sizing the positions.
+style exposures accounted for a good part of the Ridge portfolio's return.
+I also tested ways to [cut momentum exposure as its risk rose]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}).
+Here I try a fixed adjustment across six styles in a separate Ridge replay.
+I compare removing part of the fitted style component from the score with
+using the unadjusted score in the same optimizer.
 
 About half of the [Ridge forecast]({% link _posts/2025-02-09-combining-predictors.md %})
 is explained by the styles I use here. Taking some of that out lowers the
@@ -308,8 +308,7 @@ change which stocks make the list in the first place.
 Removing part of the six-style component brought realized volatility closer to
 the 7% target in this book. The full-period Sharpe gain was uncertain after
 accounting for the strengths tested, and the improvement was concentrated
-before 2019. The separate short-interest comparison showed different signs
-over the full period and the last five years.
+before 2019.
 
 Changing the rankings changes which bets reach the portfolio. Taking out common
 exposures can lower volatility, give up returns from styles that pay, and leave

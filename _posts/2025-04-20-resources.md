@@ -44,7 +44,7 @@ math: false
 
 ## Asset pricing and prediction
 
-- [Value and Momentum Everywhere](https://onlinelibrary.wiley.com/doi/10.1111/jofi.12021) — Asness, Moskowitz, and Pedersen (2013).
+- [Value and Momentum Everywhere](https://www.aqr.com/insights/research/journal-article/value-and-momentum-everywhere) — Asness, Moskowitz, and Pedersen (2013).
 - [Momentum Crashes](https://www.nber.org/papers/w20439) — Daniel and Moskowitz (2016).
 - [Empirical Asset Pricing via Machine Learning](https://www.nber.org/papers/w25398) — Gu, Kelly, and Xiu (2020).
 - [Artificial Intelligence Asset Pricing Models](https://www.nber.org/papers/w33351) — Kelly, Kuznetsov, Malamud, and Xu (2025; revised 2026).

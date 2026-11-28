@@ -30,11 +30,10 @@ fixed formulas. Borrow the qualities, not their phrases or personas.
 - [Chip Huyen](https://huyenchip.com/2024/03/14/ai-oss.html)
   makes her choices, effort and judgments visible beside the analysis.
   Honest research experience can carry the voice without decorative banter.
-- [Rob Carver](https://qoppac.blogspot.com/2016/06/obligatory-brexit-ex-post-survival-skew.html)
-  discusses what happened to his positions, including losses and mistaken
-  expectations, while separating returns from the quality of risk management.
-  Explain what drove an outcome and what trade-off it reveals. A disappointing
-  result is still worth explaining.
+- [Rob Carver](https://qoppac.blogspot.com/2015/12/relating-different-performance-measures.html)
+  explains why he used to dismiss drawdown-based sizing, then works through
+  the conditions under which he would use it. State the reasoning behind a
+  research choice and say what the evidence changed.
 - Christoph Molnar starts with a familiar object and follows what happens to
   it, step by step. Use a small example and define what the reader needs at
   each step. For explanatory diagrams, use simple shapes and a little color to
@@ -103,6 +102,9 @@ method, evidence or interpretation?
 - [ ] **Connect the sections.** End a section with what the comparison
   showed. Let the open question motivate the next comparison. Prefer a
   single well-placed explanation to a reminder in every section.
+  Across articles, link at the point where the earlier result motivates a
+  new test. When two posts use different replays, name the relevant difference
+  where it matters for the comparison.
 - [ ] **Make the math interpretable.** Say what the quantity measures,
   define what is averaged and work through a small example. Keep timing,
   units, denominators and implementation conventions where they affect
