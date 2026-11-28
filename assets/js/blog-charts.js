@@ -352,8 +352,8 @@
       const ui=host.querySelector('.blog-chart-ui'); ui.hidden=false;
       if(cfg.heading)ui.append(element('p','blog-chart-heading',cfg.heading));
       const initialWealth=Number(host.dataset.initialWealth)||100;
-      const extra=element('details','blog-chart-options');
-      extra.append(element('summary','','Explore'));ui.append(extra);
+      const extra=element(cfg.controlsInline?'div':'details','blog-chart-options');
+      if(!cfg.controlsInline)extra.append(element('summary','','Explore'));ui.append(extra);
       if(cfg.exploreOpen)extra.open=true;
       const start=element('input'),end=element('input'); start.type=end.type='date';
       [start,end].forEach(input=>{input.min=full[0];input.max=full[1];});
@@ -649,8 +649,9 @@
   async function attribution(host,data,cfg) {
     const all=new Map(data.series.map(s=>[s.id,{...s,returns:s.values.map(v=>v/data.scale)}]));
     const ui=host.querySelector('.blog-chart-ui');ui.hidden=false;
-    const extra=element('details','blog-chart-options');extra.append(element('summary','','Explore'));ui.append(extra);
-    const full=[data.dates[0],data.dates.at(-1)];let range=[...full],leg='total',view='full',busy=false,pending=false;
+    const extra=element(cfg.controlsInline?'div':'details','blog-chart-options');
+    if(!cfg.controlsInline)extra.append(element('summary','','Explore'));ui.append(extra);
+    const full=[data.dates[0],data.dates.at(-1)];let range=[...full],leg='total',view=cfg.compareDefault?'compare':'full',busy=false,pending=false;
     let focus=cfg.focus||null;
     let featuredOnly=Boolean(cfg.featured);
     const expanded=new Set(focus?[focus]:[]),componentControls=new Map();
@@ -698,6 +699,7 @@
       select.onchange=()=>{focus=select.value==='all'?null:cfg.focus;expanded.clear();if(focus)expanded.add(focus);draw();};choices.append(select);
     }
     for(const [key,label] of [['low_risk','Low-risk components'],['activity','Trading-activity components']]) {
+      if(!cfg.components[key])continue;
       componentControls.set(key,checkControl(choices,label,false,checked=>{if(checked)expanded.add(key);else expanded.delete(key);draw();}));
     }
     const graph=element('div','blog-chart-plot');ui.append(graph);
@@ -708,9 +710,10 @@
       const values=ids.map(i=>s.returns[i]),sum=values.reduce((a,b)=>a+b,0),n=ids.length;
       if(kind==='total')return sum*100;
       if(kind==='return')return sum/n*252*100;
-      const market=all.get('gross').returns,bs=ids.reduce((a,i)=>a+market[i],0);
-      const cross=ids.reduce((a,i)=>a+s.returns[i]*market[i],0)-sum*bs/n;
-      const variance=ids.reduce((a,i)=>a+market[i]**2,0)-bs**2/n;
+      const gross=all.get(cfg.ownLegVariance&&leg!=='total'?leg+'_gross':'gross').returns;
+      const grossSum=ids.reduce((acc,i)=>acc+gross[i],0);
+      const cross=ids.reduce((acc,i)=>acc+s.returns[i]*gross[i],0)-sum*grossSum/n;
+      const variance=ids.reduce((acc,i)=>acc+gross[i]**2,0)-grossSum**2/n;
       return variance?cross/variance*100:null;
     }
     async function draw() {
@@ -937,7 +940,7 @@
   async function familyHistory(host,cfg) {
     const ui=host.querySelector('.blog-chart-ui');
     ui.hidden=false;
-    const controls=element('div','blog-chart-controls');
+    const controls=element('div','blog-chart-options blog-chart-controls blog-chart-family-controls');
     ui.append(controls);
     function choice(label,options) {
       const select=element('select');
@@ -948,26 +951,31 @@
       return select;
     }
     const measure=choice('Measure',Object.entries(cfg.measures));
-    const book=choice('Portfolio',Object.entries(cfg.books).sort(([a],[b])=>Number(b==='usual')-Number(a==='usual')).map(([k,v])=>[k,v.label]));
-    book.value='usual';
+    const book=choice(cfg.compareExposureLegs?'Book or leg':'Portfolio',Object.entries(cfg.books).sort(([a],[b])=>Number(b==='usual')-Number(a==='usual')).map(([k,v])=>[k,v.label]));
+    book.value=cfg.defaultBook||'usual';
     const period=choice('Period',[['all','Full history'],['early','Through 2021'],['later','2022–2026']]);
     const graph=element('div','blog-chart-plot');
     ui.append(graph);
     async function draw() {
-      const key=measure.value,values=cfg.books[book.value].values[key];
+      const key=measure.value,compareLegs=key==='exp'&&cfg.compareExposureLegs;
+      const values=cfg.books[compareLegs?'long':book.value].values[key];
+      book.closest('.blog-chart-row').hidden=compareLegs;
       const families=Object.keys(cfg.families).filter(f=>f in values);
       const indices=cfg.dates.flatMap((day,i)=>(period.value==='all'||(period.value==='early'?day<'2022':day>='2022'))?[i]:[]);
       const dates=indices.map(i=>cfg.dates[i]);
-      const dark=isDark(),ink=dark?'#dce6e4':'#213b3d',line=dark?'#9ad1c9':'#28595c';
-      const pos=dark?'#37695f':'#a6cdc5',neg=dark?'#925e4d':'#e2ae96',grid=dark?'#303b40':'#e7eceb';
+      const dark=isDark(),ink=dark?'#dce6e4':'#213b3d',line=dark?'#adc7c4':'#28595c';
+      const pos=dark?'#365751':'#a6cdc5',neg=dark?'#684b42':'#e2ae96',grid=dark?'#303b40':'#e7eceb';
+      const zero=dark?'#647a77':'#91aaa6';
       const cols=host.clientWidth<490?1:2,rows=Math.ceil(families.length/cols);
       const suffix=key==='risk'?'%':key==='pnl'?' pp':'';
       let low=0,high=0;
-      for(const stored of Object.values(cfg.books))for(const series of Object.values(stored.values[key]))
+      const scaleBooks=compareLegs?[cfg.books.long,cfg.books.short]:cfg.compareExposureLegs?[cfg.books[book.value]]:Object.values(cfg.books);
+      for(const stored of scaleBooks)for(const series of Object.values(stored.values[key]||{}))
         for(const v of series)if(v!==null){low=Math.min(low,v);high=Math.max(high,v);}
       const pad=(high-low||1)*.04;
-      const traces=[],layout={height:rows*(cols===1?105:115)+32,showlegend:false,dragmode:false,hovermode:'closest',
-        margin:{l:46,r:9,t:25,b:26},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),
+      const traces=[],layout={height:rows*(cols===1?105:115)+32,showlegend:compareLegs,dragmode:false,hovermode:'closest',
+        legend:{orientation:'h',x:0,y:1.035,yanchor:'bottom',itemclick:false,itemdoubleclick:false},
+        margin:{l:46,r:9,t:compareLegs?51:25,b:26},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),
         font:{family:'Bricolage Grotesque, sans-serif',size:11,color:ink},annotations:[]};
       families.forEach((family,i)=>{
         const col=i%cols,row=Math.floor(i/cols),id=i?String(i+1):'',x='x'+id,y='y'+id;
@@ -976,20 +984,29 @@
         layout['xaxis'+id]={domain:xd,anchor:y,type:'date',range:[dates[0],dates.at(-1)],
           showticklabels:i+cols>=families.length,tickformat:'%Y',nticks:cols===1?5:4,showgrid:false,fixedrange:true};
         layout['yaxis'+id]={domain:yd,anchor:x,range:[low-pad,high+pad],nticks:3,ticksuffix:suffix,
-          gridcolor:grid,zerolinecolor:line,showticklabels:col===0,fixedrange:true};
+          gridcolor:grid,zerolinecolor:zero,showticklabels:col===0,fixedrange:true};
         if(key==='risk'){
           layout['yaxis'+id].range=[Math.min(-40,low-pad),high+pad];
-          layout['yaxis'+id].tickmode='array';
-          layout['yaxis'+id].tickvals=[-80,-40,0,40,80,120].filter(v=>v>=layout['yaxis'+id].range[0]&&v<=high+pad);
+          const step=Math.max(20,Math.ceil((high-layout['yaxis'+id].range[0])/80)*20);
+          layout['yaxis'+id].tickmode='linear';
+          layout['yaxis'+id].tick0=0;
+          layout['yaxis'+id].dtick=step;
         }
         layout.annotations.push({x:xd[0],y:yd[1],xanchor:'left',yanchor:'bottom',xref:'paper',yref:'paper',
           text:'<b>'+cfg.families[family]+'</b>',showarrow:false,font:{size:12,color:ink}});
-        const series=indices.map(j=>values[family][j]);
         const base={type:'scatter',mode:'lines',x:dates,xaxis:x,yaxis:y};
-        for(const [side,fill] of [[1,pos],[-1,neg]])traces.push({...base,y:series.map(v=>v===null?null:side*Math.max(0,side*v)),
-          line:{width:0},fill:'tozeroy',fillcolor:fill,hoverinfo:'skip'});
-        traces.push({...base,y:series,name:cfg.families[family],line:{color:line,width:1.3},
-          hovertemplate:'%{x|%b %Y}<br>%{y:.2f}'+suffix+'<extra>%{fullData.name}</extra>'});
+        const hover='%{x|%b %Y}<br>%{y:.2f}'+suffix+'<extra>%{fullData.name}</extra>';
+        if(compareLegs){
+          for(const [leg,color,dash] of [['long',dark?'#9ac9bf':'#28595c','solid'],['short',dark?'#dfa895':'#944d3b','dash']]){
+            traces.push({...base,y:indices.map(j=>cfg.books[leg].values.exp[family][j]),
+              name:cfg.books[leg].label,showlegend:i===0,line:{color,dash,width:1.45},hovertemplate:hover});
+          }
+        } else {
+          const series=indices.map(j=>values[family][j]);
+          for(const [side,fill] of [[1,pos],[-1,neg]])traces.push({...base,y:series.map(v=>v===null?null:side*Math.max(0,side*v)),
+            line:{width:0},fill:'tozeroy',fillcolor:fill,hoverinfo:'skip'});
+          traces.push({...base,y:series,name:cfg.families[family],line:{color:line,width:1.3},hovertemplate:hover});
+        }
       });
       graph.style.height=layout.height+'px';
       await Plotly.react(graph,traces,layout,{responsive:true,displayModeBar:false});

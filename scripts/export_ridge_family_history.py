@@ -17,7 +17,7 @@ def draw(frame, families, measure, suffix, dest, mobile, dark, svg):
     nrow=math.ceil(len(families)/ncol)
     fig,axes=plt.subplots(nrow,ncol,sharex=True,sharey=True,squeeze=False,figsize=(4.2 if mobile else 10.2,nrow*(1.18 if mobile else 1.38)))
     fig.subplots_adjust(left=.14 if mobile else .07,right=.98,top=.975,bottom=.035 if mobile else .055,hspace=.42,wspace=.15)
-    ink,line,pos,neg,grid=(("#e2ebe9","#8ac9c0","#37695f","#925e4d","#364047") if dark else ("#233b40","#28595c","#a6cdc5","#e2ae96","#e4e8e7"))
+    ink,line,pos,neg,grid=(("#dce6e4","#adc7c4","#365751","#684b42","#303b40") if dark else ("#233b40","#28595c","#a6cdc5","#e2ae96","#e4e8e7"))
     vals=original.select([k+"_"+measure for k,_ in families]).to_numpy()
     lower,upper=np.nanmin(vals),np.nanmax(vals)
     span=upper-lower or 1.
@@ -27,7 +27,7 @@ def draw(frame, families, measure, suffix, dest, mobile, dark, svg):
         axis.fill_between(x,0,y,where=y>=0,interpolate=True,color=pos,lw=0)
         axis.fill_between(x,0,y,where=y<=0,interpolate=True,color=neg,lw=0)
         axis.plot(x,y,lw=1.05,color=line)
-        axis.axhline(0,color=line,lw=.65)
+        axis.axhline(0,color="#647a77" if dark else "#91aaa6",lw=.65)
         axis.spines[:].set_visible(False)
         axis.set_axisbelow(True)
         axis.grid(axis="y",color=grid,lw=.5)

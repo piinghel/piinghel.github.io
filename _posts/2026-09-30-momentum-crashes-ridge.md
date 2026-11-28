@@ -131,12 +131,11 @@ A linear model gives each predictor one coefficient across market states.
 Each fitted weight reflects the whole estimation period, so a change
 in momentum risk does not directly trigger a change in weight.
 The 15.5-point loss on momentum’s worst days is consistent with the
-portfolio’s trend exposure. I also found a large low-volatility
-contribution to its deepest drawdowns in [*When the Portfolio
-Loses*]({% link _posts/2026-09-09-short-book-rebounds.md %}). In March
-2009 the high-volatility stocks the book shorted were also past
-losers. To test whether adjusting the trend exposure helps, I first
-need a measure of when momentum risk is high.
+portfolio’s trend exposure. In a separate calibrated Ridge replay,
+[*When the Portfolio Loses*]({% link _posts/2026-09-09-short-book-rebounds.md %}#two-drawdowns-with-different-causes)
+finds momentum was the largest source of losses in the 2008–09 drawdown.
+To test whether adjusting the trend exposure helps, I first need a
+measure of when momentum risk is high.
 
 ## Measuring momentum risk with the momentum portfolio itself
 

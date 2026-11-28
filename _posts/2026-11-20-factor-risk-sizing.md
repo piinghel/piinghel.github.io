@@ -17,6 +17,8 @@ Every day we get a new return for each stock. Some days almost everything moves 
 
 A linear factor model gives that a try. Take the day’s market, sector and style moves and add up the parts each stock is exposed to. The difference between that sum and the stock’s actual return is the residual. With three stocks and two factors, we can do the whole fit by hand. Then we can put on a long and a short and see which moves cancel and which ones still matter.
 
+I use that model to see what changes in portfolio sizing when the Ridge forecasts stay fixed. The first comparison changes the covariance estimate. The last keeps stock shrinkage and charges the optimizer for concentrated style exposures.
+
 ## From stock exposures to portfolio risk
 
 ### A three-stock example
@@ -406,52 +408,27 @@ Similar overall volatility can come with different market exposure. The estimate
 
 To understand what market exposure misses, I looked at the deepest drawdown of an equal mix of the calibrated stock-shrinkage and factor-target books. In that early-2023 window, each book lost about 8% while the Russell 1000 rose 11%. The losses came from the short side as its stocks rose.
 
-## A wider candidate list changes both holdings and turnover
+## A soft style budget cuts momentum risk
+{: #how-much-of-the-risk-came-from-momentum }
 
-I used 75 entry candidates per side in the experiments above. I widened the list to 100 and 150 per side to see how much the results depend on that choice. A wider list gives the optimizer more potential hedges, including stocks with weaker forecasts. I kept the reference retention rule, which lets the joint optimizers keep holdings in the top or bottom 175 ranks. With that rule fixed, going from 75 to 150 leaves only 25 ranks of room at the entry boundary, down from 100.
+The earlier comparison showed why similar volatility can hide different positions. I now look inside the 7.13% realized volatility of the calibrated stock-shrinkage book from January 2022 to May 2026. Momentum accounted for 39.3% of realized variance on average across the schedules and earned 4.23 gross points a year across both legs. The shorts contributed to that bet. Buying past winners and shorting past losers helps when trends persist and leaves both legs vulnerable to a reversal. How much of that concentration could I cut, and how much return would the book give up?
 
-At 150 per side, stock shrinkage held about 176 stocks and the factor target 123 in the later period. Net Sharpe fell for all three joint optimizers as the entry list widened. Stock shrinkage and the factor target also had lower gross Sharpe at 150 than at 75, so trading fees explain only part of the decline.
+I kept the Ridge forecasts and stock-correlation shrinkage and added a soft budget for each of the seven styles. At each rebalance I multiplied the magnitude of each style’s net exposure by its estimated annual volatility. With a 7% portfolio volatility budget, a 20% allocation of variance gives one style a standalone allowance of 7% × √0.20 = 3.13%. With $$s_j$$ the budget fraction, $$\sigma_*$$ the portfolio volatility target, $$\hat\sigma_j$$ the estimated annual volatility of style $$j$$ and $$x_j$$ its net portfolio loading, I subtract this charge from the optimizer’s objective.
 
-<table id="table-6" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 6.</span> <span class="caption-title">Portfolio outcomes by entry breadth.</span> Each column sets the candidate count per side. Annualized net return appears above net Sharpe, averaged across three schedules.</caption>
-  <thead><tr><th>Sizing rule</th><th>75 per side</th><th>100 per side</th><th>150 per side</th></tr></thead>
-  <tbody>
-    <tr class="period-heading"><th colspan="4">1999–2021</th></tr>
-    <tr><th scope="row">Volatility scaling</th><td>7.11%<span class="secondary-metric">0.89</span></td><td>6.43%<span class="secondary-metric">0.85</span></td><td>5.75%<span class="secondary-metric">0.84</span></td></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>10.78%<span class="secondary-metric">1.22</span></td><td>10.35%<span class="secondary-metric">1.17</span></td><td>10.38%<span class="secondary-metric">1.17</span></td></tr>
-    <tr><th scope="row">Sector and style factors</th><td>7.93%<span class="secondary-metric">0.98</span></td><td>7.69%<span class="secondary-metric">0.94</span></td><td>8.12%<span class="secondary-metric">0.97</span></td></tr>
-    <tr><th scope="row">Factor target</th><td>9.39%<span class="secondary-metric">1.24</span></td><td>8.99%<span class="secondary-metric">1.19</span></td><td>9.30%<span class="secondary-metric">1.22</span></td></tr>
-    <tr class="period-heading"><th colspan="4">2022–May 2026</th></tr>
-    <tr><th scope="row">Volatility scaling</th><td>6.96%<span class="secondary-metric">0.71</span></td><td>6.76%<span class="secondary-metric">0.72</span></td><td>5.51%<span class="secondary-metric">0.65</span></td></tr>
-    <tr><th scope="row">Stock shrinkage</th><td>7.45%<span class="secondary-metric">0.79</span></td><td>7.18%<span class="secondary-metric">0.76</span></td><td>6.67%<span class="secondary-metric">0.71</span></td></tr>
-    <tr><th scope="row">Sector and style factors</th><td>2.70%<span class="secondary-metric">0.36</span></td><td>2.39%<span class="secondary-metric">0.32</span></td><td>2.12%<span class="secondary-metric">0.29</span></td></tr>
-    <tr><th scope="row">Factor target</th><td>4.64%<span class="secondary-metric">0.66</span></td><td>4.46%<span class="secondary-metric">0.63</span></td><td>3.73%<span class="secondary-metric">0.53</span></td></tr>
-  </tbody>
-</table>
+$$
+\mathrm{Charge}(w) =
+\sum_{j=1}^7 \lambda\left(\frac{\max\{0,\,|x_j(w)|\hat\sigma_j-\sigma_*\sqrt{s_j}\}}{0.01}\right)^2.
+$$
 
-To isolate the retention rule, I kept entry at 150 and let positions remain eligible through rank 250. Later annual turnover fell from roughly 25× capital to 21× for stock shrinkage and 22× for the factor target. Net Sharpe rose from 0.71 to 0.79 and from 0.53 to 0.60, respectively. The paired Sharpe intervals for both changes included zero with 21-session blocks. The clearest effect of the wider retention band was less trading.
+At $$\lambda=2.5$$ basis points, exceeding the allowance by one volatility point costs 2.5 basis points in the objective. Two points cost 10. The optimizer can exceed the allowance when the forecast justifies the charge. Trading fees enter realized returns separately.
 
-## How much of the risk came from momentum?
-
-From January 2022 to May 2026, momentum accounted for 39.3% of the calibrated stock-shrinkage portfolio’s realized variance. It also earned 4.23 percentage points of gross return per year. Residual volatility accounted for another 11.9% of variance and lost 1.66 points a year. Seeing what each exposure earned changes how I read the concentration.
-
-I kept the Ridge forecasts and stock-correlation shrinkage and added a soft budget for each of the seven styles. At each rebalance I multiplied the portfolio’s signed exposure to a style by its estimated annual volatility. For a portfolio with a 7% volatility budget, a 20% allocation of its variance budget gives one style a standalone volatility allowance of 7% × √0.20 = 3.13%. Above the allowance, a one-percentage-point excess costs 2.5 basis points in the optimizer’s objective. A two-point excess costs 10. The optimizer can still hold the position when the forecast justifies the charge. Actual trading fees enter the portfolio return separately.
-
-The realized share answers a different question. I take each day’s signed exposure from the opening holdings, multiply it by that day’s fitted factor return, and measure how the resulting P&L moved with the gross portfolio. Its covariance with the portfolio divided by total portfolio variance gives the style’s share, including its co-movement with the other holdings. At each month end I average the three schedules’ trailing 252-session risk shares. The P&L view uses the same window and sums each family’s gross contribution in percentage points. Signed exposures are averaged over 21 sessions. Including market, sectors and the unexplained remainder accounts for the whole portfolio.
-
-{% include blog-chart.html chart="family-history" source="/assets/factor-risk-sizing/family-history.json" base="/assets/factor-risk-sizing/family-history" mobile="/assets/factor-risk-sizing/family-history_mobile" version="1" label="Ridge risk and P&L over time by family. Choose realized risk share, gross P&L or signed exposure and a style budget." %}
-
-<details markdown="1"><summary>Compare momentum across budgets</summary>
+After trading, I measure how much each style’s daily P&L contributed to gross portfolio variance, including its co-movement with other positions. A style can use more than 20% of realized variance even when it is inside its standalone allowance at rebalance. The chart shows the momentum share over the preceding 252 sessions, measured at month end and averaged across the three schedules. [Performance Attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}#long-and-short-exposures-in-the-calibrated-ridge-book) works through the P&L and shows which leg supplied the exposure.
 
 {% include blog-chart.html chart="momentum-risk-share" source="/assets/factor-risk-sizing/momentum-risk-share.json" base="/assets/factor-risk-sizing/momentum-risk-share" mobile="/assets/factor-risk-sizing/momentum-risk-share_mobile" version="1" label="Trailing one-year momentum share of gross Ridge portfolio variance under stock shrinkage and three soft style budgets." %}
 
-{% include blog-chart.html chart="momentum-pnl" source="/assets/factor-risk-sizing/momentum-pnl.json" base="/assets/factor-risk-sizing/momentum-pnl" mobile="/assets/factor-risk-sizing/momentum-pnl_mobile" version="1" label="Trailing one-year gross momentum return contribution under stock shrinkage and three soft style budgets." %}
-
-</details>
-
 <div class="research-table-scroll" markdown="0">
-<table id="table-7" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 7.</span> <span class="caption-title">Ridge portfolios under soft style budgets.</span> Each cell shows the full January 1999–May 2026 result followed by January 2022–May 2026. Returns are compounded annual rates. The largest style share is the average of the largest of the seven trailing variance shares on each day with a complete window.</caption>
+<table id="table-6" class="research-table comparison-table compact-table">
+  <caption><span class="caption-number">Table 6.</span> <span class="caption-title">Ridge portfolios under soft style budgets.</span> Each cell shows the full January 1999–May 2026 result followed by January 2022–May 2026. Returns are compounded annual rates. The largest style share is the average of the largest of the seven trailing variance shares on each day with a complete window.</caption>
   <thead><tr><th scope="col">Budget per style</th><th scope="col">Gross return</th><th scope="col">Net return</th><th scope="col">Net Sharpe</th><th scope="col">Largest style share</th></tr></thead>
   <tbody>
     <tr><th scope="row">Usual shrinkage</th><td>10.96% / 6.97%</td><td>9.20% / 6.07%</td><td>1.23 / 0.86</td><td>27.5% / 38.4%</td></tr>
@@ -463,11 +440,11 @@ The realized share answers a different question. I take each day’s signed expo
 </table>
 </div>
 
-In the later period, the 20% rule cut average signed momentum exposure from 0.88 to 0.57 in standardized loading units. Momentum’s share of variance fell to 21.9% and its annual contribution fell to 2.59 points. The residual-volatility loss narrowed by 0.34 points, partly offsetting the lost momentum earnings. The portfolio also carried less gross exposure, 1.08 times capital against 1.19, while trading fees stayed near 0.84% of capital per year. The lower return came mainly from what the portfolio held.
+In the later period, the 20% rule cut momentum’s realized variance share to 21.9% and its annual contribution to 2.59 points. The residual-volatility loss narrowed by 0.34 points, partly offsetting the lost momentum earnings. The portfolio also carried less gross exposure, 1.08 times capital against 1.19, while trading fees stayed near 0.84% of capital per year. The lower return came mainly from what the portfolio held.
 
 Halving the charge at the same 20% allowance lifted later annual net return from 4.09% to 4.15%. Momentum’s annual contribution moved from 2.59 to 2.66 points, and its share of variance from 21.9% to 22.5%. Changing the width of the allowance had a larger effect than halving the price of a breach in this sample.
 
-The 20% setting still finished above a 20% realized share for at least one style on 66% of later-period days. It bought a measurable reduction in concentration at a historical cost of 1.97 points of annual net return. The paired 95% interval for the later net Sharpe change ran from −0.46 to +0.06 using 21-session blocks. I would use the two paths together when deciding what that protection is worth.
+Even with the soft charge, at least one style accounted for more than 20% of realized variance on 66% of later-period days. The rule reduced concentration at a cost of 1.97 points of annual net return. The paired 95% interval for the later net Sharpe change ran from −0.46 to +0.06 using 21-session blocks.
 
 ## What changes when the risk model changes
 

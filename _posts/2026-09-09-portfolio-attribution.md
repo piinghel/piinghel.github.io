@@ -6,7 +6,7 @@ description: "How stock characteristics and market exposure contribute to the po
 permalink: /quants/portfolio-attribution.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-11-22
+last_modified_at: 2026-11-28
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 1 of 2
 series_id: performance-attribution
@@ -15,449 +15,105 @@ series_order: 1
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=5">
 
-The portfolio in [From Volatility Scaling to Joint
-Sizing]({% link _posts/2026-08-29-joint-sizing.md %}) compounded at about
-8.9% a year after costs from September 1998 to May 2026, with 6.6% volatility,
-a Sharpe ratio of 1.32 and two-way turnover of about 21 times capital a year.
-A return chart says how much the book made. I want to know which of the
-ranking’s themes earned returns, which took risk without paying for it,
-and whether that changed over time. The Ridge scores use the predictors
-from [*Combining Multiple Predictors: The Linear
-Case*]({% link _posts/2025-02-09-combining-predictors.md %}#the-predictors).
-I keep the trading controls and hold the three rebalancing schedules at
-equal notional. The attribution describes what drove this backtest.
-Any changes it suggests need a separate comparison with the portfolio
-rules fixed in advance.
+The calibrated Ridge portfolio earned 9.20% a year after trading fees from 26 January 1999 to 27 May 2026. That tells me how the strategy did. To understand what I was paid to hold, I look at what the longs and shorts owned, how those positions earned money, and which bets drove the book’s volatility.
 
-<div id="pnl-conventions" markdown="1">
-Capital is held fixed, and one P&L point is 1% of it. Trading costs are
-5 basis points per dollar traded, excluding borrow, financing and market impact.
-With fixed capital, P&L over any stretch of days is the plain sum of daily P&L,
-so no linking across periods is needed. The attribution works with average daily
-P&L, because only averages add up across themes: an annual figure is the mean
-daily P&L times 252. On that basis the book averages 8.8% a year after costs
-(8.6% from January 1999, where the theme returns start), against 8.9% compounded.
-Theme returns are before costs, 9.6% a year in total; costs took about 1.1
-points a year. Sharpe ratios use a zero cash rate.
-</div>
+I use the stock-correlation shrinkage portfolio from [Factor Risk Models]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget), with the Ridge ranking and the same seven risk-model styles throughout. The 9.20% return, 7.36% volatility and 1.23 net Sharpe are averages of the three schedules’ own statistics. For attribution I put equal capital in each schedule and average their daily P&L first.
 
 ## The longs carry the book
 {: #the-book }
 
-From 23 September 1998, the longs made 372 points, the shorts lost 101 and trading costs took
-29.6, leaving 242 points net. The shorts lose money over the history
-even though they made money in each of the 15 declines of 15% or more since 1999
-([Part 2]({% link _posts/2026-09-09-short-book-rebounds.md %}#market-regimes)).
+Across the full period, the stocks bought contributed 365.0 points of capital. The stocks sold short cost 73.8 points, and trading fees took another 43.7. That left 247.5 points net. A short book can still be valuable with a negative standalone P&L. Its job includes offsetting losses on the longs when the market falls. [Part 2]({% link _posts/2026-09-09-short-book-rebounds.md %}) tests how consistently it did that.
 
-<div id="figure-1" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="performance" source="/assets/portfolio-attribution/performance.json" base="/assets/portfolio-attribution/whole-history" mobile="/assets/portfolio-attribution/whole-history_mobile" version="8" label="Cumulative long, short and net P&L above the portfolio drawdown, September 1998–May 2026." %}
+<div class="research-figure responsive-figure">
+  {% include blog-chart.html id="figure-1" chart="performance" source="/assets/portfolio-attribution/calibrated/performance.json" base="/assets/portfolio-attribution/calibrated/whole-history" mobile="/assets/portfolio-attribution/calibrated/whole-history_mobile" version="1" label="Cumulative long, short and net Ridge P&L over the full history." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Cumulative P&amp;L by leg.</span> Longs and shorts are before costs. The net book includes costs. Shading marks the two deepest peak-to-trough losses.</p>
+<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Cumulative P&amp;L by leg.</span> The legs are before trading fees. The net line includes fees.</p>
 
-The book is also net long, by about 25% of capital. That sounds odd for a book
-with a tight beta limit, until you look at the betas: most of it follows from
-the tilt towards low-risk stocks. At the median, the longs have a forecast beta of
-0.85 and the shorts 1.07. The optimizer keeps the book's forecast beta within
-±0.05, so long dollars times their beta roughly equal short dollars times
-theirs, $$L\beta_L = S\beta_S$$, which leaves the book net long by
+### P&L conventions
+{: #pnl-conventions }
 
-$$
-L-S = S\,(\beta_S/\beta_L-1),
-$$
+One P&L point is 1% of fixed portfolio capital. I sum daily P&L over time and multiply mean daily P&L by 252 for annual attribution. Net daily P&L subtracts trading fees from gross P&L. Through 2010 the fees are 7.5 basis points per dollar traded on the long side and 10 on the short side. From 2011 they are 5 and 7.5 basis points, respectively. The replay assumes stock is available to borrow at zero borrow and financing cost. Dated trading fees averaged 1.60 points of capital per year.
 
-about 0.65 × 0.26 ≈ 0.17 of capital. This rough calculation accounts for about
-two thirds of the 25%. It does not identify the remaining eight points: the
-forecast returns and joint constraints also affect the holdings. The 25% net
-limit binds at 82% of rebalances. The book's
-forecast beta stays close to zero, a median of +0.02, but its realized
-beta has been +0.08.
+## Long and short exposures in the calibrated Ridge book
 
-## Attributing P&L to the ranking's themes
-{: #follow-exposure-and-payoff-together }
-
-To see what each part of the book is paid for, I split its daily P&L with a
-cross-sectional factor model. Each day, stock returns are regressed on the
-stocks' characteristics measured the evening before and on sector indicators,
-weighting each stock by the square root of its market capitalization. The
-coefficients are the day's payoffs: what one unit of each characteristic earned,
-holding the others fixed. The book's return then splits exactly into its
-exposure to each characteristic times that payoff, its net dollars times the
-market's return, its sector weights beyond that, and a remainder specific to the
-stocks it holds:
+The gap between long and short P&L leads to a more basic question. What kinds of stocks are on each side? I multiply each stock’s factor loading $$b_{ij,t-1}$$ by its absolute opening weight and sum within the leg $$\ell$$.
 
 $$
-R_t=\sum_k E_{k,t-1}\,f_{k,t}+n_{t-1}\,f^{\text{mkt}}_t+\sum_s \tilde W_{s,t-1}\,g_{s,t}+\sum_i w_{i,t-1}\,\epsilon_{i,t}.
+E^\ell_{j,t-1} = \sum_{i\in\ell}|w_{i,t-1}|\,b_{ij,t-1},
+\qquad \ell\in\{L,S\}.
 $$
 
-Here $$E_{k}=\sum_i w_i z_{ik}$$ is the book's exposure to characteristic $$k$$,
-$$n$$ its net dollars, $$f^{\text{mkt}}$$ the model's market return
-and $$\tilde W_s$$ its weight in sector $$s$$ beyond the net dollars.
+These are loadings per dollar of portfolio capital. The sign describes the stocks on that side. A negative size loading on the short leg means I short smaller stocks. The effect of shorting enters when I calculate P&L.
 
-The characteristics are built from the same 80 predictors as the ranking.
-This is not a decomposition of the Ridge model's 80 coefficients.
-Short-term return captures the book's reversal position, and medium- and
-long-term return groups momentum and slower trend. The
-[definitions](#factor-definitions) below list what each factor contains;
-stock-specific P&L is the model's remainder.
-
-I use their raw values, logged where they are skewed, clipped at four standard
-deviations and standardized with a cap-weighted mean, rather than ranks. Ranks
-squeeze the tails, where many of the shorts sit: the most volatile 5% of
-stocks sit about 2.7 standard deviations from the mean, but only 1.6 when
-ranked. Predictors that measure the same thing, such as the last week's return
-and the price against its 10-day average, are averaged into one characteristic
-before the regression. Estimated separately, they collide, and the regression
-hands them large payoffs of opposite sign. The fitted characteristics below
-are single factors; trading activity groups three of them. Net market exposure
-and sector tilt come from the sector coefficients. The predictors sit in the
-same seven themes as in the regression article; here volatility is signed
-toward stable stocks as low volatility, and beta adds an estimated beta to
-market correlation.
-
-The two return themes are split by where a predictor's information sits, not
-by its window: a predictor is short-term when more than half of its variation
-across stocks comes from the last month's returns. Price against its 63-day
-average therefore counts as short-term; the 10/21-session MACD, on the
-boundary, does not.
-
-<div markdown="1">
-<p id="table-1" class="table-caption"><span class="caption-number">Table 1.</span> <span class="caption-title">Components of the attribution.</span> Trading activity groups three factors. Net market exposure and sector tilt come from net dollars and sector weights.</p>
-
-| Theme | What it measures |
-| :--- | :--- |
-| Short interest | Short interest relative to volume, its change, and the variability of that ratio, which mostly tracks volume |
-| Short-term return | Returns over one day to one month, price against its 10-, 21- and 63-day averages, Bollinger position and recent lows, the share of losing days over a month |
-| Medium- and long-term return | Returns and risk-adjusted returns over three to twelve months, slower trend, distance from 52-week highs and lows, earlier run-ups, change in market value, losing-day frequency over three months to three years |
-| Size | Market value, and the illiquidity and volume variability that come with it |
-| Trading activity | Turnover, volume surges and the correlation of daily returns with changes in turnover, each its own factor |
-| Low volatility | Stock volatility, and the variability of market value |
-| Beta | Market beta and correlation with the index |
-| Net market exposure | Net dollars times the market's return |
-| Sector tilt | Sector weights beyond the net dollars |
-{: .research-table .settings-table .compact-table }
+<div class="research-table-scroll" markdown="0">
+<table id="table-1" class="research-table comparison-table compact-table">
+  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Average style exposures and annual gross P&amp;L by leg.</span> P&amp;L is in percentage points of capital.</caption>
+  <thead><tr><th scope="col">Style</th><th scope="col">Long loading</th><th scope="col">Short loading</th><th scope="col">Long P&amp;L</th><th scope="col">Short P&amp;L</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Momentum</th><td>+0.44</td><td>−0.71</td><td>+0.58</td><td>+1.64</td></tr>
+    <tr><th scope="row">Short-term return</th><td>−0.29</td><td>+0.32</td><td>+1.23</td><td>+1.48</td></tr>
+    <tr><th scope="row">Short interest</th><td>≈0.00</td><td>+0.94</td><td>−0.03</td><td>+1.55</td></tr>
+    <tr><th scope="row">Size</th><td>−1.32</td><td>−1.54</td><td>+1.46</td><td>−1.57</td></tr>
+    <tr><th scope="row">Liquidity</th><td>+0.37</td><td>+0.29</td><td>+0.72</td><td>−0.47</td></tr>
+    <tr><th scope="row">Beta style</th><td>−0.15</td><td>+0.19</td><td>−0.23</td><td>−0.03</td></tr>
+    <tr><th scope="row">Residual volatility</th><td>+0.09</td><td>+0.88</td><td>+0.42</td><td>+0.12</td></tr>
+  </tbody>
+</table>
 </div>
 
-<details markdown="1" id="factor-definitions">
-<summary>What goes into each factor</summary>
+The book tends to select smaller stocks on both sides. When smaller stocks outperform, that tilt helps the longs and hurts the shorts. Size P&L largely offset over the full period. Momentum reinforces across the legs. The portfolio buys longer-term winners and shorts longer-term losers, so both sides benefit when the trend continues. At shorter horizons it does the opposite, buying recent losers and shorting recent winners. This is how one book can carry momentum and reversal at the same time. Short interest is mostly a short-side position. The return attribution gives that leg almost all of the short-interest P&L.
 
-The attribution uses the 80 ranking predictors plus a separately estimated
-beta. Related predictors are first combined into 25 groups, which together
-with the estimated beta form nine fitted style factors. Standardized predictors
-receive equal weight within a group; standardized groups receive equal weight
-within their factor, with the signs described below. The resulting factors are
-standardized again. A group with more predictors does not get more weight.
-These weights describe the attribution model, not the Ridge ranking weights.
-All lookbacks below are trading sessions, and characteristics precede the
-return being attributed.
+## What those exposures earn
+{: #factor-definitions }
 
-<details markdown="1">
-<summary>Low volatility.</summary>
-
-One group combines volatility over 10 and 252 sessions, upside volatility over
-10, 21 and 63, downside volatility over 10, 21, 63 and 126, and relative average
-true range over 5, 21 and 126 sessions: the high–low and previous-close ranges
-expressed as ratios rather than price points. A second measures the variability
-of log market value over 21, 126, 252 and 504 sessions. Both are signed so a higher factor loading
-means a more stable stock. This is an individual-stock characteristic, distinct
-from the market-volatility states in Part 2.
-
-</details>
-
-<details markdown="1">
-<summary>Beta.</summary>
-
-Two groups: the estimated stock beta, and stock–market correlations
-over 252 and 504 sessions. Beta uses 756-session correlation, with
-at least 252 observations, multiplied by the ratio of 21-session stock and
-index volatilities, so across stocks it partly measures 21-session volatility,
-which low volatility also contains. The two groups agree only weakly (median
-correlation 0.22), and the payoffs of beta and low volatility correlate at
-−0.31. That is one reason I read them together in the low-risk package. A higher loading means greater market sensitivity.
-
-</details>
-
-<details markdown="1">
-<summary>Size.</summary>
-
-Three groups: log market value; 21-session illiquidity, with its sign
-reversed; and variability of log trading volume over 63, 126 and
-504 sessions, also reversed. A higher loading describes larger, more liquid
-stocks with more stable volume. Variability of market value belongs to low
-volatility above; changes in market value belong to medium- and long-term
-return below.
-
-</details>
-
-<details markdown="1">
-<summary>Short interest.</summary>
-
-Three groups: the current log ratio of short interest to
-trading volume and its 63- and 252-session averages; changes over 21, 63, 126
-and 252 sessions; and variability over 63 and 252 sessions. Short interest is
-reported only about twice a month, so its variability relative to daily volume
-mostly tracks the variability of volume. A higher loading
-means more, rising or more variable short interest. It is a stock
-characteristic, not the portfolio's short weight or a measure of borrow cost.
-
-</details>
-
-<details markdown="1">
-<summary>Short-term return.</summary>
-
-Six groups: 5-session return; 10- and 21-session
-returns; the previous day's return; price relative to 10-, 21- and 63-session
-moving averages; position within Bollinger bands over 5, 10, 21 and 126
-sessions and relative to lows over 5, 10, 21 and 63 sessions; and the fraction
-of losing days over 21 sessions, with its sign reversed.
-A higher loading means a stronger recent price move. This portfolio's negative
-exposure makes it a reversal position; the factor itself is signed toward
-recent winners.
-
-</details>
-
-<details markdown="1">
-<summary>Medium- and long-term return.</summary>
-
-Seven groups cover returns over 90 and 252 sessions; returns
-scaled by volatility over 63 and 126 sessions; slow trend measures (price
-against its 252-session average, moving-average differences and trend
-persistence); position relative to 252-session highs and lows;
-earlier run-ups and distance from their highs over 90–252 sessions, excluding
-the most recent 10 or 21 sessions; changes in log market value over 126 and 504
-sessions and its position relative to past extrema; and losing-day frequency
-over 63, 252 and 756 sessions, reversed. A higher loading means a stronger longer-term price trend.
-
-</details>
-
-<details markdown="1">
-<summary>Trading activity contains three separate factors.</summary>
-
-Turnover is the
-63-session turnover-level measure. Volume surge is log volume relative to its
-past maximum over 126 and 252 sessions. The factor labelled price–volume
-correlation is the correlation of daily returns with changes in turnover over
-21, 63 and 126 sessions. It rises with recent returns, but its daily
-payoff is nearly uncorrelated with that of short-term return (−0.04).
-Each enters the regression separately; their P&L is added for the displayed
-trading-activity subtotal.
-
-</details>
-
-<details markdown="1">
-<summary>The other lines.</summary>
-
-Net market exposure and sector tilt come from the sector
-part of the regression, not predictor composites. Stock-specific is the
-remaining P&L of holdings with characteristics, and unloaded holdings is the
-P&L of positions outside that coverage. The low-risk package adds low
-volatility, beta and net market exposure; it introduces no extra predictor.
-
-</details>
-
-</details>
-
-I read low volatility, beta and net market exposure together, as the
-low-risk package. These are three components of the same portfolio
-position: lower-risk longs, higher-risk shorts and the net long dollars that
-partly offset their market exposure. The package is their sum, not another
-factor. Its breakdown helps explain when the position wins or loses.
-
-This follows the sizing logic in the [low-volatility
-article]({% link _posts/2024-12-15-low-volatility-sizing.md %}), but measures its
-contribution inside this multifactor book. The low-volatility factor here is a
-conditional attribution component, not the return of that article's decile
-portfolio.
-
-A theme's share of risk is the covariance of its daily P&L with the book's,
-divided by the book's variance:
+I use the daily payoffs from the [same cross-sectional factor model]({% link _posts/2026-11-20-factor-risk-sizing.md %}#one-day-gives-one-set-of-factor-returns). The payoff $$f_{j,t}$$ is the estimated return to one unit of factor $$j$$ that day, conditional on the other factors in the regression. For each style, daily gross P&L is
 
 $$
-\text{share}_T=\frac{\operatorname{Cov}(C_{T},R)}{\operatorname{Var}(R)}.
+C^L_{j,t}=E^L_{j,t-1}f_{j,t},\qquad
+C^S_{j,t}=-E^S_{j,t-1}f_{j,t},\qquad
+C_{j,t}=C^L_{j,t}+C^S_{j,t}.
 $$
 
-The non-overlapping components add to 100% of the gross book's variance;
-subtotals are not added again. A negative share means that component's P&L
-covaries negatively with the book. Comparing return and risk shares describes
-the existing holdings; it does not establish what changing them would earn.
+At the average momentum loadings in Table 1, a day when the momentum factor gains 1% would contribute 0.44 points on the long side and 0.71 points on the short side. Actual P&L uses each day’s own exposures and payoff. This is the same [long–short arithmetic as in the three-stock example]({% link _posts/2026-11-20-factor-risk-sizing.md %}#a-long-and-a-short-can-cancel-one-exposure).
 
-<details markdown="1">
-<summary>How I compute the attribution</summary>
-
-Daily identity. For holdings $$H$$ with characteristics at the previous
-close, signed weights $$w_{i,t-1}$$ (fraction of capital), long gross
-$$L=\sum_{w>0}w$$, short gross $$S=-\sum_{w<0}w$$ and net $$n=L-S$$, the book's
-net P&L on day $$t$$ is
+The market and sectors capture broader moves. The unexplained remainder closes the daily gross P&L identity, including P&L outside factor coverage. I read market, beta style and residual volatility together because the book buys stocks with lower relative beta and shorts stocks with higher relative beta and residual volatility. The market return acts on the net dollars, while beta and residual volatility capture differences in the stocks those dollars finance. Their combined P&L is
 
 $$
-P_t=\sum_k E_{k,t-1}f_{k,t}+n_{t-1}f^{\text{mkt}}_t+\sum_s \tilde W_{s,t-1}g_{s,t}+\sum_{i\in H}w_{i,t-1}\epsilon_{i,t}+\sum_{i\notin H}w_{i,t-1}r_{i,t}-\kappa_t ,
+C_{\mathrm{group},t}
+  = C_{\mathrm{market},t}+C_{\beta,t}+C_{\mathrm{resvol},t}.
 $$
 
-with $$\kappa_t=0.0005\sum_i|\Delta w_{i,t}|$$ the trading cost on the day's
-traded notional; two-way turnover is $$\sum_i|\Delta w_{i,t}|$$ summed over a
-year. The fifth term is the P&L of the few holdings without characteristics,
-about 1% of gross, shown as its own line. Characteristics are measured at the
-previous market close.
+The long leg earned 8.63 points a year from the market component and the short leg gave up 6.29. That left 2.35 points from market exposure after rounding. Beta and residual volatility bring the three-part subtotal to 2.62 gross points a year. Part 2 shows how much those same pieces can offset as the market changes direction.
 
-Characteristics. Each raw predictor is logged if it is a skewed level or
-dispersion, or turned into $$\log(1+r)$$ if it is a return. Each day it is
-clipped at the median ± 5 × 1.4826 × the median absolute deviation, then
-standardized as $$z=(x-\bar x^{\text{cap}})/\sigma^{\text{EW}}$$, with a
-cap-weighted mean, so the market portfolio has approximately zero exposure, and an
-equal-weighted standard deviation, so a few mega-caps don't set the scale. The
-result is clipped at ±4, standardized once more, and clipped again. Predictors
-are combined into groups, then factors, with standardization at each level as
-defined above. The estimated-beta input uses the optimizer's estimator;
-the fitted beta factor combines it with the market-correlation group.
-
-Regression. Weighted least squares with weights $$\sqrt{\text{market cap}}$$
-and eleven sector indicators, so the sector coefficients absorb the market. The
-market's return $$f^{\text{mkt}}$$ is the cap-weighted average of the sector
-coefficients, and the sector tilt is what the sector weights earn beyond it.
-Across 250 sample dates, no characteristic's variance inflation factor exceeds
-3.4.
-
-Timing. A theme's P&L over $$T$$ days splits into average exposure times
-cumulative payoff plus timing:
-$$\sum_t E_tf_t=\bar E\,\Phi_T+T\operatorname{Cov}(E_t,f_t)$$, with
-$$\Phi_T=\sum_tf_t$$.
-
-Betas. The slope of an OLS regression is linear in the dependent variable,
-so the book's beta to the market is the sum of the themes' betas,
-$$\beta_R=\sum_T\operatorname{Cov}(C_T,R^{\text{mkt}})/\operatorname{Var}(R^{\text{mkt}})$$.
-
-</details>
-
-## Low risk, short interest and short-term reversal pay
+## Momentum drives the largest share of risk
 {: #where-the-return-comes-from }
 
-{% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/interactive-themes.json" base="/assets/portfolio-attribution/theme-pnl" mobile="/assets/portfolio-attribution/theme-pnl_mobile" label="Annual return and share of book variance by theme, including a separate trading-cost row." version="7" %}
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Each theme’s contribution to return and risk.</span> Returns are annualized before costs, with costs shown separately. Risk shares use whole-book variance for both the portfolio and individual legs.</p>
+An exposure can earn money without driving much of the book’s day-to-day variation. I measure how much each factor’s P&L moves with the gross P&L of the book I am looking at, whether that is the long leg, the short leg or both combined.
 
-Over the whole period the book averaged 9.6% a year before costs. Four sources
-carried it:
+$$
+\operatorname{Share}_{j}
+  = \frac{\operatorname{Cov}(C_{j,t},R^{\mathrm{gross}}_t)}
+         {\operatorname{Var}(R^{\mathrm{gross}}_t)}.
+$$
 
-- The low-risk package, 2.6% a year on 30% of the risk. Low volatility,
-  beta and net market exposure are read together: separately they mostly show
-  the market's move offsetting across lines, low volatility losing when the
-  market rises and the net long dollars gaining. Together, about 1.8 points a
-  year of that return is not explained by the market, with a standard error of
-  about 0.8.
-- Short-term return, 3.4% a year on 8% of the risk. The book is short
-  recent winners, so this is a reversal bet, and I call it short-term reversal
-  below.
-- Short interest, 1.4% a year on 5% of the risk.
-- Stock-specific returns, 1.5% a year on 31% of the risk, a Sharpe
-  ratio of 0.37 on its own.
+The non-overlapping components add to 100% within each view. A negative share means the component dampened fluctuations in that book. For the market and low-risk subtotal, I use its summed daily P&L in the numerator.
 
-The low-risk package supplied 27% of the return and 30% of the variance.
-The short-interest and stock-specific figures, like all theme P&L here, exclude
-borrow fees; they are not estimates of what remains after obtaining the shorts.
-For scale, at short notional of 65% of capital, annual borrow fees of 1%, 3%
-or 5% of borrowed notional would take 0.65, 1.95 or 3.25 P&L points a year.
-These are cost sensitivities, not observed fee estimates; the actual cost
-depends on which names were available and their fees through time.
-
-Medium- and long-term return, which holds momentum and slower trend, earned
-1.1% a year on 16% of the risk, about two standard errors from zero. Size and trading activity earned
-close to nothing and took little risk. Over the attribution period, the themes'
-betas add up to the book's beta of +0.08. The low-risk package accounts for
-slightly more than all of it, at +0.09: +0.23 from the net long dollars, −0.12
-from low volatility and −0.02 from beta; stock-specific returns take off about
-0.03.
-
-## The book earns less from reversal
-{: #how-it-changed }
-
-<div id="figure-3" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="years" source="/assets/portfolio-attribution/interactive-themes.json" base="/assets/portfolio-attribution/theme-return-years" mobile="/assets/portfolio-attribution/theme-return-years_mobile" version="7" label="Annual gross contributions from short-term return and short interest, with period averages. Other themes are available under Explore." %}
+<div class="research-figure responsive-figure">
+  {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="1" label="Annual gross P&L and variance share by factor family, with the market and low-risk components available separately." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Short-term reversal and short interest by year.</span> Bars show calendar years and lines show period averages on a common scale. The 2026 return annualizes January–May.</p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Gross P&amp;L and share of gross variance.</span> The market and low-risk subtotal contains market, beta style and residual volatility.</p>
 
-Short-term reversal made 8.1% a year in 1999–2003 and 0.3% since 2022
-(0.8% from 2023). This was a long decline, alongside a smaller position:
-average exposure fell from −0.36 in 2014–18 to −0.21 since 2022. The lower
-contribution reflects changes in exposure, realized payoffs and their timing;
-it does not by itself identify a better ranking weight.
-Short interest was positive in
-every block, from 0.9% to 2.0% a year. Stock-specific returns earned 2.3% a year
-from 2022 to 2025 and then lost about 8 points in the first five months of 2026,
-while medium- and long-term return gained; the two moved against each other day to day,
-which suggests an exposure the themes don't capture.
+Market moves dominate each leg on its own. The market accounts for 101.5% of long-leg variance and 72.1% of short-leg variance. A component can exceed 100% when other positions dampen its moves. In the combined book, the two legs absorb much of each other’s market risk, leaving the market with 14.5% of gross variance. Adding beta style and residual volatility brings the subtotal to 27.2%.
 
-<p id="table-2" class="table-caption"><span class="caption-number">Table 2.</span> <span class="caption-title">Return and risk share by period.</span> Returns are before costs. Risk shares use the gross book’s daily variance. The low-risk subtotal includes three component rows. Standard errors allow 21 sessions of autocorrelation.</p>
+Momentum accounted for 31.0% of combined gross variance and earned 2.22 points a year. Short-term return earned 2.72 points with 5.0% of variance. That makes momentum concentration a distinct sizing question even though other bets made comparable amounts of money.
 
-<div class="research-table-scroll">
-  <table class="research-table comparison-table theme-periods">
-    <thead><tr><td></td><th scope="col">1999–03</th><th scope="col">2004–08</th><th scope="col">2009–13</th><th scope="col">2014–18</th><th scope="col">2019–21</th><th scope="col">2022–26</th></tr></thead>
-    <tbody>
-      <tr class="section"><th scope="rowgroup" colspan="7">Return before costs, % of capital a year</th></tr>
-      <tr><th scope="row">Short interest</th><td>1.6</td><td>1.4</td><td>0.9</td><td>1.2</td><td>0.9</td><td>2.0</td></tr>
-      <tr><th scope="row">Short-term return</th><td>8.1</td><td>4.3</td><td>2.8</td><td>2.1</td><td>1.5</td><td>0.3</td></tr>
-      <tr><th scope="row">Medium- and long-term return</th><td>1.1</td><td>0.4</td><td>0.1</td><td>1.6</td><td>0.9</td><td>2.9</td></tr>
-      <tr><th scope="row">Size</th><td>−1.0</td><td>−0.5</td><td>−0.6</td><td>0.0</td><td>0.7</td><td>0.4</td></tr>
-      <tr><th scope="row">Trading activity</th><td>−0.2</td><td>−0.3</td><td>−0.2</td><td>0.0</td><td>0.0</td><td>0.1</td></tr>
-      <tr class="package"><th scope="row">Low-risk package</th><td>3.4</td><td>1.7</td><td>2.6</td><td>3.9</td><td>3.6</td><td>0.9</td></tr>
-      <tr class="part"><th scope="row">Low volatility</th><td>2.2</td><td>1.5</td><td>−1.8</td><td>2.6</td><td>−1.8</td><td>−2.0</td></tr>
-      <tr class="part"><th scope="row">Beta</th><td>0.6</td><td>0.3</td><td>−0.4</td><td>−0.4</td><td>0.3</td><td>−0.7</td></tr>
-      <tr class="part"><th scope="row">Net market exposure</th><td>0.5</td><td>−0.1</td><td>4.7</td><td>1.7</td><td>5.0</td><td>3.5</td></tr>
-      <tr class="se"><th scope="row">Package standard error</th><td>2.6</td><td>1.3</td><td>1.5</td><td>1.4</td><td>3.5</td><td>2.0</td></tr>
-      <tr><th scope="row">Sector tilt</th><td>−1.2</td><td>−0.7</td><td>−0.1</td><td>−0.1</td><td>1.0</td><td>0.5</td></tr>
-      <tr><th scope="row">Stock-specific</th><td>−1.7</td><td>2.3</td><td>3.3</td><td>2.8</td><td>2.2</td><td>0.3</td></tr>
-      <tr><th scope="row">Unloaded holdings</th><td>0.6</td><td>0.0</td><td>0.1</td><td>0.0</td><td>0.1</td><td>−0.2</td></tr>
-      <tr class="total"><th scope="row">Book</th><td>10.7</td><td>8.6</td><td>9.0</td><td>11.5</td><td>11.0</td><td>7.2</td></tr>
-    </tbody>
-    <tbody>
-      <tr class="section"><th scope="rowgroup" colspan="7">Share of the book’s risk, %</th></tr>
-      <tr><th scope="row">Short interest</th><td>5</td><td>7</td><td>5</td><td>5</td><td>4</td><td>6</td></tr>
-      <tr><th scope="row">Short-term return</th><td>6</td><td>16</td><td>6</td><td>6</td><td>11</td><td>4</td></tr>
-      <tr><th scope="row">Medium- and long-term return</th><td>10</td><td>1</td><td>8</td><td>20</td><td>23</td><td>26</td></tr>
-      <tr><th scope="row">Size</th><td>3</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
-      <tr><th scope="row">Trading activity</th><td>5</td><td>5</td><td>3</td><td>3</td><td>3</td><td>5</td></tr>
-      <tr class="package"><th scope="row">Low-risk package</th><td>34</td><td>23</td><td>28</td><td>24</td><td>38</td><td>32</td></tr>
-      <tr class="part"><th scope="row">Low volatility</th><td>7</td><td>−2</td><td>19</td><td>12</td><td>17</td><td>27</td></tr>
-      <tr class="part"><th scope="row">Beta</th><td>0</td><td>0</td><td>4</td><td>1</td><td>3</td><td>2</td></tr>
-      <tr class="part"><th scope="row">Net market exposure</th><td>26</td><td>25</td><td>6</td><td>11</td><td>18</td><td>3</td></tr>
-      <tr><th scope="row">Sector tilt</th><td>9</td><td>6</td><td>5</td><td>7</td><td>1</td><td>5</td></tr>
-      <tr><th scope="row">Stock-specific</th><td>29</td><td>43</td><td>45</td><td>33</td><td>20</td><td>22</td></tr>
-      <tr><th scope="row">Unloaded holdings</th><td>0</td><td>−1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
-    </tbody>
-  </table>
+## Follow exposure and payoff together
+
+The full-period averages hide a change in what the book was paid for. Momentum earned 1.83 points a year through 2021 and 4.23 from 2022 onward. Short-term reversal went from +3.27 to −0.16 points. To examine changes like these, I compare the holdings with the P&L and risk they subsequently produced. A large loading says where the positions are. A rise in realized variance share says that bet started driving more of the book’s fluctuations.
+
+<div class="research-figure responsive-figure">
+  {% include blog-chart.html id="figure-3" chart="family-history" source="/assets/portfolio-attribution/calibrated/style-history.json" base="/assets/portfolio-attribution/calibrated/style-history" mobile="/assets/portfolio-attribution/calibrated/style-history_mobile" version="1" label="Ridge factor exposure by leg, gross P&L and realized variance share by month over the full history." %}
 </div>
+<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Factor exposures, P&amp;L and realized risk over time.</span> Month-end observations use a trailing 21 sessions for average exposure and 252 for cumulative gross P&amp;L and variance shares. Each leg’s variance share uses that leg’s own gross variance.</p>
 
-The package paid between 1.7% and 3.9% a year in every block to 2021, on roughly
-a quarter to two fifths of the risk. Since 2022 it has earned 0.9% a year, more
-than all of it in 2022; since 2023 it has lost about 3.4 points. The standard
-error of the return since 2022 is 2.0 percentage points a year, too large to
-establish deterioration. The estimate also depends on the regression weights:
-with equal weights the package earns 1.4% a year since 2022, with market-cap
-weights −1.1%. Its parts move much more than the package: low
-volatility lost money in three of the six blocks, while the net long dollars
-made up the difference.
-
-The risk moved elsewhere too. Medium- and long-term return's share of the
-risk rose from 1% in 2004–08 to 26% since 2022, while the stock-specific share
-fell from 45% in 2009–13 to 20% in 2019–21 and 22% since 2022. Short interest
-earned in every period on 4% to 7% of the risk.
-
-## What the attribution supports
-
-Over 27 years, the book has mostly been paid for three things: the low-risk
-position, short interest and short-term reversal. The stock-specific remainder
-also contributes, but can contain exposures the model misses. I judge the
-low-risk position as a whole: its three components explain how it behaves,
-and they are not three separate sources of return.
-
-Reversal's contribution fell alongside the book's exposure to it. The
-attribution measures those changes together and leaves the effect of
-altering its ranking weight unmeasured. The low-risk package's recent
-returns also leave considerable uncertainty about whether it deteriorated.
-[Removing Style Bets from a Ridge Forecast]({% link _posts/2026-10-26-ridge-style-removal.md %})
-tests what happens when the style content of the forecast itself changes.
-
-## References
-
-Giuseppe Paleologo, [*Advanced Portfolio Management*](https://www.wiley-vch.de/en/areas-interest/finance-economics-law/advanced-portfolio-management-978-1-119-78979-6),
-2021, Chapters 3–4 and 7–8.
-
-Giuseppe Paleologo, *The Elements of Quantitative Investing*, 2025, the chapters
-on fundamental factor models and performance attribution.
+[Factor Risk Models]({% link _posts/2026-11-20-factor-risk-sizing.md %}#how-much-of-the-risk-came-from-momentum) tests what it cost to cut momentum concentration before trading. [Part 2]({% link _posts/2026-09-09-short-book-rebounds.md %}) looks at where the same Ridge book lost money and whether the shorts cushioned those losses.

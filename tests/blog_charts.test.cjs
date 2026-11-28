@@ -9,6 +9,31 @@ const returns=id=>data.series.find(s=>s.id===id).values.map(v=>v/data.scale);
 const episodes=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/low-volatility-sizing/episodes.json')));
 const episodeReturns=id=>episodes.series.find(s=>s.id===id).values.map(v=>v/episodes.scale);
 
+test('calibrated Ridge reuses the same daily P&L in both attribution articles',()=>{
+  const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/portfolio-attribution/calibrated',name+'.json')));
+  const styles=read('styles'),legs=read('legs'),performance=read('performance');
+  const rows=new Map([...styles.series,...legs.series].map(series=>[series.id,series.values]));
+  const groups=styles.charts.themes.series;
+  const {declines,rallies,spikes,base}=styles.charts.regimes.masks;
+  const net=performance.series.find(series=>series.id==='net').values;
+  assert.deepEqual(legs.dates,styles.dates);
+  assert.deepEqual(performance.dates.slice(1),styles.dates);
+  for(const [i] of styles.dates.entries()){
+    for(const [book,gross] of [['total','gross'],['long','long_gross'],['short','short_gross']]){
+      const sum=groups.reduce((total,group)=>total+rows.get(book+'_'+group)[i],0);
+      assert.ok(Math.abs(sum-rows.get(gross)[i])<=groups.length);
+    }
+    assert.ok(Math.abs(net[i+1]-rows.get('total_book')[i])<=1);
+    assert.equal(declines[i]+rallies[i]+spikes[i]+base[i],1);
+  }
+  const history=read('style-history').charts['family-history'];
+  assert.deepEqual(history.books.total.values.exp,{});
+  for(const side of ['long','short']){
+    const size=history.books[side].values.exp.size.filter(value=>value!==null);
+    assert.ok(size.reduce((a,b)=>a+b,0)/size.length<0);
+  }
+});
+
 test('one-dollar growth rebases at each opening close with readable ticks on short windows',()=>{
   const returns=[0,.1,-.2,.05];
   for(const first of [0,1,2]) {

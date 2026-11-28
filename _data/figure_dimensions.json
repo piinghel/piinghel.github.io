@@ -207,6 +207,46 @@
     "width": 292,
     "height": 326
   },
+  "/assets/portfolio-attribution/calibrated/style-history": {
+    "width": 734,
+    "height": 397
+  },
+  "/assets/portfolio-attribution/calibrated/style-history_mobile": {
+    "width": 302,
+    "height": 680
+  },
+  "/assets/portfolio-attribution/calibrated/theme-drawdowns": {
+    "width": 533,
+    "height": 260
+  },
+  "/assets/portfolio-attribution/calibrated/theme-drawdowns_mobile": {
+    "width": 342,
+    "height": 260
+  },
+  "/assets/portfolio-attribution/calibrated/theme-pnl": {
+    "width": 576,
+    "height": 281
+  },
+  "/assets/portfolio-attribution/calibrated/theme-pnl_mobile": {
+    "width": 342,
+    "height": 259
+  },
+  "/assets/portfolio-attribution/calibrated/theme-regimes": {
+    "width": 533,
+    "height": 283
+  },
+  "/assets/portfolio-attribution/calibrated/theme-regimes_mobile": {
+    "width": 342,
+    "height": 283
+  },
+  "/assets/portfolio-attribution/calibrated/whole-history": {
+    "width": 590,
+    "height": 194
+  },
+  "/assets/portfolio-attribution/calibrated/whole-history_mobile": {
+    "width": 317,
+    "height": 194
+  },
   "/assets/portfolio-attribution/theme-drawdowns": {
     "width": 533,
     "height": 283
