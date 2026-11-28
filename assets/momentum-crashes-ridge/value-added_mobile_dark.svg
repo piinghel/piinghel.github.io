@@ -7448,12 +7448,6 @@ L 270.385 241.189813
 " clip-path="url(#pcc96c1f361)" style="fill: none; stroke: #85b9aa; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="text_11">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: middle; fill: #e4e7ea" x="250.569744" y="295.122163" transform="rotate(-0 250.569744 295.122163)">Test</text>
-   </g>
-   <g id="text_12">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: middle; fill: #9ba5af" x="36.506766" y="64.977481" transform="rotate(-0 36.506766 64.977481)">Training</text>
-   </g>
-   <g id="text_13">
     <text style="font-size: 11px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: start; fill: #e4e7ea" x="24.865" y="16.998281" transform="rotate(-0 24.865 16.998281)">Added P&amp;L vs baseline (points)</text>
    </g>
    <g id="legend_1">
@@ -7463,7 +7457,7 @@ L 35.2546 26.17145
 L 42.4546 26.17145
 " style="fill: none; stroke: #89b5cc; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
-    <g id="text_14">
+    <g id="text_12">
      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: start; fill: #e4e7ea" x="49.6546" y="29.32145" transform="rotate(-0 49.6546 29.32145)">Score overlay</text>
     </g>
     <g id="line2d_23">
@@ -7472,7 +7466,7 @@ L 35.2546 39.381762
 L 42.4546 39.381762
 " style="fill: none; stroke: #c4a36f; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
-    <g id="text_15">
+    <g id="text_13">
      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: start; fill: #e4e7ea" x="49.6546" y="42.531762" transform="rotate(-0 49.6546 42.531762)">Learned interactions</text>
     </g>
     <g id="line2d_24">
@@ -7481,7 +7475,7 @@ L 167.484287 26.17145
 L 174.684288 26.17145
 " style="fill: none; stroke: #85b9aa; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
-    <g id="text_16">
+    <g id="text_14">
      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: start; fill: #e4e7ea" x="181.884287" y="29.32145" transform="rotate(-0 181.884287 29.32145)">Optimizer cap</text>
     </g>
    </g>

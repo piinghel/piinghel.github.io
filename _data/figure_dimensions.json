@@ -151,6 +151,14 @@
     "width": 389,
     "height": 794
   },
+  "/assets/momentum-crashes-ridge/rebound": {
+    "width": 518,
+    "height": 230
+  },
+  "/assets/momentum-crashes-ridge/rebound_mobile": {
+    "width": 281,
+    "height": 194
+  },
   "/assets/momentum-crashes-ridge/sharpe-by-rule": {
     "width": 661,
     "height": 199
@@ -166,6 +174,14 @@
   "/assets/momentum-crashes-ridge/sharpe-by-state_mobile": {
     "width": 257,
     "height": 188
+  },
+  "/assets/momentum-crashes-ridge/spread": {
+    "width": 518,
+    "height": 346
+  },
+  "/assets/momentum-crashes-ridge/spread_mobile": {
+    "width": 281,
+    "height": 331
   },
   "/assets/momentum-crashes-ridge/value-added": {
     "width": 604,

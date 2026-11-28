@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Combining Multiple Predictors: The Linear Case"
 description: "How 80 overlapping stock predictors relate, and whether learning their weights with OLS or Ridge beats equal weights."
 date: 2025-02-09
-last_modified_at: 2026-11-22
+last_modified_at: 2026-11-28
 categories: ["Signals"]
 article_label: Signals · Linear and Ridge regression
 permalink: /quants/combining-predictors.html
@@ -228,7 +228,7 @@ equal-weight score.
 ## Fitting through time
 {: #from-predictions-to-portfolios }
 
-I refit the weights on an expanding window starting in January 1995 (Figure 2).
+Read each row of Figure 2 as one historical fit. Its estimation window begins in January 1995 and ends before the short gap. The block after that gap shows when those weights generated forecasts. Following the rows down shows how much more data each successive fit could use.
 Accumulating data stabilizes the weights between refits. A shorter rolling
 window would give recent changes more influence over each fit.[^fitting]
 
@@ -319,8 +319,7 @@ Through 2021 Ridge's mean IC, 0.048, is close to the equal-weight score's
 0.047, but its day-to-day variation is smaller, so the IC IR is 0.53 against
 0.45. After 2021 the gap in mean IC widens a little, 0.042 against 0.038.
 
-Figure 3 first shows how the Ridge and equal-weight scores order return and
-volatility, using equal-weighted decile portfolios before costs.
+Figure 3 groups stocks by each model’s score, from the lowest tenth on the left to the highest tenth on the right. Compare the annual returns and volatility of the equal-weighted groups before costs. A rise in return across the groups means higher scores identified stocks that subsequently earned more.
 
 {% include blog-chart.html id="figure-3" chart="deciles" source="/assets/combining-predictors/deciles.json?v=2" base="/assets/combining-predictors/decile-returns" mobile="/assets/combining-predictors/decile-returns_mobile" version="1" label="Ridge and equal-weight score decile returns are broadly increasing through 2021. After 2021 the bottom deciles lag, while return ordering largely disappears above decile 3." %}
 
@@ -370,8 +369,7 @@ After 2021 both Sharpe ratios fall, but the gap holds: Ridge's Sharpe is 0.73
 against 0.52, with a higher return and lower volatility. Ridge's return falls
 from 7.9% to 7.1% a year; its volatility rises from 8% to 10%. A block bootstrap of daily
 returns, averaged across the three schedules, puts Ridge's Sharpe advantage at
-about 0.2 in both periods, with 95% intervals from roughly zero to 0.4. Figure
-4 shows the two paths.
+about 0.2 in both periods, with 95% intervals from roughly zero to 0.4. Figure 4 follows a portfolio using the learned Ridge weights alongside one that weights the predictors equally. The growth panel compounds their daily net returns. The drawdown panel shows how far each fell from its own previous peak, including stretches where its long-run return advantage offered little protection.
 
 {% include blog-chart.html id="figure-4" chart="performance" source="/assets/combining-predictors/performance.json" label="Ridge and equal-weight growth and drawdowns" %}
 

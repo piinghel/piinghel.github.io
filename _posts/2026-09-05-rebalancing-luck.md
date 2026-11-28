@@ -6,7 +6,7 @@ toc: true
 title: "Reducing Rebalancing Luck"
 description: "Staggering three Ridge portfolios lowers realized volatility and narrows the spread of returns across rebalance calendars."
 date: 2026-09-05
-last_modified_at: 2026-11-22
+last_modified_at: 2026-11-28
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Rebalancing
 permalink: /quants/rebalancing-luck.html
@@ -38,8 +38,7 @@ and January 2022–May 2026 separately.
 ## The starting week
 {: #the-starting-week-matters }
 
-Figure 1 shows what that choice meant for Friday signals from January 2022
-to May 2026. The weakest starting week earned 5.73% a year after costs
+In Figure 1 the three Friday lines use the same signal and trading rule. Only the starting week differs. Each line starts the selected period at 100, so the distance between them shows how much that initial calendar choice mattered. From January 2022 to May 2026 the paths separated. The weakest starting week earned 5.73% a year after costs
 and the strongest earned 8.95%. The three together earned 7.70%.
 Had I picked the weakest week, the entire portfolio would have followed that
 path. In the blend, it accounts for a third of each day's P&L.
@@ -58,7 +57,7 @@ that allows larger positions.
 ## Three staggered books
 {: #split-the-portfolio-across-three-weeks }
 
-I split the notional into three books. In week 1, the first book gets a new
+Figure 2 lays out six weeks of trades. Each row is a book with one third of the capital. A shaded cell marks the week it rebalances, and a dash means it carries its positions. In week 1, the first book gets a new
 target and the other two carry their positions. In week 2, the second book
 gets its turn. By week 4, the first book is due again. The portfolio has a
 rebalance scheduled each week, while each book keeps its three-week cycle.
@@ -161,7 +160,7 @@ three. The fall was smaller in development, from 0.75 to 0.50 points.
 That was still more weekday sensitivity than the quietest single starting
 week in development, at 0.34 points.
 
-Figure 3 shows where those returns landed. In the later period, the fifteen
+Figure 3 gives each schedule or blend one dot at its annual return. Compare the width of the ranges for one, two and three books within the same period. A narrower range means the choice of starting calendar mattered less. In the later period, the fifteen
 single schedules ranged from 5.65% to 9.42% a year. The five blends
 ranged from 7.13% to 8.08%. Holding all three starting weeks lifted the
 weakest outcome and gave up the strongest. Picking the weekday still matters.
@@ -239,7 +238,7 @@ size.
 {: #combining-starting-weeks-is-the-better-default }
 
 What I like about weekly thirds is that I can keep the three-week cycle and
-take the starting-week decision off the table. In this replay, the
+take the starting-week decision off the table. In this backtest, the
 portfolio moved a little less day to day and the annual return depended
 less on the calendar. The later Sharpe gain was small enough that the way
 I price and work the extra orders could matter more than the backtest gain.

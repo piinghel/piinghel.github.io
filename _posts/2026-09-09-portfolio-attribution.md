@@ -17,12 +17,12 @@ series_order: 1
 
 The calibrated Ridge book earned 9.07 points of fixed capital per year after trading fees from 26 January 1999 to 27 May 2026. I wanted to see how much of that came from the market and how much from the kinds of stocks the book held.
 
-I use the [stock-shrinkage replay]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk. I give each of the three rebalancing schedules equal capital and use the seven-style factor model to trace the combined payoffs and day-to-day swings.
+I use the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk. I give each of the three rebalancing schedules equal capital and use the seven-style factor model to trace the combined payoffs and day-to-day swings.
 
 ## The longs carry the book
 {: #the-book }
 
-Over the full period, the longs contributed 364.97 points of capital. The shorts cost 73.80 points and trading fees took 43.72, leaving 247.45 points net. The economic case for the shorts is that they can offset losses on the longs when the market falls.
+Figure 1 adds up the daily contributions from the long and short positions in points of fixed capital. A declining short line means the shorts lost money. The net portfolio line combines both legs and deducts trading fees. Over the full period, the longs contributed 364.97 points of capital. The shorts cost 73.80 points and trading fees took 43.72, leaving 247.45 points net. The economic case for the shorts is that they can offset losses on the longs when the market falls.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="performance" source="/assets/portfolio-attribution/calibrated/performance.json" base="/assets/portfolio-attribution/calibrated/whole-history" mobile="/assets/portfolio-attribution/calibrated/whole-history_mobile" version="1" label="Cumulative long, short and net Ridge P&L over the full history." %}
@@ -38,7 +38,7 @@ $$
 R_t^{\rm net}=R_t^L+R_t^S-k_t^L Q_t^L-k_t^S Q_t^S.
 $$
 
-The headline averages daily net P&L and multiplies by 252 sessions and by 100 to express it in points per year. The long and short fee rates are 7.5 and 10 bp through 2010, then 5 and 7.5 bp from 2011. The replay assumes stock is available to borrow and sets borrow and financing costs to zero.
+The headline averages daily net P&L and multiplies by 252 sessions and by 100 to express it in points per year. The long and short fee rates are 7.5 and 10 bp through 2010, then 5 and 7.5 bp from 2011. The backtest assumes stock is available to borrow and sets borrow and financing costs to zero.
 
 ## Long and short exposures in the calibrated Ridge book
 
@@ -176,7 +176,7 @@ The regression can identify a payoff fairly precisely on a given day, while an e
 
 Over the full history, the combined momentum variance share is 31.0%. The factor-fit interval is 30.3% to 31.7% and the date-block interval is 27.7% to 34.4%. Reversal accounts for 5.0%, with a date-block interval of 3.6% to 6.7%. To compare P&L directly, I subtract momentum from reversal inside each draw. The observed edge is 0.50 points a year. The factor-fit interval for that difference is −0.25 to +1.25 points and the paired date-block interval is −1.9 to +3.1 points.
 
-Momentum was a much bigger source of the book’s swings. The backtest gives me less reason to say which of the two styles paid more. Changing to 42- or 63-session blocks leaves that reading intact.
+Figure 2 puts each factor’s contribution to gross P&L beside its share of portfolio variance. One measures what the exposure earned, the other how much it contributed to the book’s day-to-day swings. The whiskers give a 95% interval for the selected estimate. Momentum was a much bigger source of the book’s swings. The backtest gives me less reason to say which of the two styles paid more. Changing to 42- or 63-session blocks leaves that reading intact.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="2" label="Annual gross P&L and variance share by factor family, with 95% date-block or factor-fit intervals for preset periods." %}
@@ -185,7 +185,7 @@ Momentum was a much bigger source of the book’s swings. The backtest gives me 
 
 ## Follow exposure and payoff together
 
-The full-period numbers hide changes in both the holdings and the payoffs. I put their histories together to see whether the book changed the size of the bet or earned something different per unit of exposure.
+The full-period numbers hide changes in both the holdings and the payoffs. Figure 3 follows each factor through time. Its exposure is averaged over 21 sessions. Its P&L and variance share use the past 252 sessions. Reading the three together shows whether a change in payoffs coincided with a change in the size of the bet.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-3" chart="family-history" source="/assets/portfolio-attribution/calibrated/style-history.json" base="/assets/portfolio-attribution/calibrated/style-history" mobile="/assets/portfolio-attribution/calibrated/style-history_mobile" version="1" label="Ridge factor exposure by leg, gross P&L and realized variance share by month over the full history." %}

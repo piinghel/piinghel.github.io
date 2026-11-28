@@ -68,7 +68,7 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
   reclassification caveat from all public posts. Keep dataset provenance in
   private research records.
 - Write objectives and constraints symbolically, then define the symbols and
-  give the numerical settings below. Use the settings from the cited replay.
+  give the numerical settings below. Use the settings from the cited backtest.
 - Do not publish confidential sell-side reports, citations to them, proprietary
   source identifiers, or licensed source data. Keep private research inputs local.
 

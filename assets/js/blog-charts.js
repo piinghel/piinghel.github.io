@@ -363,6 +363,7 @@
       }
       const episodes=displayPeriods(cfg.episodes,data.dates,cfg.kind==='performance');
       const markPresets=rangePresets(extra,full,episodes,()=>range,setRange,{fullLabel:sharedGroup?'Full episode':'Full history'});
+      if(cfg.seriesButtons)sharedSeriesKey(ui,series,visible,draw,'Chart series');
       dateRange(controlRow(extra,'Dates'),start,end);
       start.onchange=end.onchange=()=>{if(start.value&&end.value)setRange(start.value,end.value);};
       const barMetrics=[
@@ -386,7 +387,7 @@
         show??=controlRow(extra,'Show');return checkControl(show,label,checked,change).box;
       }
       if(benchmark&&!sharedGroup) benchmarkBox=checkbox(bars?benchmark.label:'Market',visible.get(benchmark.id),value=>{visible.set(benchmark.id,value);draw();});
-      for(const s of series.filter(s=>s!==benchmark&&(s.visible===false||cfg.showLegend===false||initialWealth===1)))optionalBoxes.set(s.id,
+      for(const s of series.filter(s=>!cfg.seriesButtons&&s!==benchmark&&(s.visible===false||cfg.showLegend===false||initialWealth===1)))optionalBoxes.set(s.id,
         checkbox(s.label,visible.get(s.id),value=>{visible.set(s.id,value);draw();}));
       const volatilityTarget=cfg.additive&&cfg.volatilityTarget;
       const volatilityLabel=volatilityTarget?format(volatilityTarget,true).replace('.0%','%'):'';

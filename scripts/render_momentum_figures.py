@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import polars as pl
 from types import MappingProxyType
 
-from export_momentum_charts import MomentumEvidence
+from export_momentum_charts import MomentumEvidence, momentum_history
 from figure_svg import save_svg, svg_path
 
 # Lagged momentum-risk state g (WML volatility over its expanding median, floored at 1); thresholds fixed before plotting.
@@ -138,6 +138,68 @@ def render_state(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvide
         save_svg(fig, path, facecolor=c["bg"], tight_padding=0.12)
 
 
+def render_momentum_paths(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvidence = MomentumEvidence()) -> None:
+    """Display gross compounded WML and the underlying stock returns from the same evidence."""
+    colors = palette(dark)
+    history = momentum_history(settings).lazy()
+    windows = (
+        ("rebound", dt.date(2009, 3, 9), dt.date(2009, 5, 29), dt.date(2009, 3, 6),
+         (("losers", "Losers", "base", "--"), ("winners", "Winners", "overlay", "-"),
+          ("wml", "Long–short", "ink", "-"))),
+        ("spread", settings.start, settings.later_end, settings.start - dt.timedelta(days=1),
+         (("wml", "Equal weight", "ink", "-"), ("scaled", "Spread scaling", "learned", "-"),
+          ("stock_wml", "Stock sizing", "cap", "-"))),
+    )
+    with plt.rc_context({"svg.fonttype": "none", "svg.hashsalt": "momentum-history", "font.family": "DejaVu Sans"}):
+        for name, first, last, opening, lines in windows:
+            data = history.filter(pl.col("date").is_between(first, last)).collect()
+            dates = [opening, *data["date"]]
+            if name == "spread":
+                fig, (ax, drawdown) = plt.subplots(2, 1, sharex=True,
+                    figsize=(3.9, 4.6) if mobile else (7.2, 4.8),
+                    gridspec_kw={"height_ratios": [1.7, 1]})
+                fig.subplots_adjust(left=.14, right=.94, top=.81, bottom=.08, hspace=.48)
+                drawdown.set_title("Drawdown (%)", loc="left", fontsize=10, color=colors["ink"])
+            else:
+                fig, ax = plt.subplots(figsize=(3.9, 2.7) if mobile else (7.2, 3.2))
+                fig.subplots_adjust(left=.12, right=.79 if mobile else .85, top=.86, bottom=.15)
+                drawdown = None
+            fig.set_facecolor(colors["bg"])
+            ax.axhline(100, color=colors["grid"], linewidth=1)
+            for column, label, role, style in lines:
+                returns = data[column].cast(pl.Float64)
+                wealth = pl.Series([100.0, *((1 + returns).cum_prod() * 100)])
+                ax.plot(dates, wealth, color=colors[role], linestyle=style, linewidth=1.4, label=label)
+                if drawdown is not None:
+                    loss = (wealth / wealth.cum_max() - 1) * 100
+                    drawdown.plot(dates, loss, color=colors[role], linestyle=style, linewidth=1.1)
+                else:
+                    ax.annotate(label, (last, wealth[-1]), xytext=(4, 0), textcoords="offset points",
+                                va="center", color=colors[role], fontsize=9)
+            if name == "rebound":
+                ticks = [opening, dt.date(2009, 4, 1), dt.date(2009, 5, 1), last]
+                labels = ["6 Mar", "1 Apr", "1 May", "29 May"]
+            else:
+                for panel in fig.axes:
+                    panel.axvline(dt.date(2022, 1, 1), color=colors["muted"], linestyle=":", linewidth=1)
+                ax.legend(loc="lower left", bbox_to_anchor=(-.03, 1.2), frameon=False,
+                          fontsize=8.5, ncol=3, columnspacing=.7, handlelength=1.3,
+                          labelcolor=colors["ink"])
+                ticks = [opening, dt.date(2009, 1, 1), dt.date(2022, 1, 1), last]
+                labels = [str(day.year) for day in ticks]
+            ax.set_xlim(opening, last)
+            ax.set_xticks(ticks, labels)
+            ax.set_title("Gross wealth index (start = 100)", loc="left", fontsize=10, color=colors["ink"])
+            for panel in fig.axes:
+                panel.set_facecolor(colors["bg"])
+                panel.grid(axis="y", color=colors["grid"], linewidth=.6)
+                panel.set_axisbelow(True)
+                panel.tick_params(length=0, colors=colors["muted"], labelsize=9)
+                for spine in panel.spines.values():
+                    spine.set_visible(False)
+            save_svg(fig, svg_path(out / name, mobile=mobile, dark=dark), facecolor=colors["bg"])
+
+
 def render_added(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvidence = MomentumEvidence()) -> None:
     """Fallback for the same saved cumulative differences as the interactive chart."""
     c = palette(dark)
@@ -162,10 +224,7 @@ def render_added(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvide
                       [str(start.year), *[str(year) for year in years], str(end.year)])
         ax.set_xlim(start, end)
         ax.set_title("Added P&L vs baseline (points)", loc="left", color=c["ink"], fontsize=11, pad=38 if mobile else 30)
-        ax.text(dt.date(2024, 3, 1), .03, "Test" if mobile else "Test: 2022–2026", transform=ax.get_xaxis_transform(),
-                ha="center", va="bottom", fontsize=9, color=c["ink"])
-        ax.text(dt.date(2000, 1, 1), .96, "Training", transform=ax.get_xaxis_transform(),
-                ha="center", fontsize=8, color=c["muted"])
+
         ax.tick_params(length=0, colors=c["muted"], labelsize=10)
         ax.grid(axis="y", color=c["grid"], lw=.7); ax.set_axisbelow(True)
         for spine in ax.spines.values(): spine.set_visible(False)
@@ -183,4 +242,5 @@ if __name__ == "__main__":
         for mobile in (False, True):
             render(out, dark, mobile)
             render_state(out, dark, mobile)
+            render_momentum_paths(out, dark, mobile)
             render_added(out, dark, mobile)

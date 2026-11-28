@@ -103,7 +103,7 @@ method, evidence or interpretation?
   showed. Let the open question motivate the next comparison. Prefer a
   single well-placed explanation to a reminder in every section.
   Across articles, link at the point where the earlier result motivates a
-  new test. When two posts use different replays, name the relevant difference
+  new test. When two posts use different backtests, name the relevant difference
   where it matters for the comparison.
 - [ ] **Make the math interpretable.** Say what the quantity measures,
   define what is averaged and work through a small example. Keep timing,
@@ -212,6 +212,8 @@ Use these to judge the kind of edit, not as sentences to paste into every post.
   want to understand which losses that might protect against.” Like the
   distinction Carver makes between an outcome and risk management, this keeps
   judgment separate from what the observation establishes.
+
+Call a simulation using historical prices a backtest. When the distinction matters, say whether it reused saved forecasts, held positions fixed, or refit the model through time.
 
 ## Final read
 

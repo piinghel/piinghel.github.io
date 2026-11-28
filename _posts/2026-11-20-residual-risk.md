@@ -3,7 +3,7 @@ layout: post
 title: "Factor Risk Models, Part 2: Residual Risk After Sectors and Styles"
 description: "I froze groups of stocks and principal directions learned from a year of residual returns, then followed them through the next year and into a long/short portfolio."
 date: 2026-11-20
-last_modified_at: 2026-11-23
+last_modified_at: 2026-11-28
 categories: ["Portfolio construction"]
 article_label: Factor risk · Part 2 of 2
 series_id: factor-risk
@@ -81,7 +81,7 @@ In the example, A and B have a stronger residual relationship with each other th
 
 I use residuals from a daily fit with a market intercept, broad sectors and seven style factors. At each year-end I group stocks by their trailing 252-session residual correlations. I keep each stock’s group fixed through the following year and measure the correlations again. If pairs in the same group still move together more than pairs in different groups, the grouping has picked up a relationship that lasts beyond the year used to find it. The comparison uses stocks observed in both windows, about 93% of the initial names on average.
 
-The first two heatmaps compare stock returns and residual returns on the same dates and in the same stock order. The third keeps that order for the next 252 sessions. A block in the same place in the last two panels means the group still moves together.
+In Figure 1, each tile gives the correlation of a pair of stocks. The first two heatmaps compare stock returns and residual returns on the same dates and in the same stock order. The third keeps that order for the next 252 sessions. A block in the same place in the last two panels means the group still moves together.
 {: #stock-correlations }
 
 <div id="figure-1" class="research-figure responsive-figure">
@@ -91,7 +91,7 @@ The first two heatmaps compare stock returns and residual returns on the same da
 
 After removing the factors, average correlation fell from about 25% to near zero. Look within the blocks, though. Stocks in the same group were still about 8.5 correlation points more correlated than stocks in different groups. The difference was about 5 points in the next 252 sessions, using the same groups.
 
-That heatmap shows the strongest year. Across all 27 formation years, the average gap was about 5 points in the year that formed the groups and about 2 points the next year. Some of that could come from having stocks from the same sectors in each group. To check, I shuffle group labels within sectors, keeping each group’s sector mix. The resulting gaps average less than half a point in the following year. In Figure 2, the dots for the original groups sit above the 95th percentile of the shuffles in all 27 years.
+That heatmap shows the strongest year. Figure 2 repeats the comparison for each formation year. A dot measures how much more closely stocks in the same group moved together the following year than stocks in different groups. The short mark gives the corresponding threshold from shuffled groups. Across all 27 formation years, the average gap was about 5 points in the year that formed the groups and about 2 points the next year. Some of that could come from having stocks from the same sectors in each group. To check, I shuffle group labels within sectors, keeping each group’s sector mix. The resulting gaps average less than half a point in the following year. In Figure 2, the dots for the original groups sit above the 95th percentile of the shuffles in all 27 years.
 
 <div id="figure-2" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/residuals" mobile="/assets/factor-risk-sizing/residuals_mobile" version="1" alt="Average stock correlation varies over time while average residual correlation stays near zero. Pairs in the same group were more correlated the following year than the sector-shuffle threshold in all 27 cohorts." %}
@@ -114,7 +114,7 @@ Principal component analysis (PCA) searches over these kinds of combinations. A 
 
 To see which move reaches the portfolio, multiply each position weight by its stock’s residual volatility. For the spread, $$Dw=(1,-1,0)^\top$$. The spread’s centered residual return is therefore $$z_A-z_B$$ in percentage points. The largest component, the one that moves A and B together, cancels. The spread has $$\sqrt{2}$$ times the exposure of the unit-length opposing direction, so its residual variance is $$0.4(\sqrt{2})^2=0.8$$. Add one unit from momentum and the total is back to 1.8. In general a component with variance $$\lambda$$ contributes $$\lambda(q^\top Dw)^2$$ to the portfolio’s residual variance.
 
-The first direction will look strong in the window that chose it. The test is to hold its weights fixed and ask how much variance that same direction has over the next 252 sessions. I use stocks observed in both windows and standardize each window by its own stock volatilities so the comparison tracks changes in co-movement.
+Figure 3 orders the principal directions by the variance they explained when I estimated them. For each direction, compare that variance with the variance it retained a year later and with the industry-shuffled comparison. A value of one is what uncorrelated, standardized residuals would deliver. The first direction will look strong in the window that chose it. The test is to hold its weights fixed and ask how much variance that same direction has over the next 252 sessions. I use stocks observed in both windows and standardize each window by its own stock volatilities so the comparison tracks changes in co-movement.
 
 <div id="figure-3" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/directions" mobile="/assets/residual-risk/directions_mobile" version="2" alt="PCA directions lose variance after formation but retain more than shuffled directions with the same industry composition. Development PCs two through five fall from 14.30 to 4.36 versus 1.64 for the shuffle." %}
@@ -140,7 +140,7 @@ For a principal direction $$q$$ with variance $$\lambda$$, its contribution is t
 
 Return to A and B. The sample correlation of 0.6 comes from two pieces. The direction that moves them together contributes $$1.6(1/\sqrt{2})(1/\sqrt{2})=0.8$$. The direction that moves them apart contributes −0.2. Keep just the common component and the A–B correlation rises to 0.8. Each stock’s volatility stays at 2% because the remaining variance goes back on the diagonal. That gives the short more credit as a hedge and brings the spread’s variance down to 1.4. Keeping fewer components can make the hedge estimate more aggressive.
 
-Every year I compared each forecast with the same pairs’ correlations over the next 252 sessions. I use root mean squared error so large misses count for more, and the result stays in correlation points. Each cohort gets equal weight. For pairs in the same sector and group, carrying the trailing correlation forward reduced development error from about 17 to 12 correlation points against a forecast of zero. For pairs in different sectors and groups, predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
+Every year I compared each forecast with the same pairs’ correlations over the next 252 sessions. I use root mean squared error so large misses count for more, and the result stays in correlation points. Each cohort gets equal weight. Figure 4 measures the change in that error relative to predicting zero correlation. Read within a panel to compare methods for the same kind of stock pair. Values below zero mean the estimate improved on the zero forecast. For pairs in the same sector and group, carrying the trailing correlation forward reduced development error from about 17 to 12 correlation points against a forecast of zero. For pairs in different sectors and groups, predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/pair-errors" mobile="/assets/residual-risk/pair-errors_mobile" version="1" alt="Changes in next-year pair correlation error versus forecasting zero. All estimators improved on zero for stocks in the same sector and cluster. The cross-sector, different-cluster forecasts increased error in both periods." %}
@@ -163,7 +163,7 @@ On the filled books, dropping residual correlations moved the factor target’s 
 
 ## What changed in the long/short book
 
-In the replay, the residual estimate can change which stocks the optimizer holds. I keep the Ridge scores, trading penalty and [limits from Part 1]({% link _posts/2026-11-20-factor-risk-sizing.md %}#the-objective-and-constraints) fixed, including the 3.5% absolute target weight per stock. I compare what the resulting portfolios delivered after fees.
+In the backtest, the residual estimate can change which stocks the optimizer holds. I keep the Ridge scores, trading penalty and [limits from Part 1]({% link _posts/2026-11-20-factor-risk-sizing.md %}#the-objective-and-constraints) fixed, including the 3.5% absolute target weight per stock. I compare what the resulting portfolios delivered after fees.
 
 <table id="table-1" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Portfolios across residual risk estimates.</span> Net P&amp;L is in annual points of fixed capital. The residual methods share factors and specific volatilities.</caption>

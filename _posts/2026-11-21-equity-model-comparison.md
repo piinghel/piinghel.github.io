@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Can Tabular Foundation Models Rank Stocks?"
 description: "How tabular foundation models learn from examples, and how one compares with Ridge and LightGBM for stock ranking."
 date: 2026-11-21
-last_modified_at: 2026-11-24
+last_modified_at: 2026-11-28
 categories: ["Signals"]
 article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
@@ -51,7 +51,7 @@ Each pretraining example is a whole prediction task. Across tasks,
 the network learns a way to use labeled rows that it can carry over
 to a new table.
 
-Look at the last row in Figure 1. Its predictors are 4 and 1 in both
+Figure 1 places two prediction tasks side by side. Both tables contain the same predictors, but their labeled examples teach different relationships between the predictors and the outcome. Look at the last row. Its predictors are 4 and 1 in both
 tables. In Table A, doubling the first predictor gives a target of 8.
 In Table B, the second predictor adds three when it’s one, giving 11.
 The clue is in the labeled rows. The second row has an outcome of 4
@@ -69,7 +69,7 @@ For stock ranking, past stock-dates with known outcomes form the
 as more outcomes become known.
 
 Figure 2 follows a new stock-date from the input table to the
-prediction. The output is a set of quantiles for its target.
+prediction. Read from the rows with known outcomes to the new row whose outcome is hidden. The model uses those examples to predict quantiles for the new row, so the output describes both a central estimate and a range of possible outcomes.
 
 <figure id="figure-2" class="research-figure responsive-figure">
   {% include tabular-inference-diagram.html %}
@@ -162,7 +162,7 @@ sampling with the same tails would have left about 760,000 rows in
 that fold. I estimated about 35 GiB just to prepare that context.
 That was asking quite a bit of a 16 GB Mac.
 
-Figure 3 uses two illustrative grids. Sampling every 20 trading days
+Figure 3 shows the two steps used to choose labeled examples. The date grid marks which past trading days are kept. The stock grid marks which ranks are retained on each of those days. Sampling every 20 trading days
 keeps four dates, and sampling every 30 keeps three. The tails filter
 keeps six of the ten stocks on each selected date, leaving 24 or 18
 labeled rows.
@@ -281,7 +281,7 @@ return is $\sum_i r_i / n$. I average these returns across
 the three schedules on days when all three are available. The spread
 is the top decile’s daily return minus the bottom decile’s. I compound
 returns, annualize using 252 trading days and use zero cash return for Sharpe.
-I use the same decile comparison for Ridge in
+Figure 5 reads from the lowest scores in decile 1 to the highest in decile 10. Compare the return profile with the volatility and Sharpe profiles to see whether higher scores selected stocks with better risk-adjusted returns. I use the same decile comparison for Ridge in
 [*Combining Multiple Predictors*]({% link _posts/2025-02-09-combining-predictors.md %}#figure-3).
 
 <figure id="figure-5" class="research-figure decile-profile-figure responsive-figure">

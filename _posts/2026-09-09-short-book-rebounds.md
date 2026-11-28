@@ -15,7 +15,7 @@ series_order: 2
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=5">
 
-The shorts lost money over the full calibrated Ridge replay. I wanted to see when they earned their place. I take the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
+The shorts lost money over the full calibrated Ridge backtest. I wanted to see when they earned their place. I take the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
 
 ## When the shorts cushion the longs
 {: #market-regimes }
@@ -39,7 +39,7 @@ On average the shorts more than covered long losses in declines, and the longs d
 
 ## Market and stock-risk effects offset
 
-The [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility) shows how the two legs offset. Net long dollars tend to lose when the market falls. Beta style and residual volatility can cushion that loss when higher-risk stocks underperform.
+Figure 1 compares what each factor contributed on market declines and strong rallies. Read a negative contribution as a loss on that exposure in the selected market conditions. The book total includes trading fees. The [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility) shows how the two legs offset. Net long dollars tend to lose when the market falls. Beta style and residual volatility can cushion that loss when higher-risk stocks underperform.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="regimes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-regimes" mobile="/assets/portfolio-attribution/calibrated/theme-regimes_mobile" version="1" label="Factor P&L in market declines and strong rallies, with market, beta style and residual volatility available separately." %}
@@ -51,7 +51,7 @@ In declines, beta style and residual volatility earned 10.38 and 6.86 annualized
 ## Momentum and stock-risk tilts account for different drawdowns
 {: #two-drawdowns-with-different-causes }
 
-The two deepest drawdowns show how the offsets can break down. I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined book. I also sum daily index returns over each window for the market comparison.
+Figure 2 compares the portfolio’s two deepest drawdowns. In each episode a point is the factor’s cumulative contribution from the portfolio peak to its trough. Reading across the same factor in both episodes shows whether the losses came from similar exposures. I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined book. I also sum daily index returns over each window for the market comparison.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="drawdowns" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-drawdowns" mobile="/assets/portfolio-attribution/calibrated/theme-drawdowns_mobile" version="1" label="Cumulative factor P&L in the two deepest Ridge drawdowns, compared with the full history." %}

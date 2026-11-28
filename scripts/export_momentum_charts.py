@@ -1,7 +1,7 @@
 """Interactive displays for the momentum-crash article.
 
-Development-only WML context comes from the public study. The full-history
-relative P&L uses the verified Ridge continuation, retaining every first trade.
+Both the daily momentum deciles and the relative portfolio P&L come from
+the Ridge continuation, including the initial return in each series.
 Only portfolio aggregates are exported.
 """
 from __future__ import annotations
@@ -15,8 +15,13 @@ from blog_charts import dates_with_opening_mark, series, write_chart
 class MomentumEvidence:
     evidence: Path = Path("/Users/pjinghelbrecht/ResearchLocal/quant_research/projects/momentum_crashes_public/outputs/evidence")
     holdout: Path = Path("/Users/pjinghelbrecht/ResearchLocal/quant_research/data/runs/momentum_crash_holdout_20261001")
+    stock_sizing: Path = Path("/Users/pjinghelbrecht/ResearchLocal/quant_research/data/runs/momentum_article_sizing_20261128/results/stock_sizing_daily.parquet")
     start: dt.date = dt.date(1998, 9, 1)
     end: dt.date = dt.date(2021, 12, 31)
+    later_end: dt.date = dt.date(2026, 5, 27)
+    risk_window: int = 126
+    annual_sessions: int = 252
+    target_volatility: float = 0.12
     display_rules: tuple[tuple[str, str, str, str], ...] = (
         ("overlay", "score_overlay", "Score overlay", "long"),
         ("learned", "learned_interactions", "Learned interactions", "size"),
@@ -24,16 +29,45 @@ class MomentumEvidence:
     )
 
 
+def momentum_history(settings: MomentumEvidence) -> pl.DataFrame:
+    """Size the next month's daily spread using only sessions up to the prior month-end."""
+    daily = (pl.scan_parquet(settings.holdout / "states/wml_returns.parquet")
+             .sort("date").with_columns(month=pl.col("date").dt.truncate("1mo")))
+    variance = pl.col("wml").cast(pl.Float64).pow(2).rolling_mean(settings.risk_window)
+    month_end = (daily.with_columns(risk=(variance * settings.annual_sessions).sqrt())
+                 .group_by("month", maintain_order=True).agg(pl.col("risk").last())
+                 .select(pl.col("month").dt.offset_by("1mo"),
+                         multiplier=settings.target_volatility / pl.col("risk")))
+    stock_sized = pl.scan_parquet(settings.stock_sizing).select("date", "stock_wml")
+    return (daily.join(month_end, on="month", how="left")
+            .join(stock_sized, on="date", how="left", validate="1:1")
+            .filter(pl.col("date").is_between(settings.start, settings.later_end))
+            .with_columns(scaled=pl.col("wml") * pl.col("multiplier")).sort("date").collect())
+
+
 def export(assets: Path, *, settings: MomentumEvidence = MomentumEvidence()) -> None:
-    wml = pl.read_parquet(settings.evidence / "momentum_deciles.parquet").filter(pl.col("date").is_between(settings.start, settings.end)).sort("date")
-    crash = [series(k, label, role, [0.0, *wml[k].cast(pl.Float64).fill_null(0.0).to_list()[1:]])
-             for k, label, role in (("winners", "Winners", "long"), ("losers", "Losers", "short"), ("wml", "Long–short (WML)", "strategy"))]
-    write_chart(assets / "crash-2009.json", [d.isoformat() for d in wml["date"]], crash, {"crash": dict(
-        kind="performance", series=[s["id"] for s in crash],
-        episodes=[["2000–02", "2000-06-30", "2002-12-31"], ["2008–09", "2007-07-02", "2010-06-30"],
-                  ["2016", "2015-06-30", "2016-12-30"], ["2020–21", "2019-12-31", "2021-06-30"]],
-        directLabels=True, showLegend=False, shade=[["2009-03-09", "2009-05-29"], ["2020-11-09", "2020-11-13"]],
-        note="Equal-weight 12-1 momentum deciles within the Russell 1000, formed at month ends.")})
+    wml = momentum_history(settings)
+    dates = dates_with_opening_mark(wml["date"].to_list())
+    paths = [
+        series("wml", "Equal weight", "strategy", [0.0, *wml["wml"]]),
+        series("scaled", "Spread scaling", "size", [0.0, *wml["scaled"]]),
+        series("stock", "Stock sizing", "cash", [0.0, *wml["stock_wml"]]),
+        series("winners", "Winners", "long", [0.0, *wml["winners"]], visible=False),
+        series("losers", "Losers", "short", [0.0, *wml["losers"]], visible=False, dash="dash"),
+    ]
+    write_chart(assets / "crash-2009.json", dates, paths, {"crash": dict(
+        kind="performance", series=[item["id"] for item in paths],
+        seriesButtons=True, showLegend=False, drawdown=True, referenceLevel=100,
+        dateTicks=[dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2022-01-01", "2026-01-01"],
+        mobileDateTicks=[dates[0], "2009-01-01", "2022-01-01", "2026-01-01"],
+        episodes=[["Development", dates[0], settings.end.isoformat()],
+                  ["Later", settings.end.isoformat(), dates[-1]],
+                  ["2009 rebound", "2009-03-06", "2009-05-29"],
+                  ["2020", "2019-12-31", "2020-12-31"],
+                  ["2021", "2020-12-31", "2021-12-31"],
+                  ["2022", "2021-12-31", "2022-12-30"],
+                  ["2026 to May", "2025-12-31", dates[-1]]],
+        marker="2022-01-01", unit="Gross wealth index (start = 100)")})
 
     # Differencing the verified cumulative path preserves the original three-schedule
     # denominator, including zero cash before each schedule's first genuine trade.
@@ -53,13 +87,13 @@ def export(assets: Path, *, settings: MomentumEvidence = MomentumEvidence()) -> 
         kind="performance", series=[s["id"] for s in added], additive=True,
         unit="Added P&L vs baseline (points)", statistics=False, zeroReference=True,
         showWindow=False, dateLabelSpacing=10,
-        dateTicks=[dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2020-01-01", dates[-1]],
-        mobileDateTicks=[dates[0], "2005-01-01", "2015-01-01", dates[-1]],
-        periodLabels=[dict(date="2000-01-01", text="Training", mobileText="Training", y=.03),
-                      dict(date="2024-03-01", text="Test: 2022–2026", mobileText="Test", y=.03)],
+        dateTicks=[dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2020-01-01", "2026-01-01"],
+        mobileDateTicks=[dates[0], "2009-01-01", "2022-01-01", "2026-01-01"],
+        seriesButtons=True, showLegend=False,
+
         start=dates[0], marker="2022-01-01", shade=[["2022-01-01", dates[-1]]],
         episodes=[["Development", dates[0], "2021-12-31"], ["Test: 2022–2026", "2021-12-31", dates[-1]]],
-        note="Sum of daily net return differences against Ridge, mean of three schedules, points of capital. No strategy P&L before September 1998. Shaded: 2022–May 2026. Table 3 reports portfolio Sharpe and drawdown.")})
+        note="Daily net return differences against Ridge, summed in points of capital and averaged across three schedules. Shading begins in January 2022.")})
 
 
 if __name__ == "__main__":

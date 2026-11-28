@@ -196,18 +196,20 @@ for byte), run the renderer from this directory, then
 | Attribution Part 2 | 1–2 | Same exporter and calibrated Ridge book |
 | Rebalancing luck | 1 and 3 | `rebalance_tranching.ridge_figures` in [rebalance-tranching](https://github.com/piinghel/rebalance-tranching). Figure 2 is the HTML sleeve schedule in the article. |
 | Momentum crashes | 1 and 3 | `scripts/render_momentum_figures.py` |
-| | 2 and 4 | `scripts/export_momentum_charts.py`; Figure 4 SVG fallbacks from `scripts/render_momentum_figures.py` |
+| | 2 and 4 | `scripts/export_momentum_charts.py`; SVG fallbacks from `scripts/render_momentum_figures.py` |
 
 The momentum figures use portfolio-level development evidence in
 `projects/momentum_crashes_public/outputs/evidence` and the verified Ridge
-continuation's `data/runs/momentum_crash_holdout_20261001/chart_added_pnl.csv`.
+continuation's daily momentum deciles and relative portfolio P&L in
+`data/runs/momentum_crash_holdout_20261001`. The stock-sized momentum leg uses
+`data/runs/momentum_article_sizing_20261128/results/stock_sizing_daily.parquet`.
 Run both momentum scripts from the blog directory, then update figure dimensions.
 The continuation chart preserves all first-trade P&L and the three-schedule
 denominator; it includes only the three standalone approaches used in the article.
 
 The regression evidence and its provenance are described in
 [`assets/combining-predictors/evidence`](assets/combining-predictors/evidence/README.md).
-Both attribution articles use the calibrated stock-shrinkage Ridge replay
+Both attribution articles use the calibrated stock-shrinkage Ridge backtest
 with dated long and short trading fees. The exporter reads the retained
 daily account results, factor contributions and market episodes. The public
 files contain portfolio aggregates only. The superseded attribution and style

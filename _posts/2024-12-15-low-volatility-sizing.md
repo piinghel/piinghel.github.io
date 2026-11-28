@@ -3,7 +3,7 @@ layout: post
 title: "Sizing a Low-Volatility Portfolio"
 description: "How equal weighting and inverse-volatility sizing compare in risk, market exposure and performance."
 date: 2024-12-15
-last_modified_at: 2026-11-22
+last_modified_at: 2026-11-28
 interactive_charts: true
 categories: ["Signals"]
 article_label: Signals · Low volatility
@@ -35,8 +35,7 @@ window.[^windows] I re-form the deciles every three weeks and trade at the next
 close, so every trade uses only information available at the signal. The
 backtest assumes the selected shorts can be borrowed.
 
-Figure 1 shows the ten equal-weighted decile portfolios, and the pattern is
-hard to miss. Compounded returns are almost flat across the seven least volatile
+In Figure 1, read from the hundred or so least volatile stocks on the left to the most volatile on the right. For each group, compare its annual return with its annual volatility and its Sharpe ratio. Compounded returns are almost flat across the seven least volatile
 deciles, 10.5–11.6% a year, while volatility nearly doubles. After that, returns
 drop off: the most volatile decile
 compounds at only about a third of a percent a year before costs, and Sharpe
@@ -131,8 +130,7 @@ volatility in the zero-funding case. That lead is sensitive to what I charge
 for the large long index hedge. At a 3% annual funding rate, equal weighting
 falls to 4.6%. Inverse volatility is much less sensitive because its hedge is small.
 
-Figure 2 shows the paths. The hedge removes equal weighting's market bet but not
-its deep drawdowns.
+Figure 2 follows the portfolios through time. The upper panel compounds returns after trading costs. The lower panel measures how far each portfolio has fallen from its own peak. Compare the equal-weighted portfolio with its dashed, index-hedged counterpart to see how much of each drawdown survived the hedge.
 
 <div id="figure-2" class="research-figure performance-figure responsive-figure">
   {% include blog-chart.html chart="performance" source="/assets/low-volatility-sizing/performance.json" base="/assets/low-volatility-sizing/performance_and_drawdowns" mobile="/assets/low-volatility-sizing/performance_and_drawdowns_mobile" label="Growth and drawdowns for equal-weight, inverse-volatility and equal-weight with a point-in-time Russell 1000 beta hedge" version="20" %}
@@ -144,7 +142,7 @@ its deep drawdowns.
 ## Losses in strong rallies
 
 The inverse-volatility portfolio’s deepest losses came in strong
-market rallies. Figure 3 follows it from its high before two of them.
+market rallies. Figure 3 follows it from its high before two of them. Within each episode, the upper panel puts the portfolio alongside the market. The lower panel splits the portfolio’s gain or loss into long and short contributions, so a falling short line means the short positions cost money.
 The first window, October
 1998 to March 2000, is also its deepest drawdown: the portfolio lost about 38%
 before costs while the market rose about 52%. In the second, April 2025 to May

@@ -48,7 +48,7 @@ $$
 \frac{1(-1.5)+(-1)(2.5)}{1^2+(-1)^2}=-2.
 $$
 
-That gives a momentum return of −2 percentage points per unit of exposure. The fitted return for A is $$-3\%+1(-2\%)=-5\%$$. It actually fell 4.5%, so its residual is +0.5 percentage points. B’s fitted return is −1% and its residual is also +0.5 points. C’s fitted return is −3% and its residual is −1 point.
+Figure 1 works through this calculation for three stocks. Read across a row to add its common factor contributions and its residual and recover its observed return. The estimated momentum return is −2 percentage points per unit of exposure. The fitted return for A is $$-3\%+1(-2\%)=-5\%$$. It actually fell 4.5%, so its residual is +0.5 percentage points. B’s fitted return is −1% and its residual is also +0.5 points. C’s fitted return is −3% and its residual is −1 point.
 
 <figure id="figure-1" class="research-figure factor-return-figure">
   <svg viewBox="0 0 420 157" role="img" aria-labelledby="factor-return-title factor-return-description">
@@ -262,14 +262,14 @@ I start with the same stocks and overall score to see which covariance estimate 
 
 Each estimate chooses weights to minimize variance $$w^\top\Sigma w$$. The score $$w^\top s$$ stays at the equal-weight spread’s Ridge score. The long and short sides each use 50% of capital, and each position stays between one-quarter and three times its side’s equal weight. If I double every entry of $$\Sigma$$, the forecast variance doubles for every set of weights. The lowest-risk weights stay the same. What matters here is which stocks the model sees as good hedges for one another.
 
-I repeat the comparison on matched draws of 75, 100 and 150 stocks and measure gross returns after the next close. In the later period, adding shrunk residual correlations to the factor model brought one-session annualized volatility from 3.69% to 3.53% in the 150-stock spreads.
+I repeat the comparison on matched draws of 75, 100 and 150 stocks and measure gross returns after the next close. Figure 2 shows how much realized volatility changed when I used shrunk residual correlations for the same stock draw. The left panel compares with shrinking the stock correlations directly, the right with setting residual correlations to zero. A negative value favours including the shrunk residual correlations. In the later period, adding shrunk residual correlations to the factor model brought one-session annualized volatility from 3.69% to 3.53% in the 150-stock spreads.
 
 <div id="figure-2" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/stock-draws" mobile="/assets/factor-risk-sizing/stock-draws_mobile" version="1" alt="32 stock selections at each decision. Point estimates of spread volatility favor shrunk residuals at all three stock counts. The left panel compares with stock shrinkage. The right compares with diagonal residuals." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Realized volatility of matched spreads.</span> Negative values favour shrunk residual correlations. The paired 95% intervals account for six comparisons per period.</p>
 
-At the three-week holding period used in the replay, shrinking residual correlations reduced annualized volatility by 0.13 points in the 150-stock spreads, with a simultaneous 95% interval of 0.04 to 0.21 points. Against stock shrinkage, all three stock counts had intervals that crossed zero at this horizon.
+At the three-week holding period used in the backtest, shrinking residual correlations reduced annualized volatility by 0.13 points in the 150-stock spreads, with a simultaneous 95% interval of 0.04 to 0.21 points. Against stock shrinkage, all three stock counts had intervals that crossed zero at this horizon.
 
 <table id="table-2" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Volatility saved by estimating residual correlations.</span> Percentage points relative to the same factor model with zero residual correlations, 2022–May 2026.</caption>
@@ -291,7 +291,7 @@ I score variance forecasts with QLIKE. With $$x=u/v$$, where $$u$$ is mean squar
 
 For a check without Ridge scores, I assigned the longs and shorts at random and gave names equal weights on each side. On these identical holdings, the factor target’s raw forecasts had lower QLIKE than stock shrinkage at 75, 100 and 150 names in the later period. All three paired intervals favored it. At 150 names, stock shrinkage forecast 3.6% volatility and the factor target 3.4%, against 2.7% realized. Both estimates ran high.
 
-On the filled stock-shrinkage book, the same models forecast 7% and about 10% across 227 later holding periods, against 9.6% realized gross risk. I rescaled each forecast using the mean ratio of realized to forecast variance over its last 52 completed periods. Both forecasts then came out near 9.7%. After calibration, stock shrinkage had lower QLIKE on its own holdings. On the other two books, the paired intervals for the difference included zero.
+Figure 3 holds the stocks and their weights fixed. For each risk model, compare its original forecast (circle) and its recalibrated forecast (diamond) with realized volatility (dashed line). On the filled stock-shrinkage book, the same models forecast 7% and about 10% across 227 later holding periods, against 9.6% realized gross risk. I rescaled each forecast using the mean ratio of realized to forecast variance over its last 52 completed periods. Both forecasts then came out near 9.7%. After calibration, stock shrinkage had lower QLIKE on its own holdings. On the other two books, the paired intervals for the difference included zero.
 
 Calibration can help when a model consistently under- or overestimates risk on the holdings it will size. A uniform adjustment leaves the correlations intact. Here the direction of the error depended on the holdings. Stock shrinkage forecast too much risk on the random spreads and too little on the optimized book.
 
@@ -303,7 +303,7 @@ Calibration can help when a model consistently under- or overestimates risk on t
 ## The portfolio comparison after fees
 {: #how-the-risk-estimate-changes-the-portfolio}
 
-I now let each risk estimate choose its own positions and compare the books on fixed capital after trading fees. If $R_t$ is daily P&L per dollar of capital, annual P&L is $25200\,\overline{R}$ points. The cumulative path is $P_t=100\sum_{s=1}^{t}R_s$ and drawdown is $P_t-\max_{0\le u\le t}P_u$. Table 3 averages the statistics of the three schedules. Figure 4 gives each schedule equal capital and sums their mean daily P&L.
+I now let each risk estimate choose its own positions and compare the books on fixed capital after trading fees. If $R_t$ is daily P&L per dollar of capital, annual P&L is $25200\,\overline{R}$ points. The cumulative path is $P_t=100\sum_{s=1}^{t}R_s$ and drawdown is $P_t-\max_{0\le u\le t}P_u$. Table 3 averages the statistics of the three schedules. Figure 4 gives each schedule equal capital. The upper panel accumulates their mean daily net P&L in points of capital. The lower panel shows how far that combined path fell below its previous high within the selected window.
 
 <table id="table-3" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Portfolio outcomes before and after fees.</span> Three-schedule means. Annual P&L and Sharpe are net above, gross below. Volatility and drawdown use net P&L. Turnover is two-way, in multiples of capital per year.</caption>
@@ -331,7 +331,7 @@ From January 2022 through May 2026, the factor target realized 7.25% volatility,
 
 ## Why the same risk budget produced different volatility
 
-Gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage in the later period. To isolate the effect of the forecast scale, I make the two models agree on a reference book while preserving the correlations each uses to choose its holdings.
+Figure 5 follows the risk the portfolios actually took under their original sizing rules. Each monthly observation measures volatility over the preceding 252 sessions. Compare either line with the common 7% forecast budget to see when realized risk ran above it. Gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage in the later period. To isolate the effect of the forecast scale, I make the two models agree on a reference book while preserving the correlations each uses to choose its holdings.
 
 <div id="figure-5" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/realized-risk" mobile="/assets/factor-risk-sizing/realized-risk_mobile" version="2" alt="Trailing annualized volatility of the original sizing rules before the rolling calibration." %}
@@ -378,7 +378,7 @@ $$
 
 This minimizes the average QLIKE loss, $$\log(kv_i)+u_i/(kv_i)$$. If the average variance ratio is 1.2, I multiply the covariance matrix by 1.2 before choosing weights.
 
-A fixed adjustment estimated through 2021 also brought the stock-shrinkage book close to the budget later, at 7.5% realized volatility. The rolling adjustment brought it to 7.1%. Both replays point to the importance of the risk level, with less evidence for the value of updating the adjustment.
+A fixed adjustment estimated through 2021 also brought the stock-shrinkage book close to the budget later, at 7.5% realized volatility. The rolling adjustment brought it to 7.1%. Both adjustments brought risk closer to target. Updating the adjustment made a smaller difference.
 
 <table id="table-5" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 5.</span> <span class="caption-title">Portfolios after rolling risk calibration.</span> Annual P&amp;L and Sharpe are net above, gross below. Gross exposure counts both longs and shorts at market value per dollar of capital.</caption>

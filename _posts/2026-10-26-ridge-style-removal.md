@@ -6,7 +6,7 @@ description: "Where to deal with style exposure, and what happens when part of i
 permalink: /quants/ridge-style-removal.html
 toc: true
 date: 2026-10-26
-last_modified_at: 2026-11-22
+last_modified_at: 2026-11-28
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Style removal
 ---
@@ -14,7 +14,7 @@ article_label: Portfolio construction · Style removal
 In [*What the Portfolio Is Paid For*]({% link _posts/2026-09-09-portfolio-attribution.md %}),
 style exposures accounted for a good part of the Ridge portfolio's return.
 I also tested ways to [cut momentum exposure as its risk rose]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}).
-Here I try a fixed adjustment across six styles in a separate Ridge replay.
+Here I try a fixed adjustment across six styles in a separate Ridge backtest.
 I compare removing part of the fitted style component from the score with
 using the unadjusted score in the same optimizer.
 
@@ -57,7 +57,7 @@ forecast can change which stocks are selected; portfolio limits control the
 resulting book but can restrict sizing. A factor risk model can keep the
 forecast intact and account for estimated style risk in the optimizer.
 
-Here I adjust the forecast after fitting (Figure 1), treating the share removed,
+Figure 1 follows one score from the fitted model to the optimizer. First I estimate how much of the score comes from common style exposures. I subtract a fraction of that component and pass the adjusted score to the optimizer. I treat the share removed,
 $$\lambda$$, as a dial: the removal strength. I'd like to reduce unwanted common risk without giving up too
 much return. But I need to check whether that actually happens, what risk is
 left, and how much turnover it adds.
@@ -145,8 +145,7 @@ removal at 50% lowers Sharpe by 0.10 and adds half a point of volatility.
 I want to see how much of the ranking moves with the fitted styles before
 the optimizer sizes any positions. On each date, let $$s$$ and $$a$$ be the
 fitted style and sector components of the score $$y$$. I use the same
-square-root capitalization weights $$w$$ as in the regression. The chart
-shows the style share $$h_s$$ and the sector share including overlap $$h_a$$.
+square-root capitalization weights $$w$$ as in the regression. Figure 2 follows the fraction of the differences between stock scores attributable to styles, sectors and the residual in each year. It shows the style share $$h_s$$ and the sector share including overlap $$h_a$$.
 
 $$
 \begin{aligned}
@@ -203,7 +202,7 @@ selection matters here, though it does not establish a general mechanism.
 
 ## Removal lowers volatility at every strength and raises the Sharpe ratio up to 75%
 
-Figure 3 shows the two numbers that matter side by side. Volatility falls at
+Figure 3 follows the same portfolio from zero style removal to full removal. At each setting, compare its realized volatility with its net Sharpe. Falling volatility alone tells us little about how much return the adjustment gave up. Volatility falls at
 every step, from 8.9% with no removal to 7.3% with full removal. Up to 75% the
 return doesn't fall with it, so the Sharpe ratio rises, from 1.20 to 1.38 at 50%
 and 1.41 at 75%. At full removal the return gives way and the Sharpe ratio is back
@@ -237,7 +236,7 @@ a year at 50%, and the net figures already pay 5 bp per dollar traded for it.
 
 ## The Sharpe gain was earned before 2019
 
-Before 2019 the gains at 25% to 75% were positive (Figure 4). Since 2019 the estimates are close to zero or negative, and every
+In Figure 4, zero means the adjusted and unadjusted portfolios had the same net Sharpe. Each mark shows the difference at one removal strength, and the line through it gives a paired 95% interval. Circles use the six named styles. Diamonds use the statistical directions derived by principal component analysis. Before 2019 the gains at 25% to 75% style removal were positive. Since 2019 the estimates are close to zero or negative, and every
 interval spans zero. The difference between the two periods is clear at 50% and
 above. Over the last five years every
 strength above 25% trails no removal, and 25%
@@ -251,8 +250,7 @@ slightly positive, so the boundary is soft.
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Net Sharpe difference before and after 2019.</span> Circles mark the six styles, diamonds PCA. Lines give paired 95% block-bootstrap intervals against the unadjusted portfolio.</p>
 
-Figure 5 shows when the gain built up, with every variant scaled to the
-full-period volatility of no removal. The 50% removal was 54 points ahead at the end of 2018 and ends at 45; 25% gained
+Figure 5 puts each variant at the full-period volatility of the unadjusted portfolio, then accumulates its daily net return advantage. A rising line means the adjustment earned more at that common risk level. The scaling uses the entire history, so the chart answers a retrospective comparison. The 50% removal was 54 points ahead at the end of 2018 and ends at 45; 25% gained
 less and kept most of it.
 
 <div id="figure-5" class="research-figure responsive-figure">
