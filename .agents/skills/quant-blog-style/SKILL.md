@@ -5,6 +5,12 @@ description: Prepare, edit and launch Pieter-Jan Inghelbrecht's research notes o
 
 # Quant blog style
 
+For drafting and visual edits, use Pieter-Jan’s shared `blog-editorial-style`
+skill when available. Its Hazy Research and Thinking Machines references inform
+the narrow reading column, generous spacing, restrained accents and placement
+of evidence beside the explanation. Apply these choices with the site’s own
+typography and palette.
+
 Write like a quant speaking to another quant: correct domain terminology,
 natural sentences and a direct explanation of the research. Assume expertise
 in finance, statistical modelling, machine learning and portfolio management.
