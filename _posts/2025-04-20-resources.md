@@ -13,12 +13,12 @@ math: false
 
 ## Blogs and learning
 
-- [Chip Huyen](https://huyenchip.com/blog/) — Her book [*Designing Machine Learning Systems*](https://huyenchip.com/books/) is excellent. *AI Engineering* is next on my list.
+- [Chip Huyen](https://huyenchip.com/blog/) — Excellent book: [*Designing Machine Learning Systems*](https://huyenchip.com/books/). Next on my list: *AI Engineering*.
 - [Max Halford](https://maxhalford.github.io/blog/)
-- [Bryan Kelly](https://www.bryankellyacademic.org/) — He keeps putting out excellent articles, especially on ML. One of the leading academics in ML asset pricing.
-- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — Read both his books, [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459). They’re excellent.
+- [Bryan Kelly](https://www.bryankellyacademic.org/) — Excellent academic research on ML asset pricing.
+- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — Two excellent books: [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459).
 - [Gautier Marti](https://marti.ai/)
-- [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — Have a look at his new post on [true backtesting](https://qoppac.blogspot.com/2026/11/introducing-true-backtesting.html).
+- [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — New post on [true backtesting](https://qoppac.blogspot.com/2026/11/introducing-true-backtesting.html).
 - [Open Source Quant](https://osquant.com/)
 - [CalmCode](https://calmcode.io/)
 - [fast.ai](https://www.fast.ai/)
@@ -28,7 +28,7 @@ math: false
 
 - [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) — Claus O. Wilke.
 - [Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/) — Christoph Molnar.
-- [Tabular Foundation Models](https://tabularfoundationmodels.com/) — Christoph Molnar. This is where in-context learning clicked for me. Love the sketches.
+- [Tabular Foundation Models](https://tabularfoundationmodels.com/) — Christoph Molnar. Great on in-context learning, with simple sketches.
 
 ## Software
 
