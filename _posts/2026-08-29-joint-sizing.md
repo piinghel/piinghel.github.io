@@ -4,7 +4,7 @@ interactive_charts: true
 title: "From Volatility Scaling to Joint Sizing"
 description: "Sizing stocks together under a risk budget, then slowing the trading down with a rank buffer and a trade penalty."
 date: 2026-08-29
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-30
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Joint sizing
 permalink: /quants/joint-sizing.html
@@ -32,10 +32,9 @@ financing and market impact. I report September 1998–December 2021, the
 development period, and January 2022–May 2026, the later period, separately.
 
 The Ridge scores are [walk-forward predictions]({% link _posts/2025-02-09-combining-predictors.md %}#from-predictions-to-portfolios),
-but choosing sizing and trading rules on those returns makes the earlier
-history development data. The later comparison checks how the same rules
-behave in a different period; its four and a half years give limited evidence
-about their durability.
+but I chose the sizing and trading rules on the development returns. The
+later period shows how the same rules behave outside that history, over
+four and a half years that give limited evidence about their durability.
 
 ## Sizing under a volatility budget
 
@@ -135,7 +134,7 @@ and realized risk agree. I set the multiplier to 1.55, where development
 calibration is 1.01. That match holds by construction, so the real check is
 the later period, where calibration is 1.06.
 
-Figure 1 varies one input to the optimizer across five development backtests. Moving toward full shrinkage progressively removes estimated correlations between stocks. Follow the same setting across the panels to see its effect on risk calibration, market-beta forecast error, turnover and net Sharpe. The diamond marks the setting used for the portfolio comparison below.
+Figure 1 changes only the shrinkage, in five development backtests that run from the estimated correlations to none at all. The panels show what each setting does to risk calibration, market-beta forecast error, turnover and net Sharpe. The diamond marks the setting I use for the portfolio comparison below.
 
 <div id="correlation-shrinkage" class="research-figure rho-ladder-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="shrinkage" source="/assets/joint-sizing/comparisons.json" base="/assets/joint-sizing/rho-ladder" mobile="/assets/joint-sizing/rho-ladder_mobile" label="Four panels showing risk calibration, beta bias, annual turnover and net Sharpe across correlation shrinkage for the optimizer with trading controls" version="19" %}
@@ -232,7 +231,7 @@ limits. The full-shrinkage point in Figure 1 keeps all of these, plus the
 trading controls, and drops only the correlations. Its Sharpe of 1.05 is level
 with the score-weighted rule's 1.03, so the gain comes from the correlations.
 
-Figure 2 follows the volatility-scaled portfolio and the optimizer with trading controls over the same dates. The upper panel compares growth after costs. The lower panel measures each portfolio’s loss from its own peak, which shows whether the two sizing rules struggled at the same time.
+Figure 2 shows the volatility-scaled portfolio and the optimizer with trading controls. Growth after costs is on top, and each portfolio’s loss from its own peak is below.
 
 <div id="figure-2" class="research-figure performance-figure responsive-figure">
   {% include blog-chart.html chart="performance" source="/assets/joint-sizing/performance.json" base="/assets/joint-sizing/performance-and-drawdowns" mobile="/assets/joint-sizing/performance-and-drawdowns_mobile" label="Development-period net growth and drawdowns for volatility scaling and the optimizer with trading controls" version="18" %}
@@ -325,7 +324,7 @@ of fixed capital and the short book lost 10.8%.
 
 The beta limit applies to an estimate at each rebalance. Figure 3 tracks
 the beta of the portfolio's realized returns over a trailing year, which
-reflects holdings and market moves throughout that year. The band marks the ±0.05 limit applied to the forecast. A line outside it shows how much the exposure measured from subsequent returns could differ from the constraint imposed when positions were chosen.
+reflects holdings and market moves throughout that year. The band marks the ±0.05 limit on the forecast. Where a line leaves the band, realized beta was outside the limit set when I chose the positions.
 
 <div id="figure-3" class="research-figure risk-beta-figure responsive-figure">
   {% include blog-chart.html chart="beta" source="/assets/joint-sizing/beta.json" base="/assets/joint-sizing/risk-calibration-and-beta" mobile="/assets/joint-sizing/risk-calibration-and-beta_mobile" label="Trailing 252-session realized market beta for volatility scaling and the optimizer with trading controls, with the plus or minus 0.05 limit band" version="17" %}

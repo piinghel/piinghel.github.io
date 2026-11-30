@@ -5,7 +5,7 @@ toc: false
 title: "Factor Risk Models, Part 1: An Introduction"
 description: "How factor exposures become portfolio risk, and what changes in hedges and position sizing when the Ridge forecasts stay fixed."
 date: 2026-11-20
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-30
 categories: ["Portfolio construction"]
 article_label: Factor risk · Part 1 of 2
 series_id: factor-risk
@@ -291,7 +291,7 @@ I score variance forecasts with QLIKE. With $$x=u/v$$, where $$u$$ is mean squar
 
 For a check without Ridge scores, I assigned the longs and shorts at random and gave names equal weights on each side. On these identical holdings, the factor target’s raw forecasts had lower QLIKE than stock shrinkage at 75, 100 and 150 names in the later period. All three paired intervals favored it. At 150 names, stock shrinkage forecast 3.6% volatility and the factor target 3.4%, against 2.7% realized. Both estimates ran high.
 
-Figure 3 holds the stocks and their weights fixed. For each risk model, compare its original forecast (circle) and its recalibrated forecast (diamond) with realized volatility (dashed line). On the filled stock-shrinkage book, the same models forecast 7% and about 10% across 227 later holding periods, against 9.6% realized gross risk. I rescaled each forecast using the mean ratio of realized to forecast variance over its last 52 completed periods. Both forecasts then came out near 9.7%. After calibration, stock shrinkage had lower QLIKE on its own holdings. On the other two books, the paired intervals for the difference included zero.
+Figure 3 holds the stocks and their weights fixed. For each risk model it shows the original forecast (circle) and the recalibrated one (diamond) against realized volatility (dashed line). On the filled stock-shrinkage book, the same models forecast 7% and about 10% across 227 later holding periods, against 9.6% realized gross risk. I rescaled each forecast using the mean ratio of realized to forecast variance over its last 52 completed periods. Both forecasts then came out near 9.7%. After calibration, stock shrinkage had lower QLIKE on its own holdings. On the other two books, the paired intervals for the difference included zero.
 
 Calibration can help when a model consistently under- or overestimates risk on the holdings it will size. A uniform adjustment leaves the correlations intact. Here the direction of the error depended on the holdings. Stock shrinkage forecast too much risk on the random spreads and too little on the optimized book.
 
@@ -331,7 +331,7 @@ From January 2022 through May 2026, the factor target realized 7.25% volatility,
 
 ## Why the same risk budget produced different volatility
 
-Figure 5 follows the risk the portfolios actually took under their original sizing rules. Each monthly observation measures volatility over the preceding 252 sessions. Compare either line with the common 7% forecast budget to see when realized risk ran above it. Gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage in the later period. To isolate the effect of the forecast scale, I make the two models agree on a reference book while preserving the correlations each uses to choose its holdings.
+Figure 5 shows the volatility the portfolios actually ran under their original sizing rules, measured each month over the preceding 252 sessions. Where a line is above the common 7% forecast budget, the book ran more risk than planned. Gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage in the later period. To isolate the effect of the forecast scale, I make the two models agree on a reference book while preserving the correlations each uses to choose its holdings.
 
 <div id="figure-5" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/realized-risk" mobile="/assets/factor-risk-sizing/realized-risk_mobile" version="2" alt="Trailing annualized volatility of the original sizing rules before the rolling calibration." %}

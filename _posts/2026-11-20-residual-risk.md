@@ -3,7 +3,7 @@ layout: post
 title: "Factor Risk Models, Part 2: Residual Risk After Sectors and Styles"
 description: "I froze groups of stocks and principal directions learned from a year of residual returns, then followed them through the next year and into a long/short portfolio."
 date: 2026-11-20
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-30
 categories: ["Portfolio construction"]
 article_label: Factor risk · Part 2 of 2
 series_id: factor-risk
@@ -114,7 +114,7 @@ Principal component analysis (PCA) searches over these kinds of combinations. A 
 
 To see which move reaches the portfolio, multiply each position weight by its stock’s residual volatility. For the spread, $$Dw=(1,-1,0)^\top$$. The spread’s centered residual return is therefore $$z_A-z_B$$ in percentage points. The largest component, the one that moves A and B together, cancels. The spread has $$\sqrt{2}$$ times the exposure of the unit-length opposing direction, so its residual variance is $$0.4(\sqrt{2})^2=0.8$$. Add one unit from momentum and the total is back to 1.8. In general a component with variance $$\lambda$$ contributes $$\lambda(q^\top Dw)^2$$ to the portfolio’s residual variance.
 
-Figure 3 orders the principal directions by the variance they explained when I estimated them. For each direction, compare that variance with the variance it retained a year later and with the industry-shuffled comparison. A value of one is what uncorrelated, standardized residuals would deliver. The first direction will look strong in the window that chose it. The test is to hold its weights fixed and ask how much variance that same direction has over the next 252 sessions. I use stocks observed in both windows and standardize each window by its own stock volatilities so the comparison tracks changes in co-movement.
+Figure 3 orders the principal directions by the variance they explained when I estimated them. It also shows how much variance each direction kept a year later, next to the industry-shuffled comparison. A value of one is what uncorrelated, standardized residuals would deliver. The first direction will look strong in the window that chose it. The test is to hold its weights fixed and ask how much variance that same direction has over the next 252 sessions. I use stocks observed in both windows and standardize each window by its own stock volatilities so the comparison tracks changes in co-movement.
 
 <div id="figure-3" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/directions" mobile="/assets/residual-risk/directions_mobile" version="2" alt="PCA directions lose variance after formation but retain more than shuffled directions with the same industry composition. Development PCs two through five fall from 14.30 to 4.36 versus 1.64 for the shuffle." %}
@@ -152,7 +152,7 @@ $$
 
 Here $$P_y$$ is the set of $$N_y$$ stock pairs in the group in year $$y$$. The two correlations are the forecast at formation and the subsequent observation. Each of the $$Y$$ years gets the same weight even when one has more pairs. Taking the square root last puts the error $$E$$ back in correlation units.
 
-Figure 4 measures the change in that error relative to predicting zero correlation. Read within a panel to compare methods for the same kind of stock pair. Values below zero mean the estimate improved on the zero forecast. For pairs in the same sector and group, carrying the trailing correlation forward reduced development error from about 17 to 12 correlation points against a forecast of zero. For pairs in different sectors and groups, predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
+Figure 4 measures the change in that error relative to predicting zero correlation. Each panel covers one kind of stock pair. Values below zero mean the estimate improved on the zero forecast. For pairs in the same sector and group, carrying the trailing correlation forward reduced development error from about 17 to 12 correlation points against a forecast of zero. For pairs in different sectors and groups, predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/pair-errors" mobile="/assets/residual-risk/pair-errors_mobile" version="1" alt="Changes in next-year pair correlation error versus forecasting zero. All estimators improved on zero for stocks in the same sector and cluster. The cross-sector, different-cluster forecasts increased error in both periods." %}
@@ -171,7 +171,7 @@ $$
 q^\top Rq=\lambda+\delta\,q^\top\operatorname{diag}(U)q.
 $$
 
-On the filled books, dropping residual correlations moved the factor target’s later volatility forecasts by less than a tenth of a percentage point on either set of holdings. Each covariance enters portfolio variance multiplied by the two signed weights. Contributions can cancel across the long and short sides even when individual residual correlations are material.
+The effect on forecast portfolio risk was small. On the positions held after fills, dropping residual correlations moved the factor target’s later volatility forecasts by less than a tenth of a percentage point on either set of holdings. Each covariance enters portfolio variance multiplied by the two signed weights. Contributions can cancel across the long and short sides even when individual residual correlations are material.
 
 ## What changed in the long/short book
 

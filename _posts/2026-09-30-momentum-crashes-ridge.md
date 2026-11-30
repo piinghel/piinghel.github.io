@@ -6,7 +6,7 @@ description: "Three ways to make a Ridge strategy's momentum exposure depend on 
 permalink: /quants/momentum-crashes-ridge.html
 toc: true
 date: 2026-09-30
-last_modified_at: 2026-11-29
+last_modified_at: 2026-11-30
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Momentum crashes
 github_repositories:
@@ -90,7 +90,7 @@ Here $$\widehat\sigma_{t-1}$$ is the annualized standard deviation of the book�
 
 The second rule uses $$\ell_t=1/g_t^2$$, where $$g_t$$ measures the volatility of the long–short momentum portfolio relative to its history, as defined below. It cut realized volatility to 4.9%, with a Sharpe of 1.36. Both comparisons scale the baseline’s net daily returns and omit the additional trading costs of changing exposure.
 
-Scaling every position also cuts exposure to the other predictors in Ridge. That matters here because even on days when momentum volatility exceeded twice its historical median, the baseline portfolio still had a positive Sharpe of 0.69. This motivated a narrower intervention. I kept the portfolio’s risk budget and changed how much influence past returns could have on its holdings.
+Scaling every position also cuts exposure to the other predictors in Ridge. That matters here because even on days when momentum volatility exceeded twice its historical median, the baseline portfolio still had a positive Sharpe of 0.69. So I tried something narrower. I kept the portfolio’s risk budget and changed how much past returns could influence its holdings.
 
 ## Three ways to reduce the momentum tilt
 
@@ -208,7 +208,7 @@ The equal-weight momentum portfolio earned 16.1% a year before costs in this lat
 
 ## What the protection bought
 
-The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. The condition that triggers it is elevated volatility. That can be visible months before a reversal, while the trend is still paying.
+The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. Elevated volatility triggers it, and that can show up months before a reversal, while the trend is still paying.
 
 The learned interactions also increased momentum exposure in calm markets. Their gains after 2021 show how they performed when momentum earned high returns. That period provides little evidence about their protection in a crash. The whole-portfolio rules remain a useful benchmark here. Their development results show how much risk a simpler position cut removed. The later comparison covers the three targeted rules only.
 

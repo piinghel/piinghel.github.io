@@ -3,7 +3,7 @@ layout: post
 title: "Sizing a Low-Volatility Portfolio"
 description: "How equal weighting and inverse-volatility sizing compare in risk, market exposure and performance."
 date: 2024-12-15
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-30
 interactive_charts: true
 categories: ["Signals"]
 article_label: Signals · Low volatility
@@ -28,7 +28,7 @@ market exposure, lowering their expected returns.[^bab]
 ## Returns and risk across volatility deciles
 {: #what-the-ranking-selects }
 
-I sort Russell 1000 stocks priced above $5 from the quietest to the most volatile. For stock $$i$$ at date $$t$$, the ranking score is
+I sort Russell 1000 stocks priced above $5 from the least to the most volatile. For stock $$i$$ at date $$t$$, the ranking score is
 
 $$
 v_{i,t}=\operatorname{clip}\!\left(
@@ -37,7 +37,7 @@ $$
 
 Here $$H$$ contains the available windows of 21, 63 and 126 sessions. Each $$\widehat\sigma_{i,t,h}$$ is the standard deviation of daily stock returns over that window, multiplied by $$\sqrt{252}$$. I average the estimates and limit the score to the range from 5% to 200% annual volatility. Blending horizons gave a steadier ranking and less turnover than any single window.[^windows] I use the index membership known at the time, re-form the deciles every three weeks and trade at the next close. The backtest assumes the selected shorts can be borrowed.
 
-In Figure 1, read from the hundred or so least volatile stocks on the left to the most volatile on the right. For each group, compare its annual return with its annual volatility and its Sharpe ratio. Compounded returns are almost flat across the seven least volatile
+Figure 1 shows annual return, volatility and Sharpe ratio for each decile, from the hundred or so least volatile stocks on the left to the most volatile on the right. Compounded returns are almost flat across the seven least volatile
 deciles, 10.5–11.6% a year, while volatility nearly doubles. After that, returns
 drop off: the most volatile decile
 compounds at only about a third of a percent a year before costs, and Sharpe
@@ -130,7 +130,7 @@ volatility in the zero-funding case. That lead is sensitive to what I charge
 for the large long index hedge. At a 3% annual funding rate, equal weighting
 falls to 4.6%. Inverse volatility is much less sensitive because its hedge is small.
 
-Figure 2 follows the portfolios through time. The upper panel compounds returns after trading costs. The lower panel measures how far each portfolio has fallen from its own peak. Compare the equal-weighted portfolio with its dashed, index-hedged counterpart to see how much of each drawdown survived the hedge.
+Figure 2 follows the portfolios through time. The upper panel compounds returns after trading costs. The lower panel measures how far each portfolio has fallen from its own peak. The dashed line is equal weighting with the index hedge, so you can see how much of each drawdown survived it.
 
 <div id="figure-2" class="research-figure performance-figure responsive-figure">
   {% include blog-chart.html chart="performance" source="/assets/low-volatility-sizing/performance.json" base="/assets/low-volatility-sizing/performance_and_drawdowns" mobile="/assets/low-volatility-sizing/performance_and_drawdowns_mobile" label="Growth and drawdowns for equal-weight, inverse-volatility and equal-weight with a point-in-time Russell 1000 beta hedge" version="20" %}

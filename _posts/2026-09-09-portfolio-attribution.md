@@ -6,7 +6,7 @@ description: "How stock characteristics and market exposure contribute to the po
 permalink: /quants/portfolio-attribution.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-30
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 1 of 2
 series_id: performance-attribution
@@ -15,7 +15,7 @@ series_order: 1
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=7">
 
-The calibrated Ridge book earned 9.07 points of fixed capital per year after trading fees from 26 January 1999 to 27 May 2026. I wanted to see how much of that came from the market and how much from the kinds of stocks the book held.
+A long–short book earns something from the market and something from the kinds of stocks it holds. From 26 January 1999 to 27 May 2026 the calibrated Ridge book made 9.07 points of fixed capital a year after trading fees. I wanted to know how much of that came from each.
 
 I use the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk. I give each of the three rebalancing schedules equal capital and use the seven-style factor model to trace the combined payoffs and day-to-day swings.
 
@@ -189,7 +189,7 @@ The regression can identify a payoff fairly precisely on a given day, while an e
 
 Over the full history, the combined momentum variance share is 31.0%. The factor-fit interval is 30.3% to 31.7% and the date-block interval is 27.7% to 34.4%. Reversal accounts for 5.0%, with a date-block interval of 3.6% to 6.7%. To compare P&L directly, I subtract momentum from reversal inside each draw. The observed edge is 0.50 points a year. The factor-fit interval for that difference is −0.25 to +1.25 points and the paired date-block interval is −1.9 to +3.1 points.
 
-Figure 2 puts each factor’s contribution to gross P&L beside its share of portfolio variance. One measures what the exposure earned, the other how much it contributed to the book’s day-to-day swings. The whiskers give a 95% interval for the selected estimate. Momentum was a much bigger source of the book’s swings. The backtest gives me less reason to say which of the two styles paid more. Changing to 42- or 63-session blocks leaves that reading intact.
+Figure 2 puts each factor’s contribution to gross P&L beside its share of portfolio variance. One measures what the exposure earned, the other how much it contributed to the book’s day-to-day swings. The whiskers give a 95% interval for the selected estimate. Momentum was clearly the bigger source of the book’s swings. Which of the two styles paid more is much less clear. Using 42- or 63-session blocks doesn’t change that reading.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="2" label="Annual gross P&L and variance share by factor family, with 95% date-block or factor-fit intervals for preset periods." %}
@@ -198,7 +198,7 @@ Figure 2 puts each factor’s contribution to gross P&L beside its share of port
 
 ## Follow exposure and payoff together
 
-The full-period numbers hide changes in both the holdings and the payoffs. Figure 3 follows each factor through time. Its exposure is averaged over 21 sessions. Its P&L and variance share use the past 252 sessions. Reading the three together shows whether a change in payoffs coincided with a change in the size of the bet.
+The full-period numbers hide changes in both the holdings and the payoffs. Figure 3 follows each factor through time. Its exposure is averaged over 21 sessions. Its P&L and variance share use the past 252 sessions. Together they show whether a change in payoffs came with a change in the size of the bet.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-3" chart="family-history" source="/assets/portfolio-attribution/calibrated/style-history.json" base="/assets/portfolio-attribution/calibrated/style-history" mobile="/assets/portfolio-attribution/calibrated/style-history_mobile" version="1" label="Ridge factor exposure by leg, gross P&L and realized variance share by month over the full history." %}
@@ -206,3 +206,7 @@ The full-period numbers hide changes in both the holdings and the payoffs. Figur
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Factor exposures, P&amp;L and realized risk over time.</span> The date range selects month-end observations calculated over 21 sessions for exposure and 252 for P&amp;L and variance shares.</p>
 
 From 2022 onward, both legs’ momentum loadings moved closer to zero. The fitted momentum payoff per unit rose from 0.68 to 4.32 annualized points, lifting its contribution to the book from 1.83 to 4.23 points a year. With reversal close to flat in the later period, more of the book’s earnings came from the payoff on a smaller momentum bet.
+
+## Momentum moved the book most
+
+Over the full history the longs earned more than the book kept after fees, mostly from the market. The shorts lost money and offset much of the longs’ market risk. Momentum accounted for nearly a third of the combined variance, while its P&L was too close to reversal’s for this backtest to separate them. After 2021 a smaller momentum bet paid more per unit, so the mix of what the book is paid for also depends on the period.

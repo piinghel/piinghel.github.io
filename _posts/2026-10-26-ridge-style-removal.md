@@ -6,7 +6,7 @@ description: "Where to deal with style exposure, and what happens when part of i
 permalink: /quants/ridge-style-removal.html
 toc: true
 date: 2026-10-26
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-30
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Style removal
 ---
@@ -14,16 +14,14 @@ article_label: Portfolio construction · Style removal
 In [*What the Portfolio Is Paid For*]({% link _posts/2026-09-09-portfolio-attribution.md %}),
 style exposures accounted for a good part of the Ridge portfolio's return.
 I also tested ways to [cut momentum exposure as its risk rose]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}).
-Here I try a fixed adjustment across six styles in a separate Ridge backtest.
-I compare removing part of the fitted style component from the score with
-using the unadjusted score in the same optimizer.
+Here I subtract a fixed share of six style exposures from the Ridge scores
+in a separate backtest, then compare the result with the unadjusted scores
+in the same optimizer.
 
 About half of the [Ridge forecast]({% link _posts/2025-02-09-combining-predictors.md %})
-is explained by the styles I use here. Taking some of that out lowers the
-book's volatility in this backtest, and improves the full-period Sharpe ratio at
-some strengths. But the gains were earned before 2019, and in the last five years
-style removal hasn't helped. A separate test of adding short interest shows
-a small negative full-period Sharpe difference, with considerable uncertainty.
+is explained by the styles I use here, so taking some of that out changes
+the scores a lot. I want to see what it does to the book's volatility and
+net Sharpe ratio, and whether the effect held up over time.
 
 **Correction, 30 October 2026.** The short-interest results below replace an
 earlier comparison that overstated the benefit of removing that exposure.
@@ -43,9 +41,9 @@ model misses. And a shared style bet can earn enough to justify its risk.
 One way to understand and adjust those exposures is to separate the style part
 of the forecast. Giuseppe Paleologo's
 *Advanced Portfolio Management* regresses a fundamental investor's alphas on
-factor loadings and sizes positions from the residual.[^book] Numerai subtracts
-part of the fitted feature exposure from machine-learning predictions; a forum
-study there finds a bias–variance trade-off in its setting.[^numerai]
+factor loadings and sizes positions from the residual.[^book] Numerai does something similar with machine-learning predictions, subtracting
+part of their fitted feature exposure. A study on its forum finds that this
+adds bias and reduces variance.[^numerai]
 MSCI evaluates published equity signals after neutralizing them to eight style
 factors, and the average signal's information ratio rises from 0.17 to 0.28.[^msci]
 
@@ -195,18 +193,17 @@ the two sides. The effect on forecast risk depends on the holdings.
 The [factor-risk study]({% link _posts/2026-11-20-factor-risk-sizing.md %})
 holds the Ridge forecast fixed and changes the covariance estimate directly.
 
-The attribution puts the trade-off in perspective. In the unadjusted book the
-style P&L has a Sharpe ratio of 0.93, against 0.49 for the
-stock-specific P&L. Removal changes which stocks are held. The unadjusted book's
-names carrying the 50%-removal book's style exposures would have earned a Sharpe
-ratio of 1.19, the same as doing nothing, while the actual 50% book earned 1.38;
-about a third of its weight sits in different names. That comparison suggests
-selection matters here, though it does not establish a general mechanism.
+In the unadjusted book the style P&L has a Sharpe ratio of 0.93, against
+0.49 for the stock-specific P&L, so removing style gives up something that
+paid. To see whether the gain came from the style exposures or the stocks,
+I kept the unadjusted book's names and gave them the 50%-removal book's
+style exposures. That would have earned a Sharpe ratio of 1.19, about where
+I started. The actual 50% book earned 1.38, with about a third of its weight
+in different names. The choice of stocks seems to matter in this comparison.
 
 ## Removal lowers volatility at every strength and raises the Sharpe ratio up to 75%
 
-Figure 3 follows the same portfolio from zero style removal to full removal. At each setting, compare its realized volatility with its net Sharpe. Falling volatility alone tells us little about how much return the adjustment gave up. Volatility falls at
-every step, from 8.9% with no removal to 7.3% with full removal. Up to 75% the
+Figure 3 shows realized volatility and net Sharpe from no removal to full removal. I look at both because lower volatility alone says little about how much return the adjustment gave up. Volatility falls at every step, from 8.9% with no removal to 7.3% with full removal. Up to 75% the
 return doesn't fall with it, so the Sharpe ratio rises, from 1.20 to 1.38 at 50%
 and 1.41 at 75%. At full removal the return gives way and the Sharpe ratio is back
 at 1.20.
@@ -253,7 +250,7 @@ slightly positive, so the boundary is soft.
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Net Sharpe difference before and after 2019.</span> Circles mark the six styles, diamonds PCA. Lines give paired 95% block-bootstrap intervals against the unadjusted portfolio.</p>
 
-Figure 5 puts each variant at the full-period volatility of the unadjusted portfolio, then accumulates its daily net return advantage. A rising line means the adjustment earned more at that common risk level. The scaling uses the entire history, so the chart answers a retrospective comparison. The 50% removal was 54 points ahead at the end of 2018 and ends at 45; 25% gained
+Figure 5 puts each variant at the full-period volatility of the unadjusted portfolio, then accumulates its daily net return advantage. A rising line means the adjustment earned more at that common risk level. The scaling uses the entire history, so this is a retrospective comparison. The 50% removal was 54 points ahead at the end of 2018 and ends at 45; 25% gained
 less and kept most of it.
 
 <div id="figure-5" class="research-figure responsive-figure">
@@ -263,11 +260,11 @@ less and kept most of it.
 
 One possibility is that the trade-off changed: since 2019 the book's
 stock-specific P&L has paid much less (a Sharpe ratio of 0.10, against 0.63
-before) while the style P&L kept paying. That is consistent with the fade, but
-doesn't tell me how much it caused. A plain
+before) while the style P&L kept paying. That fits the fade, but doesn't tell me how much of it this explains. A plain
 score-weighted portfolio of the adjusted forecast, with no optimizer, still
-improves at every strength after 2019. The comparison points toward selection or
-sizing as part of the difference, though both portfolios change in other ways too.
+improves at every strength after 2019. Part of the difference may come from
+how the optimizer selects or sizes stocks, though the two portfolios differ
+in other ways too.
 
 ## Short interest is a separate trade-off
 
@@ -292,8 +289,7 @@ Adding short interest reduced measured forecast dependence on the included
 factors, but increased information-coefficient volatility. The full-period
 Sharpe differences are negative in all four comparisons, though their intervals
 include zero. The last five years are mildly positive. Short interest may be
-useful to control a particular exposure, but this test doesn't establish a
-return or signal-stability improvement.
+useful to control a particular exposure, but I don't see a clear gain in return or signal stability in this test.
 
 I measure short interest as the value of shares sold short relative to market
 capitalization, with a one-month lag as a proxy for availability.

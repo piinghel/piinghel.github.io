@@ -6,7 +6,7 @@ toc: true
 title: "Reducing Rebalancing Luck"
 description: "Staggering three Ridge portfolios lowers realized volatility and narrows the spread of returns across rebalance calendars."
 date: 2026-09-05
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-30
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Rebalancing
 permalink: /quants/rebalancing-luck.html
@@ -159,7 +159,7 @@ three. The fall was smaller in development, from 0.75 to 0.50 points.
 That was still more weekday sensitivity than the quietest single starting
 week in development, at 0.34 points.
 
-Figure 3 gives each schedule or blend one dot at its annual return. Compare the width of the ranges for one, two and three books within the same period. A narrower range means the choice of starting calendar mattered less. In the later period, the fifteen
+Figure 3 gives each schedule or blend one dot at its annual return. The narrower the range, the less the choice of starting calendar mattered. In the later period, the fifteen
 single schedules ranged from 5.65% to 9.42% a year. The five blends
 ranged from 7.13% to 8.08%. Holding all three starting weeks lifted the
 weakest outcome and gave up the strongest. Picking the weekday still matters.
