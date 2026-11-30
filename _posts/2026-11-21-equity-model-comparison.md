@@ -33,20 +33,6 @@ predictor. In another, the predictor might only matter above some
 threshold. By working through so many of them, the model learns how to
 pick up a relationship from examples.
 
-### Learning from the rows in context
-
-To rank stocks, I give the model the past stock-dates with known outcomes
-together with the new rows I want to score. It uses the labeled rows to
-work out how momentum, volatility and the other predictors relate to the
-target, then predicts the new rows. Its weights stay fixed throughout.
-This is *in-context learning* (ICL), much like putting a few worked
-examples in a prompt for a language model.
-
-Swap the stock rows for past house sales, with floor area as a predictor
-and sale price as the target, and the same weights can predict house
-prices. I would have to fit Ridge or LightGBM again for that. With a TFM,
-I only change the examples.
-
 ### Prior-data fitted networks
 
 TabPFN takes its name from *prior-data fitted networks* (PFNs).
@@ -60,9 +46,9 @@ Each pretraining example is a whole prediction task. Across tasks,
 the network learns a way to use labeled rows that it can carry over
 to a new table.
 
-In Figure 1, look at the second labeled row. Task A gives
-an outcome of 4 and Task B gives 7. That difference is the clue to predicting
-the hidden outcomes in the last row.
+In Figure 1, the first and third rows have the same outcome in both
+tasks, so they can't tell the tasks apart. The second row can: its
+outcome is 4 in Task A and 7 in Task B.
 
 <figure id="figure-1" class="research-figure responsive-figure">
   {% include equity-synthetic-pretraining-sketch.html %}
@@ -72,14 +58,23 @@ the hidden outcomes in the last row.
 During pretraining the network predicts each hidden outcome. The error in
 each task updates the same set of weights.
 
-### Using the labeled rows at prediction time
+### Learning from the rows in context
 
-For stock ranking, past stock-dates with known outcomes form the
-*context* the model uses to score new rows. I refresh that context
-as more outcomes become known.
+To rank stocks, I give the pretrained model past stock-dates with known
+outcomes, together with the new rows I want to score. The labeled rows
+are the *context*. The model uses them to work out how momentum,
+volatility and the other predictors relate to the target. Its weights
+stay fixed. This is *in-context learning* (ICL), much like putting a few
+worked examples in a prompt for a language model. As more outcomes become
+known, I refresh the context.
 
-Figure 2 follows a new stock-date from the input table to the
-prediction. Read from the rows with known outcomes to the new row whose outcome is hidden. The model uses those examples to predict quantiles for the new row, so the output describes both a central estimate and a range of possible outcomes.
+Give it past house sales, with floor area as a predictor and sale price
+as the target, and the same weights can predict house prices. I would
+have to fit Ridge or LightGBM again for that.
+
+Figure 2 follows one new stock-date through the model. The prediction
+comes back as a set of quantiles, so I get a central estimate and a range
+around it.
 
 <figure id="figure-2" class="research-figure responsive-figure">
   {% include tabular-inference-diagram.html %}
@@ -94,8 +89,8 @@ he draws out how the historical examples enter a prediction.
 ### NVIDIA Kumo Tabular
 
 For the stock test I use [NVIDIA Kumo Tabular](https://build.nvidia.com/nvidia/kumo-tabular/modelcard).
-It was pretrained on millions of synthetic tables.
-I test all three sizes. The regressors have about 28 million
+Like TabPFN, it was pretrained on synthetic tables. It comes in three
+sizes, and I test all of them. The regressors have about 28 million
 parameters in Small, 62 million in Medium and 216 million in Large.
 The wider Large model also needs more memory to represent each row.
 On my Mac, the practical question was how much history I could keep
@@ -177,10 +172,9 @@ sampling with the same tails would have left about 760,000 rows in
 that fold. I estimated about 35 GiB just to prepare that context.
 That was asking quite a bit of a 16 GB Mac.
 
-Figure 3 shows the two steps used to choose labeled examples. The date grid marks which past trading days are kept. The stock grid marks which ranks are retained on each of those days. Sampling every 20 trading days
-keeps four dates, and sampling every 30 keeps three. The tails filter
-keeps six of the ten stocks on each selected date, leaving 24 or 18
-labeled rows.
+Figure 3 shows both steps on a small example. Sampling every 20 trading
+days keeps four dates, and every 30 keeps three. The tails filter then
+keeps six of the ten stocks on each date, leaving 24 or 18 labeled rows.
 
 <figure id="figure-3" class="research-figure responsive-figure">
   <div class="context-sampling" role="img" aria-label="Sampling every 20 trading days selects days 0, 20, 40 and 60. Sampling every 30 trading days selects days 0, 30 and 60. On each selected date, ten stocks are sorted by the realized prediction target. The lowest three and highest three are kept, and the middle four are skipped.">
@@ -296,7 +290,11 @@ return is $\sum_i r_i / n$. I average these returns across
 the three schedules on days when all three are available. The spread
 is the top decile’s daily return minus the bottom decile’s. I compound
 returns, annualize using 252 trading days and use zero cash return for Sharpe.
-Figure 5 reads from the lowest scores in decile 1 to the highest in decile 10. Compare the return profile with the volatility and Sharpe profiles to see whether higher scores selected stocks with better risk-adjusted returns. I use the same decile comparison for Ridge in
+
+Figure 5 shows return, volatility and Sharpe for each decile, with the
+lowest scores in decile 1 and the highest in decile 10. If the ranking
+works, return and Sharpe should rise with the score. I use the same
+decile comparison for Ridge in
 [*Combining Multiple Predictors*]({% link _posts/2025-02-09-combining-predictors.md %}#figure-3).
 
 <figure id="figure-5" class="research-figure decile-profile-figure responsive-figure">
@@ -463,9 +461,10 @@ candidate widths.
 
 ## What I took away
 
-Medium's steadier rank IC after 2021 is what kept it competitive with
-Ridge. For the portfolio comparison I put more weight on net Sharpe,
-where LightGBM led over the full backtest.
+For the portfolio comparison I put more weight on net Sharpe. Medium beat
+Ridge in both periods, even though its mean rank IC after 2021 was
+slightly lower. LightGBM led over the full backtest. After 2021, the
+intervals are too wide to separate Medium from LightGBM.
 
 ## References
 
