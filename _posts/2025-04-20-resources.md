@@ -16,10 +16,10 @@ math: false
 - [Chip Huyen](https://huyenchip.com/blog/) — I like how she starts with the simplest version of something and builds it up from there. Her book on ML system design, [*Designing Machine Learning Systems*](https://huyenchip.com/books/), is excellent too.
 - [Max Halford](https://maxhalford.github.io/blog/) — It’s like having a colleague tell you what they tried, where they got stuck and whether it beat the simple thing.
 - [Bryan Kelly](https://www.bryankellyacademic.org/)
-- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — His books are behind a lot of what I write about factor risk and attribution.
+- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — Both books, [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459), are excellent and highly recommended. They’re behind a lot of what I write about factor risk and attribution.
 - [Gautier Marti](https://marti.ai/)
 - [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — He’ll tell you why he does something, and he’s open about it when he changes his mind.
-- [Open Source Quant](https://osquant.com/) — Start with Adrian Letchford’s posts on [factor models](https://osquant.com/papers/2025/statistical-factor-modelling/) and [covariance estimation](https://osquant.com/papers/a-quants-guide-to-covariance-matrix-estimation/). He’s really good at giving you a feel for the math.
+- [Open Source Quant](https://osquant.com/) — Start with Adrian Letchford’s posts on [factor models](https://osquant.com/papers/2025/statistical-factor-modelling/) and [covariance estimation](https://osquant.com/papers/a-quants-guide-to-covariance-matrix-estimation/). They’re really good at giving you a feel for the math.
 - [CalmCode](https://calmcode.io/)
 - [fast.ai](https://www.fast.ai/)
 - [Concretum Research](https://concretumgroup.com/research/) — If you liked [*Reducing Rebalancing Luck*]({% link _posts/2026-09-05-rebalancing-luck.md %}), have a look at their paper on tranching.

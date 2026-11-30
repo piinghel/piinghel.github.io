@@ -18,7 +18,7 @@ fixed formulas. Borrow the qualities, not their phrases or personas.
   few named stocks. Each section says why a result is useful before deriving it.
 - Adrian Letchford opens [*Statistical Factor Modeling*](https://osquant.com/papers/2025/statistical-factor-modelling/)
   with an event, a stock that falls 5%, and the things that could explain it.
-  His [*Covariance Matrix Estimation*](https://osquant.com/papers/a-quants-guide-to-covariance-matrix-estimation/)
+  The [*Covariance Matrix Estimation*](https://osquant.com/papers/a-quants-guide-to-covariance-matrix-estimation/)
   guide gives the standard method and its weakness before an alternative, and
   checks a formula’s intuition in the easiest case.
 - [Sander Dieleman](https://sander.ai/2023/01/09/diffusion-language.html)
@@ -27,8 +27,7 @@ fixed formulas. Borrow the qualities, not their phrases or personas.
   machinery when it helps answer the question.
 - Max Halford says what caught his interest, the practical snag and the
   workaround ([text classification with zstd](https://maxhalford.github.io/blog/text-classification-zstd/)).
-  He puts each result next to a baseline, including when the baseline is more
-  accurate, and shows why a reasonable evaluation can miss the practical
+  Each result sits next to a baseline, including when the baseline is more accurate. Another post shows why a reasonable evaluation can miss the practical
   problem ([online evaluation](https://maxhalford.github.io/blog/online-learning-evaluation/)).
 - Chip Huyen [starts from the simplest version](https://huyenchip.com/2024/07/25/genai-platform.html)
   and adds parts as they are needed. In [her review of AI tools](https://huyenchip.com/2024/03/14/ai-oss.html)
