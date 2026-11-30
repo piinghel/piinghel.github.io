@@ -13,22 +13,22 @@ math: false
 
 ## Blogs and learning
 
-- [Chip Huyen](https://huyenchip.com/blog/) — Her book [*Designing Machine Learning Systems*](https://huyenchip.com/books/) is excellent too.
-- [Max Halford](https://maxhalford.github.io/blog/) — Reads like a colleague talking you through it.
+- [Chip Huyen](https://huyenchip.com/blog/) — Her [book on ML system design](https://huyenchip.com/books/) is excellent too.
+- [Max Halford](https://maxhalford.github.io/blog/)
 - [Bryan Kelly](https://www.bryankellyacademic.org/)
-- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — Both books, [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459), are excellent. Highly recommended.
+- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — Read both his books, [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459). They’re excellent.
 - [Gautier Marti](https://marti.ai/)
-- [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — Always explains the why.
-- [Open Source Quant](https://osquant.com/) — Start with the posts on [factor models](https://osquant.com/papers/2025/statistical-factor-modelling/) and [covariance estimation](https://osquant.com/papers/a-quants-guide-to-covariance-matrix-estimation/).
+- [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — Have a look at his new post on [true backtesting](https://qoppac.blogspot.com/2026/11/introducing-true-backtesting.html).
+- [Open Source Quant](https://osquant.com/)
 - [CalmCode](https://calmcode.io/)
 - [fast.ai](https://www.fast.ai/)
-- [Concretum Research](https://concretumgroup.com/research/) — Have a look at their paper on tranching.
+- [Concretum Research](https://concretumgroup.com/research/)
 
 ## Books
 
 - [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) — Claus O. Wilke.
 - [Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/) — Christoph Molnar.
-- [Tabular Foundation Models](https://tabularfoundationmodels.com/) — Christoph Molnar. Helped me get in-context learning. I really like the simple sketches.
+- [Tabular Foundation Models](https://tabularfoundationmodels.com/) — Christoph Molnar. This is where in-context learning clicked for me. Love the sketches.
 
 ## Software
 
