@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Can Tabular Foundation Models Rank Stocks?"
 description: "How tabular foundation models learn from examples, and how one compares with Ridge and LightGBM for stock ranking."
 date: 2026-11-21
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-30
 categories: ["Signals"]
 article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
@@ -20,23 +20,32 @@ stock rankings and then on what those rankings earn after trading costs.
 
 ## Tabular foundation models
 
-Stock ranking is one prediction task. Each row in my table is a
-stock on a date, with predictors such as momentum and volatility
-and a target based on subsequent returns. Predicting house prices
-would be another task, with predictors like floor area and sale
-price as the target.
+Each time I refit Ridge or LightGBM, it starts from scratch. I give it
+past stock-dates with their predictors and the outcomes that followed.
+Ridge estimates coefficients and LightGBM grows trees. I then use the
+fitted model to score new stock-dates.
 
-### Fit and predict
+A tabular foundation model (TFM) such as TabPFN has already been trained
+before it sees any of my data. Its pretraining covers millions of
+synthetic tables, each with its own relationship between the predictors
+and the target. In one table the target might rise steadily with a
+predictor. In another, the predictor might only matter above some
+threshold. By working through so many of them, the model learns how to
+pick up a relationship from examples.
 
-At each refit, I train Ridge and LightGBM from scratch on the
-historical stock rows. I then use each fitted model to score new rows
-from their predictors.
+### Learning from the rows in context
 
-TabPFN is a tabular foundation model (TFM) pretrained on millions of
-tables. To use a model like this for stock ranking, I give it historical
-rows with known outcomes and new rows to score. It adapts to the task
-using those examples while keeping its weights fixed. That’s
-*in-context learning* (ICL).
+To rank stocks, I give the model the past stock-dates with known outcomes
+together with the new rows I want to score. It uses the labeled rows to
+work out how momentum, volatility and the other predictors relate to the
+target, then predicts the new rows. Its weights stay fixed throughout.
+This is *in-context learning* (ICL), much like putting a few worked
+examples in a prompt for a language model.
+
+Swap the stock rows for past house sales, with floor area as a predictor
+and sale price as the target, and the same weights can predict house
+prices. I would have to fit Ridge or LightGBM again for that. With a TFM,
+I only change the examples.
 
 ### Prior-data fitted networks
 
