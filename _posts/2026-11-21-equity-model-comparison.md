@@ -461,12 +461,29 @@ candidate widths.
 
 ## What I took away
 
-For the portfolio comparison I put more weight on net Sharpe. Medium’s was
-higher than Ridge’s in both periods, although its mean rank IC after 2021
-was slightly lower and it traded more. LightGBM led over the full backtest.
-After 2021 the ordering of Medium and LightGBM depends on how many names I
-give the optimizer, and the interval includes zero at each of the three
-widths, so those years don’t settle which of the two is better.
+I’m impressed that this approach works. Kumo learned its weights on synthetic
+tables, and in the last fold I gave Medium about 110,000 of the 7.34 million
+eligible rows. Its net Sharpe was still higher than Ridge’s in both periods,
+although its mean rank IC after 2021 was slightly lower and it traded more.
+It also takes a lot of computing power. Preparing and scoring that last fold
+took Medium about half an hour on my Mac, and Large about 47 minutes.
+
+The larger model didn’t do better in recent years. From 2022 to May 2026
+Large’s net Sharpe was 0.42 against 1.20 for Medium, and it was also behind
+in 2017–2021. Both saw the same context, so this says little about what a
+larger model would do with more of the history.
+
+LightGBM is still the model to beat. It led on net Sharpe over the full
+backtest at every width. After 2021 the ordering of Medium and LightGBM
+depends on how many names I give the optimizer, and the interval includes
+zero at each of the three widths, so those years don’t settle which of the
+two is better.
+
+I’m looking forward to testing stronger models. Prior Labs says that
+[TabPFN-4](https://priorlabs.ai/technical-reports/tabpfn-4-preview) has
+finished training, will be available soon and scales to 10 million rows.
+That could let me keep much more of the history. Their timing for a table
+that size comes from a single RTX PRO 6000, which is a long way from my Mac.
 
 ## References
 
@@ -475,6 +492,7 @@ widths, so those years don’t settle which of the two is better.
 - Grinsztajn, Léo, et al. (2025). [*TabPFN-2.5: Advancing the State of the Art in Tabular Foundation Models*](https://arxiv.org/abs/2511.08667). Technical report, arXiv:2511.08667.
 - Molnar, Christoph. [*Tabular Foundation Models: A Short and Opinionated Guide*](https://tabularfoundationmodels.com/). Online book.
 - NVIDIA. [*GPU Sizing Guide*](https://docs.nvidia.com/sdgm/structured-data-models/gpu-sizing). *NVIDIA Kumo Documentation*.
+- Prior Labs (2026). [*TabPFN-4: The Next Step for Predictive Intelligence*](https://priorlabs.ai/technical-reports/tabpfn-4-preview). 19 November.
 - Qu, Jingang, et al. (2026). [*NVIDIA Kumo Tabular: Pushing the Accuracy–Efficiency Frontier for Tabular Prediction*](https://arxiv.org/abs/2611.23001v1). arXiv:2611.23001, version 1.
 - Qu, Jingang, David Holzmüller, Gaël Varoquaux, and Marine Le Morvan (2026). [*TabICLv2: A Better, Faster, Scalable, and Open Tabular Foundation Model*](https://proceedings.mlr.press/v306/qu26a.html). *ICML*, PMLR 306, 102477–102555.
 
