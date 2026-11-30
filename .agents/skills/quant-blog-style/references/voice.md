@@ -25,10 +25,11 @@ fixed formulas. Borrow the qualities, not their phrases or personas.
   starts from a puzzle and connects the technical explanation to why that
   puzzle remains unresolved. Let the reader follow the reasoning; introduce
   machinery when it helps answer the question.
-- Max Halford says what caught his interest, the practical snag and the
-  workaround ([text classification with zstd](https://maxhalford.github.io/blog/text-classification-zstd/)).
-  Each result sits next to a baseline, including when the baseline is more accurate. Another post shows why a reasonable evaluation can miss the practical
-  problem ([online evaluation](https://maxhalford.github.io/blog/online-learning-evaluation/)).
+- Max Halford explains where the interest came from, the practical snag and
+  the workaround ([text classification with zstd](https://maxhalford.github.io/blog/text-classification-zstd/)).
+  Each result sits next to a baseline, including when the baseline is more
+  accurate. Another post shows why a reasonable evaluation can miss the
+  practical problem ([online evaluation](https://maxhalford.github.io/blog/online-learning-evaluation/)).
 - Chip Huyen [starts from the simplest version](https://huyenchip.com/2024/07/25/genai-platform.html)
   and adds parts as they are needed. In [her review of AI tools](https://huyenchip.com/2024/03/14/ai-oss.html)
   she explains her cutoffs, offers several explanations for a pattern and says
