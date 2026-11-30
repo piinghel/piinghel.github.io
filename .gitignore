@@ -7,8 +7,6 @@ __pycache__/
 .ruff_cache/
 *.py[cod]
 *.csv
-!assets/joint-sizing/period-comparison.csv
-!assets/joint-sizing/parameter-sensitivity.csv
 *.parquet
 *.tmp
 *.bak

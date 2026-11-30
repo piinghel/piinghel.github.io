@@ -1,7 +1,6 @@
 """Export a single reconciled calibrated Ridge book for both attribution articles."""
 
 import argparse
-import datetime as dt
 import hashlib
 import json
 from pathlib import Path

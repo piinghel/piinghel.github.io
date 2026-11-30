@@ -734,7 +734,7 @@
         const ink=dark?'#dce3eb':'#27343d',grid=dark?'#36404a':'#e2e7eb';
         for(const [key,{wrap,box}] of componentControls){wrap.hidden=!!focus||featuredOnly;box.checked=expanded.has(key);}
         const baseKeys=focus?[focus]:featuredOnly?cfg.featured:cfg.series;
-        const replaceGroup=cfg.kind==='attribution-years'||cfg.replaceExpandedComponents;
+        const replaceGroup=cfg.replaceExpandedComponents;
         const keys=baseKeys.filter(k=>cfg.kind==='attribution'||k!=='cost')
           .flatMap(k=>expanded.has(k)?(replaceGroup?cfg.components[k]:[k,...cfg.components[k]]):[k]);
         if(cfg.kind==='attribution-regimes'&&!focus)keys.unshift('book');
@@ -744,41 +744,7 @@
         const layout={autosize:true,margin:{l:mobile?145:160,r:20,t:45,b:45},
           font:{family:'Bricolage Grotesque, sans-serif',size:12,color:ink},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),showlegend:false,annotations:[],barmode:'overlay'};
         function title(text,x,y){layout.annotations.push({text,x,y,xref:'paper',yref:'paper',xanchor:'left',yanchor:'bottom',showarrow:false,font:{size:12}});}
-        if(cfg.kind==='attribution-years') {
-          const cols=mobile?(featuredOnly?1:2):Math.min(3,shown.length),rows=Math.ceil(shown.length/cols);
-          layout.height=rows*(mobile?120:155)+48;layout.margin={l:37,r:8,t:32,b:24};
-          const byYear=new Map();
-          for(const j of ids){
-            const year=Number(data.dates[j].slice(0,4));
-            if(!byYear.has(year))byYear.set(year,[]);
-            byYear.get(year).push(j);
-          }
-          const years=[...byYear.keys()];
-          const annual=shown.map(series=>years.map(year=>metric(series,byYear.get(year),'return')));
-          const allAnnual=annual.flat().filter(Number.isFinite);
-          const low=Math.min(0,...allAnnual),high=Math.max(0,...allAnnual);
-          const step=Math.max(5,Math.ceil((high-low)/20)*5);
-          const bottom=Math.min(-step,Math.floor(low/step)*step),top=Math.max(step,Math.ceil(high/step)*step);
-          title('Gross return (% per year)',0,1.02);
-          shown.forEach((s,i)=>{
-            const suffix=i?String(i+1):'',x='x'+suffix,y='y'+suffix,col=i%cols,row=Math.floor(i/cols);
-            const xd=[col/cols+.01,(col+1)/cols-.04],yd=[1-(row+1)/rows+.24/rows,1-row/rows-.22/rows];
-            const values=annual[i];
-            layout['xaxis'+suffix]={domain:xd,anchor:y,type:'linear',showgrid:false,zeroline:false,tickmode:'linear',dtick:years.length>10?10:years.length>5?5:1};
-            layout['yaxis'+suffix]={domain:yd,anchor:x,range:[bottom-step*.06,top+step*.06],tickvals:[bottom,0,top],showticklabels:col===0,gridcolor:grid,zerolinecolor:COLORS.short};
-            title(mobile?s.label.replace('Medium- and long-term','Med./long-term'):s.label,xd[0],yd[1]+.01);
-            traces.push({type:'bar',x:years,y:values,marker:{color:values.map(v=>v<0?COLORS.short:COLORS.long)},
-              xaxis:x,yaxis:y,hovertemplate:s.label+' · %{x}<br>%{y:.2f}% a year<extra></extra>'});
-            const bx=[],by=[],blockDates=[];
-            for(const [a,b] of [[1999,2003],[2004,2008],[2009,2013],[2014,2018],[2019,2021],[2022,2026]]) {
-              const block=ids.filter(j=>Number(data.dates[j].slice(0,4))>=a&&Number(data.dates[j].slice(0,4))<=b);
-              if(!block.length)continue;const value=metric(s,block,'return');
-              bx.push(Number(data.dates[block[0]].slice(0,4))-.4,Number(data.dates[block.at(-1)].slice(0,4))+.4,null);by.push(value,value,null);
-              const label=data.dates[block[0]]+' – '+data.dates[block.at(-1)];blockDates.push(label,label,null);
-            }
-            traces.push({type:'scatter',mode:'lines',x:bx,y:by,customdata:blockDates,line:{color:ink,width:1.5},xaxis:x,yaxis:y,hovertemplate:'%{customdata}<br>Block: %{y:.2f}% a year<extra></extra>'});
-          });
-        } else if(cfg.kind==='attribution-regimes'||cfg.kind==='attribution-drawdowns') {
+        if(cfg.kind==='attribution-regimes'||cfg.kind==='attribution-drawdowns') {
           const regimes=cfg.kind==='attribution-regimes';
           const periods=regimes
             ? [['Declines',indices(...range,cfg.masks.declines)],['Strong rallies',indices(...range,cfg.masks.rallies)]]
@@ -849,7 +815,7 @@
         await Plotly.react(graph,traces,layout,{responsive:true,displayModeBar:false});
         windowLabel.hidden=view!=='window';
         const windowKey=ids.length?data.dates[ids[0]]+'/'+data.dates[ids.at(-1)]:null;
-        const prefix=cfg.kind==='attribution-drawdowns'?'Selected-period P&L · ':cfg.kind==='attribution-years'?'Selected observations, annualized · ':cfg.intervals&&!cfg.intervals[windowKey]?'Custom dates, point estimates · ':'';
+        const prefix=cfg.kind==='attribution-drawdowns'?'Selected-period P&L · ':cfg.intervals&&!cfg.intervals[windowKey]?'Custom dates, point estimates · ':'';
         windowLabel.textContent=prefix+range[0]+' – '+range[1];
         host.querySelector('.blog-chart-status').hidden=true;host.querySelector('.blog-chart-fallback').hidden=true;
       } finally {busy=false;if(pending){pending=false;draw();}}

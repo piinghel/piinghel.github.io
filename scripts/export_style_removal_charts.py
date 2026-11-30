@@ -17,8 +17,6 @@ from figure_svg import save_svg, svg_path
 
 DATA = Path("/Users/pjinghelbrecht/ResearchLocal/quant_research/projects/ridge_style_removal")
 SPLIT_YEAR = 2019
-STRENGTHS = (("none", 0), ("style25", 25), ("style50", 50), ("style75", 75), ("style100", 100))
-PCA = (("pca25", 25), ("pca50", 50))
 
 
 # (arm, label, interactive role, static colour, dash).
