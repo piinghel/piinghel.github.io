@@ -24,9 +24,13 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
   Adjust dates when needed to support that order; date changes alone do not
   require further approval. Keep homepage placement and Previous/Next consistent
   with the requested sequence.
-- Headings are statements. Don't pose a question and answer it yourself, and end
-  with what the evidence supports and where it is limited. Avoid recommendations
-  about which method a reader or the author should choose.
+- Use short labels for method headings and statements for result headings when
+  the evidence supports them. Ask a question only when the next paragraphs work
+  it out. End with what the evidence supports and where it is limited. Avoid
+  recommendations about which method a reader or the author should choose.
+- Stay balanced and critical: give the strongest reason a result might not hold
+  and what a method gives up. Follow “Balanced and critical” in the skill's
+  `references/voice.md`.
 - Keep footnotes to one or two short sentences: a source or one clarification.
   Settings lists and caveat chains go into a small table or are cut.
 - Don't hedge with "noise" ("within noise", "can't distinguish from noise"). State
@@ -134,9 +138,10 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
 
 ## Figures
 
-- Introduce each figure by number in the prose immediately before it. Explain
-  what it shows and how to read it before discussing the result. Identify
-  the panels, axes, units, or comparisons the reader needs to follow it.
+- Introduce each figure by number in the prose immediately before it. Say what
+  it shows and, where it helps, what a useful result would look like. Add
+  reading instructions only for an unusual display. Leave panels, axes and
+  units to the labels and caption unless the argument needs them.
 - Prefer short horizontal panel headings to rotated y-axis titles. Keep any
   remaining axis title very short; preserve units. Keep labels clear of lines
   and allow table text to wrap on phones without overlapping adjacent columns.

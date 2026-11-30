@@ -4,7 +4,7 @@ Make the research comparison easy to understand at normal article width.
 General figure principles, including the role of color, live in
 `wilke-research-figures`; this file holds the site's own decisions.
 
-Before every figure, introduce it by number in the article text. Name the portfolios, variables or examples being compared and explain the study-specific terms before using them. Describe how to read a mark, panel, sign or reference line that matters for the argument, then interpret the result. Keep the caption available for units, dates and conventions.
+Before every figure, introduce it by number in the article text. Say what is compared and, where it helps, what a useful result would look like. Explain study-specific terms before using them. Describe how to read a mark, panel, sign or reference line only when the display is unusual or the argument depends on it, then interpret the result. Keep the caption available for units, dates and conventions.
 
 ## Typography and color
 

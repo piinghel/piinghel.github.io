@@ -15,10 +15,10 @@ Write like a quant speaking to another quant: correct domain terminology,
 natural sentences and a direct explanation of the research. Assume expertise
 in finance, statistical modelling, machine learning and portfolio management.
 Conversational means an easy flow of reasoning, not beginner vocabulary.
-Use terms such as volatility deciles, long and short books, turnover, beta and
-leverage without routine definitions or casual substitutes such as “the
-calmer stocks” or “the calmest tenth.” Simplify sentence structure, not the
-technical content; avoid overcorrecting into stiff, impersonal prose.
+Explain what is new to that reader, such as a method from another field, in full.
+Use ordinary domain terms without routine definitions or casual substitutes
+such as “the calmer stocks.” Simplify sentence structure, not the technical
+content.
 
 Keep the modelling problem central in modelling articles. In portfolio-
 construction articles, centre the allocation problem, exposures and risk
@@ -27,13 +27,10 @@ matter to the comparison.
 
 The editing rules in the repository's `AGENTS.md` apply throughout and are
 not repeated here: personal-research framing applied quietly, no summary in
-any form, statement headings, short footnotes, no "noise" hedging, internal
+any form, balanced conclusions, short footnotes, no "noise" hedging, internal
 workflow kept out of public text, and one rule for the evaluation design
 (explained once, in the modelling article; no recurring test-period
 disclaimers, including footnotes).
-
-Lead with the concrete problem in conversational language, then explain what
-the comparison will try to resolve.
 
 Use “research baseline” or name the model being compared rather than “incumbent”
 in this author's articles. Avoid “current model” when it could suggest a model

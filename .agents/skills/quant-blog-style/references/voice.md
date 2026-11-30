@@ -13,23 +13,27 @@ fixed formulas. Borrow the qualities, not their phrases or personas.
   Quantitative Investing* connect a model’s inputs, estimates and assumptions
   to the calculation the reader needs to do. Make that chain visible.
 - Ray Zhang’s [*Modeling Equities Returns: The Linear Case*](https://www.hudsonrivertrading.com/hrtbeat/modeling-equities-returns/)
-  puts the return model and its notation up front. Define the symbols beside
-  the equation, and use a diagram when the relationships between terms matter.
-- Adrian Letchford’s [*A Quant’s Guide to Covariance Matrix Estimation*](https://osquant.com/papers/a-quants-guide-to-covariance-matrix-estimation/)
-  starts with a familiar estimate and introduces alternatives through the
-  specific problems they address. Let the mathematical argument motivate the
-  comparison.
+  ties the factor model to linear regression, which the reader already knows.
+  It lists the symbols beside the equation, then says what they mean using a
+  few named stocks. Each section says why a result is useful before deriving it.
+- Adrian Letchford opens [*Statistical Factor Modeling*](https://osquant.com/papers/2025/statistical-factor-modelling/)
+  with an event, a stock that falls 5%, and the things that could explain it.
+  His [*Covariance Matrix Estimation*](https://osquant.com/papers/a-quants-guide-to-covariance-matrix-estimation/)
+  guide gives the standard method and its weakness before an alternative, and
+  checks a formula’s intuition in the easiest case.
 - [Sander Dieleman](https://sander.ai/2023/01/09/diffusion-language.html)
   starts from a puzzle and connects the technical explanation to why that
   puzzle remains unresolved. Let the reader follow the reasoning; introduce
   machinery when it helps answer the question.
-- [Max Halford](https://maxhalford.github.io/blog/online-learning-evaluation/)
-  develops a concrete comparison and explains why an apparently reasonable
-  evaluation misses the practical problem. Give examples a job and explain
-  the consequence of a result before moving on.
-- [Chip Huyen](https://huyenchip.com/2024/03/14/ai-oss.html)
-  makes her choices, effort and judgments visible beside the analysis.
-  Honest research experience can carry the voice without decorative banter.
+- Max Halford says what caught his interest, the practical snag and the
+  workaround ([text classification with zstd](https://maxhalford.github.io/blog/text-classification-zstd/)).
+  He puts each result next to a baseline, including when the baseline is more
+  accurate, and shows why a reasonable evaluation can miss the practical
+  problem ([online evaluation](https://maxhalford.github.io/blog/online-learning-evaluation/)).
+- Chip Huyen [starts from the simplest version](https://huyenchip.com/2024/07/25/genai-platform.html)
+  and adds parts as they are needed. In [her review of AI tools](https://huyenchip.com/2024/03/14/ai-oss.html)
+  she explains her cutoffs, offers several explanations for a pattern and says
+  which ones she hasn’t checked.
 - [Rob Carver](https://qoppac.blogspot.com/2015/12/relating-different-performance-measures.html)
   explains why he used to dismiss drawdown-based sizing, then works through
   the conditions under which he would use it. State the reasoning behind a
@@ -51,41 +55,49 @@ the problem, the genuine prior or expectation when known, what happened, and
 how the evidence changes the author's interpretation. Merely reporting
 results misses that personal connection. Use the reasoning the work supports.
 
-Use domain terminology as ordinary working vocabulary. Write “lowest-volatility
-decile,” not “the calmest tenth”; use “long and short books” without explaining
-that these are groups of stocks. Assume familiarity with Sharpe ratios, beta,
-exposure, turnover, leverage and compounding. Explain study-specific definitions
-and consequential conventions, such as the denominator for transaction costs.
-Keep that precision in straightforward sentences rather than formal, impersonal
-methodology prose. Read the wording as something a quant would actually say to
-a colleague.
+Explain what is new to a quant and skip what they know. Use “lowest-volatility
+decile” and “long and short books” as working vocabulary, and assume Sharpe
+ratios, beta, exposure, turnover, leverage and compounding. A tabular foundation
+model or a method from another field is new: start from something the reader
+already uses, follow one example through, then name the idea. Explain
+study-specific definitions and consequential conventions, such as the
+denominator for transaction costs. Read the wording as something a quant would
+actually say to a colleague.
 
 A simple opening can start with the first useful comparison: “Let’s start by
 looking at returns, volatility and Sharpe ratios across volatility deciles.”
-Let the evidence develop the argument without inserting a tutorial or an
-elaborate motivation for a familiar effect. A brief reference to established
-papers and a concise economic explanation can provide enough context. Preserve
-distinctions between related ideas, such as beta and total volatility, without
-turning the opening into a glossary. This is an editorial option, not a fixed
-opening for every article.
+A familiar effect needs a brief reference and a concise economic explanation.
+Preserve distinctions between related ideas, such as beta and total volatility.
 
 Keep modelling problems central in modelling articles: the target, predictors,
 estimation, dependence between inputs, regularization and evaluation. Follow
 those choices through to portfolio outcomes as their application. Do not
 replace the modelling argument with a simplified investing explanation.
 
-Use direct technical headings such as "Target and predictors" or "Portfolio
-construction" when they identify the content clearly. Avoid elementary
-rhetorical questions and tutorial-style phrasing such as "What I ask the
-model to predict." Introduce the actual research comparison in professional,
-natural prose; conversational tone does not require staged questions or chatty
-examples before every concept.
+Use short labels for method headings, such as “Target and predictors”, and
+statements for result headings when the evidence supports the statement. A real
+question can open a section when the following paragraphs work it out. Leave out
+questions with an obvious answer.
 
-Exercise editorial judgment about what matters. A detail needed to implement
-an algorithm does not automatically belong in the article's main argument.
-Read the finished article as a continuous explanation: does each concept
-arrive when the reader needs it, and does each detail advance the question,
-method, evidence or interpretation?
+Give one or two numbers per paragraph, each next to its comparison, and leave
+the rest in the table. Keep every number the argument depends on.
+
+## Balanced and critical
+
+Read a result the way a skeptical colleague would. Say what it supports, then
+the strongest reason it might not hold: the period, the choices tried, the costs
+left out, or another explanation. Keep effect size and uncertainty together.
+
+- “Higher” describes a point estimate. Avoid “beats” or “clearly” when the
+  interval is missing or includes zero.
+- An interval that includes zero leaves the comparison open. It doesn’t show
+  that two methods are the same.
+- Where results disagree by period, setting or measure, let the disagreement
+  stand.
+- Report what a method gives up alongside what it gains.
+- Separate what was measured from why it might have happened. Name a tested
+  mechanism as tested and an untested one as a possibility.
+- Hedge once, where the uncertainty is, and still give a judgment.
 
 ## Checklist for a first read
 
@@ -155,10 +167,8 @@ surprise, frustration, expectations, anecdotes or live trading experience.
 When a portfolio exposure follows from the predictors or sizing rule, say how
 it arises. Use the research to explain its magnitude or consequences.
 
-Open with the comparison or question the author wants to examine. Include a
-motivation or prior when it helps and the record supports it; a familiar
-comparison does not need an elaborate justification. React to the evidence
-with an actual judgment about its practical value. Treat
+Include a motivation or prior when it helps and the record supports it. React
+to the evidence with an actual judgment about its practical value. Treat
 user-supplied sample wording as editorial illustrations: verify its research
 status and factual claims before reuse, especially claims that a test is still
 unrun or that a portfolio is traded live.
@@ -175,23 +185,19 @@ technical terms and necessary equations can stay; sounding natural does not
 require replacing precision with vague language.
 
 Allow contractions and an occasional aside when they sound like the author.
-Don't manufacture personality with jokes, rhetorical questions, dramatic
+Don't manufacture personality with jokes, staged questions, dramatic
 one-line paragraphs, repeated “I think,” or stock phrases such as “the key
 takeaway.” Neither a personal pronoun in every sentence nor extreme brevity
 makes a post more human.
 
 Keep limitations that affect the comparison, confidence or decision, usually
 once near the result. A failed research comparison can belong in the argument
-when it explains a substantive choice. Internal defects, solver warnings,
-missing checks and rerun status belong in the private workflow, following the
-publication rule in `AGENTS.md`. Resolve issues affecting the evidence before
-publishing the result. Describe remaining scientific limitations through the
+when it explains a substantive choice. Follow the publication rule in `AGENTS.md` for
+internal defects and checks. Describe remaining scientific limitations through the
 method's assumptions and scope, without a task-status narrative or promises
 of future updates.
 
-Keep limitations that change the headline interpretation visible beside the
-claim; a concise existing in-sample box can still serve that purpose.
-Footnotes should improve flow without hiding material information. Close on
+A concise existing in-sample box can keep a limitation beside the claim. Footnotes should improve flow without hiding material information. Close on
 what the evidence supports and where its reach ends. Link existing shareable
 code when useful; an invitation for feedback should be specific and natural, and
 never implies permission to publish private data.
@@ -205,15 +211,27 @@ Use these to judge the kind of edit, not as sentences to paste into every post.
   because I wanted to see what the risk limits changed.” This is the concrete
   comparison principle illustrated by Halford, not a quotation from him.
 - **Report a research dead end plainly.** When supported by completed results:
-  “The tighter limit reduced concentration and lowered Sharpe.” Give the
-  outcome and its scope; keep execution failures
-  and incomplete checks in the private workflow. A solver failure is not
+  “The tighter limit reduced concentration and lowered Sharpe.” Give the outcome and its scope. A solver failure is not
   evidence that no feasible solution exists.
 - **Calibrate the interpretation.** Replace “The cap makes the portfolio
   safer” with “The cap reduces concentration under the risk model. I still
   want to understand which losses that might protect against.” Like the
   distinction Carver makes between an outcome and risk management, this keeps
   judgment separate from what the observation establishes.
+
+- **Introduce a figure by its point.** Instead of “Figure 3 groups stocks by
+  each model’s score… Compare the annual returns and volatility of the
+  equal-weighted groups,” use “Figure 3 shows annual return and volatility,
+  before costs, for equal-weighted deciles of each model’s score. If the
+  ranking works, returns should climb from left to right.”
+- **Follow what was done.** Instead of “The unadjusted book's names carrying the
+  50%-removal book's style exposures would have earned a Sharpe ratio of 1.19,”
+  use “I kept the unadjusted book's names and gave them the 50%-removal book's
+  style exposures. That would have earned a Sharpe ratio of 1.19, almost the
+  same as the 1.20 with no removal.”
+- **Keep a conclusion as open as the evidence.** Instead of “Medium beat Ridge,”
+  use “Medium’s net Sharpe was higher than Ridge’s in both periods, although its
+  mean rank IC after 2021 was slightly lower and it traded more.”
 
 Call a simulation using historical prices a backtest. When the distinction matters, say whether it reused saved forecasts, held positions fixed, or refit the model through time.
 
@@ -227,7 +245,6 @@ near the measure; delete an empty qualification outright.
 
 Finish with the observed trade-off and its material limits. Then read the
 paragraphs as continuous speech. Does every
-paragraph advance the explanation? Cut repeated setup, repeated caveats and a
-second concluding recap. Keep uncertainty where it changes the claim, without
-hedging every sentence. Remove any joke, aside or polished-sounding sentence
+paragraph advance the explanation? Cut repeated setup, repeated caveats and a second
+concluding recap. Remove any joke, aside or polished-sounding sentence
 that draws attention to the writing instead of helping explain the work.
