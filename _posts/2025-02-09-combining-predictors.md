@@ -244,8 +244,8 @@ window would give recent changes more influence over each fit.[^fitting]
 The blue blocks are out of sample relative to each fit, in both reporting
 periods. Refitting continues after 2021, and observations from the later
 period enter subsequent training windows once their outcomes are known.
-What stays fixed is the specification. The later period is short, about 54 non-overlapping 20-session windows, which also limits how much
-confidence I can place in a difference between models.
+What stays fixed is the specification. The later period is short, about 54
+non-overlapping 20-session windows, which limits how much confidence I can place in a difference between models.
 
 Every score goes through the same volatility-scaled rule (Table 1): the low-volatility article's inverse-volatility sizing, applied to 75 names per side. Because
 volatility scaling lets each score take its own level of risk, I compare

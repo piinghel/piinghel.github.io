@@ -47,7 +47,7 @@ the network learns a way to use labeled rows that it can carry over
 to a new table.
 
 In Figure 1, the first and third rows have the same outcome in both
-tasks, so they can't tell the tasks apart. The second row can: its
+tasks, so they can’t tell the tasks apart. The second row can: its
 outcome is 4 in Task A and 7 in Task B.
 
 <figure id="figure-1" class="research-figure responsive-figure">
@@ -465,8 +465,8 @@ For the portfolio comparison I put more weight on net Sharpe. Medium’s was
 higher than Ridge’s in both periods, although its mean rank IC after 2021
 was slightly lower and it traded more. LightGBM led over the full backtest.
 After 2021 the ordering of Medium and LightGBM depends on how many names I
-give the optimizer, and all three intervals include zero, so those years
-don’t settle which of the two is better.
+give the optimizer, and the interval includes zero at each of the three
+widths, so those years don’t settle which of the two is better.
 
 ## References
 

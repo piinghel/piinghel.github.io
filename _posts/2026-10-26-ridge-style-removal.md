@@ -14,17 +14,14 @@ article_label: Portfolio construction · Style removal
 In [*What the Portfolio Is Paid For*]({% link _posts/2026-09-09-portfolio-attribution.md %}),
 style exposures accounted for a good part of the Ridge portfolio's return.
 I also tested ways to [cut momentum exposure as its risk rose]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}).
-Here I subtract a fixed share of six style exposures from the Ridge scores
-in a separate backtest, then compare the result with the unadjusted scores
-in the same optimizer.
+Here I subtract a fixed share of the six-style component from the Ridge
+scores in a separate backtest, then compare the result with the unadjusted
+scores in the same optimizer.
 
 About half of the [Ridge forecast]({% link _posts/2025-02-09-combining-predictors.md %})
 is explained by the styles I use here, so taking some of that out changes
 the scores a lot. I want to see what it does to the book's volatility and
 net Sharpe ratio, and whether the effect held up over time.
-
-**Correction, 30 October 2026.** The short-interest results below replace an
-earlier comparison that overstated the benefit of removing that exposure.
 
 ## Style bets and stock-specific bets behave differently
 
@@ -202,7 +199,7 @@ same as the 1.20 with no removal. The actual 50% book earned 1.38, with about
 a third of its weight in different names. The choice of stocks seems to
 matter in this comparison.
 
-## Volatility falls at every strength, while the Sharpe gain is less certain
+## Lower volatility, less certain Sharpe gains
 
 Figure 3 shows realized volatility and net Sharpe from no removal to full removal. I look at both because lower volatility alone says little about how much return the adjustment gave up. Volatility falls at every step, from 8.9% with no removal to 7.3% with full removal. Up to 75% the
 return doesn't fall with it, so the Sharpe ratio rises, from 1.20 to 1.38 at 50%
@@ -295,7 +292,7 @@ useful to control a particular exposure, but I don't see a clear gain in return 
 I measure short interest as the value of shares sold short relative to market
 capitalization, with a one-month lag as a proxy for availability.
 
-## PCA and portfolio-level limits did less over the full period
+## PCA and portfolio limits did less over the full period
 
 Replacing the styles with the first 10 principal components of trailing returns
 lowers volatility about as much but adds little Sharpe (+0.04 at 50%). It falls

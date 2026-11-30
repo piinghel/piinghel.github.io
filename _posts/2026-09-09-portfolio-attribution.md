@@ -13,7 +13,7 @@ series_id: performance-attribution
 series_order: 1
 ---
 
-<link rel="stylesheet" href="/assets/css/performance-attribution.css?v=7">
+<link rel="stylesheet" href="/assets/css/performance-attribution.css?v=8">
 
 A long–short book earns something from the market and something from the kinds of stocks it holds. From 26 January 1999 to 27 May 2026 the calibrated Ridge book made 9.07 points of fixed capital a year after trading fees. I wanted to know how much of that came from each.
 
