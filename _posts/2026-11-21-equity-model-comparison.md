@@ -273,8 +273,8 @@ varied less from one date to the next than Ridge’s, so its ICIR was
 higher, 0.38 versus 0.34. LightGBM led on mean IC and ICIR. Six-week
 Small’s mean IC was 0.025, and Rolling Small’s was −0.010.
 
-Large ranked stocks better than Medium in 1999–2021 and fell
-behind in 2022–May 2026. The full-period increase in mean rank IC
+Large’s mean rank IC was higher than Medium’s in 1999–2021 and lower
+in 2022–May 2026. The full-period increase in mean rank IC
 was 0.0009, with a paired 95% interval of −0.0014 to +0.0032
 using blocks of 21 trading days.
 {: #does-the-larger-model-help}
@@ -377,8 +377,8 @@ with 75 new candidates per side, Medium edged ahead before fees,
 more, at 42.3 times capital per year versus 31.8 for Medium.
 After fees, Medium’s lead widened to 1.44 versus 1.24.
 
-Medium also beat Ridge on net Sharpe over 1999–2021, 1.44 versus
-1.21, with lower realized volatility. LightGBM led in the decile
+Medium’s net Sharpe was also higher than Ridge’s over 1999–2021, 1.44
+versus 1.21, with lower realized volatility. LightGBM led in the decile
 spread and in the sized portfolios, reaching a net Sharpe of 2.12.
 Resampling the same blocks of 21 trading days for Medium and
 LightGBM gives a 95% interval of −0.99 to −0.40 for Medium’s net

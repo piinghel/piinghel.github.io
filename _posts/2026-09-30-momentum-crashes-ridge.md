@@ -153,7 +153,7 @@ The third approach uses the same volatility ratio as the score overlay. I set th
 
 ## Protection paid off mainly in two years
 
-Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the same volatility budget, rank buffer and trading penalty, and calculate each statistic separately for three rebalance schedules a week apart before averaging. I compared about 40 Ridge variants in development, including different definitions of market conditions and different ways of reducing momentum. I used September 1998–December 2021 to choose the controls. At each historical refit, Ridge used only the information then available. Choosing among controls after seeing their development returns is a separate source of selection.
+Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the same volatility budget, rank buffer and trading penalty, and calculate each statistic separately for three rebalance schedules a week apart before averaging. I compared about 40 Ridge variants in development, including different definitions of market conditions and different ways of reducing momentum. I used September 1998–December 2021 to choose the controls. At each historical refit, Ridge used only the information then available. Choosing among controls after seeing their development returns is a separate source of selection, and the Sharpe differences below are point estimates.
 
 <table id="table-2" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Development-period performance.</span> September 1998–December 2021. Means across three schedules after 5 bp per dollar traded. Returns are annualized and compounded.</caption>
@@ -182,7 +182,7 @@ Each backtest holds 75 longs and 75 shorts, trades at the next close and charges
 
 The overlay added 24 points of capital in development. About 15 came in 2009, and 2009 and 2020 together supplied 85% of the gain. The timing was expensive before it paid off. In 2008 the rule gave up about 3.5 points while momentum was volatile and still earning. In 2020 it again reduced exposure before the reversal arrived.
 
-The learned interactions reached a similar Sharpe by taking more risk in calm markets, where their average momentum tilt rose from 0.33 to 0.45. They earned more than the overlay and had a deeper drawdown. The cap had the shallowest drawdown of the three, 11.4%, and the smallest development Sharpe improvement, from 1.32 to 1.47.
+The learned interactions reached a similar Sharpe with more risk in calm markets, where their average momentum tilt rose from 0.33 to 0.45. They earned more than the overlay and had a deeper drawdown. The cap had the shallowest drawdown of the three, 11.4%, and the smallest development Sharpe improvement, from 1.32 to 1.47.
 
 ## The cost of protection after 2021
 

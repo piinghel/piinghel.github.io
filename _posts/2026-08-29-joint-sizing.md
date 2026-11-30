@@ -229,7 +229,7 @@ correlations, 21-session instead of 60-session volatility, the volatility
 multiplier, a linear instead of logistic score, the volatility target and the
 limits. The full-shrinkage point in Figure 1 keeps all of these, plus the
 trading controls, and drops only the correlations. Its Sharpe of 1.05 is level
-with the score-weighted rule's 1.03, so the gain comes from the correlations.
+with the score-weighted rule's 1.03, so most of the gain seems to come from the correlations.
 
 Figure 2 shows the volatility-scaled portfolio and the optimizer with trading controls. Growth after costs is on top, and each portfolio’s loss from its own peak is below.
 
@@ -339,12 +339,11 @@ the optimizer's sits above the +0.05 limit at 77% of month-ends (38% after
 2021), peaks near 0.3 and tracks volatility scaling closely. It is the bias from Figure 1: the rebalance-time
 estimate understates the portfolio's beta by about 0.06.
 
-## Joint sizing pays once trading is controlled
+## Joint sizing lowered risk and turnover once trading was controlled
 
 In development, joint sizing with trading controls raises Sharpe from 0.98
 for the regression article's rule to 1.32: volatility falls from about 8% to
-7% while net return rises from 7.9% to 9.4%. Most of that comes from
-the correlations: shrink them away and Sharpe falls back to 1.05.
+7% while net return rises from 7.9% to 9.4%. Most of that seems to come from the correlations: shrink them away and Sharpe falls back to 1.05.
 
 The price is complexity and, without controls, turnover. The optimizer needs a
 covariance estimate, a shrinkage choice, a risk multiplier and a set of
@@ -356,9 +355,9 @@ about 160% average gross against 138% in development, so the borrow,
 financing and impact costs left out here weigh more on it.
 
 With the trading controls, joint sizing lowered volatility and turnover in
-both periods. Its Sharpe advantage was clearer in development. After 2021,
-the gain depended on the rebalance schedule and the paired interval included
-zero. Realized beta also exceeded the rebalance-time estimate for months at
+both periods. Its Sharpe advantage was clearer in development. After 2021 its net
+return was lower, 6.4% against 7.1%, the Sharpe gain depended on the rebalance
+schedule and the paired interval included zero. Realized beta also exceeded the rebalance-time estimate for months at
 a time.
 
 The sensitivity to the starting week is what I examine in

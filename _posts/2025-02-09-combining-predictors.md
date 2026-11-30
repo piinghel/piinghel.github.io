@@ -356,8 +356,8 @@ Returns are compounded annually. Sharpe uses a zero cash rate, and two-way turno
   </tbody>
 </table>
 
-Through 2021 learning the weights pays (Table 4): Ridge's Sharpe is 0.98
-against 0.82 for equal weights, with a higher return, lower volatility and a
+Through 2021 Ridge's Sharpe is 0.98 against 0.82 for equal weights
+(Table 4), with a higher return, lower volatility and a
 shallower drawdown, and OLS does about as well. The learned scores trade a
 little more, 28× a year against 26×, and Ridge stays ahead of equal weights up
 to costs of about 28 bp per dollar traded (43 bp after 2021), against the 5 bp
@@ -366,11 +366,12 @@ are net long in dollars, by 35–50% of capital through 2021, because volatility
 scaling gives the lower-volatility long side larger positions; market beta
 stays near 0.1.
 
-After 2021 both Sharpe ratios fall, but the gap holds: Ridge's Sharpe is 0.73
+After 2021 both Sharpe ratios fall and the gap is of similar size: Ridge's Sharpe is 0.73
 against 0.52, with a higher return and lower volatility. Ridge's return falls
 from 7.9% to 7.1% a year; its volatility rises from 8% to 10%. A block bootstrap of daily
 returns, averaged across the three schedules, puts Ridge's Sharpe advantage at
-about 0.2 in both periods, with 95% intervals from roughly zero to 0.4.
+about 0.2 in both periods, with 95% intervals from roughly zero to 0.4, so I
+wouldn't lean on its size.
 
 Figure 4 compounds the daily net returns of the Ridge and equal-weight
 portfolios. The drawdown panel shows how far each fell from its own
@@ -384,7 +385,7 @@ Both scores lean toward larger stocks, because within the Russell 1000 larger
 mostly means lower volatility. Through 2021 the stocks Ridge selects for the
 long side sit on average at the 62nd market-cap percentile and its shorts at
 the 31st; equal weights lean further, to the 68th and 31st, and both tilts
-widen after 2021. The tilt is common to both scores, so it isn't Ridge's edge,
+widen after 2021. The tilt is common to both scores, so it is unlikely to explain Ridge's advantage,
 and whether to keep it is a portfolio-construction question.
 
 ## What Ridge learned
@@ -464,7 +465,9 @@ relationship that changed.
 
 ## What learning the weights buys
 
-I got more from estimating the weights jointly than from tuning the penalty.
+I got more from estimating the weights jointly than from tuning the penalty,
+although the interval for the lead over equal weights starts near zero in
+both periods.
 The lightly penalized Ridge and OLS rankings had similar Sharpe ratios, and
 a heavy penalty moved the Ridge score back toward equal weights.
 

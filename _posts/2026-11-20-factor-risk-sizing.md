@@ -399,7 +399,7 @@ With rolling calibration, stock shrinkage and the factor target both averaged $1
 
 ## What changes when the risk model changes
 
-The factor model improved hedging in the larger matched spreads. Once the optimizer could choose its holdings, the level of the variance forecast explained most of the volatility gap. Calibration brought the books to similar total risk, with different bets underneath. I take a closer look at the covariance estimate in [Part 2]({% link _posts/2026-11-20-residual-risk.md %}), where I test which relationships left over after the factor fit persist into the next year.
+Adding shrunk residual correlations to the factor model lowered volatility in the 150-stock matched spreads. Against stock shrinkage, the three-week intervals included zero. Once the optimizer could choose its holdings, the level of the variance forecast explained most of the volatility gap. Calibration brought the books to similar total risk, with different bets underneath. I take a closer look at the covariance estimate in [Part 2]({% link _posts/2026-11-20-residual-risk.md %}), where I test which relationships left over after the factor fit persist into the next year.
 
 ## References
 

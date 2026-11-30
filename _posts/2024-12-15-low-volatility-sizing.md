@@ -180,7 +180,10 @@ where it started.
 
 Inverse-volatility sizing reached about 0.7 Sharpe with or without the
 hedge, against 0.44 for hedged equal weighting. It also had less than half
-the volatility, about half the drawdown and lower turnover. At about 131%
+the volatility, about half the drawdown and lower turnover. Hedged equal weighting
+compounded faster, at 8.0% against 6.6% a year, when its large index hedge
+cost nothing to fund. These Sharpe ratios are point estimates from one
+history. At about 131%
 gross its realized beta was near zero before hedging. Both strong rallies
 still exposed a vulnerability: the long book lagged what its own beta
 implied.

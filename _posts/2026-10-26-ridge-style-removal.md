@@ -141,7 +141,7 @@ tried $$\lambda$$ = 25%, 50%, 75% and 100%. At 25%, the forecast's variance fall
 by about a fifth. Momentum matters in this comparison: leaving it out of the
 removal at 50% lowers Sharpe by 0.10 and adds half a point of volatility.
 
-## Half of the Ridge forecast is style
+## Styles explain half of the Ridge forecast's variance
 
 I want to see how much of the ranking moves with the fitted styles before
 the optimizer sizes any positions. On each date, let $$s$$ and $$a$$ be the
@@ -202,7 +202,7 @@ same as the 1.20 with no removal. The actual 50% book earned 1.38, with about
 a third of its weight in different names. The choice of stocks seems to
 matter in this comparison.
 
-## Removal lowers volatility at every strength and raises the Sharpe ratio up to 75%
+## Volatility falls at every strength, while the Sharpe gain is less certain
 
 Figure 3 shows realized volatility and net Sharpe from no removal to full removal. I look at both because lower volatility alone says little about how much return the adjustment gave up. Volatility falls at every step, from 8.9% with no removal to 7.3% with full removal. Up to 75% the
 return doesn't fall with it, so the Sharpe ratio rises, from 1.20 to 1.38 at 50%
@@ -230,12 +230,12 @@ at 1.20.
   </tbody>
 </table>
 
-The 50% gain has an interval clear of zero, but I tried roughly 28 removal
+Only the 50% gain has an interval clear of zero, and I tried roughly 28 removal
 variants on this history, and none of these settings has an independent test.
 Turnover rises from 24.7 to 27.2 times capital
 a year at 50%, and the net figures already pay 5 bp per dollar traded for it.
 
-## The Sharpe gain was earned before 2019
+## The Sharpe gain came mostly from the earlier years
 
 In Figure 4, zero means the adjusted and unadjusted portfolios had the same net Sharpe. Each mark shows the difference at one removal strength, and the line through it gives a paired 95% interval. Circles use the six named styles. Diamonds use the statistical directions derived by principal component analysis. Before 2019 the gains at 25% to 75% style removal were positive. Since 2019 the estimates are close to zero or negative, and every
 interval spans zero. The difference between the two periods is clear at 50% and
@@ -295,7 +295,7 @@ useful to control a particular exposure, but I don't see a clear gain in return 
 I measure short interest as the value of shares sold short relative to market
 capitalization, with a one-month lag as a proxy for availability.
 
-## PCA and portfolio-level limits do less
+## PCA and portfolio-level limits did less over the full period
 
 Replacing the styles with the first 10 principal components of trailing returns
 lowers volatility about as much but adds little Sharpe (+0.04 at 50%). It falls

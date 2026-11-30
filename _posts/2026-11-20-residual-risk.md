@@ -198,7 +198,7 @@ In the backtest, the residual estimate can change which stocks the optimizer hol
   </tbody>
 </table>
 
-Ordinary residual shrinkage improved on diagonal residuals in the later sample. Net P&amp;L rose from 3.0 to 4.2 points a year, with a modest drop in volatility. Earlier in the sample it lowered volatility with a small decline in P&amp;L. Adding five components barely moved later net Sharpe, and the paired interval allowed small gains or losses.
+In the later sample ordinary residual shrinkage did better than diagonal residuals, with net P&amp;L of 4.2 points a year against 3.0 and modestly lower volatility. Earlier in the sample it lowered volatility with a small decline in P&amp;L. Adding five components barely moved later net Sharpe, and the paired interval allowed small gains or losses. Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at higher volatility than any of the residual estimates.
 
 The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five fitted directions at full strength overstated their forward risk. In a long/short book, the sign of each position determines which of those relationships actually matters for total risk.
 
