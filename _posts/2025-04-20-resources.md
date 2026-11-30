@@ -3,7 +3,7 @@ layout: post
 title: "Resources"
 description: "Writers, papers, and software I return to."
 date: 2025-04-20
-last_modified_at: 2026-11-22
+last_modified_at: 2026-11-30
 categories: ["Resources"]
 article_label: Resources · Research and software
 permalink: /quants/resources.html
@@ -13,22 +13,22 @@ math: false
 
 ## Blogs and learning
 
-- [Chip Huyen](https://huyenchip.com/blog/)
-- [Max Halford](https://maxhalford.github.io/blog/)
+- [Chip Huyen](https://huyenchip.com/blog/) — She starts from the simplest version of a system and adds parts as they’re needed. I like that she says what she hasn’t checked.
+- [Max Halford](https://maxhalford.github.io/blog/) — He says what caught his interest, where he got stuck and how the result compares with a simple baseline. His posts read like a colleague talking you through it.
 - [Bryan Kelly](https://www.bryankellyacademic.org/)
-- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo)
+- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — I lean on his books in my articles on factor risk and attribution.
 - [Gautier Marti](https://marti.ai/)
-- [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/)
-- [Open Source Quant](https://osquant.com/)
+- [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — He explains the reasoning behind his choices, including the ones he has changed his mind about.
+- [Open Source Quant](https://osquant.com/) — Adrian Letchford’s posts on [factor models](https://osquant.com/papers/2025/statistical-factor-modelling/) and [covariance estimation](https://osquant.com/papers/a-quants-guide-to-covariance-matrix-estimation/) are a good place to start. He gives you the intuition alongside the math.
 - [CalmCode](https://calmcode.io/)
 - [fast.ai](https://www.fast.ai/)
-- [Concretum Research](https://concretumgroup.com/research/)
+- [Concretum Research](https://concretumgroup.com/research/) — Their tranching paper goes well with [*Reducing Rebalancing Luck*]({% link _posts/2026-09-05-rebalancing-luck.md %}).
 
 ## Books
 
 - [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) — Claus O. Wilke.
 - [Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/) — Christoph Molnar.
-- [Tabular Foundation Models](https://tabularfoundationmodels.com/) — Christoph Molnar. His explanation of in-context learning is excellent. I especially like how a simple sketch shows what each model sees at prediction time.
+- [Tabular Foundation Models](https://tabularfoundationmodels.com/) — Christoph Molnar. This helped me get an intuition for in-context learning. The sketches are simple, and they show you what the model sees when it makes a prediction.
 
 ## Software
 
