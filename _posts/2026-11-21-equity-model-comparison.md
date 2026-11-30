@@ -461,10 +461,12 @@ candidate widths.
 
 ## What I took away
 
-For the portfolio comparison I put more weight on net Sharpe. Medium beat
-Ridge in both periods, even though its mean rank IC after 2021 was
-slightly lower. LightGBM led over the full backtest. After 2021, the
-intervals are too wide to separate Medium from LightGBM.
+For the portfolio comparison I put more weight on net Sharpe. Medium’s was
+higher than Ridge’s in both periods, although its mean rank IC after 2021
+was slightly lower and it traded more. LightGBM led over the full backtest.
+After 2021 the ordering of Medium and LightGBM depends on how many names I
+give the optimizer, and all three intervals include zero, so those years
+don’t settle which of the two is better.
 
 ## References
 

@@ -207,6 +207,6 @@ The full-period numbers hide changes in both the holdings and the payoffs. Figur
 
 From 2022 onward, both legs’ momentum loadings moved closer to zero. The fitted momentum payoff per unit rose from 0.68 to 4.32 annualized points, lifting its contribution to the book from 1.83 to 4.23 points a year. With reversal close to flat in the later period, more of the book’s earnings came from the payoff on a smaller momentum bet.
 
-## Momentum moved the book most
+## Momentum was the largest single source of risk
 
-Over the full history the longs earned more than the book kept after fees, mostly from the market. The shorts lost money and offset much of the longs’ market risk. Momentum accounted for nearly a third of the combined variance, while its P&L was too close to reversal’s for this backtest to separate them. After 2021 a smaller momentum bet paid more per unit, so the mix of what the book is paid for also depends on the period.
+Over the full history the longs earned more than the book kept after fees, mostly from the market. The shorts lost money and offset much of the longs’ market risk. Momentum accounted for nearly a third of the combined variance, and the market and risk styles together for more than a quarter. Momentum’s P&L was too close to reversal’s for this backtest to separate them. After 2021 a smaller momentum bet paid more per unit, so the mix of what the book is paid for also depends on the period.
