@@ -197,9 +197,10 @@ In the unadjusted book the style P&L has a Sharpe ratio of 0.93, against
 0.49 for the stock-specific P&L, so removing style gives up something that
 paid. To see whether the gain came from the style exposures or the stocks,
 I kept the unadjusted book's names and gave them the 50%-removal book's
-style exposures. That would have earned a Sharpe ratio of 1.19, about where
-I started. The actual 50% book earned 1.38, with about a third of its weight
-in different names. The choice of stocks seems to matter in this comparison.
+style exposures. That would have earned a Sharpe ratio of 1.19, almost the
+same as the 1.20 with no removal. The actual 50% book earned 1.38, with about
+a third of its weight in different names. The choice of stocks seems to
+matter in this comparison.
 
 ## Removal lowers volatility at every strength and raises the Sharpe ratio up to 75%
 
