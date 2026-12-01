@@ -12,13 +12,13 @@ toc: false
 permalink: /quants/residual-risk.html
 ---
 
-On the day we fitted in [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}#a-three-stock-example), A and B both did half a percentage point better than their fitted returns. In a spread that’s 50% long A and 50% short B, those equal residuals cancel.
+The more factor risk a market-neutral book hedges away, the more of its variance is idiosyncratic. The usual factor model then treats those idiosyncratic returns as uncorrelated across stocks, so it sees no hedge in them and no concentration either.
 
-That happened on one day. Now imagine A and B rely on the same supplier. When it has a problem, both stocks might do worse than the market, sector and style moves would suggest. If that keeps happening, B might be a better hedge for A than a model with zero residual correlations would suggest. I want to know how much of that offset we can count on.
+Take two stocks, A and B, that rely on the same supplier. When it has a problem, both can do worse than the market, sector and style moves suggest. Long A and short B, part of that shock cancels. Long both, it adds up, and a diagonal model misses either one. I want to know how much of this co-movement lasts long enough to use. The factor model and the three stocks are those of [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}).
 
 ## Four days of residuals give one correlation
 
-A stock’s **residual volatility** tells us how big its unexplained moves tend to be. Residual correlation tells us whether two stocks tend to make those moves on the same days. Start by looking at A on its own.
+Idiosyncratic returns are the residuals of the daily cross-sectional regression, and I use both words. A stock’s **idiosyncratic volatility** tells us how big those moves tend to be. Residual correlation tells us whether two stocks tend to make those moves on the same days. Start by looking at A on its own.
 
 A’s residual returns over four days are +3%, −1%, +3% and −1%. Subtract their average of 1% and divide by their standard deviation of 2%. The four returns become +1, −1, +1 and −1. Each entry now says how many of A’s own standard deviations it was above or below its average. Do the same for B and C and put the resulting series side by side in $$Z$$. For this example the variance calculation divides by four, the number of observations.
 
@@ -41,13 +41,13 @@ Doing that for every pair gives $$S=Z^\top Z/T$$, the sample correlation matrix.
 
 Take the same 50%-long A, 50%-short B spread. If both residuals are +2%, A adds one percentage point to the spread and the short in B takes one away. If A has a +2% residual and B has a −2% residual, both positions add a point. The variance forecast gives more credit to the hedge when A and B tend to move together.
 
-In Part 1 the spread had daily variance of 3 in squared percentage points. Momentum contributed 1, and each position added 1 of residual variance. Keep that factor risk and the stock residual volatilities of 2%, 2% and 1%. The only change is to give A and B the 0.6 correlation from the four-day example.
+In Part 1 the spread had daily variance of 3 in squared percentage points. Momentum contributed 1, and each position added 1 of idiosyncratic variance. Keep that factor risk and the idiosyncratic volatilities of 2%, 2% and 1%. The only change is to give A and B the 0.6 correlation from the four-day example.
 
 Correlation puts every stock on the same scale. Now we need to put the actual volatilities back in. Follow the A–B entry below. Start with the correlation of 0.6 and multiply by B’s volatility, 2%, to get 1.2. Then multiply by A’s volatility, also 2%, to get 2.4 in squared percentage points.
 
-The matrix $$R$$ contains the correlations I use in the forecast. The diagonal matrix $$D=\operatorname{diag}(2,2,1)$$ contains the three residual volatilities. Multiplying $$R$$ on the right by $$D$$ scales each column by its stock’s volatility. Multiplying that on the left by $$D$$ scales each row. The result is the residual covariance matrix $$\Omega=DRD$$.
+The matrix $$R$$ contains the correlations I use in the forecast. The diagonal matrix $$D=\operatorname{diag}(2,2,1)$$ contains the three idiosyncratic volatilities. Multiplying $$R$$ on the right by $$D$$ scales each column by its stock’s volatility. Multiplying that on the left by $$D$$ scales each row. The result is the residual covariance matrix $$\Omega=DRD$$.
 
-<div class="matrix-calculation" role="group" aria-label="Scale the columns of the residual correlation matrix by specific volatilities, then scale its rows">
+<div class="matrix-calculation" role="group" aria-label="Scale the columns of the residual correlation matrix by idiosyncratic volatilities, then scale its rows">
   <div class="matrix-product">
     {% include worked-matrix.html matrix=example.residual_correlations symbol="R" label="Residual correlation" tone="residual" mark_row="A" mark_column="B" %}
     <span class="matrix-operator" aria-hidden="true">→</span>
@@ -102,7 +102,7 @@ Some of what’s left could come from having stocks from the same sectors in eac
   <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Residual groups one year later.</span> Dots show next-year within-group minus between-group correlation. Short marks give the 95th percentile after shuffling labels within sectors.</p>
 </div>
 
-Most of the persistence was within sectors. In the 23 development cohorts the forward gap was about 8 points for same-sector pairs and less than 1 point for cross-sector pairs matched on industry mix. The cross-sector gap was positive in all 23 cohorts.
+Most of the persistence was within sectors. In the 23 development cohorts the forward gap was about 8 points for same-sector pairs and less than 1 point for cross-sector pairs matched on industry mix. The cross-sector gap was positive in all 23 cohorts. That points at the sector factors. My model has broad sectors, while [Barra’s USE4](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf) has 60 industries, and finer industry factors would move some of this co-movement from the residuals into the factors. I haven’t tested how much.
 
 ## The shared directions persist at a smaller scale
 
@@ -114,9 +114,9 @@ Let $$z_A$$, $$z_B$$ and $$z_C$$ be the three columns of standardized residuals.
 - A against B gives $$(z_A-z_B)/\sqrt{2}$$, with variance $$(1+1-2(0.6))/2=0.4$$.
 - C alone gives $$z_C$$, with variance 1 and zero correlation with either combination.
 
-Principal component analysis (PCA) searches over these kinds of combinations. A **direction** $$q$$ is a set of weights on the standardized residuals. Its daily series is $$Zq$$ and its variance is $$q^\top S q$$. The first principal component finds the unit-length direction with the largest variance. Here that’s the common A–B move, $$q=(1,1,0)^\top/\sqrt{2}$$, with variance 1.6. The three combinations above are the three principal components in this example. In a typical weekly fit on the real residual data, the first component explained about 3% of standardized residual variance.
+Principal component analysis (PCA) searches over these kinds of combinations. A **direction** $$q$$ is a set of weights on the standardized residuals. Its daily series is $$Zq$$ and its variance is $$q^\top S q$$. The first principal component finds the unit-length direction with the largest variance. Here that’s the common A–B move, $$q=(1,1,0)^\top/\sqrt{2}$$, with variance 1.6. The three combinations above are the three principal components in this example. In a typical weekly fit on the real residual data, the first component explained about 3% of standardized idiosyncratic variance.
 
-To see which move reaches the portfolio, multiply each position weight by its stock’s residual volatility. For the spread, $$Dw=(1,-1,0)^\top$$. The spread’s centered residual return is therefore $$z_A-z_B$$ in percentage points. The largest component, the one that moves A and B together, cancels. The spread has $$\sqrt{2}$$ times the exposure of the unit-length opposing direction, so its residual variance is $$0.4(\sqrt{2})^2=0.8$$. Add one unit from momentum and the total is back to 1.8. In general a component with variance $$\lambda$$ contributes $$\lambda(q^\top Dw)^2$$ to the portfolio’s residual variance.
+To see which move reaches the portfolio, multiply each position weight by its stock’s idiosyncratic volatility. For the spread, $$Dw=(1,-1,0)^\top$$. The spread’s centered residual return is therefore $$z_A-z_B$$ in percentage points. The largest component, the one that moves A and B together, cancels. The spread has $$\sqrt{2}$$ times the exposure of the unit-length opposing direction, so its idiosyncratic variance is $$0.4(\sqrt{2})^2=0.8$$. Add one unit from momentum and the total is back to 1.8. In general a component with variance $$\lambda$$ contributes $$\lambda(q^\top Dw)^2$$ to the portfolio’s idiosyncratic variance.
 
 The first direction will look strong in the window that chose it, because PCA picked it for having the largest variance there. So the test is to hold its weights fixed and ask how much variance that same direction has over the next 252 sessions. I use stocks observed in both windows and standardize each window by its own stock volatilities, so the comparison tracks changes in co-movement and leaves out changes in volatility levels.
 
@@ -133,13 +133,13 @@ The directions lost most of their formation variance and still kept more than th
 
 To test whether carrying these relationships forward improves risk
 forecasts, I vary the residual correlation matrix $$R$$ while keeping the named
-factors and specific volatilities fixed. The baseline uses $$R=I$$,
+factors and idiosyncratic volatilities fixed. The baseline uses $$R=I$$,
 which gives no credit for an offset between residuals. The other
 estimates start from the trailing 252-session residual correlations.
 
 For a principal direction $$q$$ with variance $$\lambda$$, its contribution is the matrix $$\lambda qq^\top$$. Let $$L$$ be the sum over the directions I keep. In the formulas below, $$\operatorname{diag}(U)$$ means a matrix with only the diagonal entries of $$U$$.
 
-- Shrink toward zero. For the trailing residual correlation matrix $$S$$, use $$R=(1-\alpha)S+\alpha I$$, with the weight estimated by Ledoit–Wolf shrinkage. This pulls pairwise residual correlations toward zero while preserving each stock’s specific variance.
+- Shrink toward zero. For the trailing residual correlation matrix $$S$$, use $$R=(1-\alpha)S+\alpha I$$, with the weight $$\alpha$$ from the [Ledoit–Wolf formula in Part 1]({% link _posts/2026-11-20-factor-risk-sizing.md %}#what-goes-into-a-position). This pulls pairwise residual correlations toward zero while preserving each stock’s idiosyncratic variance.
 - Keep one principal component. Keep its contribution $$L$$ to residual correlation and return the remaining variance to each stock’s diagonal, giving $$R=L+\operatorname{diag}(S-L)$$.
 - Combine them. Keep one or five components in $$L$$, shrink the leftover matrix $$U=S-L$$ toward its diagonal and add $$L$$ back once. This gives $$R=L+(1-\delta)U+\delta\operatorname{diag}(U)$$ and keeps the diagonal at one.
 
@@ -172,7 +172,7 @@ For pairs in different sectors and groups, zero was hard to improve on. Predicti
 
 The five-component estimate forecast much more variance in its retained directions than the next year delivered. In development it assigned about 15 units of variance per direction to components two through five, and the following year delivered about 4, close to the ordinary-shrinkage forecast. Ordinary shrinkage also had lower forecast loss for that band in all 27 cohorts.
 
-Most of that is the fade after formation, since the estimate keeps each direction at its trailing variance. Shrinking the leftover matrix then adds to the forecast, and the three stocks show how. Take out the common A–B component, and each stock has 0.2 of standardized variance left. Their covariance in that remainder is −0.2. Along the common direction, the residual variances contribute +0.2 and the remaining covariance contributes −0.2, so the remainder adds up to zero in that direction. Shrink the remaining covariance halfway toward zero and the offset falls to −0.1. The remainder now puts 0.1 of variance back into the common direction. Add the retained component’s 1.6 and the forecast for that direction is 1.7.
+Most of that is the fade after formation, since the estimate keeps each direction at its trailing variance. Shrinking the leftover matrix then adds to the forecast, and the three stocks show how. Take out the common A–B component, and each stock has 0.2 of standardized variance left. Their covariance in that remainder is −0.2. Along the common direction, the idiosyncratic variances contribute +0.2 and the remaining covariance contributes −0.2, so the remainder adds up to zero in that direction. Shrink the remaining covariance halfway toward zero and the offset falls to −0.1. The remainder now puts 0.1 of variance back into the common direction. Add the retained component’s 1.6 and the forecast for that direction is 1.7.
 
 In general, a retained unit direction $$q$$ starts with $$q^\top Uq=0$$ in the remainder. Shrinking its off-diagonal terms gives the forecast
 
@@ -186,10 +186,10 @@ The effect on forecast portfolio risk was small. On the positions held after fil
 
 ## What changed in the long/short book
 
-In the backtest, the residual estimate can change which stocks the optimizer holds. I keep the Ridge scores, trading penalty and [limits from Part 1]({% link _posts/2026-11-20-factor-risk-sizing.md %}#the-objective-and-constraints) fixed, including the 3.5% absolute target weight per stock. I compare what the resulting portfolios delivered after fees.
+In the backtest, the residual estimate can change which stocks the optimizer holds. I keep the Ridge scores, turnover penalty and [limits from Part 1]({% link _posts/2026-11-20-factor-risk-sizing.md %}#the-objective-and-constraints) fixed, including the 3.5% absolute target weight per stock. I compare what the resulting portfolios delivered after fees.
 
 <table id="table-1" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Portfolios across residual risk estimates.</span> Net P&amp;L is in annual points of fixed capital. The residual methods share factors and specific volatilities.</caption>
+  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Portfolios across residual risk estimates.</span> Net P&amp;L is in annual points of fixed capital. The residual methods share factors and idiosyncratic volatilities.</caption>
   <thead><tr><th>Risk estimate</th><th>Net P&amp;L (pts/yr)</th><th>Volatility</th><th>Sharpe</th></tr></thead>
   <tbody>
     <tr class="period-heading"><th colspan="4">January 1999 – December 2021</th></tr>
@@ -213,10 +213,11 @@ In the later sample ordinary residual shrinkage had higher net P&amp;L than diag
 
 Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at higher volatility than any of the residual estimates. That row is a different covariance model, though, and Part 1 found that most of its extra volatility came from the level of its variance forecast.
 
-The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five fitted directions at full strength overstated their forward risk. In a long/short book, the sign of each position determines which of those relationships actually matters for total risk.
+The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five directions at full strength was too greedy: they came back with less than a third of the variance. In a long/short book, the sign of each position determines which of those relationships actually matters for total risk.
 
 In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage book and use the factor model to see which exposures earned a return and which drove the book's swings.
 
 ## References
 
+- Menchero, Jose, D. J. Orr, and Jun Wang (2011). [*The Barra US Equity Model (USE4): Methodology Notes*](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf). MSCI.
 - Letchford, Adrian (2025). “[Statistical Factor Modeling](https://osquant.com/papers/2025/statistical-factor-modelling/).” OSQuant.
