@@ -720,10 +720,10 @@ paired 95% interval for the gap, −0.34 to 0.21, leaves that comparison open.
 It was ahead of Medium, with an interval of 0.15 to 0.82 for the gap. It also
 trades about a third more than LightGBM.
 
-More rows helped the portfolio and didn’t help the ranking. Mean rank IC was
-0.0508 with the larger context and 0.0532 with Kumo’s, so the ordering went
-the other way from the Sharpe ratios. The interval for the Sharpe gap,
-−0.06 to 0.55, includes zero too. I don’t know why they disagree.
+The larger context had the higher net Sharpe and the lower rank IC, at
+0.0508 against 0.0532 with Kumo’s rows. The intervals for both gaps include
+zero (−0.06 to 0.55 for the Sharpe), so I don’t have good evidence
+that more rows help, and I don’t know why the two measures disagree.
 
 After 2021 both runs trail Medium and LightGBM in net Sharpe, and every
 interval includes zero, so those years don’t separate them.
@@ -752,8 +752,13 @@ training data in the [technical preview](https://priorlabs.ai/technical-reports/
 Prior Labs’ [security page](https://docs.priorlabs.ai/api/security.md) says its models train only on synthetic
 data, which I can’t check. An earlier release, [TabPFN-2.5](https://arxiv.org/abs/2511.08667), did include
 a version fine-tuned on real tables. I haven’t seen anything that suggests stock
-data was used, and I can’t rule out that the model’s development was shaped by benchmarks from
-the period I test on.
+data was used, but I don’t know what TabPFN-4 was trained on, so I can’t rule
+it out.
+
+Both models also came out after my test period ended, so nothing in the
+test is new to the people who built them. Public benchmarks can shape a
+model too: Kumo’s authors say they validated on subsets of some of them
+during development. What would settle it is scoring new dates as they arrive.
 
 ## A shorter context with Rolling Small
 
@@ -810,8 +815,8 @@ zero at each of the three widths, so those years don’t settle which of the
 two is better.
 
 I don’t consider this finished, and plenty is still unclear to me. I want to
-understand why the larger context improved the portfolio but not the
-ranking, whether averaging several runs steadies the scores, and what the
+understand why the larger context had the higher Sharpe but the lower rank
+IC, whether averaging several runs steadies the scores, and what the
 rest of the predicted distribution is worth beyond its mean. I also want to
 know how much the models’ development touched this period. This is
 ongoing research, and I’ll probably update this article or write another one.
