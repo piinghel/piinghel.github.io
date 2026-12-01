@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Combining Multiple Predictors: The Linear Case"
 description: "How 80 overlapping stock predictors relate, and whether learning their weights with OLS or Ridge beats equal weights."
 date: 2025-02-09
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-01
 categories: ["Signals"]
 article_label: Signals · Linear and Ridge regression
 permalink: /quants/combining-predictors.html
@@ -26,14 +26,16 @@ a six-month and a twelve-month momentum score. Fitting the weights together
 lets each estimate account for the information in the other predictors.
 
 Before fitting anything, I want to get to know the predictors: what they
-measure, how much they overlap and whether their usefulness is stable. Then
-comes the real question: do weights learned by ordinary least squares (OLS) or
-Ridge beat simply giving everything the same weight? I judge that by the Sharpe
-ratio of the same long–short portfolio.
+measure, how much they overlap and whether their usefulness is stable. Then I
+compare weights learned by ordinary least squares (OLS) or Ridge with simply
+giving everything the same weight, and judge them by the Sharpe ratio of the
+same long–short portfolio.
 
 I use September 1998–December 2021 for development and report January
 2022–May 2026 separately. The development returns come from walk-forward
-predictions. Each model is fitted only on earlier observations. I used the development returns to choose predictors and settings, so the reported results also reflect those choices. Keeping later years aside helps, but only until I use them to revise
+predictions, so each model is fitted only on earlier observations. Still, I
+used those returns to choose predictors and settings, so the reported results
+also reflect those choices. Keeping later years aside helps, but only until I use them to revise
 the design, and the later years here have already been examined in related
 research. The real check is new data, over enough time to see different
 markets.
@@ -55,17 +57,22 @@ $$
 
 Here $$\bar r_{i,t}$$ and $$\sigma_{i,t}$$ are the mean and standard deviation of the next 20 daily stock returns. I annualize both and cap annual volatility at 10 in decimal units (1,000%). In the second line, $$R_{i,t}$$ is the stock’s ascending rank on that ratio and the denominator is the highest rank in its sector that day. Rank 75 out of 100 gives a target of 0.50.
 
-The 20-session horizon is close to the three-week rebalance. I use return per unit of risk because positions are sized by inverse volatility. Fitting within sectors rewards picking stocks among peers, although the portfolio can still take sector tilts when it selects across sectors.
+I picked the 20-session horizon because it is close to the three-week
+rebalance. Neighbouring days share most of their forward returns, so the daily rows
+aren't independent. Ranking within sectors rewards picking stocks among peers, although the
+portfolio can still take sector tilts when it selects across sectors.
 
-The choice matters for what the model learns. For a given positive return,
-lower volatility raises the target. The fitted scores strongly favour
-lower-volatility stocks, as the decile portfolios below show.
+I use return per unit of risk because positions are sized by inverse
+volatility. The cost is that, for a given positive return, lower volatility
+raises the target, so a score can do well partly by sorting on volatility. The fitted scores do strongly favour lower-volatility
+stocks, as the decile portfolios below show.
 
 Each predictor is ranked across the whole universe on each date and mapped in
 the same way. Ranking puts different units on one bounded scale and limits the
-influence of outliers, at the cost of discarding magnitudes. Throughout, the
-information coefficient (IC) is the cross-sectional Spearman rank correlation
-between a predictor, or a score, and the target on one date.
+influence of outliers, at the cost of discarding magnitudes.
+
+Throughout, the information coefficient (IC) is the cross-sectional Spearman
+rank correlation between a predictor, or a score, and the target on one date.
 
 ## The predictors
 {: #the-predictors }
@@ -136,16 +143,15 @@ $$
 C_{i,G,t}=\sum_{j\in G} d_j\,z_{i,j,t}.
 $$
 
-Here $$z_{i,j,t}$$ is stock $$i$$’s rank on predictor $$j$$, standardized across stocks on date $$t$$. The sign $$d_j$$ is negative for predictors with negative average development IC and positive for the others. Every predictor in the theme gets the same absolute weight. Figure 1 lets
-you pick a period and switch between all 80 predictors and the seven theme
-composites. The predictors are ordered by a dendrogram, which joins the most
-similar predictors first using average linkage on 1 − |ρ|. The colour strip identifies each theme. The
-signs and the dendrogram are fitted on 1998–2021 and reused unchanged for
-2022–2026, so the later years show how relationships fixed in development held
-up. The lower panel adds up each composite's IC with the target, sampled every
-fifth session, so a steadily rising line is a theme that kept ranking stocks
-well. It can also show the predictors of one theme: thin lines are the
-predictors, the heavy line is their composite, and hovering names a line.
+Here $$z_{i,j,t}$$ is stock $$i$$’s rank on predictor $$j$$, standardized across stocks on date $$t$$. The sign $$d_j$$ is negative for predictors with negative average development IC and positive for the others. Every predictor in the theme gets the same absolute weight.
+
+Figure 1 has the pairwise correlations on top, for all 80 predictors or the
+seven theme composites, and each composite's cumulative IC below.
+The predictors are ordered by a dendrogram, which joins the most similar
+predictors first using average linkage on 1 − |ρ|. I fitted the signs and the
+dendrogram on 1998–2021 and reused them unchanged for 2022–2026, so the later
+years show how relationships fixed in development held up. In the lower panel
+a steadily rising line is a theme that kept ranking stocks well.
 
 {% include predictor-structure-explorer.html id="figure-1" %}
 
@@ -158,38 +164,48 @@ predictors, the heavy line is their composite, and hovering names a line.
   </div>
 </noscript>
 
-<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Predictor agreement and rank IC.</span> Blue indicates agreement after aligning predictors by their 1998–2021 IC. Both periods use the same signs and clustering. The lower panel tracks cumulative rank IC.</p>
+<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Predictor agreement and rank IC.</span> Blue indicates agreement after aligning predictors by their 1998–2021 IC. Both periods use the same signs and clustering. The lower panel tracks cumulative rank IC, sampled every fifth session. Pick a period and switch between all predictors and the seven theme composites; the colour strip identifies each theme. For one theme, thin lines are its predictors and the heavy line is their composite, and hovering names a line.</p>
 
-Over 1998–2021, size and volatility are the most coherent themes after
-the two-predictor market correlation: their predictors correlate 0.67 and 0.65
-on average. Trading activity and short interest are the least coherent, at
-0.19. The two return themes sit in between. Medium- and long-term return
-averages 0.33, and 15% of its signed pairs are negatively correlated: after the
-flip, a market value far above its six-month low counts against a stock, while
-a price far above its one-year low counts for it. Short-term return averages
-0.43. Although there are 80 predictors, ten principal components carry nearly
-three quarters of their variance.
+The themes differ in how closely their own predictors agree. Over
+1998–2021, size and volatility are the most coherent themes after the
+two-predictor market correlation: their predictors correlate 0.67 and 0.65 on
+average. Trading activity and short interest are the least coherent, at 0.19.
+
+The two return themes sit in between, and the longer one pulls in two
+directions. Medium- and long-term return averages 0.33, and 15% of its signed
+pairs are negatively correlated: after the flip, a market value far above its
+six-month low counts against a stock, while a price far above its one-year low
+counts for it. Short-term return averages 0.43.
+
+Although there are 80 predictors, ten principal components carry nearly three
+quarters of their variance.
 
 Between themes, the composites overlap more than their individual predictors
-do, because averaging removes each predictor's idiosyncratic part. Size and
-short interest correlate 0.47 on average, and between 0.39 and 0.53 in every
-calendar year through 2021. Medium- and long-term return and volatility average
-0.27, but range from −0.04 to 0.61. Other relationships change sign: market
-correlation and volatility range from −0.51 to 0.40 across years.
+do, because averaging removes each predictor's idiosyncratic part. Some of
+those relationships are stable: size and short interest correlate 0.47 on
+average, and between 0.39 and 0.53 in every calendar year through 2021.
+
+Others move a lot from year to year. Medium- and long-term return and
+volatility average 0.27, but range from −0.04 to 0.61. Market correlation and
+volatility even change sign, ranging from −0.51 to 0.40 across years.
 
 Every theme ranks the target on average, but not in every period. Medium- and
 long-term return has an IC of 0.021 in 1998–2008 and 0.030 in 2009–2021,
 despite a year of −0.102 in 2009. Short-term return fades from 0.027 to 0.012
-across the same split. Volatility strengthens from 0.020 to 0.052, which makes
-it the strongest theme after 2009, and size from about zero to 0.027. Market
-correlation has a negative IC in 7 of the 11 years through 2008 and in only one
-year after.
+across the same split.
 
-From 2022 through April 2026, with the signs still those of 1998–2021, six of
-the seven composites keep a positive IC. Medium- and long-term return, at
+Volatility and size go the other way. Volatility strengthens from 0.020 to
+0.052, which makes it the strongest theme after 2009, and size from about zero
+to 0.027. Market correlation has a negative IC in 7 of the 11 years through
+2008 and in only one year after.
+
+With the signs still those of 1998–2021, six of the seven composites keep a
+positive IC from 2022 through April 2026. Medium- and long-term return, at
 0.047, and short interest, at 0.034, rank the target best, and volatility
-falls to 0.024 with a negative 2025. Short-term return turns negative, at
-−0.016, and is negative in every year from 2022.
+falls to 0.024 with a negative 2025.
+
+Short-term return is the exception. Its IC turns negative, at −0.016, and is
+negative in every year from 2022.
 
 That's the catch for any learned combination: it has to carry weights fitted
 in one decade into the next.
@@ -205,6 +221,10 @@ $$
 
 Here $$x_{i,j,t}$$ is the predictor rank mapped to the bounded scale above. The sign $$d_j^{\rm fit}$$ comes from that predictor’s correlation with the target over the training observations for this fit. A volatility rank of +0.80 with a negative training correlation subtracts 0.01 from the score. Medium- and long-term return accounts for 26 of the 80 weights because it has the most predictors.
 
+So equal weights treat every predictor as equally informative, and two
+neighbouring momentum horizons count as two votes. There's only a sign per
+predictor to overfit, but a near-duplicate can't be downweighted.
+
 The regressions learn the weights instead. Fitting them jointly makes each one
 conditional: the coefficient on the 12-month return measures its relationship
 with the target holding the other inputs fixed, including the neighbouring
@@ -214,6 +234,12 @@ $2x_1-1.8x_2=0.2x_1+1.8(x_1-x_2)$ combines a small common exposure with a
 large weight on the difference between two signals. But if the two move
 closely together, the sample contains little variation in their difference,
 and OLS can assign large, opposing coefficients that mostly fit noise.
+
+Both regressions add the predictor ranks up linearly, with one set of weights
+for every stock and date in the training window. The theme ICs above show the
+weak spot: a pooled fit averages over a relationship that changed. The squared
+error also counts every stock equally, while the portfolio only holds the top
+and bottom of the ranking.
 
 Ridge adds a penalty on the size of the coefficients:
 
@@ -228,12 +254,17 @@ to its predictor's own covariance with the target, so a heavily penalized Ridge
 weights each predictor by its own correlation with the target, close to the
 equal-weight score.
 
+The price is that the penalty can't tell a real difference between two
+similar predictors from a spurious one, so it shrinks both.
+
 ## Fitting through time
 {: #from-predictions-to-portfolios }
 
-Each row of Figure 2 is one fit. The estimation window always starts in January 1995 and ends before a short gap. The block after the gap is where I use those weights to forecast. Each fit has more history than the one before.
-Accumulating data stabilizes the weights between refits. A shorter rolling
-window would give recent changes more influence over each fit.[^fitting]
+Each row of Figure 2 is one fit. The estimation window always starts in January 1995 and ends before a short gap, and the block after the gap is where I use those weights to forecast. So each fit has more history than the one before.
+
+I chose the expanding window because accumulating data stabilizes the weights
+between refits. A shorter rolling window would give recent changes more
+influence over each fit.[^fitting]
 
 <div id="figure-2" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/combining-predictors/expanding-walk-forward" mobile="/assets/combining-predictors/expanding-walk-forward_mobile" alt="Twelve refits on a 1995–2026 time axis. Every training window starts in January 1995 and grows with each refit; each prediction block runs until the next refit. Predictions from 2022 onward fall in the shaded later period." version="10" %}
@@ -294,6 +325,11 @@ Sharpe falling.
 
 I use $c=0.1$, which has the highest development IC, the most direct measure
 of how well a score ranks the target; its Sharpe is within 0.01 of the best.
+It's a choice among near-equals, though: the three lightest penalties differ
+in the third decimal of IC, and OLS has the higher IC IR and the lower
+volatility. I was a bit surprised that OLS does as well as Ridge here. I'd
+still keep a little shrinkage, though that's me being careful more than
+something these numbers show.
 
 ## Results
 {: #prediction-quality-and-portfolio-results }
@@ -315,10 +351,12 @@ of how well a score ranks the target; its Sharpe is within 0.01 of the best.
   </tbody>
 </table>
 
-The regressions rank stocks more steadily than equal weights (Table 3).
-Through 2021 Ridge's mean IC, 0.048, is close to the equal-weight score's
-0.047, but its day-to-day variation is smaller, so the IC IR is 0.53 against
-0.45. After 2021 the gap in mean IC widens a little, 0.042 against 0.038.
+The regressions rank stocks about as well as equal weights on average, and
+more steadily from day to day (Table 3). Through 2021 Ridge's mean IC, 0.048,
+is close to the equal-weight score's 0.047, but its day-to-day variation is
+smaller, so the IC IR is 0.53 against 0.45.
+
+After 2021 the gap in mean IC is a little wider, 0.042 against 0.038.
 
 Figure 3 shows annual return and volatility, before costs, for equal-weighted deciles of each model’s score. If the ranking works, returns should climb from left to right.
 
@@ -326,15 +364,19 @@ Figure 3 shows annual return and volatility, before costs, for equal-weighted de
 
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Returns by score decile.</span> Decile 10 holds the highest scores. Portfolios are equally weighted and trade at the next close. Results average three schedules before costs.</p>
 
-Through 2021 Ridge's deciles climb from about 3% a year to 16%, and the top
-decile's Sharpe ratio is 0.90 against 0.26 at the bottom. Equal weights reach
-almost the same top-decile Sharpe, 0.89, with less return and less volatility.
-For both scores volatility falls steadily from around 30% in decile 1 to 16–18%
-in decile 10. So, just as the target hinted, much of what these scores learn
-is a volatility sort. After 2021 the return ordering almost disappears above decile
-3, and most of the spread comes from the bottom decile. The volatility sort
-remains. Ridge's daily returns correlate 0.62 with the volatility-scaled
-portfolio from the [low-volatility article]({% link _posts/2024-12-15-low-volatility-sizing.md %})
+Through 2021 returns climb with the score. Ridge's deciles climb from about 3% a year to 16%, and the top decile's Sharpe ratio is 0.90
+against 0.26 at the bottom. Equal weights reach almost the same top-decile
+Sharpe, 0.89, with less return and less volatility.
+
+The same deciles sort volatility more cleanly than return. For both scores
+volatility falls steadily from around 30% in decile 1 to 16–18% in decile 10.
+So, just as the target hinted, much of what these scores learn is a volatility
+sort.
+
+After 2021 the return ordering almost disappears above decile 3, and most of
+the spread comes from the bottom decile, while the volatility sort remains.
+The portfolio returns lean the same way: Ridge's daily returns correlate 0.62
+with the volatility-scaled portfolio from the [low-volatility article]({% link _posts/2024-12-15-low-volatility-sizing.md %})
 through 2021 and 0.78 after.
 
 Returns are compounded annually. Sharpe uses a zero cash rate, and two-way turnover annualizes mean daily traded notional using 252 sessions.
@@ -356,32 +398,36 @@ Returns are compounded annually. Sharpe uses a zero cash rate, and two-way turno
   </tbody>
 </table>
 
-Through 2021 Ridge's Sharpe is 0.98 against 0.82 for equal weights
-(Table 4), with a higher return, lower volatility and a
-shallower drawdown, and OLS does about as well. The learned scores trade a
-little more, 28× a year against 26×, and Ridge stays ahead of equal weights up
-to costs of about 28 bp per dollar traded (43 bp after 2021), against the 5 bp
-charged here; borrow, financing and market impact are excluded. Both portfolios
-are net long in dollars, by 35–50% of capital through 2021, because volatility
-scaling gives the lower-volatility long side larger positions; market beta
-stays near 0.1.
+Through 2021 the learned weights have the higher Sharpe (Table 4). Ridge's is
+0.98 against 0.82 for equal weights, with a higher return, lower volatility
+and a shallower drawdown, and OLS does about as well.
 
-After 2021 both Sharpe ratios fall and the gap is of similar size: Ridge's Sharpe is 0.73
-against 0.52, with a higher return and lower volatility. Ridge's return falls
-from 7.9% to 7.1% a year; its volatility rises from 8% to 10%. A block bootstrap of daily
-returns, averaged across the three schedules, puts Ridge's Sharpe advantage at
-about 0.2 in both periods, with 95% intervals from roughly zero to 0.4, so I
-wouldn't lean on its size.
+After 2021 both Sharpe ratios fall and the gap is of similar size: Ridge's
+Sharpe is 0.73 against 0.52, with a higher return and lower volatility.
+Ridge's return falls from 7.9% to 7.1% a year and its volatility rises from 8%
+to 10%.
 
-Figure 4 compounds the daily net returns of the Ridge and equal-weight
-portfolios. The drawdown panel shows how far each fell from its own
-previous peak.
+A block bootstrap of daily returns, averaged across the three schedules, puts Ridge's Sharpe
+advantage at about 0.2 in both periods, with 95% intervals from roughly zero
+to 0.4, so I wouldn't lean on its size.
+
+Trading costs would have to be several times what I charge to close the gap.
+The learned scores trade a little more, 28× a year against 26×, and Ridge
+stays ahead of equal weights up to costs of about 28 bp per dollar traded
+(43 bp after 2021), against the 5 bp charged here; borrow, financing and
+market impact are excluded.
+
+Figure 4 shows the Ridge and equal-weight paths and their drawdowns.
 
 {% include blog-chart.html id="figure-4" chart="performance" source="/assets/combining-predictors/performance.json" label="Ridge and equal-weight growth and drawdowns" %}
 
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Equal-weight and Ridge portfolio paths.</span> Growth compounds the mean daily net P&amp;L across three schedules. The dotted line marks January 2022. Table 4 compares risk-adjusted performance.</p>
 
-Both scores lean toward larger stocks, because within the Russell 1000 larger
+Both portfolios are net long in dollars, by 35–50% of capital through 2021,
+because volatility scaling gives the lower-volatility long side larger
+positions. Market beta still stays near 0.1.
+
+Both scores also lean toward larger stocks, because within the Russell 1000 larger
 mostly means lower volatility. Through 2021 the stocks Ridge selects for the
 long side sit on average at the 62nd market-cap percentile and its shorts at
 the 31st; equal weights lean further, to the 68th and 31st, and both tilts
@@ -391,33 +437,37 @@ and whether to keep it is a portfolio-construction question.
 ## What Ridge learned
 {: #reading-the-predictors }
 
-Figure 5 initially shows the Ridge weights at each refit for the ten predictors with the
-largest mean absolute weight; Explore lets you choose from all 80. A
-positive weight raises a stock's score as its rank on that predictor rises,
-holding the other ranks fixed.
+Figure 5 shows the Ridge weights at each refit, starting with the ten
+predictors that have the largest mean absolute weight. A positive weight
+raises a stock's score as its rank on that predictor rises, holding the other
+ranks fixed.
 
 {% include blog-chart.html id="figure-5" chart="coefficients" refit_split=2022 source="/assets/combining-predictors/coefficients.json" label="Ridge coefficients by refit, with selectable predictors" %}
 
-<p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Ridge coefficients across refits.</span> The ten largest mean absolute coefficients appear first. Each column averages three training fits and is dated by the start of its prediction block.</p>
+<p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Ridge coefficients across refits.</span> The ten largest mean absolute coefficients appear first; Explore lets you choose from all 80. Each column averages three training fits and is dated by the start of its prediction block.</p>
 
-The largest coefficient in absolute value is negative. It belongs to the 10/21-day
-MACD, a trend measure whose
-information is split between the last month and the two before, and whose own
-IC is close to zero. Positive weights on the 126-day Sharpe ratio and the
-12-month return favour long, steady trends, so together these weights lean
-against the latest spurt, the same contrast between short and long horizons
-that Figure 1 shows between the two return themes. Short interest relative to
-the day's volume, Amihud illiquidity and 5-day average true range get
-negative weights, as their own ICs suggest. Share turnover and two-year
-market-cap variability get positive weights although their own ICs are
-negative: holding correlated neighbours fixed, their conditional effect
-differs from their effect alone.
+The largest coefficient in absolute value is negative, and it belongs to a
+predictor whose own IC is close to zero. That's the 10/21-day MACD, a trend
+measure whose information is split between the last month and the two before.
+Positive weights on the 126-day Sharpe ratio and the 12-month return favour
+long, steady trends, so together these weights lean against the latest spurt,
+the same contrast between short and long horizons that Figure 1 shows between
+the two return themes.
 
-Medium- and long-term return takes about 36% of the absolute weight, a little
-more than its 33% under equal weights; short-term return takes 16%, against
-20%. Ridge's score also changes faster: its rank
-correlation with itself 15 sessions later is 0.67 through 2021, against 0.76
-for equal weights, which is why it trades more.
+Elsewhere the weights mostly follow the predictors' own ICs. Short interest
+relative to the day's volume, Amihud illiquidity and 5-day average true range
+get negative weights, as their own ICs suggest. Share turnover and two-year
+market-cap variability are the exceptions. They get positive weights although
+their own ICs are negative: holding correlated neighbours fixed, their
+conditional effect differs from their effect alone.
+
+Ridge shifts a little weight between the return themes. Medium- and long-term
+return takes about 36% of the absolute weight, a little more than its 33%
+under equal weights; short-term return takes 16%, against 20%.
+
+Ridge's score also changes faster. Its rank correlation with itself 15
+sessions later is 0.67 through 2021, against 0.76 for equal weights, which
+is why it trades more.
 
 ## The weights settle as the history grows
 {: #coefficient-stability }
@@ -437,9 +487,11 @@ The mix of weights settles quickly. The second refit has a similarity of 0.85
 with the first, and from the 2012 refit on each one stays within 0.98–0.99 of
 its predecessor. The one step back is the 2010 refit, at 0.93: it is the first
 whose training window contains the 2008 crisis and the 2009 reversal in
-medium- and long-term return. Measured against the last refit, the first has
-a similarity of 0.71 and the 2010 refit 0.92, so the weights of the early
-2000s were a visibly different mix from the later ones.
+medium- and long-term return.
+
+Small steps still add up. Measured against the last refit, the first has a
+similarity of 0.71 and the 2010 refit 0.92, so the weights of the early 2000s
+were a visibly different mix from the later ones.
 
 The signs are steadier than that drift suggests. Of the 80 coefficients, 52
 keep their sign at all twelve refits, and they carry about four fifths of the
@@ -450,8 +502,10 @@ the last refit's.
 The coefficients also shrink: the vector at the last refit is about half as
 long as at the first. The 12-month return's weight falls from 0.015 to 0.003
 and Amihud illiquidity's from −0.022 to −0.008. The penalty is fixed relative
-to the sample size, so the shrinkage comes from the data: a relationship that
-held in part of the history is averaged with the years in which it was weaker.
+to the sample size, so the shrinkage comes from the data: most likely a
+relationship that held in part of the history is averaged with the years in
+which it was weaker.
+
 The composition moves the way Figure 1 would suggest. Volatility's share of
 the absolute weight rises from 16% at the first refit to 25% at the last, and
 short-term return's falls from 19% to 14%.

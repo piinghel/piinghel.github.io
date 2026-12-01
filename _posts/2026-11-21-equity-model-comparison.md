@@ -98,11 +98,11 @@ through attention layers, and the network learned its own notion of
 similarity during pretraining, across all the predictors at once. I
 don’t choose a distance, and I can’t read one off afterwards. The
 closest familiar models are nearest neighbours and Gaussian processes,
-which also need the training rows again at prediction time. That’s an
-analogy for where the data sits, and the similarity here is learned.
+which also need the training rows again at prediction time. The
+analogy stops there, because here the similarity is learned.
 
-Two things follow for the stock test. Refitting the model just means
-changing the context: as more 20-day outcomes become known, I add rows
+For the stock test, refitting the model just means changing the
+context: as more 20-day outcomes become known, I add rows
 and run the forward pass again. And the same weights would work on a
 different problem. Give them past house sales with floor area as a
 predictor and sale price as the target, and they predict house prices,
@@ -128,13 +128,12 @@ well, and the prior decides between them. In the Bayesian reading, a
 relationship the simulator never produces gets no weight however many
 rows I add.
 
-The measured picture is less clear than that argument.
+The evidence is less clear.
 [Davies et al.](https://arxiv.org/abs/2605.06343) compared the tables from TabICL’s simulator with real ones and found
 that the synthetic tables cover a narrow part of the space real tables
 occupy. They also found that a table’s distance from the prior didn’t
-predict how well the model did on it. So a prior that doesn’t fit the
-problem is a real assumption, and I can’t read its cost from the
-literature.
+predict how well the model did on it. So I’m assuming the prior fits,
+and the literature doesn’t tell me what it costs if it doesn’t.
 
 The second assumption is that the new rows look like the context rows.
 [TabArena](https://arxiv.org/abs/2506.16791), a benchmark where TFMs
@@ -149,8 +148,7 @@ although they didn’t run trees for comparison.
 
 ### Compared with Ridge and LightGBM
 
-Table 1 collects the differences. The last three rows matter most for
-the stock test.
+Table 1 collects the differences.
 
 <div class="research-table-scroll" tabindex="0" role="region" aria-label="How Ridge, LightGBM and a tabular foundation model differ">
 <table id="table-1" class="research-table">
@@ -169,9 +167,9 @@ the stock test.
 </table>
 </div>
 
-The fourth row is where the work moves. There are no hyperparameters
-to search, but I can’t pass every row in, so deciding which rows enter
-the context is effectively the model fit in this test. I come back to
+There are no hyperparameters to search, but I can’t pass every row
+in. So choosing the context rows is the closest thing to fitting the
+model here. I come back to
 that below, and to what collapsing the quantiles into one score gives
 up.
 
@@ -231,25 +229,18 @@ predicting the mean. On tables of 1,024 rows that rejects 27–37% of the
 draws. Tables the trees predict almost perfectly are mostly dropped as
 well.
 
-Three things follow about what “random” means here. The data aren’t
-unstructured: every table has a relationship in it, and it’s the rule
-that is drawn at random. The causal graph is only how a table gets
+“Random” here means the rule is drawn at random. Every table still
+has a relationship in it. The causal graph is only how a table gets
 generated. The network is never shown the graph and isn’t asked to
-recover it, so I wouldn’t read its predictions as causal. And what
-carries over to my data isn’t any of those rules. It’s the habit of
-inferring a relationship from labeled rows, within the range of
-relationships such a graph can produce.
+recover it, so I wouldn’t read its predictions as causal.
 
-What the simulator leaves out matters as much. The authors describe
-the pretraining tables as independent rows and say pretraining doesn’t
-cover grouped or temporal dependence, or contexts longer than those
-60,000 rows. The paper also doesn’t give the range of the signal
-fraction, so the filter is the only stated floor on how weak a
-pretraining target could be.
+The authors describe the pretraining tables as independent rows and
+say pretraining doesn’t cover grouped or temporal dependence, or
+contexts longer than those 60,000 rows.
 
 ### Why stock ranking is a hard case on paper
 
-Three things about the stock panel sit badly with those assumptions.
+The stock panel doesn’t fit those assumptions well.
 
 The signal is weak. Mean rank ICs in this test are around 0.04, which
 is the setting where many rules fit the context about equally well and
@@ -323,9 +314,9 @@ performance, and I prefer to keep the benchmark fast and simple.
 
 ## Subsampling the historical context
 
-Each choice here is an assumption about which past rows carry the
-information. At the last refit there were 7.34 million eligible
-daily rows with known outcomes. I wanted examples from across that
+The expanding window gives Kumo more examples at each refit. At
+the last one, there were 7.34 million eligible daily rows with known
+outcomes. I wanted examples from across that
 history, and I wanted to run the test on my Mac. So I kept all 80
 predictors, cut the number of rows in two steps, and then chose between
 an expanding and a rolling history.
@@ -364,14 +355,16 @@ and here the filter has a cost that trees don’t face in the same way.
 It selects on the outcome, which only the context rows have. Every new
 stock-date still gets scored, including the ones that will end up in
 the middle, so the context no longer looks like the rows I score. That
-leans against the assumption that new rows resemble the context. This
-test doesn’t separate whether it changes the ordering of the forecasts
-or only their level.
+goes against the assumption that new rows look like the context. I
+can’t tell from this test whether it changes the ordering of the
+forecasts or only their level.
 
 In the last Medium and Large fold, spacing out the dates brought the
 7.34 million rows down to 183,564. Keeping the tails brought that
 down to 110,167 rows across 186 dates. Both models used that same
-context and one estimator each. The paper’s defaults average 8
+context and one estimator each.
+
+The paper’s defaults average 8
 estimators for Medium and 16 for Large, each seeing the table under a
 different transformation and column order, so this is a lighter setup
 than the one behind its benchmarks. Molnar’s book gives the reason for
@@ -443,9 +436,8 @@ keeps six of the ten stocks on each date, leaving 24 or 18 labeled rows.
 
 ### Expanding or rolling
 
-An expanding context assumes the old rows still help. The network
-doesn’t know the dates, so it uses a row from 1999 the same way as one
-from 2021, and the context keeps examples from the whole history. A
+An expanding context assumes the old rows still help, and keeps
+examples from the whole history. A
 rolling context assumes that recent relationships matter more than
 coverage, and spends the row budget on the last two to three years. I
 ran the expanding version for all three sizes and the rolling one for
@@ -488,11 +480,11 @@ LightGBM also led on ICIR.
 The two Small runs ranked less well. Six-week Small’s mean IC was
 0.025 over that window, and Rolling Small’s was −0.010.
 
-The larger network didn’t rank better in a way the data can pin down.
+I can’t tell whether the larger network ranks better.
 Large’s mean rank IC was higher than Medium’s in 1999–2021 and lower
 in 2022–May 2026. Over the full period the increase was 0.0009, with a
 paired 95% interval of −0.0014 to +0.0032 using blocks of 21 trading
-days, so the comparison stays open.
+days.
 {: #does-the-larger-model-help}
 
 ## Return and risk by score decile
@@ -602,12 +594,12 @@ slightly higher before fees. Small also traded about a third more, so
 after fees the gap widened to a net Sharpe of 1.44 for Medium against
 1.24 for Small.
 
-Over 1999–2021 LightGBM was ahead, and for its gap to Medium the
-interval agrees. Its net Sharpe was 2.12, against 1.44 for Medium and
-1.21 for Ridge. Resampling the same blocks of 21 trading days for
-Medium and LightGBM gives a 95% interval of −0.99 to −0.40 for
-Medium’s net Sharpe minus LightGBM’s. Medium’s realized volatility was
-also lower than Ridge’s.
+Over 1999–2021 LightGBM was ahead, and the interval for its gap to
+Medium excludes zero. Its net Sharpe was 2.12, against 1.44 for Medium
+and 1.21 for Ridge. Medium also ran at lower volatility than Ridge.
+Resampling the same blocks of 21 trading days for Medium and LightGBM
+gives a 95% interval of −0.99 to −0.40 for Medium’s net Sharpe minus
+LightGBM’s.
 
 After 2021 the point estimates put Medium first, but the interval
 leaves the comparison with LightGBM open. Net Sharpe at 75 candidates
@@ -623,8 +615,8 @@ short and fee contributions add up. Compared with LightGBM, Medium
 gained 5.5 percentage points on the long side, gave up 3.2 points on
 the short side and paid 0.6 points more in fees.
 
-Large fell behind Medium after 2021, and this is the one later-window
-gap where the interval excludes zero. The paired 95% interval for the
+Large fell behind Medium after 2021, and here the interval excludes
+zero. The paired 95% interval for the
 net Sharpe gap was −1.44 to −0.15 with 42-session blocks. Large was
 behind in both equal-weight tails: its top decile earned less and its
 bottom decile earned more.
@@ -633,9 +625,7 @@ In the sized portfolios most of that gap was on the long side. Large
 gave up 4.58 percentage points of annualized P&L there and 1.17 on the
 short side, and paid another 0.86 in fees. Both models saw the same
 context, so the difference comes from the networks. I don’t know why
-the larger one did worse here. The paper’s size comparisons are on
-independent rows with its default ensembles, which is a different
-setting from this one.
+the larger one did worse here.
 
 I had expected Large to help. Medium had done better than Small, and
 the paper’s benchmarks mostly improve with size.
@@ -701,29 +691,25 @@ most of the gap in average net P&L. From 2022 to May 2026, it lost
 money before fees at all three candidate widths.
 
 Sliding the context toward recent rows is what Molnar’s book suggests
-when the data drift, and in this test coverage of the history helped
-more than recency did.
+when the data drift. In this test the rolling context did worse.
 The two runs differ in both the window and the sampling density, and I
 only ran them for Small, so I can’t say which difference did the
 damage or whether the larger models would behave the same way.
 
 ## How far the results go
 
-This is still a small experiment, and the strongest reason its
-results might not hold is that the context is one recipe. I ran one
+This is still a small experiment. I built the context one way. I ran one
 spacing and one tails rule for each model size, and I didn’t try other
 spacings or a context without the tails filter. So the test can’t tell
 me how much each choice contributed, or whether Medium would keep its
 place with a different sample of the history. The Ridge portfolios also use a lower turnover penalty than
 the other two, so the gap between Medium and Ridge mixes the forecasts
-with a trading setting. And the later window, where Medium looks best,
-is the short one.
+with a trading setting.
 
 The papers don’t fill that gap, because none of them tests a weak,
 drifting target like this one. Molnar makes the same point about the
 benchmarks: they are mostly high-signal tables with independent rows,
-and rankings on messier data can differ. So why Medium holds up isn’t something
-this test or those papers explain. One possibility, which I haven’t
+and rankings on messier data can differ. So I can’t say why Medium holds up. One possibility, which I haven’t
 tested, is that ranking the predictors and the target onto a −1 to +1
 scale gives the network a clean, bounded table that looks more like
 the simulator’s than raw stock data would.
@@ -769,7 +755,6 @@ that size comes from a single RTX PRO 6000, which is a long way from my Mac.
 - Prior Labs (2026). [*TabPFN-4: The Next Step for Predictive Intelligence*](https://priorlabs.ai/technical-reports/tabpfn-4-preview). 19 November.
 - Qu, Jingang, et al. (2026). [*NVIDIA Kumo Tabular: Pushing the Accuracy–Efficiency Frontier for Tabular Prediction*](https://arxiv.org/abs/2611.23001v1). arXiv:2611.23001, version 1.
 - Qu, Jingang, David Holzmüller, Gaël Varoquaux, and Marine Le Morvan (2026). [*TabICLv2: A Better, Faster, Scalable, and Open Tabular Foundation Model*](https://proceedings.mlr.press/v306/qu26a.html). *ICML*, PMLR 306, 102477–102555.
-
 
 [^new-benchmarks]: See the comparisons with tuned tree models in the [TabPFN-2.5 report](https://arxiv.org/abs/2511.08667) and the [TabICLv2 paper](https://proceedings.mlr.press/v306/qu26a.html).
 

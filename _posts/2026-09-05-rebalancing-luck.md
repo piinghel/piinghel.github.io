@@ -6,7 +6,7 @@ toc: true
 title: "Reducing Rebalancing Luck"
 description: "Staggering three Ridge portfolios lowers realized volatility and narrows the spread of returns across rebalance calendars."
 date: 2026-09-05
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-01
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Rebalancing
 permalink: /quants/rebalancing-luck.html
@@ -38,14 +38,17 @@ and January 2022–May 2026 separately.
 ## The starting week
 {: #the-starting-week-matters }
 
-In Figure 1 the three Friday lines use the same signal and trading rule. Only the starting week differs. Each line starts the selected period at 100, so the distance between them shows how much that initial calendar choice mattered. From January 2022 to May 2026 the paths separated. The weakest starting week earned 5.73% a year after costs
-and the strongest earned 8.95%. The three together earned 7.70%.
-Had I picked the weakest week, the entire portfolio would have followed that
-path. In the blend, it accounts for a third of each day's P&L.
+The starting week alone was enough to pull the paths apart. The three
+Friday lines in Figure 1 use the same signal and trading rule and differ
+only in the week they start. From January 2022 to May 2026 the weakest
+earned 5.73% a year after costs and the strongest 8.95%, while the three
+together earned 7.70%. Had I picked the weakest week, the entire portfolio
+would have followed that path. In the blend, it accounts for a third of each
+day's P&L.
 
 <figure id="figure-1" class="research-figure rebalancing-figure responsive-figure">
   {% include blog-chart.html chart="schedules" source="/assets/rebalancing-luck/ridge-paths.json?v=4" base="/assets/rebalancing-luck/ridge-paths" mobile="/assets/rebalancing-luck/ridge-paths_mobile" label="The three Friday starting weeks finish at different levels. The equal-notional blend ends between the strongest and weakest schedules." version="3" %}
-  <figcaption class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Three Friday starting weeks.</span> Each selected period starts at 100 and compounds daily net P&amp;L per unit of fixed notional.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Three Friday starting weeks.</span> Each selected period starts at 100 and compounds daily net P&amp;L per unit of fixed notional, so the distance between the lines is the effect of the starting week.</figcaption>
 </figure>
 
 All three schedules use the same 80 ranking predictors, rank buffer and trade
@@ -57,10 +60,10 @@ that allows larger positions.
 ## Three staggered books
 {: #split-the-portfolio-across-three-weeks }
 
-Follow the first book across Figure 2. It gets a new target in week 1,
-carries its positions for two weeks, and rebalances in week 4.
-The other two books start one week apart. Together they give the portfolio
-a rebalance every week, with one third of the notional due each time.
+Staggering turns one rebalance every three weeks into a smaller one every
+week. The first book in Figure 2 gets a new target in week 1, carries its
+positions for two weeks, and rebalances in week 4. The other two books start
+one week apart, so one third of the notional comes due each week.
 
 <figure id="figure-2" class="sleeve-figure">
   <table class="sleeve-schedule" aria-label="Two cycles of the staggered rebalance schedule">
@@ -103,21 +106,22 @@ The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in book $$j$$ on
 {: #staggering-the-books-lowers-volatility }
 
 The three books share many holdings. When their positions differ, a bad day
-for one book can be milder for another. The less closely they move together,
-the more volatility the blend removes. For three books with the same
-volatility $$\sigma$$ and pairwise correlation $$\rho$$, the equal-weight
-blend has volatility
+for one book can be milder for another, and the less closely they move
+together, the more volatility the blend removes. For three books with the
+same volatility $$\sigma$$ and pairwise correlation $$\rho$$, the
+equal-weight blend has volatility
 
 $$
 \sigma_{\mathrm{combined}}=\sigma\sqrt{\frac{1+2\rho}{3}}.
 $$
 
-I repeat the Friday comparison for all five weekdays. For every weekday
-in both periods, the blend had lower volatility than any of its
-three standalone books. Average volatility fell from 8.75% to 8.15%
-in development and from 9.65% to 9.26% later. The books moved more
-closely together in the later sample. Their average correlation rose
-from 0.80 to 0.88. With similar standalone volatilities, the formula gives
+I repeat the Friday comparison for all five weekdays. For every weekday in
+both periods, the blend had lower volatility than any of its three
+standalone books. In development the average fell from 8.75% to 8.15%.
+
+The reduction was smaller in the later sample, from 9.65% to 9.26%, because
+the books moved more closely together: their average correlation rose from
+0.80 to 0.88. With similar standalone volatilities, the formula gives
 reductions of about 7% and 4%, close to what I find.
 
 I calculate each blend's Sharpe from its combined daily returns. In the
@@ -149,33 +153,39 @@ The other question is how much the annualized return changes when I pick
 a different calendar. With a single book I have 15 choices, one for each
 weekday and starting-week combination. With three books I use all the
 starting weeks and have five choices left, one per weekday. I measure the
-spread by taking the standard deviation of the annualized returns across
-the choices in each case.
+spread as the standard deviation of the annualized returns across the
+choices in each case.
 
-I included the middle option too. Two books still leave a choice of which
-starting week to skip. In the later sample, dispersion fell from 1.11
-percentage points with one book to 0.62 with two and 0.31 with
-three. The fall was smaller in development, from 0.75 to 0.50 points.
-That was still more weekday sensitivity than the quietest single starting
-week in development, at 0.34 points.
+Each extra book cut the spread in the later sample. I included the middle
+option too, since two books still leave a choice of which starting week to
+skip. Dispersion fell from 1.11 percentage points with one book to 0.62
+with two and 0.31 with three.
 
-Figure 3 gives each schedule or blend one dot at its annual return. The narrower the range, the less the choice of starting calendar mattered. In the later period, the fifteen
-single schedules ranged from 5.65% to 9.42% a year. The five blends
-ranged from 7.13% to 8.08%. Holding all three starting weeks lifted the
-weakest outcome and gave up the strongest. Picking the weekday still matters.
+The fall was smaller in development, from 0.75 to 0.50 points. That was
+still more weekday sensitivity than the quietest single starting week in
+development, at 0.34 points.
+
+Part of the narrowing is built in, since a blend sits near the middle of
+its three books. The backtest tells me how much, and how much weekday spread
+is left.
+
+Figure 3 shows the ranges. In the later period, the fifteen single
+schedules ranged from 5.65% to 9.42% a year and the five blends from 7.13%
+to 8.08%. Holding all three starting weeks lifted the weakest outcome and
+gave up the strongest. Picking the weekday still matters.
 
 <figure id="figure-3" class="research-figure rebalancing-figure responsive-figure">
   {% include blog-chart.html chart="calendars" source="/assets/rebalancing-luck/ridge-calendars.json?v=7" base="/assets/rebalancing-luck/ridge-calendars" mobile="/assets/rebalancing-luck/ridge-calendars_mobile" label="Annualized net returns for 15 single schedules, 15 pairs and five three-book blends in each period. After 2021, the range narrows from 5.65–9.42% for one book to 7.13–8.08% for three." version="7" %}
-  <figcaption class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Return dispersion across schedules and blends.</span> Each dot is one of 15 schedules, 15 same-weekday pairs or five three-book blends. Lines span each group’s range.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Return dispersion across schedules and blends.</span> Each dot is one of 15 schedules, 15 same-weekday pairs or five three-book blends. Lines span each group’s range; a narrower range means the calendar choice mattered less.</figcaption>
 </figure>
 
 ## Week and weekday
 {: #the-week-and-weekday-interact }
 
-After 2021, the third starting week was the best of the three
-with Monday signals at 8.80% a year, and the weakest with Friday
-signals at 5.73%. Averaging over weekdays makes the starting-week
-differences look small because those differences can reverse.
+Which starting week did best depended on the weekday. After 2021, the third
+starting week was the best of the three with Monday signals at 8.80% a
+year, and the weakest with Friday signals at 5.73%. Averaging over weekdays makes the
+starting-week differences look small because those differences can reverse.
 
 <table id="table-2" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Sources of calendar dispersion.</span> Shares of squared deviations in annualized net returns across 15 calendars. The interaction measures how the starting-week effect varies by weekday.</caption>
@@ -196,39 +206,40 @@ a bit for Friday even though it explained little on average.
 
 A calendar that wins in a backtest might have a persistent advantage.
 Before preferring it, though, I want to know how unusual the full spread
-across the fifteen standalone calendars is.
+across the fifteen standalone calendars is. So I build histories in which
+no calendar has an edge and see how wide the spread gets anyway.
 
 I give the 15 calendars the same mean daily return, then resample blocks
-of 63 sessions. Every calendar gets the same blocks, so the returns
-still move together within each sampled block. For each of 2,000 draws,
-I measure the distance from the lowest to the highest compounded annual
-return.
+of 63 sessions. Every calendar gets the same blocks, so the returns still
+move together within each sampled block. For each of 2,000 draws, I measure the distance from the
+lowest to the highest compounded annual return.
 
-In development, 48% of the draws produced a range at least as wide
-as the observed 2.65 points. Later, 87% matched or exceeded the
-observed 3.77 points. Across block lengths of 21, 63 and 126 sessions,
-the frequencies were 45–55% and 87–90%, respectively. A gap this wide
-is common in these simulations even when every schedule has the same
-mean daily return. The size of the gap alone gives me little reason to
-back the historical winner.
+In development, 48% of
+the draws produced a range at least as wide as the observed 2.65 points.
+Later, 87% matched or exceeded the observed 3.77 points.
+
+The block length made little difference: across 21, 63 and 126 sessions,
+the frequencies were 45–55% and 87–90%, respectively. So a gap this wide is
+common even when every schedule has the same mean daily return, and its
+size alone gives me little reason to back the historical winner.
 
 ## Smaller trades, more orders
 {: #smaller-trades-more-rebalance-cycles }
 
-The average order count rose from 2,429 to 7,288 a year after 2021.
-Each book's order sizes were scaled to a third, so the total amount
-traded stayed the same on average. Two-way turnover, the value of purchases
-plus sales divided by portfolio notional, was 18.83 times notional
-a year in both cases. At 5 bp per dollar traded, that works out to
-0.94 percentage points a year in either case and 1.29 points in
-development.
+Staggering slices the same trading into more orders. The average order
+count rose from 2,429 to 7,288 a year after 2021, with each book's order
+sizes scaled to a third, so the total amount traded stayed the same on
+average. Two-way turnover, the value of purchases plus sales divided by
+portfolio notional, was 18.83 times notional a year in both cases.
 
-Smaller orders spread demand for liquidity across dates and may reduce
-market impact. More orders and rebalance cycles can also add ticket
-charges and operational work. Which matters more depends on order size
-relative to available liquidity and how the orders are worked. The
-backtest prices traded notional at a flat rate. Market impact, fixed
-charges, borrow and financing sit outside that calculation. A study by
+At 5 bp per dollar traded, that works out to 0.94 percentage points a year
+in either case and 1.29 points in development. Smaller
+orders spread demand for liquidity across dates and may reduce market
+impact, while more orders and rebalance cycles can add ticket charges and
+operational work. Which matters more depends on order size relative to
+available liquidity and how the orders are worked. The backtest prices
+traded notional at a flat rate. Market impact, fixed charges, borrow and
+financing sit outside that calculation. A study by
 Zarattini and Pagani models how these execution trade-offs vary with account
 size.
 

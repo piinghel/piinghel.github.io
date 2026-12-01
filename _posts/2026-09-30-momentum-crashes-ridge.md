@@ -6,7 +6,7 @@ description: "Three ways to make a Ridge strategy's momentum exposure depend on 
 permalink: /quants/momentum-crashes-ridge.html
 toc: true
 date: 2026-09-30
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-01
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Momentum crashes
 github_repositories:
@@ -14,24 +14,24 @@ github_repositories:
     url: https://github.com/piinghel/momentum-crash-study
 ---
 
-In the spring of 2009, the long side of a Russell 1000 momentum portfolio made money while the long–short portfolio lost more than half its value. The stocks on the long side gained 13% from 9 March to 29 May. The stocks sold short gained 134%. The long–short portfolio lost 57%.
+In the spring of 2009, the long side of a Russell 1000 momentum portfolio made money while the long–short portfolio lost more than half its value. The stocks on the long side gained 13% from 9 March to 29 May, but the stocks sold short gained 134%, so the long–short portfolio lost 57%.
 
 About fifteen of the [Ridge model’s 80 predictors]({% link _posts/2025-02-09-combining-predictors.md %}#the-predictors) measure price trends, so momentum is part of the forecast by design. On momentum’s 30 worst trading days from September 1998 through December 2021, Ridge lost a total of 15.5 points of capital. I wanted to know how much momentum exposure to keep when its risk rises, and how much return a smaller position would give up in other periods.
 
 ## The short side of a momentum crash
 
-At each month end I rank Russell 1000 stocks by their return over the past year, skipping the most recent month. I equal-weight the top and bottom deciles. The daily winner-minus-loser return (WML) is the winner decile’s return less the loser decile’s return. [Figure 1](#figure-1) shows why the sign of the second return matters. Both groups rose during the rebound. The losers line shows the return an owner of those stocks earned. A short seller was on the other side of that rally.
+At each month end I rank Russell 1000 stocks by their return over the past year, skipping the most recent month, and equal-weight the top and bottom deciles. [Figure 1](#figure-1) shows what each side did in that rebound. Both groups rose, and the losers rose far more, so a short seller was on the wrong side of that rally.
 
 <div id="figure-1" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/momentum-crashes-ridge/rebound" mobile="/assets/momentum-crashes-ridge/rebound_mobile" alt="Spring 2009 gross returns. Winners gained 13%, losers gained 134%, and the long–short portfolio lost 57%." version="1" %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">The March–May 2009 rebound.</span> Each path starts at 100 at the 6 March close and compounds daily returns through 29 May. The losers line shows the stocks’ return before shorting.</p>
 
-Daniel and Moskowitz found the same pattern in US data going back to the 1920s. Fourteen of the fifteen worst months for momentum followed a negative two-year market return. In all fifteen, the market rose.[^dm] After a long decline, equity in a distressed firm can behave like a call option on its assets. A recovery that modestly improves the firm’s prospects can more than double the value left for shareholders. Those are precisely the stocks a momentum portfolio may have sold short.
+Daniel and Moskowitz found the same pattern in US data going back to the 1920s. Fourteen of the fifteen worst months for momentum followed a negative two-year market return, and in all fifteen the market rose.[^dm] One explanation is that after a long decline, equity in a distressed firm can behave like a call option on its assets, so a recovery that modestly improves the firm’s prospects can more than double the value left for shareholders. Those are precisely the stocks a momentum portfolio may have sold short.
 
 ## Sizing a standalone momentum portfolio
 
-The winners and losers are fixed at each month-end. I compare two ways of sizing them. *Portfolio scaling* starts with equal weights and adjusts the size of the whole long–short portfolio. *Stock sizing* starts with smaller allocations to more volatile names. Both rules use a 12% annual portfolio volatility target and the same exposure limits.
+The winners and losers are fixed at each month-end, and I compare two ways of sizing them. *Portfolio scaling* starts with equal weights and adjusts the size of the whole long–short portfolio. *Stock sizing* starts with smaller allocations to more volatile names. Both rules then get the same 12% annual portfolio volatility target and the same exposure limits, so they differ only in the starting weights.
 
 Let $$b_{i,t}$$ be stock $$i$$’s starting weight at month-end $$t$$, positive for longs and negative for shorts. With equal weights, each stock has absolute weight $$1/N_L$$, where $$N_L$$ is the number of stocks on its side. For stock sizing, I apply the [low-volatility study’s allocation rule]({% link _posts/2024-12-15-low-volatility-sizing.md %}#sizing-the-two-books) to the names on each side:
 
@@ -61,20 +61,28 @@ $$
 
 Here $$M_t$$ is the largest absolute starting weight and $$G_t$$ is the larger of the two legs’ gross starting weights. The multiplier $$\ell_t$$ aims for 12% annual volatility while keeping each stock within 4% of capital and each leg within 100%. At 24% forecast volatility, it halves every position if neither limit requires a larger cut. The final weights $$w_{i,t}$$ apply to the following month’s daily returns.
 
-[Figure 2](#figure-2) compares the two volatility-targeted rules with the original equal-weight portfolio at 100% exposure per side. The top panel compounds returns from 100, and the bottom shows the percentage loss from each line’s own peak. Both reset at the start of the selected period. Select the 2009 rebound to compare losses over the same dates. The winner and loser buttons show the returns from owning either decile.
+This only works if the last six months’ volatility says something about the next month’s. And positions change once a month, so a jump just after a month-end waits until the next one.
 
-These are gross factor backtests. Each day applies the weights set at the prior month-end. Missing stock returns count as zero, and daily stock returns are clipped at −90% and +500%. Cash earns zero. Trading, borrow and financing costs are excluded.
+[Figure 2](#figure-2) compares the two volatility-targeted rules with the original equal-weight portfolio at 100% exposure per side. These are gross factor backtests: each day applies the weights set at the prior month-end, missing stock returns count as zero, daily stock returns are clipped at −90% and +500%, and cash earns zero.
 
 <div id="figure-2" class="research-figure responsive-figure">
   {% include blog-chart.html chart="crash" source="/assets/momentum-crashes-ridge/crash-2009.json?v=8" base="/assets/momentum-crashes-ridge/spread" mobile="/assets/momentum-crashes-ridge/spread_mobile" version="3" label="Gross growth and drawdown of equal-weight Russell 1000 momentum and two sizing rules with a common 12% volatility target, September 1998 to May 2026." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown of long–short momentum.</span> The vertical line marks January 2022. All paths exclude trading costs, borrow fees and financing.</p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown of long–short momentum.</span> The vertical line marks January 2022. All paths exclude trading costs, borrow fees and financing. Both panels reset at the start of the selected period, so select the 2009 rebound to compare losses over the same dates. The winner and loser buttons show the returns from owning either decile.</p>
 
-I’d keep the plain equal-weight portfolio as a benchmark. A 77.7% drawdown is too deep for me to consider it at full size. The two legs had the same dollars, but the loser stocks ran at 33% annual volatility and a market beta of 1.38, versus 25% and 1.09 for the winners. The betas come from daily returns against the Russell 1000 over the full sample. Sizing the stocks on each side separately, as in the low-volatility article, is a simple way to account for that imbalance. Barroso and Santa-Clara’s approach tackles the risk of the long–short portfolio as a whole.
+I’d keep the plain equal-weight portfolio as a benchmark, since a 77.7% drawdown is too deep for me to consider it at full size. Its two legs had the same dollars but not the same risk: the loser stocks ran at 33% annual volatility, against 25% for the winners.
 
-In spring 2009 the loss fell from 57.3% at full exposure to 16.7% with portfolio scaling and 16.5% with stock sizing. The losses were close even though the positions looked quite different. Portfolio scaling held about 22 cents per dollar on each side. Stock sizing held 74 cents long and 28 cents short on average.
+The market betas were apart as well, 1.38 for the losers and 1.09 for the winners, from daily returns against the Russell 1000 over the full sample. So an equal-dollar portfolio was short more market exposure than it was long. Sizing the stocks on each side separately is a simple way to account for that imbalance, while Barroso and Santa-Clara’s approach tackles the risk of the long–short portfolio as a whole.
 
-Over September 1998–May 2026, realized volatility was 12.7% for portfolio scaling and 11.3% for stock sizing. The limits kept forecast volatility below target in 56 and 155 of 333 months, respectively. Stock sizing had the higher gross Sharpe, 0.58 versus 0.50, and the deeper maximum drawdown, 32.8% versus 29.2%. Equal weights compounded faster after 2021, at 16.1% a year against 10.1% and 10.7% for the two scaled rules.
+In spring 2009 the two rules cut the loss by about the same amount, from 57.3% at full exposure to 16.7% with portfolio scaling and 16.5% with stock sizing.
+
+They got there with quite different positions. Portfolio scaling held about 22 cents per dollar on each side, while stock sizing held 74 cents long and 28 cents short on average.
+
+Over September 1998–May 2026, realized volatility was 12.7% for portfolio scaling and 11.3% for stock sizing. The exposure limits bound more often for stock sizing: they kept forecast volatility below target in 56 and 155 of 333 months, respectively.
+
+The full sample doesn’t rank the two rules. Stock sizing had the higher gross Sharpe, 0.58 versus 0.50, and the deeper maximum drawdown, 32.8% versus 29.2%.
+
+Equal weights compounded faster after 2021, at 16.1% a year against 10.1% and 10.7% for the two scaled rules.
 
 ## Scaling the whole Ridge portfolio
 
@@ -86,11 +94,11 @@ $$
 \ell_t=\min\!\left(1,\frac{M_{t-1}}{\widehat\sigma_{t-1}}\right).
 $$
 
-Here $$\widehat\sigma_{t-1}$$ is the annualized standard deviation of the book’s previous 63 daily returns and $$M_{t-1}$$ is its expanding historical median. If volatility doubles relative to that median, the rule holds half the book. Over 1998–2021 it cut realized volatility from 7.0% to 6.1% and raised Sharpe from 1.32 to 1.37.
+Here $$\widehat\sigma_{t-1}$$ is the annualized standard deviation of the book’s previous 63 daily returns and $$M_{t-1}$$ is its expanding historical median. If volatility doubles relative to that median, the rule holds half the book. Over 1998–2021 it cut realized volatility from 7.0% to 6.1%, and Sharpe was 1.37 against the baseline’s 1.32.
 
-The second rule uses $$\ell_t=1/g_t^2$$, where $$g_t$$ measures the volatility of the long–short momentum portfolio relative to its history, as defined below. It cut realized volatility to 4.9%, with a Sharpe of 1.36. Both comparisons scale the baseline’s net daily returns and omit the additional trading costs of changing exposure.
+The second rule uses $$\ell_t=1/g_t^2$$, where $$g_t$$ measures the volatility of the long–short momentum portfolio relative to its history, as defined below. It cut realized volatility to 4.9%, with a Sharpe of 1.36. Both comparisons scale the baseline’s net daily returns and omit the additional trading costs of changing exposure. So both mostly cut risk; Sharpe is a few hundredths higher before those costs.
 
-Scaling every position also cuts exposure to the other predictors in Ridge. That matters here because even on days when momentum volatility exceeded twice its historical median, the baseline portfolio still had a positive Sharpe of 0.69. So I tried something narrower. I kept the portfolio’s risk budget and changed how much past returns could influence its holdings.
+Scaling every position also cuts exposure to the other predictors in Ridge. That matters here because even on days when momentum volatility exceeded twice its historical median, the baseline portfolio still had a positive Sharpe of 0.69. So I tried something narrower: I kept the portfolio’s risk budget and changed how much past returns could influence its holdings.
 
 ## Three ways to reduce the momentum tilt
 
@@ -100,7 +108,7 @@ $$
 T_t=\frac{\sum_i w_{i,t}\,m_{i,t}}{\sum_i |w_{i,t}|}.
 $$
 
-Here $$w_{i,t}$$ is the signed position in stock $$i$$ on day $$t$$. A long in a stock ranked above its sector average and a short in one ranked below it both add to the tilt. The baseline tilt averaged 0.33 in calm markets and reached 0.45 in the months after the March 2009 low. Between refits, Ridge gives each trend predictor a fixed coefficient.
+Here $$w_{i,t}$$ is the signed position in stock $$i$$ on day $$t$$. A long in a stock ranked above its sector average and a short in one ranked below it both add to the tilt. The baseline tilt averaged 0.33 in calm markets and reached 0.45 in the months after the March 2009 low. Between refits, Ridge gives each trend predictor a fixed coefficient, so nothing in the forecast reacts when momentum risk rises. [Table 1](#table-1) lists three places where it could.
 
 <table id="table-1" class="research-table settings-table approach-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Where each rule changes the portfolio.</span></caption>
@@ -123,7 +131,9 @@ g_t&=\tfrac23 g_{t-1}+\tfrac13 u_{t-1}.
 \end{aligned}
 $$
 
-The first line uses the annualized root mean square of daily long–short returns, as in the portfolio scaling rule above. The second is a five-session-span exponential average. On day $$t$$ it uses returns only through the previous close. If expected momentum returns stay constant, inverse-variance sizing keeps the fraction $$1/g_t^2$$ of the exposure. I apply the same fraction to the part of the Ridge score that favours winners.
+The first line uses the annualized root mean square of daily long–short returns, as in the portfolio scaling rule above. The second is a five-session-span exponential average, and on day $$t$$ it uses returns only through the previous close.
+
+If expected momentum returns stay constant, inverse-variance sizing keeps the fraction $$1/g_t^2$$ of the exposure, and I apply the same fraction to the part of the Ridge score that favours winners. That “if” matters: when momentum is volatile and still earning, the rule gives up return. And since $$u_t$$ is floored at one, it only ever cuts.
 
 On each date I regress the Ridge scores $$y_i$$ on the sector-demeaned momentum ranks $$m_i$$ across stocks. The slope $$\beta_t$$ measures the score advantage associated with a higher momentum rank. The adjusted score is
 
@@ -131,11 +141,13 @@ $$
 y'_i=y_i-\left(1-\frac{1}{g_t^2}\right)\max(\beta_t,0)\,(m_i-\bar m).
 $$
 
-The positive-part term preserves a ranking that already favours losers. At the end of 2008, $$g_t$$ was about four, so the rule would remove 94% of any positive linear momentum component. The optimizer can still choose past winners or losers for other reasons. [Removing Style Bets from a Ridge Forecast]({% link _posts/2026-10-26-ridge-style-removal.md %})
+The positive-part term preserves a ranking that already favours losers. At the end of 2008, $$g_t$$ was about four, so the rule would remove 94% of any positive linear momentum component. The removal is linear in one momentum rank, so whatever Ridge’s trend predictors contribute beyond that rank stays in the scores, and the optimizer can still choose past winners or losers for other reasons. [Removing Style Bets from a Ridge Forecast]({% link _posts/2026-10-26-ridge-style-removal.md %})
 
 ### Letting Ridge learn the adjustment
 
 The second approach changes the forecasts themselves. I add one interaction for each of the fifteen trend predictors. If a predictor has coefficient $$\beta_k$$, its effective weight becomes $$\beta_k+\gamma_k(s_t-\bar s)$$. The new coefficient $$\gamma_k$$ tells us how the weight changes as conditions move away from the training-period average $$\bar s$$.
+
+Ridge estimates $$\gamma_k$$ from the training window like any other coefficient, so the adjustment is whatever the stressed periods in that window support.
 
 The interaction state combines market risk, momentum risk and a two-year market decline. Before lagging and smoothing, the three inputs have equal weight:
 
@@ -147,13 +159,17 @@ The two $$p$$’s are the historical percentile ranks of 21-session market volat
 
 I take the same lagged exponential average of $$a_t$$ to get $$s_t$$. Within each training window I centre the state and rescale each interaction to the dispersion of its base predictor so the Ridge penalty treats them comparably. I chose this combination after comparing five definitions in development.
 
+The interactions differ from the other two rules in more than one way: the state also uses market volatility and the two-year decline, it moves fifteen coefficients instead of one tilt, and it can add momentum as well as cut it. So a gap between them can’t be put down to any one of those.
+
 ### Limiting the tilt in the optimizer
 
-The third approach uses the same volatility ratio as the score overlay. I set the largest absolute tilt to $$0.45/g_t^2$$. The starting value of 0.45 comes from the baseline portfolio. In calm markets its tilt was within that limit on 90% of the development observations. At twice normal momentum volatility the limit tightens to about 0.11. An attractive stock can keep its score, but the optimizer may have to reduce its weight or offset it elsewhere in the portfolio.
+The third approach uses the same volatility ratio as the score overlay, so it rests on the same assumption. I set the largest absolute tilt to $$0.45/g_t^2$$. The starting value of 0.45 comes from the baseline portfolio. In calm markets its tilt was within that limit on 90% of the development observations, so the cap rarely binds until momentum volatility rises. At twice normal momentum volatility the limit tightens to about 0.11. An attractive stock can keep its score, but the optimizer may have to reduce its weight or offset it elsewhere in the portfolio. The overlay shrinks the momentum part of every score; the cap does nothing until the tilt would exceed the limit.
 
 ## Protection paid off mainly in two years
 
-Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the same volatility budget, rank buffer and trading penalty, and calculate each statistic separately for three rebalance schedules a week apart before averaging. I compared about 40 Ridge variants in development, including different definitions of market conditions and different ways of reducing momentum. I used September 1998–December 2021 to choose the controls. At each historical refit, Ridge used only the information then available. Choosing among controls after seeing their development returns is a separate source of selection, and the Sharpe differences below are point estimates.
+Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the same volatility budget, rank buffer and trading penalty, and calculate each statistic separately for three rebalance schedules a week apart before averaging. At each historical refit, Ridge used only the information then available.
+
+I chose the controls on September 1998–December 2021, after comparing about 40 Ridge variants, including different definitions of market conditions and different ways of reducing momentum. That is a separate source of selection, and the Sharpe differences in [Table 2](#table-2) are point estimates.
 
 <table id="table-2" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Development-period performance.</span> September 1998–December 2021. Means across three schedules after 5 bp per dollar traded. Returns are annualized and compounded.</caption>
@@ -168,7 +184,11 @@ Each backtest holds 75 longs and 75 shorts, trades at the next close and charges
   </tbody>
 </table>
 
-[Figure 3](#figure-3) first compares Ridge with the score overlay within the same momentum-volatility group. The open circle is the original portfolio, and the diamond uses the scores after reducing their tilt toward past winners. A diamond farther right means the adjustment improved net Sharpe in those conditions. The lower panels compare all three controls across rebalance schedules. The score overlay lifted development Sharpe from 1.32 to 1.54. Most of the improvement came when the long–short momentum portfolio was already volatile. In the highest-volatility group, about a quarter of trading days, Sharpe rose from 0.69 to 1.39. The baseline still earned money in this group, and excluding 2009 lifts its Sharpe to 0.93. On the 30 worst momentum days, the overlay lost 1.9 points of capital against the baseline’s 15.5.
+[Figure 3](#figure-3) first compares Ridge with the score overlay within the same momentum-volatility group, and then all three controls across rebalance schedules. The overlay’s development Sharpe was 1.54 against the baseline’s 1.32.
+
+Most of that difference came when the long–short momentum portfolio was already volatile. In the highest-volatility group, about a quarter of trading days, Sharpe rose from 0.69 to 1.39. The baseline still earned money in this group, and excluding 2009 lifts its Sharpe to 0.93.
+
+On the 30 worst momentum days, the overlay lost 1.9 points of capital against the baseline’s 15.5.
 
 <div id="figure-3">
 <div id="risk-buckets" class="research-figure responsive-figure">
@@ -178,20 +198,22 @@ Each backtest holds 75 longs and 75 shorts, trades at the next close and charges
   {% include theme-svg-figure.html base="/assets/momentum-crashes-ridge/sharpe-by-rule" mobile="/assets/momentum-crashes-ridge/sharpe-by-rule_mobile" alt="Development-period Sharpe ratio and maximum drawdown for the baseline, score overlay, learned interactions and optimizer cap, with ranges across schedules." version="4" %}
 </div>
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Development performance.</span> Above, Sharpe by lagged momentum volatility, with each group’s share of days. Below, points show the three-schedule means and lines span the individual schedules. Drawdown is the magnitude of the peak-to-trough loss.</p>
+<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Development performance.</span> Above, Sharpe by lagged momentum volatility, with each group’s share of days. The open circle is the original portfolio and the diamond the score overlay, so a diamond farther right means a higher net Sharpe. Below, points show the three-schedule means and lines span the individual schedules. Drawdown is the magnitude of the peak-to-trough loss.</p>
 
-The overlay added 24 points of capital in development. About 15 came in 2009, and 2009 and 2020 together supplied 85% of the gain. The timing was expensive before it paid off. In 2008 the rule gave up about 3.5 points while momentum was volatile and still earning. In 2020 it again reduced exposure before the reversal arrived.
+The overlay added 24 points of capital in development. About 15 came in 2009, and 2009 and 2020 together supplied 85% of the gain, so the development result rests largely on two rebounds.
 
-The learned interactions reached a similar Sharpe with more risk in calm markets, where their average momentum tilt rose from 0.33 to 0.45. They earned more than the overlay and had a deeper drawdown. The cap had the shallowest drawdown of the three, 11.4%, and the smallest development Sharpe improvement, from 1.32 to 1.47.
+The timing was also expensive before it paid off. In 2008 the rule gave up about 3.5 points while momentum was volatile and still earning, and in 2020 it again reduced exposure before the reversal arrived.
+
+The learned interactions got to a Sharpe close to the overlay’s by a different route. They took more risk in calm markets, where their average momentum tilt rose from 0.33 to 0.45, and they earned more than the overlay with a deeper drawdown. The cap had the shallowest drawdown of the three, 11.4%, and the smallest development Sharpe increase, from 1.32 to 1.47.
 
 ## The cost of protection after 2021
 
-From January 2022 I kept the three control rules fixed. The portfolios carried their existing positions across the boundary, and Ridge continued to refit on schedule using data available at each date. [Figure 4](#figure-4) starts with the first backtest trades in September 1998. A rising line means the adjusted portfolio earned more than baseline Ridge over that stretch. Select the later period to reset the difference to zero at the end of 2021 and see what each rule added from then on.
+From January 2022 I kept the three control rules fixed. The portfolios carried their existing positions across the boundary, and Ridge continued to refit on schedule using data available at each date. [Figure 4](#figure-4) shows what each rule earned relative to baseline Ridge, starting with the first backtest trades in September 1998. A rising line means the adjusted portfolio earned more than baseline Ridge over that stretch.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include blog-chart.html chart="added" source="/assets/momentum-crashes-ridge/value-added.json?v=10" base="/assets/momentum-crashes-ridge/value-added" mobile="/assets/momentum-crashes-ridge/value-added_mobile" version="5" label="Cumulative net return differences against Ridge, September 1998 to May 2026. Shading marks the period with fixed crash-control rules." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Cumulative P&amp;L relative to Ridge.</span> Lines sum daily net return differences in points of capital, averaged across schedules. Shading begins when the crash-control rules were held fixed in January 2022.</p>
+<p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Cumulative P&amp;L relative to Ridge.</span> Lines sum daily net return differences in points of capital, averaged across schedules. Shading begins when the crash-control rules were held fixed in January 2022. Select the later period to reset the difference to zero at the end of 2021 and see what each rule added from then on.</p>
 
 <table id="table-3" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Performance from January 2022 to May 2026.</span> Three-schedule means after 5 bp per dollar traded. Net return and drawdown use compounded paths. Added P&amp;L sums daily net return differences against the baseline in points of capital.</caption>
@@ -204,13 +226,15 @@ From January 2022 I kept the three control rules fixed. The portfolios carried t
   </tbody>
 </table>
 
-The equal-weight momentum portfolio earned 16.1% a year before costs in this later period. Sustained momentum made cutting exposure expensive. Both the overlay and the cap gave up about 6.5 points of capital relative to Ridge, although both had shallower drawdowns. The learned interactions added 7.42 points. Of those, 6.67 came in 2023 alone. The three schedules share that same market history.
+Once the rules were fixed, the two that can only cut the tilt cost money. Both the overlay and the cap gave up about 6.5 points of capital relative to Ridge, although both had shallower drawdowns. The equal-weight momentum portfolio earned 16.1% a year before costs in this later period, which is probably why cutting exposure was expensive.
+
+The learned interactions went the other way and added 7.42 points, of which 6.67 came in 2023 alone. The three schedules share that same market history, so this is mostly one year’s result.
 
 ## What the protection bought
 
 The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. Elevated volatility triggers it, and that can show up months before a reversal, while the trend is still paying.
 
-The learned interactions also increased momentum exposure in calm markets. Their gains after 2021 show how they performed when momentum earned high returns. That period provides little evidence about their protection in a crash. The whole-portfolio rules remain a useful benchmark here. Their development results show how much risk a simpler position cut removed. The later comparison covers the three targeted rules only.
+The learned interactions also increased momentum exposure in calm markets. Their gains after 2021 show how they performed when momentum earned high returns, and that period provides little evidence about their protection in a crash. The whole-portfolio rules remain a useful benchmark here. Their development results show how much risk a simpler position cut removed. The later comparison covers the three targeted rules only.
 
 ## References
 

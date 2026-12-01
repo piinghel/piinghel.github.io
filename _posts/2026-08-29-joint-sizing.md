@@ -4,7 +4,7 @@ interactive_charts: true
 title: "From Volatility Scaling to Joint Sizing"
 description: "Sizing stocks together under a risk budget, then slowing the trading down with a rank buffer and a trade penalty."
 date: 2026-08-29
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-01
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Joint sizing
 permalink: /quants/joint-sizing.html
@@ -56,10 +56,12 @@ of the portfolio open. Portfolio limits break that separation: scaling from
 name cap. So I put the volatility budget inside the optimization.
 
 There's a practical snag: I don't have calibrated expected returns. The Ridge
-target is a sector-ranked
-forward Sharpe ratio, so I multiply each prediction $$s_{i,t}$$ by the stock's
-estimated daily volatility $$\widehat\sigma_{i,t}$$ to get a return-like
-*sizing score* $$\mu_{i,t}=s_{i,t}\widehat\sigma_{i,t}$$. With signed weights $$w_t$$, I solve
+target is a sector-ranked forward Sharpe ratio, so I multiply each prediction
+$$s_{i,t}$$ by the stock's estimated daily volatility
+$$\widehat\sigma_{i,t}$$ to get a return-like *sizing score*
+$$\mu_{i,t}=s_{i,t}\widehat\sigma_{i,t}$$. That treats the prediction as
+proportional to an expected Sharpe ratio. It saves a separate return model,
+but nothing ties the scale of a sector rank to returns. With signed weights $$w_t$$, I solve
 
 $$
 \begin{aligned}
@@ -134,7 +136,7 @@ and realized risk agree. I set the multiplier to 1.55, where development
 calibration is 1.01. That match holds by construction, so the real check is
 the later period, where calibration is 1.06.
 
-Figure 1 changes only the shrinkage, in five development backtests that run from the estimated correlations to none at all. The panels show what each setting does to risk calibration, market-beta forecast error, turnover and net Sharpe. The diamond marks the setting I use for the portfolio comparison below.
+Figure 1 changes only the shrinkage, in five development backtests that run from the estimated correlations to none at all. The panels show what each setting does to risk calibration, market-beta forecast error, turnover and net Sharpe.
 
 <div id="correlation-shrinkage" class="research-figure rho-ladder-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="shrinkage" source="/assets/joint-sizing/comparisons.json" base="/assets/joint-sizing/rho-ladder" mobile="/assets/joint-sizing/rho-ladder_mobile" label="Four panels showing risk calibration, beta bias, annual turnover and net Sharpe across correlation shrinkage for the optimizer with trading controls" version="19" %}
@@ -216,12 +218,18 @@ I compound returns and use a zero cash rate for Sharpe. I annualize two-way turn
   </tbody>
 </table>
 
-Weighting by score takes Sharpe from 0.98 to 1.03. Joint sizing adds less
-than half a point of gross return, but it does so at 7.1% volatility instead
-of 8.7%, which lifts Sharpe to 1.26; the maximum drawdown falls from about
-22% to 15%, partly because the book runs smaller. It also raises turnover from 30× to 36× a year. The trading
-controls keep almost all of the gross return and bring turnover down to
-23×, below either volatility-scaled rule, for a Sharpe of 1.32.
+Weighting by score changes little: Sharpe goes from 0.98 to 1.03, and the
+schedule ranges of the two rules overlap.
+
+Joint sizing adds less than half a point of gross return, but it does so at
+7.1% volatility instead of 8.7%, which lifts Sharpe to 1.26. The maximum drawdown falls from about 22% to 15%,
+partly because the book runs smaller, and turnover rises from 30× to 36× a
+year.
+
+The trading controls keep almost all of the gross return and bring turnover
+down to 23×, below either volatility-scaled rule, for a Sharpe of 1.32. The
+lowest schedule Sharpe of either optimizer row is above the highest of either
+volatility-scaled row.
 
 That comparison isn't perfectly clean, because several things change at once
 between the second and third rows:
@@ -231,7 +239,7 @@ limits. The full-shrinkage point in Figure 1 keeps all of these, plus the
 trading controls, and drops only the correlations. Its Sharpe of 1.05 is level
 with the score-weighted rule's 1.03, so most of the gain seems to come from the correlations.
 
-Figure 2 shows the volatility-scaled portfolio and the optimizer with trading controls. Growth after costs is on top, and each portfolio’s loss from its own peak is below.
+Figure 2 shows the volatility-scaled portfolio and the optimizer with trading controls, with growth after costs on top and each portfolio’s loss from its own peak below.
 
 <div id="figure-2" class="research-figure performance-figure responsive-figure">
   {% include blog-chart.html chart="performance" source="/assets/joint-sizing/performance.json" base="/assets/joint-sizing/performance-and-drawdowns" mobile="/assets/joint-sizing/performance-and-drawdowns_mobile" label="Development-period net growth and drawdowns for volatility scaling and the optimizer with trading controls" version="18" %}
@@ -281,15 +289,20 @@ charged separately on executed trades.
   </tbody>
 </table>
 
-The buffer alone cuts turnover by about 3× capital a year and the penalty
-alone by about 7×; together they cut it by 13.5×, more than the sum of the two. The buffer
-keeps more holdings eligible, and the penalty makes keeping them the default.
+The two controls do more together than apart. The buffer alone cuts
+turnover by about 3× capital a year and the penalty alone by about 7×;
+together they cut it by 13.5×, more than the sum of the two. The buffer
+keeps more holdings eligible, and the penalty makes keeping them the default. The
+penalty gives up some gross return and the buffer alone doesn't, and net
+Sharpe is within a few hundredths across the three controlled rows.
 
-<p id="trading-control-sensitivity">I varied each control while holding the other at its chosen setting. Raising the trade coefficient from 0 to 5&nbsp;×&nbsp;10<sup>−4</sup> cut annual turnover from 33× to 19× capital. Mean net Sharpe across the three schedules stayed between 1.29 and 1.33. Widening the rank cutoff from 75 to 225 gave a similar result: turnover fell from 29× to 21×, with Sharpe between 1.30 and 1.32. At the settings I use (2.5&nbsp;×&nbsp;10<sup>−4</sup> and rank 175), the individual schedules had net Sharpes from 1.26 to 1.36.</p>
+<p id="trading-control-sensitivity">Development Sharpe hardly moves with either setting. I varied each control while holding the other at its chosen setting. Raising the trade coefficient from 0 to 5&nbsp;×&nbsp;10<sup>−4</sup> cut annual turnover from 33× to 19× capital, while mean net Sharpe across the three schedules stayed between 1.29 and 1.33.</p>
+
+<p>Widening the rank cutoff from 75 to 225 gave a similar result: turnover fell from 29× to 21×, with Sharpe between 1.30 and 1.32. So these settings mostly pick how much I trade. At the settings I use (2.5&nbsp;×&nbsp;10<sup>−4</sup> and rank 175), the individual schedules had net Sharpes from 1.26 to 1.36.</p>
 
 ## After 2021
 
-Table 4 covers January 2022–May 2026, about four and a half years.
+Table 4 runs the same rules over January 2022–May 2026.
 
 <table id="table-4" class="research-table comparison-table">
   <caption><span class="caption-number">Table 4.</span> <span class="caption-title">The same rules after 2021.</span> January 2022–May 2026, using the conventions in Table 2.</caption>
@@ -304,17 +317,23 @@ Table 4 covers January 2022–May 2026, about four and a half years.
   </tbody>
 </table>
 
-All four rules earned less in the later period than in development. The optimizer on its own no
-longer beats volatility scaling. With the trading controls it has the higher
-Sharpe, 0.87 against 0.73, but the lower net return, 6.4% against 7.1%,
-because it runs at 7.5% volatility instead of 10.2%. It also has the smaller
-drawdown and about 60% of the turnover. The Sharpe difference is not firm: a
-paired block bootstrap of the combined schedules puts its 95% interval at −0.34 to +0.65.[^bootstrap] Risk
-calibration after 2021 is 1.06, so the portfolio runs about 6% above its
-forecast.
+All four rules earned less in the later period than in development, and the
+optimizer on its own lost its lead: the Sharpe point estimates of the first
+three rows are within a few hundredths of each other.
+
+With the trading controls the optimizer has the higher Sharpe, 0.87 against
+0.73 for volatility scaling. The Sharpe difference is not firm: a paired block
+bootstrap of the combined schedules puts its 95% interval at −0.34 to
++0.65,[^bootstrap] so four and a half years don't settle it.
 
 The lead also depends on the schedule: net Sharpe is 0.96 against 0.68 and
 0.96 against 0.83 on two of them, but 0.68 against 0.67 on the third.
+
+The optimizer runs at 7.5% volatility instead
+of 10.2%, so its net return is lower, 6.4% against 7.1%, and it has the
+smaller drawdown and about 60% of the turnover. Its risk forecast came in a
+little low: calibration after 2021 is 1.06, so the portfolio runs about 6%
+above its forecast.
 
 The optimizer's worst stretch after 2021 is the market rebound of December
 2022–February 2023, a 7.5-point drawdown for the three schedules combined: the long book made about 3.3%
@@ -324,20 +343,25 @@ of fixed capital and the short book lost 10.8%.
 
 The beta limit applies to an estimate at each rebalance. Figure 3 tracks
 the beta of the portfolio's realized returns over a trailing year, which
-reflects holdings and market moves throughout that year. The band marks the ±0.05 limit on the forecast. Where a line leaves the band, realized beta was outside the limit set when I chose the positions.
+reflects holdings and market moves throughout that year.
 
 <div id="figure-3" class="research-figure risk-beta-figure responsive-figure">
   {% include blog-chart.html chart="beta" source="/assets/joint-sizing/beta.json" base="/assets/joint-sizing/risk-calibration-and-beta" mobile="/assets/joint-sizing/risk-calibration-and-beta_mobile" label="Trailing 252-session realized market beta for volatility scaling and the optimizer with trading controls, with the plus or minus 0.05 limit band" version="17" %}
 </div>
 
-<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Realized market beta.</span> Month-end estimates use 252 sessions and average three schedules. The band shows the ±0.05 limit on the beta forecast at rebalance.</p>
+<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Realized market beta.</span> Month-end estimates use 252 sessions and average three schedules. The band shows the ±0.05 limit on the beta forecast at rebalance. Where a line leaves the band, realized beta was outside the limit set when I chose the positions.</p>
 
 Over the full development period, realized beta is 0.10 for volatility
 scaling and 0.08 for the optimizer with trading controls; after 2021 it is
-0.07 and 0.02. The trailing-year beta is less comfortable: in development
-the optimizer's sits above the +0.05 limit at 77% of month-ends (38% after
-2021), peaks near 0.3 and tracks volatility scaling closely. It is the bias from Figure 1: the rebalance-time
-estimate understates the portfolio's beta by about 0.06.
+0.07 and 0.02.
+
+The trailing-year beta is less comfortable. In development the optimizer's
+sits above the +0.05 limit at 77% of month-ends (38% after 2021), peaks near
+0.3 and tracks volatility scaling closely, even though that rule has no beta
+limit.
+
+It is the bias from Figure 1: the rebalance-time estimate understates the
+portfolio's beta by about 0.06.
 
 ## Joint sizing lowered risk and turnover once trading was controlled
 

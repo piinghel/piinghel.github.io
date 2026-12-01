@@ -6,7 +6,7 @@ description: "How stock characteristics and market exposure contribute to the po
 permalink: /quants/portfolio-attribution.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-01
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 1 of 2
 series_id: performance-attribution
@@ -22,17 +22,19 @@ I use the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizin
 ## The longs carry the book
 {: #the-book }
 
-Figure 1 adds up the daily contributions from the long and short positions in points of fixed capital. A declining short line means the shorts lost money. The net portfolio line combines both legs and deducts trading fees. Over the full period, the longs contributed 364.97 points of capital. The shorts cost 73.80 points and trading fees took 43.72, leaving 247.45 points net. The economic case for the shorts is that they can offset losses on the longs when the market falls.
+The longs made the money and the shorts gave some of it back. Figure 1 adds up each leg’s daily contributions in points of fixed capital. Over the full period the longs contributed 364.97 points and the shorts cost 73.80.
+
+Trading fees took another 43.72, leaving 247.45 points net. The economic case for the shorts is that they can offset losses on the longs when the market falls, and [Part 2]({% link _posts/2026-09-09-short-book-rebounds.md %}) looks at whether they did.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="performance" source="/assets/portfolio-attribution/calibrated/performance.json" base="/assets/portfolio-attribution/calibrated/whole-history" mobile="/assets/portfolio-attribution/calibrated/whole-history_mobile" version="1" label="Cumulative long, short and net Ridge P&L over the full history." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Cumulative P&amp;L by leg.</span> The legs are before trading fees. The net line includes fees.</p>
+<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Cumulative P&amp;L by leg.</span> The legs are before trading fees. The net line combines them and deducts fees. A declining short line means the shorts lost money.</p>
 
 ### P&L conventions
 {: #pnl-conventions }
 
-One P&L point is 1% of fixed capital. Figure 1 sums daily P&L in those units. With gross leg P&L $$R_t^L$$ and $$R_t^S$$ per dollar of fixed capital, fees per dollar traded $$k_t^\ell$$ and absolute traded notional per dollar of capital $$Q_t^\ell$$, daily net P&L per dollar is
+One P&L point is 1% of fixed capital, and Figure 1 sums daily P&L in those units. With gross leg P&L $$R_t^L$$ and $$R_t^S$$ per dollar of fixed capital, fees per dollar traded $$k_t^\ell$$ and absolute traded notional per dollar of capital $$Q_t^\ell$$, daily net P&L per dollar is
 
 $$
 R_t^{\rm net}=R_t^L+R_t^S-k_t^L Q_t^L-k_t^S Q_t^S.
@@ -49,7 +51,7 @@ E^\ell_{j,t-1} = \sum_{i\in\ell}|w_{i,t-1}|\,b_{ij,t-1},
 \qquad \ell\in\{L,S\}.
 $$
 
-These are loadings per dollar of portfolio capital. The sign describes the stocks on that side. A negative size loading on the short leg means I short smaller stocks. The effect of shorting enters when I calculate P&L.
+The sign describes the stocks on that side, so a negative size loading on the short leg means I short smaller stocks. The effect of shorting only enters when I calculate P&L. Table 1 gives the averages for each leg.
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-1" class="research-table comparison-table compact-table attribution-exposures">
@@ -78,7 +80,7 @@ $$
 
 Here $$m_t$$ is the common market move, $$d_{g(i),t}$$ the adjustment for stock $$i$$’s sector, and $$f_t$$ the seven style payoffs. The vector $$b_{i,t-1}$$ contains the stock’s clipped and standardized style loadings. I fit all payoffs together by minimizing $$\sum_i q_{i,t-1}e_{i,t}^2$$ over stocks with complete inputs, where $$q_{i,t-1}$$ is the square root of prior-close market capitalization. I constrain the weighted mean sector adjustment to zero so the market intercept and the sector effects are separately identified.
 
-The fit treats market, sector and style effects as additive and holds the opening loadings fixed over the session. A style payoff $$f_{j,t}$$ is the fitted return to one unit of that style conditional on the other inputs. It varies by date. Gross factor P&L per dollar of fixed capital is
+A style payoff $$f_{j,t}$$ is the fitted return to one unit of that style on that date. Multiplying it by the leg’s opening exposure gives gross factor P&L per dollar of fixed capital:
 
 $$
 \begin{aligned}
@@ -101,7 +103,7 @@ a_i &= \frac{0.25}{0.25+v_i},\\
 \end{aligned}
 $$
 
-Here $$\widehat\beta_i$$ is the fitted slope, $$v_i$$ its estimated sampling variance and 0.25 the prior variance. If $$v_i=0.25$$, a fitted beta of 1.6 becomes 1.3. I clip the result at ±4 before standardizing it across stocks.
+Here $$\widehat\beta_i$$ is the fitted slope, $$v_i$$ its estimated sampling variance and 0.25 the prior variance. If $$v_i=0.25$$, the slope is pulled halfway to one, so a fitted beta of 1.6 becomes 1.3. I clip the result at ±4 before standardizing it across stocks.
 
 - **Market** uses the fitted common return $$m_t$$. Each covered stock has a loading of one, so the market contribution is $$m_t$$ times the net weight in covered stocks.
 - **Beta style** uses that standardized beta. The book’s tilt toward lower-beta stocks earns when those stocks outperform higher-beta stocks after accounting for the other factors.
@@ -109,7 +111,11 @@ Here $$\widehat\beta_i$$ is the fitted slope, $$v_i$$ its estimated sampling var
 
 I group these three because a beta hedge can leave the lower-risk tilt with net long dollars. For example, a dollar of longs at beta 0.8 and 80 cents of shorts at beta 1.0 give estimated beta exposure $$1.00\times0.8-0.80\times1.0=0$$ and leave 20 cents net long. Ridge’s shorts also have higher residual volatility. The **Market + risk styles** subtotal shows what the net dollars and both relative stock-risk tilts earned together.
 
-The unexplained line reconciles daily gross P&L after market, sector and style attribution, including P&L where factor coverage is missing. Its size depends on the model and its coverage.
+### What the split assumes
+
+The fit treats market, sector and style effects as additive and holds the opening loadings fixed over the session. Anything else, say a payoff that needs two characteristics together, ends up in the unexplained line. That line reconciles daily gross P&L after market, sector and style attribution, including P&L where factor coverage is missing.
+
+Each payoff is also conditional on the other inputs. The momentum payoff is what a unit of momentum earned once the market, the sectors and the other six styles have taken their part. So a different set of styles would split the same P&L differently.
 
 ## What the book earns and where it takes risk
 {: #where-the-return-comes-from }
@@ -122,7 +128,7 @@ $$
          {\operatorname{Var}_t(R_t^{v,\rm gross})}.
 $$
 
-The daily contributions, including the remainder, add to gross P&L. By linearity, their covariances with gross P&L add to gross variance. I sum the three daily P&L series before calculating the market subtotal’s share. A negative share means the component dampened realized fluctuations, and a share can exceed 100% when other components provide an offset.
+The daily contributions, including the remainder, add to gross P&L, so their covariances with gross P&L add to gross variance. I sum the three daily P&L series before calculating the market subtotal’s share. A negative share means the component dampened realized fluctuations, and a share can exceed 100% when other components provide an offset. Table 2 puts annual gross P&L beside these shares for each leg and for the book.
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-2" class="research-table comparison-table compact-table attribution-summary">
@@ -149,9 +155,11 @@ The daily contributions, including the remainder, add to gross P&L. By linearity
 </table>
 </div>
 
-The longs earned most of their P&L from the market. Their largest style gains came from buying smaller names and buying recent dips. The short side earned on recent bounces that faded, on longer-term losers that kept lagging, and on its tilt toward heavily shorted names. Together those three contributions recouped more than half the short leg’s market drag. The size contributions largely offset because both legs held smaller stocks.
+The longs earned most of their P&L from the market. Their largest style gains came from buying smaller names and buying recent dips. The short side lost on the market and earned on three styles: recent bounces that faded, longer-term losers that kept lagging, and its tilt toward heavily shorted names. Together those three contributions recouped more than half the short leg’s market drag. The size contributions largely offset because both legs held smaller stocks.
 
-The market dominates risk on each leg. Combining the legs offsets much of that market risk and reinforces the momentum bet, which accounts for nearly a third of combined variance. Reversal contributed far less variance.
+The market dominates risk on each leg. Combining the legs offsets much of that market risk and reinforces the momentum bet, which accounts for nearly a third of combined variance. Reversal, the short-term return style, contributed far less variance.
+
+In the combined book the unexplained line accounts for 19.1% of variance, more than any line except momentum, and it earned 1.62 points a year. That could be stock-specific return or structure the seven styles miss, and the attribution can’t tell those apart.
 
 ### Uncertainty in P&L and risk shares
 
@@ -161,7 +169,7 @@ Momentum accounted for much more of the book’s swings than reversal, yet their
 
 In §14.2 of *The Elements of Quantitative Investing*, Giuseppe Paleologo starts with a given set of stocks, factor loadings and realized returns. The fitted payoffs have estimation error. If the regression overstates a factor’s P&L by 20 basis points, the total assigned to the other pieces must fall by 20 basis points. With the other fitted payoffs held fixed, all 20 go to the residual. He recommends reporting standard errors so readers can see how precise the split is. [The Elements of Quantitative Investing, §§14.2.2–14.2.3](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459)
 
-Paleologo derives the payoff-error covariance for generalized least squares. Write $$X$$ for the full-rank matrix of stock loadings and $$\Omega$$ for the known covariance of the stock residuals. The covariance of the fitted payoff error $$\widehat\theta_t-\theta_t$$ is $$(X^\top\Omega^{-1}X)^{-1}$$. He uses each day’s portfolio exposures to turn that covariance into a standard error for attributed P&L. I follow the same idea with the cap-based weights above and estimate the covariance using HC3. This adjustment allows stocks to have different residual variances and gives extra weight to residuals from stocks with high leverage in the regression.
+Paleologo derives the payoff-error covariance for generalized least squares. Write $$X$$ for the full-rank matrix of stock loadings and $$\Omega$$ for the known covariance of the stock residuals. The covariance of the fitted payoff error $$\widehat\theta_t-\theta_t$$ is $$(X^\top\Omega^{-1}X)^{-1}$$, and each day’s portfolio exposures turn it into a standard error for attributed P&L. I follow the same idea with the cap-based weights above. In place of a known $$\Omega$$ I estimate the covariance from each day’s fitted residuals using HC3, which allows stocks to have different residual variances and gives extra weight to residuals from stocks with high leverage in the regression.
 
 For each day, let $$X_t$$ be the prior-close design in an identified basis, $$Q_t=\operatorname{diag}(q_{i,t-1})$$ the diagonal matrix of loss weights, and $$h_{i,t}$$ each stock’s leverage, the corresponding diagonal of the weighted hat matrix. With $$A_t=(X_t^\top Q_t X_t)^{-1}X_t^\top Q_t$$, the covariance estimate is
 
@@ -185,11 +193,13 @@ The **Factor-fit interval** shows the estimate plus or minus 1.96 standard error
 
 #### Uncertainty across trading dates
 
-The regression can identify a payoff fairly precisely on a given day, while an entire stretch of history may favor one style. I keep the fitted payoffs and daily holdings together and resample 21-session blocks. Each draw picks block starts uniformly from the observed sessions, wraps at the end of the sample, and stops when it has the original number of sessions. I use the same dates for both legs and all contributions so their co-movement survives the draw. I recompute annual P&L and the covariance shares and take the 2.5th and 97.5th percentiles of 8,000 draws. The calculation treats the observed blocks as representative of the selected period and preserves dependence within blocks.
+The regression can identify a payoff fairly precisely on a given day, while an entire stretch of history may favor one style. So I keep the fitted payoffs and daily holdings together and resample 21-session blocks. Each draw picks block starts uniformly from the observed sessions, wraps at the end of the sample, and stops when it has the original number of sessions. I use the same dates for both legs and all contributions so their co-movement survives the draw. I then recompute annual P&L and the covariance shares and take the 2.5th and 97.5th percentiles of 8,000 draws.
+
+The calculation treats the observed blocks as representative of the selected period and preserves dependence within blocks, so anything that persists for longer than a block is broken up. It also takes the payoffs as fitted, which leaves out the regression error from the previous section. So each interval covers one source of error and neither covers both.
 
 Over the full history, the combined momentum variance share is 31.0%. The factor-fit interval is 30.3% to 31.7% and the date-block interval is 27.7% to 34.4%. Reversal accounts for 5.0%, with a date-block interval of 3.6% to 6.7%. To compare P&L directly, I subtract momentum from reversal inside each draw. The observed edge is 0.50 points a year. The factor-fit interval for that difference is −0.25 to +1.25 points and the paired date-block interval is −1.9 to +3.1 points.
 
-Figure 2 puts each factor’s contribution to gross P&L beside its share of portfolio variance. One measures what the exposure earned, the other how much it contributed to the book’s day-to-day swings. The whiskers give a 95% interval for the selected estimate. Momentum was clearly the bigger source of the book’s swings. Which of the two styles paid more is much less clear. Using 42- or 63-session blocks doesn’t change that reading.
+Figure 2 puts each factor’s contribution to gross P&L beside its share of portfolio variance. One measures what the exposure earned, the other how much it contributed to the book’s day-to-day swings. Momentum was clearly the bigger source of the book’s swings. Which of the two styles paid more is much less clear. Using 42- or 63-session blocks doesn’t change that reading.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="2" label="Annual gross P&L and variance share by factor family, with 95% date-block or factor-fit intervals for preset periods." %}
@@ -198,14 +208,14 @@ Figure 2 puts each factor’s contribution to gross P&L beside its share of port
 
 ## Follow exposure and payoff together
 
-The full-period numbers hide changes in both the holdings and the payoffs. Figure 3 follows each factor through time. Its exposure is averaged over 21 sessions. Its P&L and variance share use the past 252 sessions. Together they show whether a change in payoffs came with a change in the size of the bet.
+The full-period numbers hide changes in both the holdings and the payoffs. Figure 3 follows each factor’s exposure, P&L and variance share through time. Together they show whether a change in payoffs came with a change in the size of the bet.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-3" chart="family-history" source="/assets/portfolio-attribution/calibrated/style-history.json" base="/assets/portfolio-attribution/calibrated/style-history" mobile="/assets/portfolio-attribution/calibrated/style-history_mobile" version="1" label="Ridge factor exposure by leg, gross P&L and realized variance share by month over the full history." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Factor exposures, P&amp;L and realized risk over time.</span> The date range selects month-end observations calculated over 21 sessions for exposure and 252 for P&amp;L and variance shares.</p>
 
-From 2022 onward, both legs’ momentum loadings moved closer to zero. The fitted momentum payoff per unit rose from 0.68 to 4.32 annualized points, lifting its contribution to the book from 1.83 to 4.23 points a year. With reversal close to flat in the later period, more of the book’s earnings came from the payoff on a smaller momentum bet.
+For momentum the bet and the payoff moved in opposite directions. From 2022 onward, both legs’ momentum loadings moved closer to zero. The fitted momentum payoff per unit rose from 0.68 to 4.32 annualized points, lifting its contribution to the book from 1.83 to 4.23 points a year. With reversal close to flat in the later period, more of the book’s earnings came from the payoff on a smaller momentum bet.
 
 ## Momentum was the largest single source of risk
 

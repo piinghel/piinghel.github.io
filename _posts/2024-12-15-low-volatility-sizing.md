@@ -3,7 +3,7 @@ layout: post
 title: "Sizing a Low-Volatility Portfolio"
 description: "How equal weighting and inverse-volatility sizing compare in risk, market exposure and performance."
 date: 2024-12-15
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-01
 interactive_charts: true
 categories: ["Signals"]
 article_label: Signals · Low volatility
@@ -35,7 +35,7 @@ v_{i,t}=\operatorname{clip}\!\left(
 \frac{1}{|H|}\sum_{h\in H}\widehat\sigma_{i,t,h},\;0.05,\;2.00\right).
 $$
 
-Here $$H$$ contains the available windows of 21, 63 and 126 sessions. Each $$\widehat\sigma_{i,t,h}$$ is the standard deviation of daily stock returns over that window, multiplied by $$\sqrt{252}$$. I average the estimates and limit the score to the range from 5% to 200% annual volatility. Blending horizons gave a steadier ranking and less turnover than any single window.[^windows] I use the index membership known at the time, re-form the deciles every three weeks and trade at the next close. The backtest assumes the selected shorts can be borrowed.
+Here $$H$$ contains the available windows of 21, 63 and 126 sessions. Each $$\widehat\sigma_{i,t,h}$$ is the standard deviation of daily stock returns over that window, multiplied by $$\sqrt{252}$$. I average the estimates and limit the score to the range from 5% to 200% annual volatility. Blending horizons gave a steadier ranking and less turnover than any single window. I use the index membership known at the time, re-form the deciles every three weeks and trade at the next close.
 
 Figure 1 shows annual return, volatility and Sharpe ratio for each decile, from the hundred or so least volatile stocks on the left to the most volatile on the right. Compounded returns are almost flat across the seven least volatile
 deciles, 10.5–11.6% a year, while volatility nearly doubles. After that, returns
@@ -47,16 +47,18 @@ falls from 0.90 in decile 1 to 0.20 in decile 10.
   {% include blog-chart.html chart="deciles" source="/assets/low-volatility-sizing/deciles.json" base="/assets/low-volatility-sizing/decile_profile" mobile="/assets/low-volatility-sizing/decile_profile_mobile" label="Sharpe ratio, annual return and volatility across ten past-volatility deciles, from the least volatile stocks to the most volatile" version="18" %}
 </div>
 
-
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Returns across volatility deciles.</span> Each decile holds about 100 equally weighted stocks. Decile 1 has the lowest volatility. Returns are before costs, July 1995–May 2026.</p>
 
 ## Equal capital, unequal risk
 
 The portfolio buys the lowest-volatility decile and shorts the highest, roughly
 100 names each. I start with equal weights within each book and 100% of capital
-on each side, for 200% gross exposure. As Table 1 shows, the short book has more
-than three times the long book's standalone volatility and almost three times
-its ex-ante beta. Giving both legs equal capital leaves the higher-beta shorts with more market exposure than the longs. The combined portfolio’s realized beta is −1.12.
+on each side, for 200% gross exposure.
+
+As Table 1 shows,
+the short book has more than three times the long book's standalone volatility
+and almost three times its ex-ante beta.[^windows] So the shorts carry more
+market exposure than the longs, and the combined portfolio’s realized beta is −1.12.
 
 <table id="table-1" class="research-table comparison-table leg-risk-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Risk on each side of the book.</span> Beta is measured before applying the short sign, July 1995–May 2026.</caption>
@@ -80,15 +82,20 @@ w_i &= \frac{d\,a_i}{\max(1,\sum_{j\in L}a_j)}.
 \end{aligned}
 $$
 
-Here $$L$$ is one book of $$N$$ stocks, $$d=+1$$ for longs and $$-1$$ for shorts, and $$\widehat\sigma_i$$ is annualized volatility over the past 60 sessions. The 5% floor limits how much a low volatility estimate can raise a position. The 4% cap applies to each stock. The second line cuts the whole book proportionally if its gross weight exceeds 100%. With 100 stocks, a 40%-volatility name starts at 0.5% of capital before that last step.
+Here $$L$$ is one book of $$N$$ stocks, $$d=+1$$ for longs and $$-1$$ for shorts, and $$\widehat\sigma_i$$ is annualized volatility over the past 60 sessions. With 100 stocks, a 40%-volatility name starts at 0.5% of capital. The 5% floor limits how much a low volatility estimate can raise a position, and the 4% cap applies to each stock. The second line cuts the whole book proportionally if its gross weight exceeds 100%, and it never scales a book up.
 
-With a 20% reference, the long book comes in at about 97% gross, just under the
+Both books use the same reference, so the rule also decides how big the
+short book is next to the long book. With a 20% reference, the long book comes in at about 97% gross, just under the
 100% limit, while the short book shrinks to 34%. Total gross falls from 200% to about
 131%, and the portfolio is about 63% net long in dollars. Each book's
 standalone volatility is about 10%. Their daily P&L partly offsets, and the
 combined portfolio's volatility is also about 10%.
 
-In this sample, the ratio of the two deciles’ volatilities was close to the ratio of their betas. Inverse-volatility sizing therefore brought the portfolio’s realized beta close to zero.
+Realized beta also came out close to zero, although the rule never looks at
+beta. In this sample, the ratio of the two deciles’ volatilities was
+close to the ratio of their betas, so scaling the books by volatility scaled
+their market exposures by about the same amount. I expected
+the beta to come down a lot, but not to land this close to zero.
 
 ## Comparing the portfolios with a beta hedge
 {: #what-improves }
@@ -130,35 +137,22 @@ volatility in the zero-funding case. That lead is sensitive to what I charge
 for the large long index hedge. At a 3% annual funding rate, equal weighting
 falls to 4.6%. Inverse volatility is much less sensitive because its hedge is small.
 
-Figure 2 follows the portfolios through time. The upper panel compounds returns after trading costs. The lower panel measures how far each portfolio has fallen from its own peak. The dashed line is equal weighting with the index hedge, so you can see how much of each drawdown survived it.
+Figure 2 follows the portfolios through time. The dashed line is equal weighting with the index hedge.
 
 <div id="figure-2" class="research-figure performance-figure responsive-figure">
   {% include blog-chart.html chart="performance" source="/assets/low-volatility-sizing/performance.json" base="/assets/low-volatility-sizing/performance_and_drawdowns" mobile="/assets/low-volatility-sizing/performance_and_drawdowns_mobile" label="Growth and drawdowns for equal-weight, inverse-volatility and equal-weight with a point-in-time Russell 1000 beta hedge" version="20" %}
 </div>
 
-
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown after trading costs.</span> The dashed line adds a Russell 1000 hedge to the equal-weighted book. Table 2 gives the corresponding inverse-volatility hedge.</p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown after trading costs.</span> The lower panel measures how far each portfolio has fallen from its own peak. The dashed line adds a Russell 1000 hedge to the equal-weighted book. Table 2 gives the corresponding inverse-volatility hedge.</p>
 
 ## Losses in strong rallies
 
 The inverse-volatility portfolio’s deepest losses came in strong
-market rallies. Figure 3 follows it from its high before two of them. Within each episode, the upper panel puts the portfolio alongside the market. The lower panel splits the portfolio’s gain or loss into long and short contributions, so a falling short line means the short positions cost money.
+market rallies. Figure 3 follows it from its high before two of them.
 The first window, October
 1998 to March 2000, is also its deepest drawdown: the portfolio lost about 38%
 before costs while the market rose about 52%. In the second, April 2025 to May
 2026, it lost about 12% while the market rose about 39%.
-
-The realized portfolio betas were −0.055 and −0.106. Net market beta explains only 2 to 7 points of either loss, depending on how
-beta is measured, so the beta hedge wouldn't have prevented them. Gross
-contributions point at the short book: roughly −27 points against −10 for the
-longs in the dot-com rally, and −16 against +4 in the later one. But they
-include each book's market exposure: a short book's negative market exposure
-loses when the market rises. Net
-of each book's own beta,[^rally-beta] both books did worse than their betas
-implied in the dot-com rally: the longs by about 24 points and the shorts by
-about 20.
-In the later rally the short book did roughly what its beta implied, and the
-shortfall of about 6 points came from the long book.
 
 <div id="figure-3" class="research-figure regime-comparison-figure responsive-figure" data-shared-series>
   {% include blog-chart.html chart="rally-a" source="/assets/low-volatility-sizing/episodes.json" base="/assets/low-volatility-sizing/regime_comparison" mobile="/assets/low-volatility-sizing/regime_comparison_mobile" label="Panel A: dot-com rally and reversal, with linked book contributions" version="22" %}
@@ -169,8 +163,21 @@ shortfall of about 6 points came from the long book.
   </section>
 </div>
 
+<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Long and short contributions during two rallies.</span> Within each episode, the upper panel puts the portfolio alongside the market and the lower panel splits its gain or loss into linked long and short contributions, in percentage points. A falling short line means the short positions cost money. Growth is compounded before costs. The first panel extends through the reversal in April 2001.</p>
 
-<p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Long and short contributions during two rallies.</span> Growth is compounded before costs. The lower panels show linked contributions in percentage points. The first panel extends through the reversal in April 2001.</p>
+The realized portfolio betas were −0.055 and −0.106, and net market beta
+explains only 2 to 7 points of either loss, depending on how beta is
+measured. So the beta hedge wouldn't have prevented them.
+
+Gross contributions point at the short book: roughly −27 points against −10
+for the longs in the dot-com rally, and −16 against +4 in the later one. But
+they include each book's market exposure: a short book's negative market
+exposure loses when the market rises.
+
+Net of each book's own beta,[^rally-beta] both books did worse than their
+betas implied in the dot-com rally: the longs by about 24 points and the
+shorts by about 20. In the later rally the short book did roughly what its
+beta implied, and the shortfall of about 6 points came from the long book.
 
 The dot-com loss was temporary: by April 2001 the portfolio was back to roughly
 where it started.
@@ -184,13 +191,14 @@ the volatility, about half the drawdown and lower turnover. Hedged equal weighti
 compounded faster, at 8.0% against 6.6% a year, when its large index hedge
 cost nothing to fund. These Sharpe ratios are point estimates from one
 history. At about 131%
-gross its realized beta was near zero before hedging. Both strong rallies
+gross, the inverse-volatility portfolio's realized beta was near zero before
+hedging. Both strong rallies
 still exposed a vulnerability: the long book lagged what its own beta
 implied.
 
 [^bab]: Andrea Frazzini and Lasse Heje Pedersen, *Betting Against Beta*, *Journal of Financial Economics*, 2014 ([author draft](https://w4.stern.nyu.edu/facdir/lpederse/papers/BettingAgainstBeta.pdf#page=2)). Their mechanism concerns market beta; this article ranks total volatility.
 
-[^windows]: The ranking averages 21-, 63- and 126-session volatility; sizing uses 60 sessions. Ex-ante beta is a stock's trailing 252-session beta; realized beta regresses daily portfolio returns on the Russell 1000.
+[^windows]: Ex-ante beta is a stock's trailing 252-session beta; realized beta regresses daily portfolio returns on the Russell 1000.
 
 [^beta-check]: The hedge trades with the stocks at the next close. Costs are 5 bp per dollar traded; funding, borrow fees and delisting returns are excluded.
 

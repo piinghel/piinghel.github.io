@@ -6,7 +6,7 @@ description: "How the calibrated Ridge portfolio behaves in market declines, ral
 permalink: /quants/short-book-rebounds.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-01
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 2 of 2
 series_id: performance-attribution
@@ -20,7 +20,7 @@ Over the full calibrated Ridge backtest the shorts lost money. They can still be
 ## When the shorts cushion the longs
 {: #market-regimes }
 
-I classify declines and strong rallies after observing the Russell 1000 path. Declines run from the session after a local peak to the trough of a fall greater than 15%, before a 15% recovery from the trough. Strong rallies merge overlapping 63-session windows where the index gained more than 13%. When a session qualifies for both, I count it in the decline.
+I label declines and strong rallies with hindsight, from the full Russell 1000 path. A decline runs from the session after a local peak to the trough of a fall greater than 15%, before a 15% recovery from the trough. Strong rallies merge overlapping 63-session windows where the index gained more than 13%. When a session qualifies for both, I count it in the decline.
 
 For a set of sessions $$S$$, the annual P&L in points is $$25200\,\lvert S\rvert^{-1}\sum_{t\in S}C_t$$, with $$C_t$$ the leg or factor’s daily P&L per dollar of fixed capital. An episode is a loss if the book’s net P&L sums to a negative number over its assigned sessions.
 
@@ -39,27 +39,29 @@ On average the shorts more than covered long losses in declines, and the longs d
 
 ## Market and stock-risk effects offset
 
-Figure 1 compares what each factor contributed in market declines and strong rallies. A negative contribution is a loss on that exposure. The book total includes trading fees. The [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility) shows how the two legs offset. Net long dollars tend to lose when the market falls. Beta style and residual volatility can cushion that loss when higher-risk stocks underperform.
+The offset shows up in three exposures, which Part 1 groups as the [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility). The book is net long in dollars, so its market contribution tends to lose when the market falls. The shorts hold higher-beta stocks with larger residual swings than the longs, so beta style and residual volatility can cushion that loss when higher-risk stocks underperform (Figure 1).
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="regimes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-regimes" mobile="/assets/portfolio-attribution/calibrated/theme-regimes_mobile" version="1" label="Factor P&L in market declines and strong rallies, with market, beta style and residual volatility available separately." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Factor P&amp;L in declines and strong rallies.</span> Factor contributions are gross. The book observation includes trading fees.</p>
+<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Factor P&amp;L in declines and strong rallies.</span> Factor contributions are gross. A negative contribution is a loss on that exposure. The book observation includes trading fees.</p>
 
-In declines, beta style and residual volatility earned 10.38 and 6.86 annualized points, absorbing most of the 19.75-point market loss. The subtotal was −2.50 points. In rallies the market earned 15.25 points, while the two styles cost 8.12 and 4.72, leaving +2.41. Momentum helped in declines, earning 5.75 points. Reversal helped in rallies, earning 4.69.
+In both regimes the three exposures roughly cancelled. In declines, beta style and residual volatility earned 10.38 and 6.86 annualized points, absorbing most of the 19.75-point market loss and leaving the subtotal at −2.50 points. In rallies the signs flip: the market earned 15.25 points while the two styles cost 8.12 and 4.72, leaving +2.41.
+
+Momentum helped in declines, earning 5.75 points. Reversal helped in rallies, earning 4.69.
 
 ## Momentum and stock-risk tilts account for different drawdowns
 {: #two-drawdowns-with-different-causes }
 
-Figure 2 compares the portfolio’s two deepest drawdowns. In each episode a point is the factor’s cumulative contribution from the portfolio peak to its trough. Comparing a factor across the two shows whether the losses came from similar exposures. I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined book. I also sum daily index returns over each window for the market comparison.
+Next I look at the two deepest drawdowns and what each factor contributed from peak to trough. I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined book. I also sum daily index returns over each window for the market comparison. Figure 2 shows each factor’s cumulative contribution from peak to trough.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="drawdowns" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-drawdowns" mobile="/assets/portfolio-attribution/calibrated/theme-drawdowns_mobile" version="1" label="Cumulative factor P&L in the two deepest Ridge drawdowns, compared with the full history." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Gross factor P&amp;L from peak to trough.</span> Each point is measured relative to fixed portfolio capital.</p>
 
-From July 2008 to September 2009 the book lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. The shorts lost 10.75 gross points and the longs lost 1.17. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers had concentrated both legs in the same spread.
+The first drawdown was mostly a momentum loss. From July 2008 to September 2009 the book lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers had concentrated both legs in the same spread, so the shorts gave no offset on it. In total the shorts lost 10.75 gross points and the longs 1.17.
 
-From February 2020 to January 2021 the book lost 11.34 net points while the index gained 18.70 points. The market contribution was +1.47 points, against −3.59 from beta style and −4.90 from residual volatility, for a subtotal of −7.02. The longs lost 9.69 gross points and the shorts lost 1.02. That small total loss on the short leg hides how much it lost specifically on residual volatility.
+The second drawdown came while the index was rising, and most of it was the two stock-risk tilts. From February 2020 to January 2021 the book lost 11.34 net points while the index gained 18.70 points. The market contribution was +1.47 points, against −3.59 from beta style and −4.90 from residual volatility, for a subtotal of −7.02. The longs lost 9.69 gross points and the shorts lost 1.02. That small total loss on the short leg hides how much it lost specifically on residual volatility.
 
-Together the episodes show how a book that hedges market declines can still lose when a shared style reverses. In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}), I test what happens when I reduce one of those exposures as its risk rises.
+Together the episodes show how a book that hedges market declines can still lose when a shared style reverses: momentum on both legs in the first, the stock-risk tilts that cushion declines in the second. In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}), I test what happens when I reduce one of those exposures as its risk rises.
