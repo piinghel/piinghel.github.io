@@ -17,7 +17,7 @@ benchmark]({% link _posts/2025-02-09-combining-predictors.md %}), I wanted to se
 how much the choice of model mattered when the predictors stayed the same.
 I compare a tabular foundation model with Ridge and LightGBM, first on their
 stock rankings and then on what those rankings earn after trading costs. The
-one I test is NVIDIA’s Kumo Tabular.
+ones I test are NVIDIA’s Kumo Tabular and, towards the end, Prior Labs’ TabPFN-4.
 I was skeptical that a model pretrained on synthetic tables could rank stocks
 at all, so before the results I go through how these models make a prediction
 and what they assume. It’s an early experiment on how these models
@@ -554,7 +554,7 @@ Table 3 shows all six runs at 75 candidates per side. For the
 original five, I also tried 100 and 150 with the same forecasts,
 sizing rules and fees.
 
-<div id="table-5" class="equity-breadth">
+<div id="portfolio-breadth" class="equity-breadth">
 <fieldset class="equity-breadth-controls">
   <legend>New candidates per side</legend>
   {% for breadth in site.data.equity_portfolio_breadth %}
@@ -678,6 +678,83 @@ rankings and the daily portfolio returns. That fits with Medium picking
 up some of the nonlinear structure the trees find, although a
 correlation between rankings can’t show which structure it is.
 
+## TabPFN-4 on the same test
+{: #tabpfn-4 }
+
+Kumo’s context was limited by the memory on my Mac, so most of the history
+stayed out. [TabPFN-4](https://priorlabs.ai/blog-posts/tabpfn-4) from Prior Labs runs on their servers and takes up to
+10 million rows, so I could try a second network and, separately, more
+rows. It’s only available through an API, and I can’t pin the weights, so a
+later run could give different numbers.
+
+I kept the predictors, the target, the refit dates and the scored
+stock-dates, with one estimator and the mean of the predicted distribution.
+The first run has exactly the context Medium and Large saw. The second keeps
+every seventh trading day and all the stocks, without the tails filter, which
+in the last fold comes to 1.05 million rows against 110,167. My API budget
+set that spacing. The two runs differ in the dates and in the filter, so a gap between them
+could come from either.
+
+Table 5 has the portfolios at 75 candidates per side. LightGBM, Ridge and
+the two Kumo models are the same runs as in Table 3.
+
+<div class="research-table-scroll" tabindex="0" role="region" aria-label="TabPFN-4 portfolios after fees against the saved models">
+<table id="table-5" class="research-table comparison-table">
+  <caption><span class="caption-number">Table 5.</span> <span class="caption-title">TabPFN-4 after fees.</span> 75 candidates per side, averaged over the three schedules. Net Sharpe is also shown for 2022–May 2026.</caption>
+  <thead>
+    <tr><th scope="col">Model</th><th scope="col">Net return</th><th scope="col">Vol.</th><th scope="col">Net Sharpe</th><th scope="col">Net Sharpe, 2022–May 2026</th><th scope="col">Turnover</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">LightGBM</th><td>15.5%</td><td>7.6%</td><td>1.94</td><td>1.04</td><td>24.5×</td></tr>
+    <tr><th scope="row">TabPFN-4, larger context</th><td>14.7%</td><td>7.4%</td><td>1.88</td><td>0.73</td><td>32.9×</td></tr>
+    <tr><th scope="row">TabPFN-4, Kumo’s context</th><td>12.6%</td><td>7.4%</td><td>1.64</td><td>0.92</td><td>33.1×</td></tr>
+    <tr><th scope="row">Kumo Medium</th><td>10.8%</td><td>7.6%</td><td>1.39</td><td>1.20</td><td>31.4×</td></tr>
+    <tr><th scope="row">Kumo Large</th><td>9.6%</td><td>7.3%</td><td>1.29</td><td>0.42</td><td>35.5×</td></tr>
+    <tr><th scope="row">Ridge</th><td>10.2%</td><td>8.9%</td><td>1.14</td><td>0.79</td><td>24.5×</td></tr>
+  </tbody>
+</table>
+</div>
+
+Over the full history the larger context came close to LightGBM, and the
+paired 95% interval for the gap, −0.34 to 0.21, leaves that comparison open.
+It was ahead of Medium, with an interval of 0.15 to 0.82 for the gap. It also
+trades about a third more than LightGBM.
+
+More rows helped the portfolio and didn’t help the ranking. Mean rank IC was
+0.0508 with the larger context and 0.0532 with Kumo’s, so the ordering went
+the other way from the Sharpe ratios. The interval for the Sharpe gap,
+−0.06 to 0.55, includes zero too. I don’t know why they disagree.
+
+After 2021 both runs trail Medium and LightGBM in net Sharpe, and every
+interval includes zero, so those years don’t separate them.
+
+The order of the context rows matters as well. I ran one fold
+again with the same rows shuffled differently, and its mean rank IC
+went from 0.042 to 0.038. With one estimator, a single run
+carries some of that luck, so I wouldn’t read much into small gaps. I
+haven’t run the same check on Kumo.
+
+The two TabPFN-4 runs correlate 0.59 in daily net returns, less than the
+0.76 between the run on Kumo’s rows and Medium. The larger run correlates
+0.68 with LightGBM. So in this test the context changed the portfolio at
+least as much as swapping one network for another, though the two runs also
+differ in the filter.
+
+### Could the models have seen this data?
+
+The worry with any pretrained model is that it already knows the answer.
+My own side of it is simple: at each refit the context only holds labels that had
+finished before the first date I score, and the rows carry no tickers or dates.
+
+The network’s side is harder. Kumo’s authors say they pretrained
+on artificial tables only. For TabPFN-4 I found no description of the
+training data in the [technical preview](https://priorlabs.ai/technical-reports/tabpfn-4-preview).
+Prior Labs’ [security page](https://docs.priorlabs.ai/api/security.md) says its models train only on synthetic
+data, which I can’t check. An earlier release, [TabPFN-2.5](https://arxiv.org/abs/2511.08667), did include
+a version fine-tuned on real tables. I haven’t seen anything that suggests stock
+data was used, and I can’t rule out that the model’s development was shaped by benchmarks from
+the period I test on.
+
 ## A shorter context with Rolling Small
 
 With a short, recent context Small did much worse than with the
@@ -726,10 +803,18 @@ in 2017–2021. Both saw the same context, so this says little about what a
 larger model would do with more of the history.
 
 LightGBM is still the model to beat. It led on net Sharpe over the full
-backtest at every width. After 2021 the ordering of Medium and LightGBM
+backtest at every width. TabPFN-4 with the larger context came close at 75
+candidates, and the interval includes zero. After 2021 the ordering of Medium and LightGBM
 depends on how many names I give the optimizer, and the interval includes
 zero at each of the three widths, so those years don’t settle which of the
 two is better.
+
+I don’t consider this finished, and plenty is still unclear to me. I want to
+understand why the larger context improved the portfolio but not the
+ranking, whether averaging several runs steadies the scores, and what the
+rest of the predicted distribution is worth beyond its mean. I also want to
+know how much the models’ development touched this period. This is
+ongoing research, and I’ll probably update this article or write another one.
 
 ## References
 
