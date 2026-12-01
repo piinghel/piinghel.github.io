@@ -96,8 +96,8 @@ the author has asked to leave them out here.
 
 ### Questions that produce the personal material
 
-Before drafting or revising a post, get the author's answers to these, and
-leave a `[PJ: …]` marker for each one that matters and is missing:
+Before drafting or revising a post, ask the author in the chat for the ones that
+matter and are missing. Never leave a marker in an article:
 
 1. Why did you look at this? What made it worth a weekend?
 2. What did you expect before running it?
@@ -107,6 +107,12 @@ leave a `[PJ: …]` marker for each one that matters and is missing:
 6. What would you do with this result, and what would make you change that?
 
 ## Applying this voice
+
+The author's own reference is `_posts/2026-10-26-ridge-style-removal.md`: a short
+opening with a fact and the question, flowing paragraphs instead of bullets with
+bold labels, the alternatives laid out with what each changes before “Here I …”, a
+reason before each figure, both sides of a result, and one calm judgment at the
+end. Relaxed and opinionated, without quips or slang.
 
 The user's preferred register is a researcher explaining the work naturally
 to a knowledgeable, skilled colleague in finance, statistical modelling,
@@ -183,8 +189,7 @@ These came from the author's review of the tabular foundation model article
   (“Two caveats.”).
 - Instructions for using a chart go in its caption.
 - Where a paragraph needs the author's expectation or reaction and the record
-  doesn't supply it, leave a marker such as `[PJ: what did you expect here?]`.
-  Remove every marker before the article is committed.
+  doesn't supply it, ask in the chat and write around it until there is an answer.
 
 ## Balanced and critical
 

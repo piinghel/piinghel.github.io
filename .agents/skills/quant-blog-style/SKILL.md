@@ -60,8 +60,8 @@ Open with the concrete problem in the first paragraph. Use first person for
 actual choices and judgments. Keep useful accounts of failed research
 comparisons and stopping decisions. Explain enough method to assess the
 comparison, with detailed settings in a quiet table or research documentation.
-End on the judgment the evidence supports. Don't end on open questions or
-invent a next experiment.
+End on the judgment the evidence supports. A short paragraph on what to try next
+is fine when the result motivates it.
 
 Keep useful concrete examples. Consolidate repeated qualifications without
 losing material limitations. Preserve an effective article's structure during

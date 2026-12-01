@@ -26,8 +26,22 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
   with the requested sequence.
 - Use short labels for method headings and statements for result headings when
   the evidence supports them. Ask a question only when the next paragraphs work
-  it out. End with what the evidence supports and where it is limited. Avoid
-  recommendations about which method a reader or the author should choose.
+  it out. End with a calm first-person judgment, what it rests on and where it is
+  limited. Don't tell the reader which method to choose. When a result motivates
+  it, one paragraph on what to try next and why is fine.
+- Don't state how many variants, trials or portfolios were run. Keep the
+  consequence: say the settings were chosen on the same history and that the
+  interval doesn't allow for that choice.
+- Treat factor models as the default way of managing risk in equity market
+  neutral. Say which of their jobs a test covers, and don't turn a covariance
+  test into a verdict on factor models.
+- State a method directly and cite its source once. Avoid "X says", "X asks" and
+  "X finds".
+- Define every quantity where it first appears, with its formula and how it is
+  computed. Give the reason before the formula. Skip what a quant already knows.
+- Use the industry terms and introduce each one once: loading for a stock and
+  exposure for a portfolio, idiosyncratic, ex ante and realized, factor return,
+  factor-mimicking portfolio, turnover penalty, tranching.
 - Stay balanced and critical: give the strongest reason a result might not hold
   and what a method gives up. Follow “Balanced and critical” in the skill's
   `references/voice.md`.
@@ -83,7 +97,10 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
 - Let the first-person voice come from actual experiments and choices: what I
   tried, what I observed, and why I chose the next step. Use Max Halford and Rob
   Carver as broad references for conversational technical writing; avoid forced
-  anecdotes, jokes, and academic scaffolding. Keep Resources mostly links.
+  anecdotes, jokes, quips, and academic scaffolding. The model within the blog is
+  `_posts/2026-10-26-ridge-style-removal.md`. Keep Resources mostly links.
+- Start from a concrete case or fact, not from a general statement or an earlier
+  article. Put the link to the earlier article in the second paragraph.
 - Avoid possessive model and portfolio labels such as "my Ridge strategy",
   "my strategy", "my portfolio", or "our model" across all articles. Use
   "the Ridge model", "the portfolio", or the specific method's name. Keep
