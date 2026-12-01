@@ -16,11 +16,12 @@ made it practical to try one on stocks. With [Ridge as a linear
 benchmark]({% link _posts/2025-02-09-combining-predictors.md %}), I wanted to see
 how much the choice of model mattered when the predictors stayed the same.
 I compare a tabular foundation model with Ridge and LightGBM, first on their
-stock rankings and then on what those rankings earn after trading costs.
+stock rankings and then on what those rankings earn after trading costs. The
+one I test is NVIDIA’s Kumo Tabular.
 I was skeptical that a model pretrained on synthetic tables could rank stocks
 at all, so before the results I go through how these models make a prediction
-and what they assume. I see this as an early experiment to understand how
-these models behave on stock data, and it leaves a lot untried.
+and what they assume. It’s an early experiment on how these models
+behave on stock data, and plenty is left untried.
 
 ## Tabular foundation models
 
@@ -279,26 +280,27 @@ on a −1 to +1 scale.
 For the target, I take each stock’s Sharpe ratio over the following
 20 trading days and rank it on the same scale within its sector
 on that date. The models are trying to identify which stocks are
-likely to do best against their sector peers. To put Kumo’s forecasts into the same stock ranking, I use
+likely to do best against their sector peers. Kumo hands me many quantiles per stock and I
+need one number to rank on, so I average them:
 
 $$
 s_{i,t}=\frac{1}{K}\sum_{k=1}^{K}\widehat q_{i,t}(\tau_k).
 $$
 
 Here $$\widehat q_{i,t}(\tau_k)$$ is the predicted sector-relative target for stock $$i$$ on date $$t$$ at quantile level $$\tau_k$$. The score averages all $$K$$ quantiles returned by the model, each with equal weight,
-which is close to the mean of the predicted distribution. That gives me one
-number per stock to set beside the Ridge and LightGBM forecasts. What it gives
-up is the rest of the distribution. The ranking uses only that average, so the
-spread around it plays no part in this test, and I haven’t tried the median or
-another summary.
+which is close to the mean of the predicted distribution. So each stock gets
+one number to set beside the Ridge and LightGBM forecasts. I give up the rest of
+the distribution: the spread around that average plays no part here, and I
+haven’t tried the median or another summary.
 I describe the predictors and target in more detail in
 [*Combining Multiple Predictors: The Linear Case*]({% link _posts/2025-02-09-combining-predictors.md %}#what-i-ask-the-model-to-predict).
 
 The main test uses an expanding walk-forward window. The history
 starts in January 1995 and grows at each refit as more 20-day
 outcomes become known. I use each fit to score the dates that follow.
-I refresh Kumo’s context when I refit LightGBM. Rolling Small
-uses the same walk-forward setup with a rolling context. The
+I refresh Kumo’s context when I refit LightGBM. Rolling Small, a second
+run of the smallest model, uses the same walk-forward setup with a rolling
+context instead. The
 test runs from 1999 through May 27, 2026, with 2022 onward
 shown separately.
 
@@ -384,7 +386,8 @@ Everything ran on the CPU of that machine, a 2023 MacBook Pro with a
 10-core M2 Pro. In the last fold, Medium took about 29 minutes to
 prepare the context and score the stock-dates, and Large about 47 on the same inputs.
 
-Figure 4 shows both steps on a small example. Sampling every 20 trading
+Figure 4 shows both steps on a small example, with spacings of 20 and 30 days
+where the test uses 30 and 40. Sampling every 20 trading
 days keeps four dates, and every 30 keeps three. The tails filter then
 keeps six of the ten stocks on each date, leaving 24 or 18 labeled rows.
 
@@ -471,13 +474,13 @@ $\operatorname{mean}_t(\mathrm{IC}_t)/\operatorname{sd}_t(\mathrm{IC}_t)$.
   <figcaption class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Rank metrics by period.</span> Each metric keeps the same scale across periods.</figcaption>
 </figure>
 
-After 2021, LightGBM had the highest mean IC at 0.046, with Ridge at
-0.044 and Medium at 0.040. Medium’s IC varied less from one date to
-the next than Ridge’s, so its ICIR was higher, 0.38 versus 0.34.
-LightGBM also led on ICIR.
+After 2021 LightGBM had the highest mean IC, at 0.046, with Ridge at
+0.044 and Medium at 0.040. Medium’s IC bounced around less from one date
+to the next than Ridge’s, though, so its ICIR was higher, 0.38 versus 0.34.
+LightGBM led on that too.
 
-The two Small runs ranked less well. Six-week Small’s mean IC was
-0.025 over that window, and Rolling Small’s was −0.010.
+The two Small runs did worse. Six-week Small (the expanding run) had a mean
+IC of 0.025 over that window, and Rolling Small’s was negative, at −0.010.
 
 The interval leaves open whether the larger network ranks better.
 Large’s mean rank IC was higher than Medium’s in 1999–2021 and lower
@@ -608,9 +611,9 @@ The paired 95% interval for Medium’s Sharpe minus LightGBM’s ran from
 four and a half years, which is short for telling two Sharpe ratios
 apart.
 
-Medium’s higher average net P&L in that window came from the long
-side. I annualize the differences in average daily P&L so the long,
-short and fee contributions add up. Compared with LightGBM, Medium
+Medium’s higher net P&L in that window came from the long side. I annualize the
+differences in average daily P&L so the long, short and fee pieces add
+up. Compared with LightGBM, Medium
 gained 5.5 percentage points on the long side, gave up 3.2 points on
 the short side and paid 0.6 points more in fees.
 
@@ -620,21 +623,20 @@ net Sharpe gap was −1.44 to −0.15 with 42-session blocks. Large was
 behind in both equal-weight tails: its top decile earned less and its
 bottom decile earned more.
 
-In the sized portfolios most of that gap was on the long side. Large
-gave up 4.58 percentage points of annualized P&L there and 1.17 on the
-short side, and paid another 0.86 in fees. Both models saw the same
+In the sized portfolios most of that gap was on the long side. Large gave up about 4.6 percentage points of annualized P&L there and 1.2 on
+the short side, and paid another 0.9 in fees. Both models saw the same
 context, so the difference comes from the networks. I don’t know why
 the larger one did worse here.
 
-I had expected Large to help. Medium had done better than Small, and
-the paper’s benchmarks mostly improve with size.
+I’d expected Large to help: Medium had done better than Small, and the
+paper’s benchmarks mostly improve with size.
 
 The order of Medium and LightGBM after 2021 also depends on how many
 names the optimizer gets. At 100 candidates per side they were closer,
 with after-fee Sharpes of 1.18 and 1.14. At 150, LightGBM moved ahead,
 at 1.24 versus 1.12 for Medium. Both models traded more as I gave the
 optimizer more names, and the paired intervals for the later Sharpe
-gap include zero at all three widths.
+gap include zero at all three widths, so I wouldn’t call a winner.
 
 The full-history ordering was steadier. LightGBM led on net Sharpe at
 every width, and Medium stayed ahead of Ridge at each width in both
