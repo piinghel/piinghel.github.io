@@ -235,8 +235,7 @@ Later, 87% matched or exceeded the observed 3.77 points.
 The block length made little difference: across 21, 63 and 126 sessions,
 the frequencies were 45–55% and 87–90%, respectively. So a gap this wide is
 common even when every schedule has the same mean daily return, and its
-size alone gives me little reason to back the historical winner. I wouldn't bother
-picking the best week.
+size alone gives me little reason to back the historical winner.
 
 ## Smaller trades, more orders
 {: #smaller-trades-more-rebalance-cycles }

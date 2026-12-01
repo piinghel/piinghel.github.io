@@ -13,13 +13,24 @@ series_order: 1
 permalink: /quants/factor-risk-sizing.html
 ---
 
-Factor models are the default way to manage risk in an equity market-neutral book. The stock picks are meant to make the money, and the market, the sectors and the styles are meant to stay small enough not to swamp them. A factor model puts numbers on that: how much of each factor the book holds, how much of its variance comes from factors, and what each factor earned. Barra released the first one for US stocks in 1975.[^barra-history]
+A book can have no market beta and still carry a large momentum bet. Go long recent winners and short recent losers, hedge out the beta, and when momentum turns both sides lose together. Equity market-neutral books use a factor model to see and limit such bets. It splits each stock’s return into a part shared with other stocks, through the market, its sector and its styles, and an idiosyncratic part, and the portfolio’s risk splits the same way. This has been the standard approach since Barra released its first US model in 1975.[^barra-history]
 
-To size positions I’d been using something simpler. [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#covariance-and-risk-forecasts) takes historical stock correlations and shrinks them halfway toward zero, by the same fraction for two oil stocks as for an oil stock and a bank. A factor model builds each correlation from what the two stocks share. I wanted to know what changes when I use the default, with the same Ridge forecasts.
+To size positions I’d been using something simpler. [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#covariance-and-risk-forecasts) takes historical stock correlations and shrinks them halfway toward zero, by the same fraction for two oil stocks as for an oil stock and a bank. A factor model builds each correlation from what the two stocks share. I wanted to know what changes when I use the factor model instead, with the same Ridge forecasts.
 
 This tests one of the model’s jobs, the covariance behind the volatility cap. I constrain ex ante beta to ±0.05, net exposure to ±25% and the sectors directly, so the book is close to beta neutral without being dollar neutral. The style loadings are free. Two other jobs have their own articles: [attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}) and [taking style bets out of the forecast]({% link _posts/2026-10-26-ridge-style-removal.md %}).
 
 I start with how every number in the model is computed, with three stocks to check the arithmetic. Then I compare the covariance estimates on the same stocks, on the same holdings, and in portfolios after fees.
+
+## Why factor models
+
+They solve four problems that come up every time I build a portfolio.
+
+- **There are too many correlations.** With $$n=1{,}000$$ stocks the covariance matrix has $$n(n+1)/2=500{,}500$$ numbers to estimate. With three years of daily returns I have 756 observations per stock, fewer than there are stocks, so the sample matrix is singular: some portfolios appear to have no risk at all, and an optimizer will find them. The factor model here has $$m=19$$ factors, a market, 11 sectors and seven styles. It needs $$m(m+1)/2=190$$ factor covariances and 1,000 idiosyncratic variances.
+- **I want to know what I’m exposed to.** A portfolio of 150 names is hard to read. Its 19 factor exposures aren’t, and each one can be hedged or capped.
+- **Optimizers use the structure.** Because $$\Sigma$$ is a low-rank part plus a diagonal, portfolio variance takes about $$nm$$ operations instead of $$n^2$$, and solving for the weights comes down to an $$m\times m$$ system.
+- **It explains the P&L.** The same model that forecasts risk splits realized returns into what the factors earned and what the stock picks earned.
+
+The price is that the factors have to be the right ones. Whatever they miss is treated as idiosyncratic, and the model then believes it diversifies.
 
 ## The factor model
 
@@ -67,7 +78,10 @@ clipped at ±4. At $$v_i=0.25$$ a slope of 1.6 moves halfway to one and becomes 
 The raw values have different units, so I put them on one scale. First I clip outliers. With $$\operatorname{MAD}$$ the median absolute deviation across stocks that day,
 
 $$
-\tilde x_i=\operatorname{clip}\bigl(x_i,\;\operatorname{med}(x)\pm 5\times1.4826\,\operatorname{MAD}(x)\bigr).
+\begin{aligned}
+\tilde x_i&=\operatorname{clip}\bigl(x_i,\;\operatorname{med}(x)\pm s\bigr),\\
+s&=5\times1.4826\,\operatorname{MAD}(x).
+\end{aligned}
 $$
 
 The factor 1.4826 turns a MAD into a standard deviation for normal data. Then, with $$c_i$$ the market capitalization,
@@ -98,7 +112,10 @@ Each row of $$P=(X^\top QX)^{-1}X^\top Q$$ is a portfolio, and the factor return
 The style entries of $$\widehat\theta_t$$ are the style returns. The sector entries $$h_g$$ still contain the market. I could add 1% to every sector and take 1% off the market and fit the same returns, so I pin the split down by calling the weighted average of the sectors the market:
 
 $$
-m_t=\frac{\sum_g Q_g\,h_g}{\sum_g Q_g},\qquad d_g=h_g-m_t,\qquad Q_g=\sum_{i\in g}q_i .
+\begin{aligned}
+m_t&=\frac{\sum_g Q_g\,h_g}{\sum_g Q_g},\qquad Q_g=\sum_{i\in g}q_i,\\
+d_g&=h_g-m_t .
+\end{aligned}
 $$
 
 The sector moves $$d_g$$ then average to zero under the same weights.
@@ -115,7 +132,10 @@ Take three stocks with no sectors and equal weights. Each has a market loading o
 Say A falls 4.5%, B falls 0.5% and C falls 4%. The momentum loadings average to zero, so the market move is the average return, −3%. The momentum return is the slope of what’s left,
 
 $$
-f=\frac{\sum_i b_i(r_i-m)}{\sum_i b_i^2}=\frac{1(-1.5)+(-1)(2.5)+0(-1)}{1+1+0}=-2.
+\begin{aligned}
+f&=\frac{\sum_i b_i(r_i-m)}{\sum_i b_i^2}\\
+&=\frac{1(-1.5)+(-1)(2.5)}{1^2+(-1)^2}=-2.
+\end{aligned}
 $$
 
 So momentum lost 2% per unit of loading that day. Figure 1 puts the pieces together. A’s fitted return is $$-3\%+1(-2\%)=-5\%$$, and since it fell only 4.5% its idiosyncratic return is +0.5%. B’s is also +0.5% and C’s is −1%.
@@ -160,7 +180,8 @@ One day tells me what happened. For risk I need how much the factors move and wh
 $$
 \begin{aligned}
 a_s&=\frac{0.5^{(t-s)/63}}{\sum_{u\le t}0.5^{(t-u)/63}},\\
-F&=\sum_{s\le t}a_s\,(f_s-\bar f)(f_s-\bar f)^\top,\qquad \bar f=\sum_{s\le t}a_s f_s .
+\bar f&=\sum_{s\le t}a_s f_s,\\
+F&=\sum_{s\le t}a_s\,(f_s-\bar f)(f_s-\bar f)^\top .
 \end{aligned}
 $$
 
@@ -218,14 +239,7 @@ The model also assumes that yesterday’s loadings say how a stock responds toda
 
 ### Compared with Barra
 
-The loadings and the regression follow the usual recipe. MSCI’s [notes on the Barra US model, USE4](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf), also center styles on the cap-weighted mean, scale by the equal-weighted standard deviation, weight the regression by the square root of market cap, and use a constraint to separate the market from the industries. The covariance is where mine is plainer:
-
-- USE4 has 60 industry factors. I use broad sectors.
-- Its short-term version estimates factor volatilities with a half-life of 84 days and correlations with 504. I use 63 for both. Correlations get more history there because errors in them are what an optimizer can exploit.
-- It corrects factor volatilities and correlations for serial correlation, since it forecasts a month ahead from daily returns. I don’t.
-- It raises the variance of the factor combinations that look safest, scales volatilities to the current regime, and shrinks idiosyncratic volatilities toward the average of similar-sized stocks. I do none of these, although I calibrate each book’s total risk below.
-
-So my results are about a plain factor model, and a commercial one could do better. I come back to [what I’d improve](#what-id-improve).
+The loadings and the regression follow the usual recipe. MSCI’s [notes on the Barra US model, USE4](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf), also center styles on the cap-weighted mean, scale by the equal-weighted standard deviation, weight the regression by the square root of market cap, and use a constraint to separate the market from the industries. The covariance is where mine is plainer. USE4 has 60 industry factors where I use broad sectors, and it adds corrections for serial correlation, volatility regimes, optimized portfolios and extreme idiosyncratic volatilities. I try [three of them](#what-id-improve) below.
 
 ## Three covariance estimates
 {: #what-goes-into-a-position }
@@ -237,7 +251,10 @@ The three joint portfolios share scores, limits and prices and differ in $$\Sigm
 **Stock shrinkage** has no factors and keeps half of each historical correlation:
 
 $$
-\Sigma=V\left(\tfrac12R+\tfrac12I\right)V,\qquad V=1.18\operatorname{diag}(\widehat\sigma_1,\dots,\widehat\sigma_n).
+\begin{aligned}
+\Sigma&=V\left(\tfrac12R+\tfrac12I\right)V,\\
+V&=1.18\operatorname{diag}(\widehat\sigma_1,\dots,\widehat\sigma_n).
+\end{aligned}
 $$
 
 Here $$R$$ is the correlation of daily stock returns over 756 sessions and $$\widehat\sigma_i$$ the daily volatility over 21. The 1.18 is the fixed adjustment from the [rebalancing backtest]({% link _posts/2026-09-05-rebalancing-luck.md %}). It’s lower than the 1.55 in the joint-sizing article, so for the same budget it allows larger positions.
@@ -246,7 +263,8 @@ Here $$R$$ is the correlation of daily stock returns over 756 sessions and $$\wi
 
 $$
 \begin{aligned}
-\Sigma&=V\left(\tfrac12R+\tfrac12C\right)V,\qquad C_{ij}=\frac{M_{ij}}{\sqrt{M_{ii}M_{jj}}},\\
+\Sigma&=V\left(\tfrac12R+\tfrac12C\right)V,\\
+C_{ij}&=\frac{M_{ij}}{\sqrt{M_{ii}M_{jj}}},\\
 M&=BFB^\top+\Omega^{1/2}R_\epsilon\,\Omega^{1/2}.
 \end{aligned}
 $$
@@ -267,10 +285,6 @@ kept between 0 and 1. The numerator estimates the sampling error in $$S$$ and th
 
 For a pair with a historical correlation of 0.40 and a factor correlation of 0.30, stock shrinkage uses 0.20 and the factor target 0.35.
 
-<div class="matrix-calculation" role="group" aria-label="Two ways to shrink a historical correlation halfway toward a target">
-  {% include worked-matrix.html matrix=example.correlation_shrinkage label="Correlation for the same pair" mark_column="Used" %}
-</div>
-
 At 0.35 the optimizer sees more risk in holding both stocks on the same side, and more of a hedge in going long one and short the other.
 
 I also keep **volatility scaling** as a reference without any correlations. A stock’s initial absolute weight is $$N^{-1}\times0.20/\max(0.05,\widehat\sigma_i)$$, with $$N$$ names on its side and $$\widehat\sigma_i$$ its annualized 60-session volatility.
@@ -283,8 +297,8 @@ The [Ridge model]({% link _posts/2025-02-09-combining-predictors.md %}#from-pred
 
 $$
 \begin{aligned}
-\max_w\quad & \mu^\top w - c\lVert w-w_{\rm prev}\rVert_1 \\
-\text{subject to}\quad & A\,w^\top\Sigma w \le \sigma_{\rm target}^2 \\
+\max_w\;\; & \mu^\top w - c\lVert w-w_{\rm prev}\rVert_1 \\
+\text{s.t.}\;\; & A\,w^\top\Sigma w \le \sigma_{\rm target}^2 \\
 & \lVert w\rVert_1 \le G_{\max},\quad |\mathbf{1}^\top w| \le N_{\max} \\
 & |\beta^\top w| \le \beta_{\max} \\
 & |w_i| \le w_{\max} \\
@@ -328,9 +342,10 @@ The first test asks only which estimate finds the better hedges. I rank a set of
 
 $$
 \begin{aligned}
-\min_w\quad & w^\top\Sigma w\\
-\text{subject to}\quad & s^\top w=s^\top w_0,\\
-& \textstyle\sum_{\rm long}w_i=\tfrac12,\quad \sum_{\rm short}w_i=-\tfrac12,\\
+\min_w\;\; & w^\top\Sigma w\\
+\text{s.t.}\;\; & s^\top w=s^\top w_0,\\
+& \textstyle\sum_{\rm long}w_i=\tfrac12,\\
+& \textstyle\sum_{\rm short}w_i=-\tfrac12,\\
 & \tfrac14|w_{0,i}|\le|w_i|\le3|w_{0,i}| .
 \end{aligned}
 $$
@@ -346,7 +361,7 @@ I draw 75, 100 and 150 stocks, give every estimate the same draws, and measure g
 
 Over one session it did, against both alternatives and at all three stock counts. After 2021 the 150-stock spread ran at 3.53% with shrunk residual correlations, 3.69% with diagonal residuals and 3.87% with stock shrinkage.
 
-Over the three weeks I actually hold positions, the advantage held up through 2021 and became less certain after (Table 2). In the later years, shrinking the residual correlations saved 0.13 points for 150 stocks against diagonal residuals, with a simultaneous 95% interval of 0.04 to 0.21. With fewer stocks that interval included zero, and against stock shrinkage it did at all three counts. My covariance ignores serial correlation, which Barra corrects for at a one-month horizon. That could matter over three weeks, but I haven’t tested it.
+Over the three weeks I actually hold positions, the advantage held up through 2021 and became less certain after (Table 2). In the later years, shrinking the residual correlations saved 0.13 points for 150 stocks against diagonal residuals, with a simultaneous 95% interval of 0.04 to 0.21. With fewer stocks that interval included zero, and against stock shrinkage it did at all three counts.
 
 <table id="table-2" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Volatility saved by estimating residual correlations.</span> Percentage points relative to the same factor model with zero residual correlations, 2022–May 2026.</caption>
@@ -378,13 +393,7 @@ On a book the optimizer built, the error went the other way. Figure 3 takes the 
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Risk forecasts on identical holdings.</span> Circles show the original forecasts and diamonds the calibrated ones. For the dashed line, I average squared daily gross returns within each holding period, average across periods, then annualize the square root.</p>
 
-The Barra notes describe the same pattern: risk models tend to underpredict the risk of optimized portfolios, because stocks that look like good hedges in the sample hedge less well afterwards. For a factor model with $$K$$ factors and $$T$$ effective observations they quote Shepard’s approximation,
-
-$$
-\sigma_{\rm true}\approx\frac{\sigma_{\rm pred}}{1-K/T}.
-$$
-
-Stock shrinkage isn’t a factor model, so the formula doesn’t carry over. Estimation error is a likely reason for the gap, though I haven’t tested it.
+The Barra notes describe the same pattern: risk models tend to underpredict the risk of optimized portfolios, because stocks that look like good hedges in the sample hedge less well afterwards. Estimation error is a likely reason here too, though I haven’t tested it.
 
 Dividing out the recent error fixes the level. After rescaling each forecast by its mean ratio of realized to forecast variance over the last 52 completed periods, both came out near 9.7%. Stock shrinkage then had the lower QLIKE on its own book after 2021, and on the other two books the interval included zero. The catch is that the error depends on the holdings. Stock shrinkage forecast too much risk on the random spreads and too little on the optimized book, so the adjustment has to come from the holdings it will be used on.
 
@@ -460,15 +469,7 @@ $$
 k=\frac1{52}\sum_{i=1}^{52}\frac{u_i}{v_i}.
 $$
 
-This is the $$k$$ that minimizes the average QLIKE, up to a constant $$\log(kv_i)+u_i/(kv_i)$$. Barra’s Volatility Regime Adjustment has the same aim. It averages the squared surprises of all $$K$$ factors, with recent days weighted more,
-
-$$
-\lambda_F^2=\sum_t a_t\,\frac1K\sum_{k=1}^{K}\left(\frac{f_{k,t}}{\sigma_{k,t}}\right)^2,
-$$
-
-and multiplies the factor covariance by $$\lambda_F^2$$, where $$\sigma_{k,t}$$ is the forecast volatility of factor $$k$$ and $$a_t$$ has a 42-day half-life in the short-term model. Mine looks at the surprises of the book itself. Both change the level and leave the correlations alone.
-
-My version just assumes the recent ratio carries over. If realized variance has run 20% above forecast, every variance goes up 20% and the optimizer has to hold less.
+This $$k$$ minimizes the average QLIKE. It assumes the recent ratio carries over: if realized variance has run 20% above forecast, every variance goes up 20% and the optimizer has to hold less. Barra’s Volatility Regime Adjustment does the same kind of thing with the recent surprises of all the factors, and it also leaves the correlations alone.
 
 Any adjustment did most of the work. A fixed one estimated through 2021 brought the stock-shrinkage book to 7.5% realized volatility afterwards, and the rolling one to 7.1%.
 
@@ -489,52 +490,74 @@ Any adjustment did most of the work. A fixed one estimated through 2021 brought 
 
 With calibration (Table 5), stock shrinkage and the factor target ended up the same size after 2021, at $1.19 of gross exposure per dollar of capital, and both realized close to 7%. Stock shrinkage still earned more in those years, 6.14 points a year against 4.66, but the interval for the net Sharpe difference included zero. Before 2022 the two Sharpes were hardly apart. The diagonal factor model had the lowest Sharpe of the three in both periods and the smallest book.
 
-## What I’d improve
+## Three Barra refinements on the same holdings
 {: #what-id-improve }
 
-Reading the Barra notes next to these results, I’d change the following. None of it is tested here.
+I took three refinements from the USE4 notes and re-scored the diagonal factor model on the filled books, using Barra’s settings as they are. Nothing is traded again, so this only tests the forecasts.
 
-**Separate volatilities from correlations.** My half-life of 63 sessions does both jobs. Barra estimates them apart and puts them back together,
-
-$$
-F_{kl}=\rho_{kl}\,\sigma_k\,\sigma_l ,
-$$
-
-with a short window for the volatilities $$\sigma_k$$ and a long one for the correlations $$\rho_{kl}$$. The volatilities can then follow the market while the correlations stay well conditioned. Stock shrinkage already works this way, with 21 and 756 sessions, so it wasn’t quite a fair fight.
-
-**Account for serial correlation.** I forecast three weeks from daily covariances as if days were independent. The Newey–West correction adds the autocovariances $$\Gamma_l$$ at lag $$l$$,
+**Separate half-lives** estimate volatilities and correlations apart and put them back together,
 
 $$
-F_{\rm NW}=\Gamma_0+\sum_{l=1}^{L}\left(1-\frac{l}{L+1}\right)\left(\Gamma_l+\Gamma_l^\top\right).
+F_{kl}=\rho_{kl}\,\sigma_k\,\sigma_l .
 $$
 
-USE4 uses five lags for volatilities and two for correlations.
+I keep 63 sessions for the volatilities $$\sigma_k$$ and use 504 for the correlations $$\rho_{kl}$$, so that the volatilities can move while the correlations rest on more data. Stock shrinkage already does this, with 21 and 756 sessions.
 
-**Use finer industries.** In [Part 2]({% link _posts/2026-11-20-residual-risk.md %}) most of the residual co-movement that persists is within sectors, which broad sectors can’t pick up. The cost is thin industries, where few stocks determine the factor return.
-
-**Shrink idiosyncratic volatilities.** Barra finds that time-series estimates are too low for the calmest stocks and too high for the most volatile, and shrinks each $$\widehat\sigma_i$$ toward the cap-weighted mean $$\bar\sigma$$ of its size decile:
+**Newey–West** corrects for serial correlation by adding the autocovariances $$\Gamma_l$$ at lags $$l$$,
 
 $$
-\sigma_i^{\rm SH}=v_i\bar\sigma+(1-v_i)\widehat\sigma_i,\qquad
-v_i=\frac{q\,|\widehat\sigma_i-\bar\sigma|}{\Delta_\sigma+q\,|\widehat\sigma_i-\bar\sigma|}.
+\begin{aligned}
+F_{\rm NW}&=\Gamma_0+\sum_{l=1}^{L}k_l\left(\Gamma_l+\Gamma_l^\top\right),\\
+k_l&=1-\frac{l}{L+1},
+\end{aligned}
 $$
 
-Here $$\Delta_\sigma$$ is the standard deviation of the volatilities in that decile and $$q=0.1$$. Ridge tends to go long low-volatility stocks and short volatile ones, so this bias would sit on both sides of the book.
+with five lags for the volatilities and two for the correlations.
 
-**Correct the combinations an optimizer likes.** My calibration moves the whole level. The Eigenfactor Risk Adjustment goes further: it writes $$F=UDU^\top$$, estimates by simulation how much the volatility of each eigenvector is underpredicted, $$v(k)$$, and uses $$\widetilde F=U\,v^2D\,U^\top$$ with $$v^2$$ the diagonal matrix of $$v(k)^2$$. In USE4 the lowest-volatility combinations realized about 40% more volatility than predicted before the correction.
+**Shrunk idiosyncratic volatility** pulls each $$\widehat\sigma_i$$ toward the cap-weighted mean $$\bar\sigma$$ of its size decile, more so for outliers:
 
-**Check the factors themselves.** Barra asks that loadings are stable, with a cross-sectional correlation from one month to the next above 0.90 and not below 0.80. My short-term return style uses 21 sessions, so its window is replaced entirely within a month so it’s almost built to fail that test. Collinearity is checked with the variance inflation factor, $$\operatorname{VIF}_k=1/(1-R_k^2)$$, where $$R_k^2$$ comes from regressing style $$k$$ on the other factors. Beta and residual volatility come from the same regression, so I’d look there first.
+$$
+\begin{aligned}
+\sigma_i^{\rm SH}&=v_i\bar\sigma+(1-v_i)\,\widehat\sigma_i,\\
+v_i&=\frac{q\,|\widehat\sigma_i-\bar\sigma|}{\Delta_\sigma+q\,|\widehat\sigma_i-\bar\sigma|}.
+\end{aligned}
+$$
 
-## Better hedges, similar portfolios
+Here $$\Delta_\sigma$$ is the standard deviation of the volatilities in the decile and $$q=0.1$$. Table 6 gives the change in QLIKE on the factor model’s own book, where a negative number is a better forecast.
+
+<table id="table-6" class="research-table comparison-table compact-table">
+  <caption><span class="caption-number">Table 6.</span> <span class="caption-title">Change in QLIKE on the factor model’s own book.</span> Against the original model, with joint 95% intervals across the arms tested.</caption>
+  <thead><tr><th scope="col">Refinement</th><th scope="col">1999–2021</th><th scope="col">2022–26</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Separate half-lives</th><td>−0.023 [−0.044, −0.002]</td><td>−0.046 [−0.083, −0.010]</td></tr>
+    <tr><th scope="row">Newey–West</th><td>−0.004 [−0.020, +0.012]</td><td>+0.028 [+0.009, +0.047]</td></tr>
+    <tr><th scope="row">Shrunk idiosyncratic volatility</th><td>+0.012 [+0.002, +0.021]</td><td>+0.011 [+0.004, +0.017]</td></tr>
+  </tbody>
+</table>
+
+Separate half-lives improved the forecast on this book in both periods. They raised ex ante volatility after 2021 from 7.0% to 7.6%, against 8.3% realized. On the other two books the original model already ran high in those years, at 11.0% against 9.6% for the stock-shrinkage book, and raising it further didn’t help. With the rolling calibration the differences disappeared: the intervals include zero on all three books in both periods. So most of the gain was the level again.
+
+Newey–West is meant for the move over the whole holding period, so I also scored it on that. No interval excluded zero there, on any book or in either period.
+
+Shrinking the idiosyncratic volatilities removed the bias it targets. The least volatile decile of stocks realized 1.09 times its ex ante volatility before and 0.98 after, and the most volatile 0.93 before and 0.99 after. The portfolio forecast still got slightly worse on this book, since it was too low to begin with and this lowers it further.
+
+I also ran Barra’s checks on the factors. Loadings should be stable, with a cross-sectional correlation from one month to the next above 0.90 and not below 0.80. Six of the seven styles average 0.96 or more. Short-term return averages 0.08, because a 21-session return is almost entirely replaced within a month. Collinearity is mild: the variance inflation factor $$1/(1-R_k^2)$$, with $$R_k^2$$ from regressing style $$k$$ on the sectors and the other styles, averages at most 2.8, for residual volatility, followed by beta at 2.7.
+
+## Discussion
 {: #what-changes-when-the-risk-model-changes }
 
-The factor model found better one-day hedges, most clearly when its idiosyncratic returns were allowed to be correlated. That didn’t turn into a better portfolio here. After 2021 the three-week advantage over stock shrinkage was uncertain, and once I calibrated the risk level the point estimates for return and Sharpe were no higher for the factor target in either period.
+The factor model found better one-day hedges, most clearly when its idiosyncratic returns were allowed to be correlated. That didn’t turn into a better portfolio here. After 2021 the three-week advantage over stock shrinkage was uncertain, and with the risk level calibrated the point estimates for return and Sharpe were no higher for the factor target in either period.
 
-Still, I wouldn’t read this as a reason to skip the factor model. It’s the default in market neutral as much for what it shows you as for its covariance: which style exposures the book carries, how much of its variance is idiosyncratic, where to set limits, and what each bet earned. Stock shrinkage tells you none of that. It hands the optimizer a matrix and that’s it.
+What mattered most for realized volatility was the level of the forecast. The optimizer only sees risk through the volatility cap, so stock shrinkage, which forecast 7% on a book that realized 9.6%, bought more exposure than the budget intended. Barra’s refinements changed the level too, and once I calibrated there was nothing left of the difference. That test keeps the books fixed and uses Barra’s settings as they are, so it doesn’t say which positions a refined model would pick.
 
-What mattered most for realized volatility was the level of the forecast. The optimizer only sees risk through the volatility cap, so stock shrinkage, which forecast 7% on a book that realized 9.6%, bought more exposure than the budget intended.
+Still, I wouldn’t read this as a reason to skip the factor model. It’s the default in market neutral as much for what it shows you as for its covariance: which style exposures the book carries, how much of its variance is idiosyncratic, where to set limits, and what each bet earned. Stock shrinkage gives the optimizer a covariance matrix and tells you none of that.
 
-[Part 2]({% link _posts/2026-11-20-residual-risk.md %}) looks at the residual correlations themselves, and at which of them are still there a year later.
+A few things seem worth trying next:
+
+- **Finer industries.** In [Part 2]({% link _posts/2026-11-20-residual-risk.md %}) most of the co-movement that persists is within sectors. Industry factors could pick it up, at the cost of thin groups where few stocks set the factor return.
+- **Correcting for the optimizer.** Barra’s Eigenfactor Risk Adjustment writes $$F=UDU^\top$$, simulates how far each eigenvector’s volatility is underpredicted, $$v(k)$$, and scales the variances by $$v(k)^2$$. It targets the positions an optimizer picks, so it has to be judged on re-optimized portfolios.
+- **Trading the separate half-lives.** The forecasts improved on the model’s own book, so the next step is to let the optimizer use them.
+- **A slower return style.** With a stability of 0.08, short-term return behaves more like a signal than a risk factor. I’d compare the model with and without it.
 
 ## References
 

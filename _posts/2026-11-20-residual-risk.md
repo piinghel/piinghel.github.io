@@ -213,7 +213,7 @@ In the later sample ordinary residual shrinkage had higher net P&amp;L than diag
 
 Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at higher volatility than any of the residual estimates. That row is a different covariance model, though, and Part 1 found that most of its extra volatility came from the level of its variance forecast.
 
-The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five directions at full strength was too greedy: they came back with less than a third of the variance. In a long/short book, the sign of each position determines which of those relationships actually matters for total risk.
+The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five directions at full strength was too much: less than a third of their variance was left a year later. In a long/short book, the sign of each position determines which of those relationships actually matters for total risk.
 
 In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage book and use the factor model to see which exposures earned a return and which drove the book's swings.
 

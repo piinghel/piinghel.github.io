@@ -336,7 +336,7 @@ three rows are within a few hundredths of each other.
 With the trading controls the optimizer has the higher Sharpe, 0.87 against
 0.73 for volatility scaling. The Sharpe difference is not firm: a paired block
 bootstrap of the combined schedules puts its 95% interval at −0.34 to
-+0.65,[^bootstrap] so I wouldn't call it.
++0.65,[^bootstrap] so I wouldn't call a winner.
 
 The lead also depends on the schedule: net Sharpe is 0.96 against 0.68 and
 0.96 against 0.83 on two of them, but 0.68 against 0.67 on the third.

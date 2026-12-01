@@ -230,7 +230,7 @@ The learned interactions went the other way and added 7.42 points, of which 6.67
 
 ## What the protection bought
 
-The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. So it’s insurance. It paid in two rebounds, and the premium is what you give up in between. Elevated volatility triggers it, and that can show up months before a reversal, while the trend is still paying.
+The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. In effect it works like insurance: it paid off in two rebounds and costs return in between. Elevated volatility triggers it, and that can show up months before a reversal, while the trend is still paying.
 
 The learned interactions also increased momentum exposure in calm markets. Their gains after 2021 show how they performed when momentum earned high returns, and that period provides little evidence about their protection in a crash. The whole-portfolio rules remain a useful benchmark here. Their development results show how much risk a simpler position cut removed. The later comparison covers the three targeted rules only.
 
