@@ -168,7 +168,7 @@ tilt is the forward Sharpe target: at the same
 positive return, it ranks the less volatile stock higher.
 
 <div id="figure-2" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/ridge-style-removal/forecast-style-share" mobile="/assets/ridge-style-removal/forecast-style-share_mobile" alt="The style share ranges from 40% to 65% of forecast variance. Stock-specific variance accounts for most of the remainder." version="4" %}
+  {% include theme-svg-figure.html base="/assets/ridge-style-removal/forecast-style-share" mobile="/assets/ridge-style-removal/forecast-style-share_mobile" alt="The style share ranges from 40% to 65% of forecast variance. The part orthogonal to styles and sectors accounts for most of the remainder." version="5" %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Components of Ridge forecast variance.</span> Annual averages of daily cross-sectional variance shares.</p>
 
@@ -344,8 +344,8 @@ before 2019.
 
 Changing the rankings changes which bets reach the portfolio. Taking out common
 exposures can lower volatility, give up returns from styles that pay, and leave
-stocks that still move together. I'd trust the lower volatility, and
-not much beyond that: the return side depends on which years you look at.
+stocks that still move together. I trust the lower volatility more
+than the Sharpe gain, which depends on the years you look at.
 
 ## References
 

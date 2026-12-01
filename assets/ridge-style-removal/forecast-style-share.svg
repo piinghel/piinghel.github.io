@@ -9,7 +9,7 @@
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.10.7, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -206,7 +206,7 @@ L 456.878516 159.460813
     <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #426e89" x="461.878516" y="83.334269" transform="rotate(-0 461.878516 83.334269)">Styles</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #59636e" x="461.878516" y="114.83127" transform="rotate(-0 461.878516 114.83127)">Stock-specific</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #59636e" x="461.878516" y="114.83127" transform="rotate(-0 461.878516 114.83127)">Orthogonal</text>
    </g>
    <g id="text_12">
     <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #59636e" x="461.878516" y="162.082219" transform="rotate(-0 461.878516 162.082219)">Sector + overlap</text>

@@ -98,7 +98,7 @@ def render_shares(out: Path, dark: bool, mobile: bool, data: Path) -> None:
         ax.set_yticks((0, 50, 100), ("0%", "50%", "100%"))
         ax.set_xticks((2000, 2010, 2020) if mobile else (2000, 2005, 2010, 2015, 2020, 2025))
         lines = [("sh_style", "Styles", "#89b5cc" if dark else "#426e89", "-"),
-                 ("sh_resid", "Stock-specific", c["muted"], "--"),
+                 ("sh_resid", "Orthogonal", c["muted"], "--"),
                  ("other", "Sector + overlap", c["muted"], ":")]
         for column, label, color, pattern in lines:
             values = shares[column].to_numpy() * 100
