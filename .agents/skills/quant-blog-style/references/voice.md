@@ -44,6 +44,68 @@ fixed formulas. Borrow the qualities, not their phrases or personas.
   make the quantities easy to follow. See [*Tabular Foundation Models*](https://tabularfoundationmodels.com/prediction#fig-data-transformation).
   Add implementation detail where it explains a choice in the research.
 
+## What makes those pieces personal and still rigorous
+
+From a close read on 1 Dec 2026 of Carver's drawdown-sizing and true-backtesting
+posts, Halford's zstd and online-evaluation posts, Zhang's HRT factor-model
+post and Huyen's AI-tools and platform posts. Each habit is tied to what makes
+it work, because the habit without that support reads as a pose.
+
+- **The first person carries a real thing.** In all of them “I” is attached to
+  one of five statements: what I chose (“I limited my search to…”), what I used
+  to think (Carver's title says the method is better than he first thought;
+  Huyen says an earlier view of hers is no longer true), what surprised me,
+  what I haven't checked (Huyen: “my guess from reading the code is…”;
+  Halford: “I'm not sure I'd advise running this in production”), and what I'd
+  do. None of them uses “I” for decoration. So the personal voice in a post is
+  limited by how many of these the author has actually supplied. Ask for them;
+  never write them.
+- **The stake comes early and is small.** Halford: the module “caught my eye”.
+  Huyen: “Four years ago I did this analysis; the landscape changed, so I
+  revisited it.” One or two sentences on why the author looked, then the
+  problem.
+- **A tiny concrete case comes before the general statement.** Halford's two
+  dictionaries and one sentence (43 bytes against 51). Carver's £10,000 losing
+  1% a day for ten days. Zhang's 0/1 “tech” column with three tickers. Huyen's
+  two-turn conversation. The numbers are small enough to follow in the head.
+- **The familiar thing is named.** Zhang: the factor model “resembles a good
+  old linear regression, but with different symbols”, followed by the list of
+  symbols. The reader gets a handle before the notation.
+- **Rigour sits in specific places.** Carver gathers the caveats in one named
+  section and gives quantiles. Zhang states the assumption just before the
+  algebra and then checks the two limits (large and small idiosyncratic risk).
+  Huyen reconciles her counts (896 found, 51 tutorials, 845 analysed), names
+  the selection effect of her own cutoff, and lists three candidate
+  explanations with the one she can't verify marked. Halford puts the baseline
+  next to the result and says it is slightly more accurate. Everywhere else
+  they write plainly, which is why the prose can be relaxed.
+- **Sentences are joined the way people talk.** “So”, “But”, “Anyway”, “Now”,
+  “Of course”, short transitions such as “So far, so good”, contractions, and
+  “you” when walking the reader through a step.
+- **Figures are read out.** A lead-in says what was plotted, and the next
+  sentence reads a value off it (“a 10% vol gives you an expected drawdown of
+  23%”). Carver also says why he left a plot out.
+- **Endings are short and concrete.** A stance with its threshold (Carver), a
+  “try it yourself” (Halford), what was not covered (Zhang).
+
+Don't copy: jokes at the reader's expense, imagined-reader monologues, hype
+about the post's importance, enthusiasm the result doesn't back, a “100% sure”,
+uncorrected typos, capitals for emphasis. Those rest on a persona or a track
+record. Rhetorical questions and staged openers appear in these writers too;
+the author has asked to leave them out here.
+
+### Questions that produce the personal material
+
+Before drafting or revising a post, get the author's answers to these, and
+leave a `[PJ: …]` marker for each one that matters and is missing:
+
+1. Why did you look at this? What made it worth a weekend?
+2. What did you expect before running it?
+3. What surprised you, or changed your mind?
+4. Which choice were you least sure about, and why did you make it anyway?
+5. What haven't you checked?
+6. What would you do with this result, and what would make you change that?
+
 ## Applying this voice
 
 The user's preferred register is a researcher explaining the work naturally
@@ -79,8 +141,50 @@ statements for result headings when the evidence supports the statement. A real
 question can open a section when the following paragraphs work it out. Leave out
 questions with an obvious answer.
 
-Give one or two numbers per paragraph, each next to its comparison, and leave
-the rest in the table. Keep every number the argument depends on.
+Give two or three numbers per paragraph at most, each next to its comparison,
+and leave the rest in the table. Keep every number the argument depends on.
+
+## Explaining a method and its assumptions
+
+These came from the author's review of the tabular foundation model article
+(1 Dec 2026) and apply to every post that introduces a method.
+
+- Spend the words where the result is decided: how the method makes a
+  prediction, what it assumes, and the author's own design choices. Keep what a
+  quant already knows short (an IC formula, decile construction, timings).
+- For a method that is new to the reader, say in plain words what happens at
+  prediction time, where the learning happens, what has to be kept to predict,
+  what there is to tune, how it scales and what the output is. Set it beside
+  the familiar baseline, in a small table when there are several dimensions.
+- State the method's assumptions and what happens when they don't hold. Then
+  say why this application is an easy or a hard case for them.
+- For each of the author's choices (sampling, filters, windows, how an output
+  becomes a score), give the reasoning, what it saves and what it might give
+  up. Say when two runs differ in more than one choice.
+- Read a paper before describing its model. Don't describe one model's
+  internals from general knowledge of a related one. Check a reference
+  explanation claim by claim, and soften a claim the source only supports
+  under conditions.
+- Set up an example before asking the reader to work through it. Prefer a
+  diagram that shows the mechanism to a puzzle.
+- Keep three things apart: what the backtest shows, what a paper shows, and
+  what is only a possible explanation. When the reason for a result is unknown,
+  say so once.
+- Avoid verdicts such as “works” or “doesn't work”. Say under which conditions
+  the result was observed.
+
+## Register
+
+- Open each paragraph with its point. The numbers follow as support.
+- Connect sentences the way people talk (“so”, “the catch is”, “still”).
+  Avoid runs of short flat sentences.
+- Say what happened. Cut lines that sell or announce (“X is the real step”,
+  “Figure 1 is the one to play with”), rhetorical questions and staged openers
+  (“Two caveats.”).
+- Instructions for using a chart go in its caption.
+- Where a paragraph needs the author's expectation or reaction and the record
+  doesn't supply it, leave a marker such as `[PJ: what did you expect here?]`.
+  Remove every marker before the article is committed.
 
 ## Balanced and critical
 

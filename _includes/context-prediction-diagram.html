@@ -1,0 +1,31 @@
+<div class="model-sketch context-prediction">
+  <svg viewBox="0 0 380 262" role="img" aria-label="Three past rows with known outcomes on the left and one new row on the right. The first past row has momentum +0.8, volatility −0.5 and outcome +0.6. The second has momentum −0.6, volatility +0.7 and outcome −0.4. The third has momentum +0.7, volatility −0.3 and outcome +0.5. The new row has momentum +0.7 and volatility −0.4. Thick lines join it to the first and third rows, which have similar predictors, and a thin line joins it to the second. Its predicted outcome is about +0.5.">
+    <g aria-hidden="true">
+      <text class="context-prediction__heading" x="0" y="14">Past rows, outcome known</text>
+      <text class="context-prediction__heading" x="232" y="14">New row</text>
+
+      <line class="context-prediction__link" x1="150" y1="56" x2="232" y2="126" stroke-width="5"/>
+      <line class="context-prediction__link" x1="150" y1="126" x2="232" y2="126" stroke-width="1"/>
+      <line class="context-prediction__link" x1="150" y1="196" x2="232" y2="126" stroke-width="4"/>
+
+      <rect class="context-prediction__row" x="0.5" y="30" width="149" height="52"/>
+      <text class="context-prediction__inputs" x="10" y="50">mom. +0.8 · vol. −0.5</text>
+      <text class="context-prediction__outcome" x="10" y="70">outcome +0.6</text>
+
+      <rect class="context-prediction__row" x="0.5" y="100" width="149" height="52"/>
+      <text class="context-prediction__inputs" x="10" y="120">mom. −0.6 · vol. +0.7</text>
+      <text class="context-prediction__outcome" x="10" y="140">outcome −0.4</text>
+
+      <rect class="context-prediction__row" x="0.5" y="170" width="149" height="52"/>
+      <text class="context-prediction__inputs" x="10" y="190">mom. +0.7 · vol. −0.3</text>
+      <text class="context-prediction__outcome" x="10" y="210">outcome +0.5</text>
+
+      <rect class="context-prediction__row context-prediction__row--new" x="232" y="100" width="147.5" height="52"/>
+      <text class="context-prediction__inputs" x="242" y="120">mom. +0.7 · vol. −0.4</text>
+      <text class="context-prediction__outcome" x="242" y="140">outcome ?</text>
+
+      <text class="context-prediction__result" x="242" y="176">prediction ≈ +0.5</text>
+      <text class="context-prediction__note" x="0" y="252">Thicker line: more weight on that row</text>
+    </g>
+  </svg>
+</div>
