@@ -167,13 +167,19 @@ html[data-theme="dark"] .sleeve-figure { --example-accent: #96bfd8; }
 }
 
 .context-prediction svg { display: block; width: 100%; max-width: 30rem; height: auto; }
-.context-prediction text { fill: currentColor; font-size: 12.5px; }
+.context-prediction text { fill: currentColor; font-size: 12.5px; text-anchor: middle; }
+.context-prediction :is(.context-prediction__heading, .context-prediction__note) { text-anchor: start; }
 .context-prediction .context-prediction__heading { font-weight: 500; }
-.context-prediction :is(.context-prediction__inputs, .context-prediction__note) { fill: var(--muted-ink); }
-.context-prediction .context-prediction__note { font-size: 11.5px; }
-.context-prediction__row { fill: none; stroke: var(--rule); }
-.context-prediction__row--new { stroke: var(--query-mark); stroke-dasharray: 4 3; }
-.context-prediction__link { stroke: var(--sketch-mark); stroke-linecap: round; }
+.context-prediction :is(.context-prediction__label, .context-prediction__note) { fill: var(--muted-ink); font-size: 11px; }
+.context-prediction .context-prediction__value { font-weight: 600; }
+.context-prediction__cell { fill: color-mix(in srgb, var(--sketch-mark) 16%, transparent); }
+.context-prediction__strip--new .context-prediction__cell { fill: color-mix(in srgb, var(--query-mark) 18%, transparent); }
+.context-prediction__hatch { stroke: var(--sketch-mark); stroke-width: 1; opacity: 0.45; }
+.context-prediction__hatch--new { stroke: var(--query-mark); }
+.context-prediction__divider { stroke: var(--page-surface); stroke-width: 1.5; }
+.context-prediction__outline { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.context-prediction__link { fill: none; stroke: var(--sketch-mark); stroke-linecap: round; opacity: 0.85; }
+.context-prediction__arrow { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .context-prediction .context-prediction__result { fill: var(--query-mark); font-weight: 600; }
 
 :is(.tabular-inference, .model-workflows, .context-prediction) { --query-mark: #945614; }
