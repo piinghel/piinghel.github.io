@@ -12,7 +12,7 @@ permalink: /quants/equity-model-comparison.html
 
 TabPFN and TabICL caught my attention when they started beating tuned tree
 ensembles on some tabular benchmarks.[^new-benchmarks] Support for larger tables
-made it practical to try one on stocks.[^larger-tables] With [Ridge as a linear
+made it practical to try one on stocks. With [Ridge as a linear
 benchmark]({% link _posts/2025-02-09-combining-predictors.md %}), I wanted to see
 how much the choice of model mattered when the predictors stayed the same.
 I compare a tabular foundation model with Ridge and LightGBM, first on their
@@ -67,7 +67,7 @@ That’s where TabPFN’s name comes from: *prior-data fitted networks*
 (PFNs). The *prior* is the mix of tables the simulator produces, and the
 network is fitted on data drawn from it. Christoph Molnar calls this
 moving “up one level of abstraction,” because each training example is a
-whole prediction task.[^pfn] [Müller et al.](https://arxiv.org/abs/2112.10510) show that the training loss
+whole prediction task. [Müller et al.](https://arxiv.org/abs/2112.10510) show that the training loss
 pushes the network toward the Bayesian prediction under that prior: the
 average over all the rules the simulator could have drawn, weighted by
 how well each fits the labeled rows. The match is exact only for a
@@ -242,11 +242,11 @@ contexts longer than those 60,000 rows.
 
 The stock panel doesn’t fit those assumptions well.
 
-The signal is weak. Mean rank ICs in this test are around 0.04, which
+The signal is weak. The mean rank IC, the cross-sectional rank correlation
+between score and outcome, is around 0.04 in this test, which
 is the setting where many rules fit the context about equally well and
 the prior does most of the work. I can’t tell from the paper whether a
-target this weak would have passed the simulator’s filter, so I don’t
-know how well such targets were represented in pretraining.
+target this weak would have passed the simulator’s filter.
 
 The relationships drift, and the rows aren’t independent. The network
 has no notion of time: a row from 1999 counts as much as one from 2021
@@ -381,9 +381,8 @@ estimated about 35 GiB just to prepare that context. That was asking
 quite a bit of a 16 GB Mac.
 
 Everything ran on the CPU of that machine, a 2023 MacBook Pro with a
-10-core M2 Pro. In the last fold, Medium took 17.5 minutes to prepare
-the context and 11.5 minutes to score 84,243 stock-dates through May
-2026. Large took 29.0 minutes and 17.9 minutes on the same inputs.
+10-core M2 Pro. In the last fold, Medium took about 29 minutes to
+prepare the context and score the stock-dates, and Large about 47 on the same inputs.
 
 Figure 4 shows both steps on a small example. Sampling every 20 trading
 days keeps four dates, and every 30 keeps three. The tails filter then
@@ -480,7 +479,7 @@ LightGBM also led on ICIR.
 The two Small runs ranked less well. Six-week Small’s mean IC was
 0.025 over that window, and Rolling Small’s was −0.010.
 
-I can’t tell whether the larger network ranks better.
+The interval leaves open whether the larger network ranks better.
 Large’s mean rank IC was higher than Medium’s in 1999–2021 and lower
 in 2022–May 2026. Over the full period the increase was 0.0009, with a
 paired 95% interval of −0.0014 to +0.0032 using blocks of 21 trading
@@ -595,15 +594,15 @@ after fees the gap widened to a net Sharpe of 1.44 for Medium against
 1.24 for Small.
 
 Over 1999–2021 LightGBM was ahead, and the interval for its gap to
-Medium excludes zero. Its net Sharpe was 2.12, against 1.44 for Medium
-and 1.21 for Ridge. Medium also ran at lower volatility than Ridge.
+Medium excludes zero. Its net Sharpe was 2.12, against 1.44 for Medium. Medium also ran at lower
+volatility than Ridge.
 Resampling the same blocks of 21 trading days for Medium and LightGBM
 gives a 95% interval of −0.99 to −0.40 for Medium’s net Sharpe minus
 LightGBM’s.
 
 After 2021 the point estimates put Medium first, but the interval
 leaves the comparison with LightGBM open. Net Sharpe at 75 candidates
-per side was 1.20 for Medium, 1.04 for LightGBM and 0.79 for Ridge.
+per side was 1.20 for Medium and 1.04 for LightGBM.
 The paired 95% interval for Medium’s Sharpe minus LightGBM’s ran from
 −0.38 to 0.71 using blocks of 21 trading days. That window is under
 four and a half years, which is short for telling two Sharpe ratios
@@ -693,24 +692,22 @@ money before fees at all three candidate widths.
 Sliding the context toward recent rows is what Molnar’s book suggests
 when the data drift. In this test the rolling context did worse.
 The two runs differ in both the window and the sampling density, and I
-only ran them for Small, so I can’t say which difference did the
-damage or whether the larger models would behave the same way.
+only ran them for Small, so the comparison doesn’t separate the two or say
+whether the larger models would behave the same way.
 
 ## How far the results go
 
 This is still a small experiment. I built the context one way. I ran one
 spacing and one tails rule for each model size, and I didn’t try other
-spacings or a context without the tails filter. So the test can’t tell
-me how much each choice contributed, or whether Medium would keep its
-place with a different sample of the history. The Ridge portfolios also use a lower turnover penalty than
+spacings or a context without the tails filter. So the test doesn’t separate those choices, or show whether Medium would
+keep its place with a different sample of the history. The Ridge portfolios also use a lower turnover penalty than
 the other two, so the gap between Medium and Ridge mixes the forecasts
 with a trading setting.
 
 The papers don’t fill that gap, because none of them tests a weak,
 drifting target like this one. Molnar makes the same point about the
 benchmarks: they are mostly high-signal tables with independent rows,
-and rankings on messier data can differ. So I can’t say why Medium holds up. One possibility, which I haven’t
-tested, is that ranking the predictors and the target onto a −1 to +1
+and rankings on messier data can differ. Why Medium holds up is open. One possibility, untested, is that ranking the predictors and the target onto a −1 to +1
 scale gives the network a clean, bounded table that looks more like
 the simulator’s than raw stock data would.
 
@@ -732,25 +729,10 @@ depends on how many names I give the optimizer, and the interval includes
 zero at each of the three widths, so those years don’t settle which of the
 two is better.
 
-I’m looking forward to testing stronger models. Prior Labs says that
-[TabPFN-4](https://priorlabs.ai/technical-reports/tabpfn-4-preview) has
-finished training, will be available soon and scales to 10 million rows.
-That could let me keep much more of the history. Their timing for a table
-that size comes from a single RTX PRO 6000, which is a long way from my Mac.
-
 ## References
 
-- Cheng et al. (2025), [*Realistic Evaluation of TabPFN v2 in Open Environments*](https://arxiv.org/abs/2505.16226).
-- Coqueret and Guida (2020), [*Training Trees on Tails with Applications to Portfolio Choice*](https://doi.org/10.1007/s10479-020-03539-2).
-- Davies et al. (2026), [*Mind the Gap?*](https://arxiv.org/abs/2605.06343)
-- Erickson et al. (2025), [*TabArena*](https://arxiv.org/abs/2506.16791).
-- Loza et al. (2026), [*Out-Of-Distribution Performance of Tabular Foundation Models*](https://arxiv.org/abs/2607.26000).
 - Molnar, [*Tabular Foundation Models*](https://tabularfoundationmodels.com/).
 - Müller et al. (2022), [*Transformers Can Do Bayesian Inference*](https://arxiv.org/abs/2112.10510).
 - Qu et al. (2026), [*NVIDIA Kumo Tabular*](https://arxiv.org/abs/2611.23001v1).
 
 [^new-benchmarks]: See the comparisons with tuned tree models in the [TabPFN-2.5 report](https://arxiv.org/abs/2511.08667) and the [TabICLv2 paper](https://proceedings.mlr.press/v306/qu26a.html).
-
-[^larger-tables]: [TabPFN-2.5](https://arxiv.org/abs/2511.08667) extended the supported table size from 10,000 to 50,000 rows.
-
-[^pfn]: See [Christoph Molnar’s chapter on prior-data fitted networks](https://tabularfoundationmodels.com/prior-data-fitted-networks) and [the original PFN paper by Müller et al.](https://arxiv.org/abs/2112.10510).
