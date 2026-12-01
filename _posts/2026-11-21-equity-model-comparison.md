@@ -717,8 +717,17 @@ the two Kumo models are the same runs as in Table 3.
 
 Over the full history the larger context came close to LightGBM, and the
 paired 95% interval for the gap, −0.34 to 0.21, leaves that comparison open.
-It was ahead of Medium, with an interval of 0.15 to 0.82 for the gap. It also
-trades about a third more than LightGBM.
+It was ahead of Medium, with an interval of 0.15 to 0.82 for the gap.
+
+The foundation models trade more. The two TabPFN-4 books and both Kumo books turned
+over 31 to 36 times a year, against about 24.5 for LightGBM and Ridge, and fees
+cost them about 2.7 points of return a year, against 2.0. Their scores move
+faster: the rank correlation between one rebalance and the next, about three
+weeks later, is 0.55 to 0.59 for these models, 0.66 for LightGBM and 0.69 for Ridge.
+
+Before fees the larger TabPFN-4 run has a Sharpe of 2.20 against 2.17 for
+LightGBM, so its small gap to LightGBM opens after trading costs. I didn’t
+adjust anything to slow the turnover down.
 
 The larger context had the higher net Sharpe and the lower rank IC, at
 0.0508 against 0.0532 with Kumo’s rows. The intervals for both gaps include
@@ -755,8 +764,8 @@ a version fine-tuned on real tables. I haven’t seen anything that suggests sto
 data was used, but I don’t know what TabPFN-4 was trained on, so I can’t rule
 it out.
 
-Both models also came out after my test period ended, so nothing in the
-test is new to the people who built them. Public benchmarks can shape a
+Both models also came out after my test period ended, so their builders
+could have known this history. Public benchmarks can shape a
 model too: Kumo’s authors say they validated on subsets of some of them
 during development. What would settle it is scoring new dates as they arrive.
 
@@ -814,7 +823,7 @@ depends on how many names I give the optimizer, and the interval includes
 zero at each of the three widths, so those years don’t settle which of the
 two is better.
 
-I don’t consider this finished, and plenty is still unclear to me. I want to
+I don’t consider this finished, and plenty is still unclear to me, but I find it very exciting. I want to
 understand why the larger context had the higher Sharpe but the lower rank
 IC, whether averaging several runs steadies the scores, and what the
 rest of the predicted distribution is worth beyond its mean. I also want to
