@@ -10,11 +10,11 @@ article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
 ---
 
-With [Ridge as a linear benchmark]({% link _posts/2025-02-09-combining-predictors.md %}),
-I wanted to see how much the choice of model mattered when the stock predictors
-stayed the same. TabPFN and TabICL caught my attention when they started
-beating tuned tree ensembles on some tabular benchmarks.[^new-benchmarks]
-Support for larger tables made the comparison practical.[^larger-tables]
+TabPFN and TabICL caught my attention when they started beating tuned tree
+ensembles on some tabular benchmarks.[^new-benchmarks] Support for larger tables
+made it practical to try one on stocks.[^larger-tables] With [Ridge as a linear
+benchmark]({% link _posts/2025-02-09-combining-predictors.md %}), I wanted to see
+how much the choice of model mattered when the predictors stayed the same.
 I compare a tabular foundation model with Ridge and LightGBM, first on their
 stock rankings and then on what those rankings earn after trading costs.
 I was skeptical that a model pretrained on synthetic tables could rank stocks
@@ -532,7 +532,7 @@ volatility target. Table 2 lists the settings, and the sizing method is in
   </thead>
   <tbody>
     <tr><th scope="row">New candidates</th><td>75 highest and 75 lowest scores; stocks already held stay eligible within a wider rank buffer</td></tr>
-    <tr><th scope="row">Capital and risk</th><td>$5 million of simulated capital, 7% annual volatility target, limits on gross exposure and market beta</td></tr>
+    <tr><th scope="row">Capital and risk</th><td>$5 million of simulated capital, 7% ex ante annual volatility target, limits on gross exposure and market beta</td></tr>
     <tr><th scope="row">Liquidity</th><td>Trades capped at 10% of average daily dollar volume over the previous 21 trading days, where I can measure it</td></tr>
     <tr><th scope="row">Turnover penalty</th><td>2.5 basis points for Ridge, 5 for LightGBM and Kumo</td></tr>
     <tr><th scope="row">Execution fees</th><td>7.5 basis points on long trades and 10 on shorts through 2010, then 5 and 7.5</td></tr>
@@ -716,12 +716,10 @@ the simulator’s than raw stock data would.
 
 ## What I took away
 
-I’m impressed that this approach works. Kumo learned its weights on synthetic
-tables, and in the last fold I gave Medium about 110,000 of the 7.34 million
-eligible rows. Its net Sharpe was still higher than Ridge’s in both periods,
-although its mean rank IC after 2021 was slightly lower and it traded more.
-It also takes a lot of computing power. Preparing and scoring that last fold
-took Medium about half an hour on my Mac, and Large about 47 minutes.
+I’m impressed by how far this got. Kumo learned its weights on synthetic
+tables, and I gave it only a sliver of the history. Medium’s net Sharpe was
+still higher than Ridge’s in both periods, although its mean rank IC after 2021
+was slightly lower and it traded more. It also takes a lot of computing power.
 
 The larger model didn’t do better in recent years. From 2022 to May 2026
 Large’s net Sharpe was 0.42 against 1.20 for Medium, and it was also behind
@@ -742,19 +740,14 @@ that size comes from a single RTX PRO 6000, which is a long way from my Mac.
 
 ## References
 
-- Cheng, Zi-Jian, et al. (2025). [*Realistic Evaluation of TabPFN v2 in Open Environments*](https://arxiv.org/abs/2505.16226). arXiv:2505.16226.
-- Coqueret, Guillaume, and Tony Guida (2020). [*Training Trees on Tails with Applications to Portfolio Choice*](https://doi.org/10.1007/s10479-020-03539-2). *Annals of Operations Research*, 288(1), 181–221.
-- Davies, Alex O., Telmo de Menezes e Silva Filho, and Nirav Ajmeri (2026). [*Mind the Gap? A Distributional Comparison of Real and Synthetic Priors for Tabular Foundation Models*](https://arxiv.org/abs/2605.06343). arXiv:2605.06343.
-- Erickson, Nick, et al. (2025). [*TabArena: A Living Benchmark for Machine Learning on Tabular Data*](https://arxiv.org/abs/2506.16791). arXiv:2506.16791.
-- Grinsztajn, Léo, Edouard Oyallon, and Gaël Varoquaux (2022). [*Why Do Tree-Based Models Still Outperform Deep Learning on Typical Tabular Data?*](https://proceedings.neurips.cc/paper_files/paper/2022/hash/0378c7692da36807bdec87ab043cdadc-Abstract-Datasets_and_Benchmarks.html). *NeurIPS*, Datasets and Benchmarks Track.
-- Grinsztajn, Léo, et al. (2025). [*TabPFN-2.5: Advancing the State of the Art in Tabular Foundation Models*](https://arxiv.org/abs/2511.08667). Technical report, arXiv:2511.08667.
-- Loza, Malena, et al. (2026). [*Empirical Evaluation of Out-Of-Distribution Performance of Tabular Foundation Models*](https://arxiv.org/abs/2607.26000). arXiv:2607.26000.
-- Molnar, Christoph. [*Tabular Foundation Models: A Short and Opinionated Guide*](https://tabularfoundationmodels.com/). Online book.
-- Müller, Samuel, et al. (2022). [*Transformers Can Do Bayesian Inference*](https://arxiv.org/abs/2112.10510). *ICLR*.
-- NVIDIA. [*GPU Sizing Guide*](https://docs.nvidia.com/sdgm/structured-data-models/gpu-sizing). *NVIDIA Kumo Documentation*.
-- Prior Labs (2026). [*TabPFN-4: The Next Step for Predictive Intelligence*](https://priorlabs.ai/technical-reports/tabpfn-4-preview). 19 November.
-- Qu, Jingang, et al. (2026). [*NVIDIA Kumo Tabular: Pushing the Accuracy–Efficiency Frontier for Tabular Prediction*](https://arxiv.org/abs/2611.23001v1). arXiv:2611.23001, version 1.
-- Qu, Jingang, David Holzmüller, Gaël Varoquaux, and Marine Le Morvan (2026). [*TabICLv2: A Better, Faster, Scalable, and Open Tabular Foundation Model*](https://proceedings.mlr.press/v306/qu26a.html). *ICML*, PMLR 306, 102477–102555.
+- Cheng et al. (2025), [*Realistic Evaluation of TabPFN v2 in Open Environments*](https://arxiv.org/abs/2505.16226).
+- Coqueret and Guida (2020), [*Training Trees on Tails with Applications to Portfolio Choice*](https://doi.org/10.1007/s10479-020-03539-2).
+- Davies et al. (2026), [*Mind the Gap?*](https://arxiv.org/abs/2605.06343)
+- Erickson et al. (2025), [*TabArena*](https://arxiv.org/abs/2506.16791).
+- Loza et al. (2026), [*Out-Of-Distribution Performance of Tabular Foundation Models*](https://arxiv.org/abs/2607.26000).
+- Molnar, [*Tabular Foundation Models*](https://tabularfoundationmodels.com/).
+- Müller et al. (2022), [*Transformers Can Do Bayesian Inference*](https://arxiv.org/abs/2112.10510).
+- Qu et al. (2026), [*NVIDIA Kumo Tabular*](https://arxiv.org/abs/2611.23001v1).
 
 [^new-benchmarks]: See the comparisons with tuned tree models in the [TabPFN-2.5 report](https://arxiv.org/abs/2511.08667) and the [TabICLv2 paper](https://proceedings.mlr.press/v306/qu26a.html).
 

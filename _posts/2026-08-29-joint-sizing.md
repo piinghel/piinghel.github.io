@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "From Volatility Scaling to Joint Sizing"
-description: "Sizing stocks together under a risk budget, then slowing the trading down with a rank buffer and a trade penalty."
+description: "Sizing stocks together under a risk budget, then slowing the trading down with a rank buffer and a turnover penalty."
 date: 2026-08-29
 last_modified_at: 2026-12-01
 categories: ["Portfolio construction"]
@@ -13,7 +13,9 @@ github_repositories:
     url: https://github.com/piinghel/portfolio-optimization-study
 ---
 
-In [*Sizing a Low-Volatility Portfolio*]({% link _posts/2024-12-15-low-volatility-sizing.md %})
+Volatility scaling sizes every stock on its own, so a long and a short that hedge
+each other get the same weights as two equally volatile stocks that don't. In
+[*Sizing a Low-Volatility Portfolio*]({% link _posts/2024-12-15-low-volatility-sizing.md %})
 and [*Combining Multiple Predictors: The Linear Case*]({% link _posts/2025-02-09-combining-predictors.md %}),
 I sized each position using the stock’s own volatility and a cap. Here I test whether sizing the stocks
 together, using estimates of how they move with each other, improves the
@@ -22,7 +24,7 @@ portfolio after trading costs.
 Joint sizing comes with two well-known headaches. The optimizer can lean on combinations
 that look safer than they are, and it can trade a lot in response to small
 changes in its inputs. I use correlation shrinkage for the first and a rank
-buffer plus a trade penalty for the second.
+buffer plus a turnover penalty for the second.
 
 The setup follows the [regression article]({% link _posts/2025-02-09-combining-predictors.md %}#portfolio-construction):
 the same universe and Ridge ranking, 75 long and 75 short names, three
@@ -52,13 +54,13 @@ $$
 Scaling all positions by a positive constant scales expected return and
 volatility equally, so Sharpe fixes the relative weights and leaves the size
 of the portfolio open. Portfolio limits break that separation: scaling from
-5% to 7% forecast volatility turns a 4% position into 5.6% and breaches the
+5% to 7% ex ante (forecast) volatility turns a 4% position into 5.6% and breaches the
 name cap. So I put the volatility budget inside the optimization.
 
 There's a practical snag: I don't have calibrated expected returns. The Ridge
 target is a sector-ranked forward Sharpe ratio, so I multiply each prediction
 $$s_{i,t}$$ by the stock's estimated daily volatility
-$$\widehat\sigma_{i,t}$$ to get a return-like *sizing score*
+$$\widehat\sigma_{i,t}$$ to get an alpha up to scale, the *sizing score*
 $$\mu_{i,t}=s_{i,t}\widehat\sigma_{i,t}$$. That treats the prediction as
 proportional to an expected Sharpe ratio. It saves a separate return model,
 but nothing ties the scale of a sector rank to returns. With signed weights $$w_t$$, I solve
@@ -79,7 +81,9 @@ limits below.
 ## Covariance and correlation shrinkage
 {: #covariance-and-risk-forecasts }
 
-The optimizer is only as good as $$\Sigma_t$$. I let each stock's volatility
+The optimizer is only as good as $$\Sigma_t$$. The default in equity market neutral
+is a factor model, which I take up in [*Factor Risk Models*]({% link _posts/2026-11-20-factor-risk-sizing.md %}).
+Here I start with something simpler. I let each stock's volatility
 react faster than the correlations: 21-session volatility, 756-session
 correlations of volatility-standardized returns.[^correlation-repair] I then
 shrink the correlation estimate $$\widetilde R_t$$ toward the identity matrix:
@@ -130,9 +134,14 @@ An optimized portfolio tends to under-forecast its own risk, because the
 optimizer seeks out the directions whose estimated risk is lowest. Halving
 the correlations also halves their average, so the model understates common
 risk as well. I correct both with a multiplier on the volatility forecasts in
-$$D_t$$. *Risk calibration* is the square root of mean realized
-holding-period variance divided by mean forecast variance; one means forecast
-and realized risk agree. I set the multiplier to 1.55, where development
+$$D_t$$. Over holding periods $$j$$ with realized variance $$u_j$$ and forecast
+variance $$v_j$$, *risk calibration* is
+
+$$
+\sqrt{\frac{\sum_j u_j}{\sum_j v_j}},
+$$
+
+and one means forecast and realized risk agree. I set the multiplier to 1.55, where development
 calibration is 1.01. That match holds by construction, so the real check is
 the later period, where calibration is 1.06.
 
@@ -158,7 +167,10 @@ positions. The limits in $$\mathcal W_t$$ stop that and a few other failures:
 
 - Gross exposure (200%) stops the optimizer from levering up low-risk
   combinations to reach the volatility target.
-- Estimated beta (±0.05) limits market exposure at each rebalance. Because
+- Estimated beta (±0.05) limits market exposure at each rebalance. A stock's
+  beta is $$\widehat\beta_i=\widehat\rho_{i,m}\,\widehat\sigma_i/\widehat\sigma_m$$,
+  with $$\widehat\rho_{i,m}$$ its correlation with the market and the two
+  volatilities over the windows in Table 1. Extreme values are clipped. Because
   the long book has the lower beta, I limit beta rather than dollars and cap
   net exposure at ±25%.
 - The name limit (4%) caps the damage from one bad forecast or one
@@ -177,11 +189,11 @@ their side.[^drift] Table 1 lists all settings.
   <tbody>
     <tr><th scope="row">Selection</th><td>75 long + 75 short; with the buffer, existing holdings stay eligible through rank 175</td></tr>
     <tr><th scope="row">Volatility-scaled rules</th><td>Equal or logistic (slope 2) signal weights; 60-session volatility, 20% reference and 5% floor; 4% name cap; each book scaled down above 100% gross</td></tr>
-    <tr><th scope="row">Joint portfolio limits</th><td>7% forecast volatility; 200% gross; 4% per name; ±25% net; ±0.05 estimated beta</td></tr>
+    <tr><th scope="row">Joint portfolio limits</th><td>7% ex ante volatility; 200% gross; 4% per name; ±25% net; ±0.05 estimated beta</td></tr>
     <tr><th scope="row">Sector limits</th><td>±20% net; 30% of either book</td></tr>
     <tr><th scope="row">Covariance estimate</th><td>21-session volatility; 756-session correlations of volatility-standardized returns (252 observations minimum); 50% shrinkage toward identity; volatility multiplier 1.55, estimated on development data</td></tr>
     <tr><th scope="row">Beta estimate</th><td>756-session correlation with the market (252 observations minimum) combined with 21-session stock and market volatility</td></tr>
-    <tr><th scope="row">Trade penalty</th><td><i>c</i> = 2.5 × 10<sup>−4</sup> on the absolute change from drifted pre-trade weights</td></tr>
+    <tr><th scope="row">Turnover penalty</th><td><i>c</i> = 2.5 × 10<sup>−4</sup> on the absolute change from drifted pre-trade weights</td></tr>
   </tbody>
 </table>
 
@@ -263,9 +275,9 @@ it, because only the top 75 enter the new selection. With a *rank buffer*,
 existing holdings stay eligible through rank 175 (the short book uses the
 matching bottom ranks). Holdings outside that range are still closed.
 
-The buffer only keeps a holding eligible; a trade penalty makes keeping it
+The buffer only keeps a holding eligible; a *turnover penalty* makes keeping it
 the default. With $$w_t^{\mathrm{pre}}$$ the weights just before rebalancing
-and *trade coefficient* $$c$$, the objective becomes
+and coefficient $$c$$, the objective becomes
 
 $$
 \max_{w_t}\quad
@@ -284,7 +296,7 @@ charged separately on executed trades.
   <tbody>
     <tr><th scope="row">Optimizer, no controls</th><td>11.02%</td><td>9.03%</td><td>1.26</td><td>36.1×</td></tr>
     <tr><th scope="row">Rank buffer only</th><td>11.29%</td><td>9.48%</td><td>1.31</td><td>32.9×</td></tr>
-    <tr><th scope="row">Trade penalty only</th><td>10.80%</td><td>9.19%</td><td>1.30</td><td>29.4×</td></tr>
+    <tr><th scope="row">Turnover penalty only</th><td>10.80%</td><td>9.19%</td><td>1.30</td><td>29.4×</td></tr>
     <tr class="selected-rule"><th scope="row">Both (final rule)</th><td>10.65%</td><td>9.40%</td><td>1.32</td><td>22.6×</td></tr>
   </tbody>
 </table>
@@ -296,7 +308,7 @@ keeps more holdings eligible, and the penalty makes keeping them the default. Th
 penalty gives up some gross return and the buffer alone doesn't, and net
 Sharpe is within a few hundredths across the three controlled rows.
 
-<p id="trading-control-sensitivity">Development Sharpe hardly moves with either setting. I varied each control while holding the other at its chosen setting. Raising the trade coefficient from 0 to 5&nbsp;×&nbsp;10<sup>−4</sup> cut annual turnover from 33× to 19× capital, while mean net Sharpe across the three schedules stayed between 1.29 and 1.33.</p>
+<p id="trading-control-sensitivity">Development Sharpe hardly moves with either setting. I varied each control while holding the other at its chosen setting. Raising the penalty coefficient from 0 to 5&nbsp;×&nbsp;10<sup>−4</sup> cut annual turnover from 33× to 19× capital, while mean net Sharpe across the three schedules stayed between 1.29 and 1.33.</p>
 
 <p>Widening the rank cutoff from 75 to 225 gave a similar result: turnover fell from 29× to 21×, with Sharpe between 1.30 and 1.32. So these settings mostly pick how much I trade. At the settings I use (2.5&nbsp;×&nbsp;10<sup>−4</sup> and rank 175), the individual schedules had net Sharpes from 1.26 to 1.36.</p>
 
@@ -324,7 +336,7 @@ three rows are within a few hundredths of each other.
 With the trading controls the optimizer has the higher Sharpe, 0.87 against
 0.73 for volatility scaling. The Sharpe difference is not firm: a paired block
 bootstrap of the combined schedules puts its 95% interval at −0.34 to
-+0.65,[^bootstrap] so four and a half years don't settle it.
++0.65,[^bootstrap] so I wouldn't call it.
 
 The lead also depends on the schedule: net Sharpe is 0.96 against 0.68 and
 0.96 against 0.83 on two of them, but 0.68 against 0.67 on the third.
@@ -339,7 +351,8 @@ The optimizer's worst stretch after 2021 is the market rebound of December
 2022–February 2023, a 7.5-point drawdown for the three schedules combined: the long book made about 3.3%
 of fixed capital and the short book lost 10.8%.
 
-## Forecast beta versus realized beta
+## Ex ante and realized beta
+{: #forecast-beta-versus-realized-beta }
 
 The beta limit applies to an estimate at each rebalance. Figure 3 tracks
 the beta of the portfolio's realized returns over a trailing year, which
@@ -365,24 +378,19 @@ portfolio's beta by about 0.06.
 
 ## Joint sizing lowered risk and turnover once trading was controlled
 
-In development, joint sizing with trading controls raises Sharpe from 0.98
-for the regression article's rule to 1.32: volatility falls from about 8% to
-7% while net return rises from 7.9% to 9.4%. Most of that seems to come from the correlations: shrink them away and Sharpe falls back to 1.05.
+With the trading controls, joint sizing lowered volatility and turnover in both
+periods. In development it also had the higher Sharpe, 1.32 against 0.98, and
+most of that seems to come from the correlations: shrink them away and it falls
+back to 1.05. After 2021 I’m less convinced. Net return was lower, the Sharpe
+gain depended on the rebalance schedule, and the paired interval included zero.
+Realized beta also ran above the rebalance-time estimate for months at a time.
 
 The price is complexity and, without controls, turnover. The optimizer needs a
-covariance estimate, a shrinkage choice, a risk multiplier and a set of
-limits, and on its own it trades 36× capital a year against 28× for
-volatility scaling; at about 22 bp per dollar traded its advantage would be
-gone. The trading controls remove that problem: the portfolio then trades
-less than volatility scaling, so higher costs widen its lead. It does run at
-about 160% average gross against 138% in development, so the borrow,
-financing and impact costs left out here weigh more on it.
-
-With the trading controls, joint sizing lowered volatility and turnover in
-both periods. Its Sharpe advantage was clearer in development. After 2021 its net
-return was lower, 6.4% against 7.1%, the Sharpe gain depended on the rebalance
-schedule and the paired interval included zero. Realized beta also exceeded the rebalance-time estimate for months at
-a time.
+covariance estimate, a shrinkage choice, a risk multiplier and a set of limits,
+and on its own its advantage would be gone at about 22 bp per dollar traded.
+With the controls it trades less than volatility scaling, so higher costs widen
+its lead. It does run at about 160% average gross against 138% in development,
+so the borrow, financing and impact costs left out here weigh more on it.
 
 The sensitivity to the starting week is what I examine in
 [*Reducing Rebalancing Luck*]({% link _posts/2026-09-05-rebalancing-luck.md %}).
@@ -395,12 +403,12 @@ Lasse Heje Pedersen, Abhilash Babu and Ari Levine,
 *Financial Analysts Journal*, 2021, pp. 129–130.
 
 Giuseppe Paleologo, [*Advanced Portfolio Management*](https://www.wiley-vch.de/en/areas-interest/finance-economics-law/advanced-portfolio-management-978-1-119-78979-6),
-2021, Chapter 4 on multi-factor models, the other standard route to a
-covariance matrix.
+2021, Chapter 4 on multi-factor models, the standard route to a
+covariance matrix in this setting.
 
 Hudson River Trading, [*Modeling Equities Returns: The Linear Case*](https://www.hudsonrivertrading.com/hrtbeat/modeling-equities-returns/),
 a clear introduction to factor risk models.
 
 [^correlation-repair]: Before estimating correlations I cap daily returns at ±30% and set pairs with too little overlapping history to 0.50; negative eigenvalues of the result are clipped to zero.
-[^drift]: All limits apply to target weights. After next-close execution and later price moves, holdings can drift outside them until the next rebalance; the trade penalty measures changes from these drifted weights.
+[^drift]: All limits apply to target weights. After next-close execution and later price moves, holdings can drift outside them until the next rebalance; the turnover penalty measures changes from these drifted weights.
 [^bootstrap]: I resample the daily net returns of each rule's three schedules combined, 5,000 times in 21-session blocks shared by both rules. The combined schedules differ in Sharpe by 0.15, against 0.14 for the schedule means in Table 4.

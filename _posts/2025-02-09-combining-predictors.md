@@ -15,15 +15,16 @@ github_repositories:
 
 <link rel="stylesheet" href="/assets/css/combining-predictors.css?v=12">
 
+With one characteristic, the ranking is the selection rule. With several, I
+need weights, and the predictors overlap. The same price move can lift both
+a six-month and a twelve-month momentum score. Fitting the weights together
+lets each estimate account for the information in the other predictors. This is
+the signal-combination problem.
+
 In [*Sizing a Low-Volatility Portfolio*]({% link _posts/2024-12-15-low-volatility-sizing.md %}),
 I kept the ranking fixed and varied the position sizes. Here I change
 how the stocks are ranked. Volatility is one input alongside momentum,
 liquidity, size and short interest, among other characteristics.
-
-With one characteristic, the ranking is the selection rule. With several, I
-need weights, and the predictors overlap. The same price move can lift both
-a six-month and a twelve-month momentum score. Fitting the weights together
-lets each estimate account for the information in the other predictors.
 
 Before fitting anything, I want to get to know the predictors: what they
 measure, how much they overlap and whether their usefulness is stable. Then I
@@ -354,9 +355,8 @@ something these numbers show.
 The regressions rank stocks about as well as equal weights on average, and
 more steadily from day to day (Table 3). Through 2021 Ridge's mean IC, 0.048,
 is close to the equal-weight score's 0.047, but its day-to-day variation is
-smaller, so the IC IR is 0.53 against 0.45.
-
-After 2021 the gap in mean IC is a little wider, 0.042 against 0.038.
+smaller, so the IC IR is 0.53 against 0.45. After 2021 the gap in mean IC is a
+little wider, 0.042 against 0.038.
 
 Figure 3 shows annual return and volatility, before costs, for equal-weighted deciles of each model’s score. If the ranking works, returns should climb from left to right.
 
@@ -519,8 +519,9 @@ relationship that changed.
 
 ## What learning the weights buys
 
-I got more from estimating the weights jointly than from tuning the penalty,
-although the interval for the lead over equal weights starts near zero in
+I got more from estimating the weights jointly than from tuning the penalty.
+At the light end the penalty hardly mattered. I wouldn't oversell the first part either,
+since the interval for the lead over equal weights starts near zero in
 both periods.
 The lightly penalized Ridge and OLS rankings had similar Sharpe ratios, and
 a heavy penalty moved the Ridge score back toward equal weights.

@@ -20,7 +20,7 @@ About fifteen of the [Ridge model’s 80 predictors]({% link _posts/2025-02-09-c
 
 ## The short side of a momentum crash
 
-At each month end I rank Russell 1000 stocks by their return over the past year, skipping the most recent month, and equal-weight the top and bottom deciles. [Figure 1](#figure-1) shows what each side did in that rebound. Both groups rose, and the losers rose far more, so a short seller was on the wrong side of that rally.
+At each month end I rank Russell 1000 stocks by their return over the past year, skipping the most recent month, and equal-weight the top and bottom deciles. The long–short portfolio is winners minus losers (WML). [Figure 1](#figure-1) shows what each side did in that rebound. Both groups rose, and the losers rose far more, so a short seller was on the wrong side of that rally.
 
 <div id="figure-1" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/momentum-crashes-ridge/rebound" mobile="/assets/momentum-crashes-ridge/rebound_mobile" alt="Spring 2009 gross returns. Winners gained 13%, losers gained 134%, and the long–short portfolio lost 57%." version="1" %}
@@ -59,7 +59,7 @@ w_{i,t} &= \ell_t b_{i,t}.
 \end{aligned}
 $$
 
-Here $$M_t$$ is the largest absolute starting weight and $$G_t$$ is the larger of the two legs’ gross starting weights. The multiplier $$\ell_t$$ aims for 12% annual volatility while keeping each stock within 4% of capital and each leg within 100%. At 24% forecast volatility, it halves every position if neither limit requires a larger cut. The final weights $$w_{i,t}$$ apply to the following month’s daily returns.
+Here $$M_t$$ is the largest absolute starting weight and $$G_t$$ is the larger of the two legs’ gross starting weights. The multiplier $$\ell_t$$ aims for 12% annual volatility while keeping each stock within 4% of capital and each leg within 100%. At 24% ex ante volatility, it halves every position if neither limit requires a larger cut. The final weights $$w_{i,t}$$ apply to the following month’s daily returns.
 
 This only works if the last six months’ volatility says something about the next month’s. And positions change once a month, so a jump just after a month-end waits until the next one.
 
@@ -78,11 +78,9 @@ In spring 2009 the two rules cut the loss by about the same amount, from 57.3% a
 
 They got there with quite different positions. Portfolio scaling held about 22 cents per dollar on each side, while stock sizing held 74 cents long and 28 cents short on average.
 
-Over September 1998–May 2026, realized volatility was 12.7% for portfolio scaling and 11.3% for stock sizing. The exposure limits bound more often for stock sizing: they kept forecast volatility below target in 56 and 155 of 333 months, respectively.
+Over September 1998–May 2026, realized volatility was 12.7% for portfolio scaling and 11.3% for stock sizing. The exposure limits bound more often for stock sizing: they kept ex ante volatility below target in 56 and 155 of 333 months, respectively.
 
-The full sample doesn’t rank the two rules. Stock sizing had the higher gross Sharpe, 0.58 versus 0.50, and the deeper maximum drawdown, 32.8% versus 29.2%.
-
-Equal weights compounded faster after 2021, at 16.1% a year against 10.1% and 10.7% for the two scaled rules.
+The full sample doesn’t rank the two rules. Stock sizing had the higher gross Sharpe, 0.58 versus 0.50, and the deeper maximum drawdown, 32.8% versus 29.2%. Equal weights compounded faster after 2021, at 16.1% a year against 10.1% and 10.7% for the two scaled rules.
 
 ## Scaling the whole Ridge portfolio
 
@@ -157,7 +155,7 @@ $$
 
 The two $$p$$’s are the historical percentile ranks of 21-session market volatility and 126-session momentum volatility through day $$t$$. Each runs from zero to one. For either rank $$p$$, set $$x=\min(1,\max(0,(p-0.50)/0.40))$$ and $$V(p)=x^2(3-2x)$$. A volatility reading at the median contributes zero, one at the 70th percentile contributes 0.5, and one at or above the 90th contributes one. The indicator $$D_t$$ equals one if the market lost money over the past 504 sessions and zero otherwise.
 
-I take the same lagged exponential average of $$a_t$$ to get $$s_t$$. Within each training window I centre the state and rescale each interaction to the dispersion of its base predictor so the Ridge penalty treats them comparably. I chose this combination after comparing five definitions in development.
+I take the same lagged exponential average of $$a_t$$ to get $$s_t$$. Within each training window I centre the state and rescale each interaction to the dispersion of its base predictor so the Ridge penalty treats them comparably. I chose this combination on the development results.
 
 The interactions differ from the other two rules in more than one way: the state also uses market volatility and the two-year decline, it moves fifteen coefficients instead of one tilt, and it can add momentum as well as cut it. So a gap between them can’t be put down to any one of those.
 
@@ -167,9 +165,9 @@ The third approach uses the same volatility ratio as the score overlay, so it re
 
 ## Protection paid off mainly in two years
 
-Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the same volatility budget, rank buffer and trading penalty, and calculate each statistic separately for three rebalance schedules a week apart before averaging. At each historical refit, Ridge used only the information then available.
+Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the same volatility budget, rank buffer and turnover penalty, and calculate each statistic separately for three rebalance schedules a week apart before averaging. At each historical refit, Ridge used only the information then available.
 
-I chose the controls on September 1998–December 2021, after comparing about 40 Ridge variants, including different definitions of market conditions and different ways of reducing momentum. That is a separate source of selection, and the Sharpe differences in [Table 2](#table-2) are point estimates.
+I chose the controls on September 1998–December 2021, including the definition of market conditions and the way of reducing momentum. The Sharpe differences in [Table 2](#table-2) come from that same history, so they partly reflect those choices and are point estimates.
 
 <table id="table-2" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Development-period performance.</span> September 1998–December 2021. Means across three schedules after 5 bp per dollar traded. Returns are annualized and compounded.</caption>
@@ -232,7 +230,7 @@ The learned interactions went the other way and added 7.42 points, of which 6.67
 
 ## What the protection bought
 
-The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. Elevated volatility triggers it, and that can show up months before a reversal, while the trend is still paying.
+The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. So it’s insurance. It paid in two rebounds, and the premium is what you give up in between. Elevated volatility triggers it, and that can show up months before a reversal, while the trend is still paying.
 
 The learned interactions also increased momentum exposure in calm markets. Their gains after 2021 show how they performed when momentum earned high returns, and that period provides little evidence about their protection in a crash. The whole-portfolio rules remain a useful benchmark here. Their development results show how much risk a simpler position cut removed. The later comparison covers the three targeted rules only.
 

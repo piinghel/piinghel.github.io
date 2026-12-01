@@ -11,6 +11,12 @@ categories: ["Portfolio construction"]
 article_label: Portfolio construction · Style removal
 ---
 
+About half of the [Ridge forecast]({% link _posts/2025-02-09-combining-predictors.md %})
+is explained by six styles: beta, residual volatility, momentum, size, liquidity
+and short-term reversal. So a large part of the ranking is a bet on things many
+stocks share. I wanted to see what happens to the book's volatility and net Sharpe
+ratio when I take some of that out, and whether the effect held up over time.
+
 In [*What the Portfolio Is Paid For*]({% link _posts/2026-09-09-portfolio-attribution.md %}),
 style exposures accounted for a good part of the Ridge portfolio's return.
 I also tested ways to [cut momentum exposure as its risk rose]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}).
@@ -18,27 +24,23 @@ Here I subtract a fixed share of the six-style component from the Ridge
 scores in a separate backtest, then compare the result with the unadjusted
 scores in the same optimizer.
 
-About half of the [Ridge forecast]({% link _posts/2025-02-09-combining-predictors.md %})
-is explained by the styles I use here, so taking some of that out changes
-the scores a lot. I want to see what it does to the book's volatility and
-net Sharpe ratio, and whether the effect held up over time.
-
-## Style bets and stock-specific bets behave differently
+## Factor risk and idiosyncratic risk behave differently
+{: #style-bets-and-stock-specific-bets-behave-differently }
 
 A stock-ranking forecast mixes two kinds of bets. Some are on characteristics
-that many stocks share: low volatility, momentum, size. Others are on what is
-specific to a company. Both can pay, but they behave differently in a
+that many stocks share: low volatility, momentum, size. Others are
+idiosyncratic, specific to a company. Both can pay, but they behave differently in a
 portfolio. When momentum turns, stocks with similar momentum exposure can move
 together, so adding more stocks with the same exposure may offer little
 protection against that shared move.
-Company-specific bets can diversify, but 150 positions do not guarantee it:
+Idiosyncratic bets can diversify, but 150 positions do not guarantee it:
 their returns can still be correlated, including through exposures the factor
 model misses. And a shared style bet can earn enough to justify its risk.
 
 One way to understand and adjust those exposures is to separate the style part
 of the forecast. Giuseppe Paleologo's
 *Advanced Portfolio Management* regresses a fundamental investor's alphas on
-factor loadings and sizes positions from the residual.[^book] Numerai does something similar with machine-learning predictions, subtracting
+factor loadings and sizes positions from the residual.[^book] This is usually called factor neutralization, and here it is partial. Numerai does something similar with machine-learning predictions, subtracting
 part of their fitted feature exposure. A study on its forum finds that this
 adds bias and reduces variance.[^numerai]
 MSCI evaluates published equity signals after neutralizing them to eight style
@@ -75,7 +77,8 @@ $$
 
 This is Paleologo's Procedure 6.3 with the forecast in place of the alpha
 vector. $$x$$ holds the fitted coefficient for each sector and style that day,
-and $$\epsilon$$ is the part these loadings don't explain. A risk model runs the same
+and $$\epsilon$$ is the part these loadings don't explain. In other words, $$Bx$$ is the part
+of the alpha spanned by the factors and $$\epsilon$$ the part orthogonal to them. A risk model runs the same
 regression with returns on the left, and then $$x$$ is the day's factor returns;
 the attribution articles do exactly that for the book's P&L.
 
@@ -90,7 +93,8 @@ B_i&=\frac{v_i-\bar v_{\rm cap}}{\operatorname{sd}_{\rm EW}(v)}.
 \end{aligned}
 $$
 
-The numerator centres the cap-weighted market at zero, and the denominator is the equal-weighted cross-sectional standard deviation. So a loading of +1 puts the stock one standard deviation above the cap-weighted mean.
+The numerator centres the cap-weighted market at zero, and the denominator is the equal-weighted cross-sectional standard deviation. So a loading of +1 puts the stock one standard deviation above the cap-weighted mean. This is the convention in
+[Barra’s US model](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf).
 
 Residual volatility gets one more step: it is regressed on beta and size and only
 the residual is kept, because volatile stocks also tend to be small and high-beta,
@@ -127,8 +131,8 @@ $$
 ### What the removal assumes
 
 Style here is only what the six loadings in Table 1 pick up. Anything else
-stocks share stays in the residual and passes through to the optimizer as
-stock-specific. The coefficients are refit every day, so
+stocks share stays in the orthogonal part and passes through to the optimizer as
+if it were idiosyncratic. The coefficients are refit every day, so
 the removal follows the forecast's style tilt on that date.
 
 The same $$\lambda$$ applies to all six styles and to every date. I
@@ -173,7 +177,7 @@ positive return, it ranks the less volatile stock higher.
 
 Only the scores change between removal strengths. The
 optimizer starts from 75 long and 75 short candidates with a 7%
-forecast volatility limit and the same position, sector and beta constraints.
+ex ante volatility limit and the same position, sector and beta constraints.
 The risk forecast is the one from the
 [rebalancing study]({% link _posts/2026-09-05-rebalancing-luck.md %}), and
 the reference book realizes about 8.9% volatility against its 7% forecast limit.
@@ -194,7 +198,7 @@ set to zero. Shrinking it halfway to the identity, as in the
 reduces the optimizer's reliance on individual correlation estimates, at the
 cost of pulling potentially useful correlations toward zero.
 
-A factor risk model separates shared style risk from stock-specific risk.
+A factor risk model separates factor risk from idiosyncratic risk.
 Shrinking stock correlations toward zero can make shared exposures look
 cheaper on one side of the portfolio and reduce the hedging credit between
 the two sides. The effect on forecast risk depends on the holdings.
@@ -235,8 +239,9 @@ at 1.20.
   </tbody>
 </table>
 
-Only the 50% gain has an interval clear of zero, and I tried roughly 28 removal
-variants on this history, and none of these settings has an independent test.
+Only the 50% gain has an interval clear of zero. I picked the settings on this same
+history, so the interval doesn't allow for that choice and none of them has an
+independent test.
 
 Removal also trades more. Turnover rises from 24.7 to 27.2 times capital
 a year at 50%, and the net figures already pay 5 bp per dollar traded for it.
@@ -244,7 +249,7 @@ a year at 50%, and the net figures already pay 5 bp per dollar traded for it.
 ### Exposures or names
 
 Removing style gives up something that paid: in the unadjusted book the style
-P&L has a Sharpe ratio of 0.93, against 0.49 for the stock-specific P&L.
+P&L has a Sharpe ratio of 0.93, against 0.49 for the idiosyncratic P&L.
 
 To see whether the gain came from the style exposures or the stocks,
 I kept the unadjusted book's names and gave them the 50%-removal book's
@@ -282,7 +287,7 @@ less and kept most of it.
 
 One possibility is that the
 trade-off changed: since 2019 the book's
-stock-specific P&L has paid much less (a Sharpe ratio of 0.10, against 0.63
+idiosyncratic P&L has paid much less (a Sharpe ratio of 0.10, against 0.63
 before) while the style P&L kept paying. That fits the fade, but doesn't tell me how much of it this explains.
 The optimizer may be part of it too: a plain
 score-weighted portfolio of the adjusted forecast, with no optimizer, still
@@ -339,8 +344,8 @@ before 2019.
 
 Changing the rankings changes which bets reach the portfolio. Taking out common
 exposures can lower volatility, give up returns from styles that pay, and leave
-stocks that still move together. The clearest effect here was on how the book
-took risk. The return trade-off depended on the period.
+stocks that still move together. I'd trust the lower volatility, and
+not much beyond that: the return side depends on which years you look at.
 
 ## References
 

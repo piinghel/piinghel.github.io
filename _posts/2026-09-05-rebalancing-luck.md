@@ -21,10 +21,11 @@ github_repositories:
 Rebalance every three weeks and you still have to choose which week to start.
 Suppose I use Friday signals. I can start this Friday, next Friday, or the
 Friday after. Each schedule uses the same Ridge model and sizing rules, yet
-the choice can make a sizeable difference to the backtest.
+the choice can make a sizeable difference to the backtest. Hoffstein, Sibears and
+Faber call this rebalance timing luck.
 
 I wanted to see what happens if I put a third of the notional on each
-schedule. The three books get new targets in different weeks, so there are
+schedule. This is called *tranching*. The three books get new targets in different weeks, so there are
 two ways this might help. Their daily returns can partly offset each other,
 and the result can depend less on which dates I happen to pick.
 
@@ -53,7 +54,7 @@ day's P&L.
 
 All three schedules use the same 80 ranking predictors, rank buffer and trade
 penalty. The backtest fills orders at the next session's close and charges
-5 bp per dollar traded. It uses the same 7% forecast risk budget as the
+5 bp per dollar traded. It uses the same 7% ex ante risk budget as the
 joint-sizing article, with a lower volatility forecast for the same holdings
 that allows larger positions.
 
@@ -182,7 +183,20 @@ gave up the strongest. Picking the weekday still matters.
 ## Week and weekday
 {: #the-week-and-weekday-interact }
 
-Which starting week did best depended on the weekday. After 2021, the third
+Which starting week did best depended on the weekday. To measure how much, I
+split each calendar's annual return $$R_{dk}$$, for weekday $$d$$ and starting week
+$$k$$, into
+
+$$
+R_{dk}-\bar R=(\bar R_d-\bar R)+(\bar R_k-\bar R)+(R_{dk}-\bar R_d-\bar R_k+\bar R),
+$$
+
+where $$\bar R$$ is the mean over all 15 calendars, $$\bar R_d$$ the mean for a weekday
+and $$\bar R_k$$ the mean for a starting week. The three terms are the weekday, the
+starting week and their interaction. Squared and summed over the calendars, they
+add up to the total, and Table 2 gives each one's share.
+
+After 2021, the third
 starting week was the best of the three with Monday signals at 8.80% a
 year, and the weakest with Friday signals at 5.73%. Averaging over weekdays makes the
 starting-week differences look small because those differences can reverse.
@@ -221,7 +235,8 @@ Later, 87% matched or exceeded the observed 3.77 points.
 The block length made little difference: across 21, 63 and 126 sessions,
 the frequencies were 45–55% and 87–90%, respectively. So a gap this wide is
 common even when every schedule has the same mean daily return, and its
-size alone gives me little reason to back the historical winner.
+size alone gives me little reason to back the historical winner. I wouldn't bother
+picking the best week.
 
 ## Smaller trades, more orders
 {: #smaller-trades-more-rebalance-cycles }

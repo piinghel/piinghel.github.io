@@ -57,12 +57,12 @@ on each side, for 200% gross exposure.
 
 As Table 1 shows,
 the short book has more than three times the long book's standalone volatility
-and almost three times its ex-ante beta.[^windows] So the shorts carry more
+and almost three times its ex ante beta.[^windows] So the shorts carry more
 market exposure than the longs, and the combined portfolio’s realized beta is −1.12.
 
 <table id="table-1" class="research-table comparison-table leg-risk-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Risk on each side of the book.</span> Beta is measured before applying the short sign, July 1995–May 2026.</caption>
-  <thead><tr><th scope="col">Stock decile</th><th scope="col">Annual volatility</th><th scope="col">Mean ex-ante beta</th></tr></thead>
+  <thead><tr><th scope="col">Stock decile</th><th scope="col">Annual volatility</th><th scope="col">Mean ex ante beta</th></tr></thead>
   <tbody>
     <tr><th scope="row">Low volatility (long)</th><td>11.9%</td><td>0.55</td></tr>
     <tr><th scope="row">High volatility (short)</th><td>37.9%</td><td>1.63</td></tr>
@@ -192,7 +192,7 @@ compounded faster, at 8.0% against 6.6% a year, when its large index hedge
 cost nothing to fund. These Sharpe ratios are point estimates from one
 history. At about 131%
 gross, the inverse-volatility portfolio's realized beta was near zero before
-hedging. Both strong rallies
+hedging, which isn't bad for a rule that never looks at beta. Both strong rallies
 still exposed a vulnerability: the long book lagged what its own beta
 implied.
 
@@ -202,4 +202,4 @@ implied.
 
 [^beta-check]: The hedge trades with the stocks at the next close. Costs are 5 bp per dollar traded; funding, borrow fees and delisting returns are excluded.
 
-[^rally-beta]: Summed daily before-cost P&L of each book net of its in-window market beta, so not directly comparable with the linked contributions in Figure 3; ex-ante betas give the same split.
+[^rally-beta]: Summed daily before-cost P&L of each book net of its in-window market beta, so not directly comparable with the linked contributions in Figure 3; ex ante betas give the same split.
