@@ -93,8 +93,7 @@ B_i&=\frac{v_i-\bar v_{\rm cap}}{\operatorname{sd}_{\rm EW}(v)}.
 \end{aligned}
 $$
 
-The numerator centres the cap-weighted market at zero, and the denominator is the equal-weighted cross-sectional standard deviation. So a loading of +1 puts the stock one standard deviation above the cap-weighted mean. This is the convention in
-[Barra’s US model](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf).
+The numerator centres the cap-weighted market at zero, and the denominator is the equal-weighted cross-sectional standard deviation. So a loading of +1 puts the stock one standard deviation above the cap-weighted mean.
 
 Residual volatility gets one more step: it is regressed on beta and size and only
 the residual is kept, because volatile stocks also tend to be small and high-beta,

@@ -107,7 +107,7 @@ $$
 \widehat\theta_t=(X^\top QX)^{-1}X^\top Q\,r_t .
 $$
 
-Each row of $$P=(X^\top QX)^{-1}X^\top Q$$ is a portfolio, and the factor return is that portfolio’s return. Since $$PX=I$$, the momentum row has a loading of one on momentum, zero on every other style and zero net weight in every sector. These are the **factor-mimicking portfolios**, or pure factor portfolios in Barra’s terms. So a momentum return of −2% is the P&L of a long–short portfolio that holds momentum and nothing else the model knows about.
+Each row of $$P=(X^\top QX)^{-1}X^\top Q$$ is a portfolio, and the factor return is that portfolio’s return. Since $$PX=I$$, the momentum row has a loading of one on momentum, zero on every other style and zero net weight in every sector. These are the **factor-mimicking portfolios**, also called pure factor portfolios. So a momentum return of −2% is the P&L of a long–short portfolio that holds momentum and nothing else the model knows about.
 
 The style entries of $$\widehat\theta_t$$ are the style returns. The sector entries $$h_g$$ still contain the market. I could add 1% to every sector and take 1% off the market and fit the same returns, so I pin the split down by calling the weighted average of the sectors the market:
 
@@ -237,9 +237,9 @@ Two thirds of that spread’s variance is idiosyncratic, and a diagonal $$\Omega
 
 The model also assumes that yesterday’s loadings say how a stock responds today, and linearly, and that $$F$$ and $$\Omega$$ estimated from the past still hold tomorrow.
 
-### Compared with Barra
+### What this version leaves out
 
-The loadings and the regression follow the usual recipe. MSCI’s [notes on the Barra US model, USE4](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf), also center styles on the cap-weighted mean, scale by the equal-weighted standard deviation, weight the regression by the square root of market cap, and use a constraint to separate the market from the industries. The covariance is where mine is plainer. USE4 has 60 industry factors where I use broad sectors, and it adds corrections for serial correlation, volatility regimes, optimized portfolios and extreme idiosyncratic volatilities. I try [three of them](#what-id-improve) below.
+The loadings and the regression follow the usual recipe for a fundamental model.[^use4] The covariance is plainer than in a commercial one, which would use several dozen industries and correct for serial correlation, changes in volatility regime, optimized portfolios and extreme idiosyncratic volatilities. I try [three of these](#what-id-improve) below.
 
 ## Three covariance estimates
 {: #what-goes-into-a-position }
@@ -393,7 +393,7 @@ On a book the optimizer built, the error went the other way. Figure 3 takes the 
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Risk forecasts on identical holdings.</span> Circles show the original forecasts and diamonds the calibrated ones. For the dashed line, I average squared daily gross returns within each holding period, average across periods, then annualize the square root.</p>
 
-The Barra notes describe the same pattern: risk models tend to underpredict the risk of optimized portfolios, because stocks that look like good hedges in the sample hedge less well afterwards. Estimation error is a likely reason here too, though I haven’t tested it.
+This is a known pattern. Risk models tend to underpredict the risk of optimized portfolios, because stocks that look like good hedges in the sample hedge less well afterwards. Estimation error is a likely reason here too, though I haven’t tested it.
 
 Dividing out the recent error fixes the level. After rescaling each forecast by its mean ratio of realized to forecast variance over the last 52 completed periods, both came out near 9.7%. Stock shrinkage then had the lower QLIKE on its own book after 2021, and on the other two books the interval included zero. The catch is that the error depends on the holdings. Stock shrinkage forecast too much risk on the random spreads and too little on the optimized book, so the adjustment has to come from the holdings it will be used on.
 
@@ -469,7 +469,7 @@ $$
 k=\frac1{52}\sum_{i=1}^{52}\frac{u_i}{v_i}.
 $$
 
-This $$k$$ minimizes the average QLIKE. It assumes the recent ratio carries over: if realized variance has run 20% above forecast, every variance goes up 20% and the optimizer has to hold less. Barra’s Volatility Regime Adjustment does the same kind of thing with the recent surprises of all the factors, and it also leaves the correlations alone.
+This $$k$$ minimizes the average QLIKE. It assumes the recent ratio carries over: if realized variance has run 20% above forecast, every variance goes up 20% and the optimizer has to hold less.
 
 Any adjustment did most of the work. A fixed one estimated through 2021 brought the stock-shrinkage book to 7.5% realized volatility afterwards, and the rolling one to 7.1%.
 
@@ -490,10 +490,10 @@ Any adjustment did most of the work. A fixed one estimated through 2021 brought 
 
 With calibration (Table 5), stock shrinkage and the factor target ended up the same size after 2021, at $1.19 of gross exposure per dollar of capital, and both realized close to 7%. Stock shrinkage still earned more in those years, 6.14 points a year against 4.66, but the interval for the net Sharpe difference included zero. Before 2022 the two Sharpes were hardly apart. The diagonal factor model had the lowest Sharpe of the three in both periods and the smallest book.
 
-## Three Barra refinements on the same holdings
+## Three refinements on the same holdings
 {: #what-id-improve }
 
-I took three refinements from the USE4 notes and re-scored the diagonal factor model on the filled books, using Barra’s settings as they are. Nothing is traded again, so this only tests the forecasts.
+I took three standard refinements, with the settings from the USE4 notes, and re-scored the diagonal factor model on the filled books. Nothing is traded again, so this only tests the forecasts.
 
 **Separate half-lives** estimate volatilities and correlations apart and put them back together,
 
@@ -541,21 +541,21 @@ Newey–West is meant for the move over the whole holding period, so I also scor
 
 Shrinking the idiosyncratic volatilities removed the bias it targets. The least volatile decile of stocks realized 1.09 times its ex ante volatility before and 0.98 after, and the most volatile 0.93 before and 0.99 after. The portfolio forecast still got slightly worse on this book, since it was too low to begin with and this lowers it further.
 
-I also ran Barra’s checks on the factors. Loadings should be stable, with a cross-sectional correlation from one month to the next above 0.90 and not below 0.80. Six of the seven styles average 0.96 or more. Short-term return averages 0.08, because a 21-session return is almost entirely replaced within a month. Collinearity is mild: the variance inflation factor $$1/(1-R_k^2)$$, with $$R_k^2$$ from regressing style $$k$$ on the sectors and the other styles, averages at most 2.8, for residual volatility, followed by beta at 2.7.
+I also checked the factors. A stable style has loadings with a cross-sectional correlation of at least 0.80 from one month to the next, and preferably above 0.90. Six of the seven styles average 0.96 or more. Short-term return averages 0.08, because a 21-session return is almost entirely replaced within a month. Collinearity is mild: the variance inflation factor $$1/(1-R_k^2)$$, with $$R_k^2$$ from regressing style $$k$$ on the sectors and the other styles, averages at most 2.8, for residual volatility, followed by beta at 2.7.
 
 ## Discussion
 {: #what-changes-when-the-risk-model-changes }
 
 The factor model found better one-day hedges, most clearly when its idiosyncratic returns were allowed to be correlated. That didn’t turn into a better portfolio here. After 2021 the three-week advantage over stock shrinkage was uncertain, and with the risk level calibrated the point estimates for return and Sharpe were no higher for the factor target in either period.
 
-What mattered most for realized volatility was the level of the forecast. The optimizer only sees risk through the volatility cap, so stock shrinkage, which forecast 7% on a book that realized 9.6%, bought more exposure than the budget intended. Barra’s refinements changed the level too, and once I calibrated there was nothing left of the difference. That test keeps the books fixed and uses Barra’s settings as they are, so it doesn’t say which positions a refined model would pick.
+What mattered most for realized volatility was the level of the forecast. The optimizer only sees risk through the volatility cap, so stock shrinkage, which forecast 7% on a book that realized 9.6%, bought more exposure than the budget intended. The refinements mostly changed the level too, and once I calibrated there was little left of the difference. That test keeps the books fixed and the settings untuned, so it doesn’t say which positions a refined model would pick.
 
 Still, I wouldn’t read this as a reason to skip the factor model. It’s the default in market neutral as much for what it shows you as for its covariance: which style exposures the book carries, how much of its variance is idiosyncratic, where to set limits, and what each bet earned. Stock shrinkage gives the optimizer a covariance matrix and tells you none of that.
 
 A few things seem worth trying next:
 
 - **Finer industries.** In [Part 2]({% link _posts/2026-11-20-residual-risk.md %}) most of the co-movement that persists is within sectors. Industry factors could pick it up, at the cost of thin groups where few stocks set the factor return.
-- **Correcting for the optimizer.** Barra’s Eigenfactor Risk Adjustment writes $$F=UDU^\top$$, simulates how far each eigenvector’s volatility is underpredicted, $$v(k)$$, and scales the variances by $$v(k)^2$$. It targets the positions an optimizer picks, so it has to be judged on re-optimized portfolios.
+- **Correcting for the optimizer.** The eigenfactor adjustment writes $$F=UDU^\top$$, simulates how far each eigenvector’s volatility is underpredicted, $$v(k)$$, and scales the variances by $$v(k)^2$$. It targets the positions an optimizer picks, so it has to be judged on re-optimized portfolios.
 - **Trading the separate half-lives.** The forecasts improved on the model’s own book, so the next step is to let the optimizer use them.
 - **A slower return style.** With a stability of 0.08, short-term return behaves more like a signal than a risk factor. I’d compare the model with and without it.
 
@@ -568,5 +568,7 @@ A few things seem worth trying next:
 - Zhang, Ray (2023). “[Modeling Equities Returns: The Linear Case](https://www.hudsonrivertrading.com/hrtbeat/modeling-equities-returns/).” *The HRT Beat*, Hudson River Trading.
 
 [^barra-history]: Menchero, Orr and Wang (2011), §1.2, which traces the multi-factor risk model to Rosenberg (1974).
+
+[^use4]: The [USE4 methodology notes](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf) describe the same standardization, regression weights and market constraint.
 
 [^idio]: Paleologo (2021), §7.2.1. He writes it as a cap on the factor share, which is one minus the idiosyncratic share.

@@ -102,7 +102,7 @@ Some of what’s left could come from having stocks from the same sectors in eac
   <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Residual groups one year later.</span> Dots show next-year within-group minus between-group correlation. Short marks give the 95th percentile after shuffling labels within sectors.</p>
 </div>
 
-Most of the persistence was within sectors. In the 23 development cohorts the forward gap was about 8 points for same-sector pairs and less than 1 point for cross-sector pairs matched on industry mix. The cross-sector gap was positive in all 23 cohorts. That points at the sector factors. My model has broad sectors, while [Barra’s USE4](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf) has 60 industries, and finer industry factors would move some of this co-movement from the residuals into the factors. I haven’t tested how much.
+Most of the persistence was within sectors. In the 23 development cohorts the forward gap was about 8 points for same-sector pairs and less than 1 point for cross-sector pairs matched on industry mix. The cross-sector gap was positive in all 23 cohorts. That points at the sector factors. My model has broad sectors, and finer industry factors would move some of this co-movement from the residuals into the factors. I haven’t tested how much.
 
 ## The shared directions persist at a smaller scale
 
@@ -219,5 +219,4 @@ In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.m
 
 ## References
 
-- Menchero, Jose, D. J. Orr, and Jun Wang (2011). [*The Barra US Equity Model (USE4): Methodology Notes*](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf). MSCI.
 - Letchford, Adrian (2025). “[Statistical Factor Modeling](https://osquant.com/papers/2025/statistical-factor-modelling/).” OSQuant.
