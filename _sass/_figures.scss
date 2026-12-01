@@ -311,12 +311,6 @@ html[data-theme="dark"] :is(.tabular-inference, .model-workflows, .context-predi
   background: color-mix(in srgb, var(--matrix-line) 24%, var(--matrix-fill));
   font-weight: 700;
 }
-@media (max-width: 450px) {
-  .matrix-calculation > .matrix-product--wide {
-    flex-direction: column;
-    flex-basis: 100%;
-  }
-}
 @media (max-width: 350px) {
   .matrix-calculation > .matrix-product {
     flex-direction: column;

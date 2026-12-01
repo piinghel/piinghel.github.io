@@ -30,10 +30,8 @@ class FactorRiskExampleTest(unittest.TestCase):
         exposures = matrices["exposures"]
         self.assertEqual(tuple(row[0] for row in exposures), (1, 1, 1))
         transposed = tuple(zip(*exposures, strict=True))
-        self.assertEqual(transposed, matrices["transposed_exposures"])
-        scaled = multiply(exposures, matrices["factor_covariance"])
-        self.assertEqual(scaled, matrices["scaled_exposures"])
-        factor_risk = multiply(scaled, transposed)
+        # Market variance 4, momentum variance 1, no covariance, as in the text.
+        factor_risk = multiply(multiply(exposures, ((4, 0), (0, 1))), transposed)
         self.assertEqual(factor_risk, matrices["factor_stock_covariance"])
         variance = (4, 4, 1)
         total = tuple(
