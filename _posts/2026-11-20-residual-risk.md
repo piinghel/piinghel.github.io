@@ -164,7 +164,7 @@ After 2021 ordinary residual shrinkage had higher net P&amp;L than diagonal resi
 
 Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at higher volatility than any of the residual estimates. That row is a different covariance model, though, and Part 1 found that most of its extra volatility came from the level of its variance forecast.
 
-## What I took away
+## Plain shrinkage did as well as the elaborate estimates
 
 There is co-movement left in the residuals after sectors and styles, and some of it lasts. Groups formed in one year were still about 2 correlation points tighter the next, more than a sector-matched shuffle gives, and most of that sat within sectors. The principal directions held up less well. They kept less than a third of their variance a year later, so keeping five of them at full strength was too much.
 

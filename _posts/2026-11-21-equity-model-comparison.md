@@ -639,7 +639,7 @@ models rank this well is open. One possibility, untested, is that ranking the pr
 onto a −1 to +1 scale gives the network a clean, bounded table that looks more
 like the simulator’s than raw stock data would.
 
-## What I took away
+## Averaged, the foundation models came close to LightGBM
 
 I’m impressed by how far this got, and most of all by TabPFN-4 once I averaged the
 predictions of its three runs. A network pretrained, as far as I can tell, on
