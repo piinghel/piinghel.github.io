@@ -13,11 +13,11 @@ series_order: 1
 permalink: /quants/factor-risk-sizing.html
 ---
 
-A book can have no market beta and still carry a large momentum bet. Go long recent winners and short recent losers, hedge out the beta, and when momentum turns both sides can lose together. Equity market-neutral books use a factor model to see and limit such bets. It splits each stock’s return into a part shared with other stocks, through the market, its sector and its styles, and an idiosyncratic part, and the portfolio’s risk splits the same way. This has been the standard approach since Barra released its first US model in 1975.[^barra-history]
+A portfolio can have no market beta and still carry a large momentum bet. Go long recent winners and short recent losers, hedge out the beta, and when momentum turns both sides can lose together. Equity market-neutral portfolios often use a factor model to see and limit such bets. It splits each stock’s return into a part shared with other stocks, through the market, its sector and its styles, and an idiosyncratic part, and the portfolio’s risk splits the same way. This has been the standard approach since Barra released its first US model in 1975.[^barra-history]
 
 To size positions I’d been using something simpler. [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#covariance-and-risk-forecasts) takes historical stock correlations and shrinks them halfway toward zero, by the same fraction for two oil stocks as for an oil stock and a bank. A factor model builds each correlation from what the two stocks share. I wanted to know what changes when I use the factor model instead, with the same Ridge forecasts.
 
-This tests one of the model’s jobs, the covariance behind the volatility cap. I constrain ex ante beta to ±0.05, net exposure to ±25% and the sectors directly, so the book is close to beta neutral without being dollar neutral. The style loadings are free. Two other jobs have their own articles: [attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}) and [taking style bets out of the forecast]({% link _posts/2026-10-26-ridge-style-removal.md %}).
+This tests one of the model’s jobs, the covariance behind the volatility cap. I constrain ex ante beta to ±0.05, net exposure to ±25% and the sectors directly, so the portfolio is close to beta neutral without being dollar neutral. The style loadings are free. Two other jobs have their own articles: [attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}) and [taking style bets out of the forecast]({% link _posts/2026-10-26-ridge-style-removal.md %}).
 
 I start with how every number in the model is computed, with three stocks to check the arithmetic. Then I compare the covariance estimates on the same stocks, on the same holdings, and in portfolios after fees.
 
@@ -25,7 +25,7 @@ I start with how every number in the model is computed, with three stocks to che
 
 A covariance matrix for 1,000 stocks has 500,500 different numbers in it, and three years of daily returns give me 756 observations per stock. With fewer dates than stocks the sample matrix is singular. Some portfolios then appear to have no risk at all, and an optimizer will find them. A factor model gets around this by assuming that stocks move together only through a few shared drivers. Here there are 19 of them, the market, 11 sectors and seven styles, which leaves 190 factor covariances and one idiosyncratic variance per stock to estimate.
 
-There are other ways to make the matrix usable, and shrinkage is one of them. What a factor model adds is that the risk has names. A book of 150 positions is hard to read, but I can look at its 19 exposures, hedge one of them or put a limit on it. Afterwards the same split tells me what the factors earned and what the stock picks earned. It also helps the optimizer, since with $$n$$ stocks and $$m$$ factors the variance of a portfolio takes about $$nm$$ operations instead of $$n^2$$.
+There are other ways to make the matrix usable, and shrinkage is one of them. What a factor model adds is that the risk has names. A portfolio of 150 positions is hard to read, but I can look at its 19 exposures, hedge one of them or put a limit on it. Afterwards the same split tells me what the factors earned and what the stock picks earned. It also helps the optimizer, since with $$n$$ stocks and $$m$$ factors the variance of a portfolio takes about $$nm$$ operations instead of $$n^2$$.
 
 The price is that the factors have to be the right ones. Whatever they miss counts as idiosyncratic, and the model treats it as diversifiable when it may not be.
 
@@ -220,7 +220,7 @@ The full matrix gives the same answer. The A–B entry of $$BFB^\top$$ is $$1\ti
 
 So $$w^\top\Sigma w=0.25(9)+0.25(9)-2(0.25)(3)=3$$. The last term is the credit for the hedge.
 
-The two parts behave differently as the book grows. With $$N$$ positions of size $$1/N$$ and the same idiosyncratic variance $$\omega^2$$, the idiosyncratic part is $$\omega^2/N$$ and shrinks with every name. The factor part $$b^\top Fb$$ doesn’t: it only falls if the exposures $$b$$ do. That’s why a market-neutral book is managed on its factor exposures, and why people watch the idiosyncratic share of variance:
+The two parts behave differently as the portfolio grows. With $$N$$ positions of size $$1/N$$ and the same idiosyncratic variance $$\omega^2$$, the idiosyncratic part is $$\omega^2/N$$ and shrinks with every name. The factor part $$b^\top Fb$$ doesn’t: it only falls if the exposures $$b$$ do. That’s why a market-neutral portfolio is managed on its factor exposures, and why people watch the idiosyncratic share of variance:
 
 $$
 \text{idiosyncratic share}=\frac{\sum_i w_i^2\omega_i^2}{w^\top\Sigma w}.
@@ -230,7 +230,7 @@ For the spread it’s $$2/3$$, and the other third is the momentum bet. Paleolog
 
 ### What the model assumes
 
-Two thirds of that spread’s variance is idiosyncratic, and a diagonal $$\Omega$$ says that A’s and B’s idiosyncratic returns are uncorrelated. If they share something the factors miss, the risk looks diversified when it isn’t, or a hedge goes uncredited. A market-neutral book leans on this assumption because much of the factor risk cancels.
+Two thirds of that spread’s variance is idiosyncratic, and a diagonal $$\Omega$$ says that A’s and B’s idiosyncratic returns are uncorrelated. If they share something the factors miss, the risk looks diversified when it isn’t, or a hedge goes uncredited. A market-neutral portfolio leans on this assumption because much of the factor risk cancels.
 
 The model also assumes that yesterday’s loadings say how a stock responds today, and linearly, and that $$F$$ and $$\Omega$$ estimated from the past still hold tomorrow.
 
@@ -278,7 +278,7 @@ kept between 0 and 1. The numerator estimates the sampling error in $$S$$ and th
 
 For a pair with a historical correlation of 0.40 and a factor correlation of 0.30, stock shrinkage uses 0.20 and the factor target 0.35.
 
-The difference matters for a long–short book. At 0.35 the optimizer sees more risk in holding both stocks on the same side, and more of a hedge in going long one and short the other.
+The difference matters for a long–short portfolio. At 0.35 the optimizer sees more risk in holding both stocks on the same side, and more of a hedge in going long one and short the other.
 
 As a reference without any correlations I keep volatility scaling. A stock’s initial absolute weight is $$N^{-1}\times0.20/\max(0.05,\widehat\sigma_i)$$, with $$N$$ names on its side and $$\widehat\sigma_i$$ its annualized 60-session volatility.
 
@@ -300,7 +300,7 @@ $$
 \end{aligned}
 $$
 
-The weights $$w$$ are signed and $$w_{\rm prev}$$ is what the book holds before trading. Eligible longs stay at or above zero and eligible shorts at or below. The penalty charges $$c$$ per unit of two-way turnover inside the objective, and trading fees apply separately to the fills. The constraints cap annualized variance, gross and net exposure, beta, each stock, each sector $$g$$ (selected by $$a_g$$), and each sector’s share of the long or short sleeve $$\ell$$. Table 1 gives the settings.
+The weights $$w$$ are signed and $$w_{\rm prev}$$ is what the portfolio holds before trading. Eligible longs stay at or above zero and eligible shorts at or below. The penalty charges $$c$$ per unit of two-way turnover inside the objective, and trading fees apply separately to the fills. The constraints cap annualized variance, gross and net exposure, beta, each stock, each sector $$g$$ (selected by $$a_g$$), and each sector’s share of the long or short sleeve $$\ell$$. Table 1 gives the settings.
 
 <table class="research-table constraint-settings" id="table-1">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Optimizer settings.</span></caption>
@@ -324,7 +324,7 @@ $$
 w^\star=\frac{\sigma_{\rm target}}{\sqrt A}\,\frac{\Sigma^{-1}\mu}{\sqrt{\mu^\top\Sigma^{-1}\mu}} .
 $$
 
-The precision matrix $$\Sigma^{-1}$$ sets the relative positions, and the level of $$\Sigma$$ sets their size. Replace $$\Sigma$$ by $$4\Sigma$$ and every position halves. So two risk models can agree on every correlation and still run books of very different size, which turns out to matter a lot below.
+The precision matrix $$\Sigma^{-1}$$ sets the relative positions, and the level of $$\Sigma$$ sets their size. Replace $$\Sigma$$ by $$4\Sigma$$ and every position halves. So two risk models can agree on every correlation and still run portfolios of very different size, which turns out to matter a lot below.
 
 New longs come from the top 75 scores in the Russell 1000 and new shorts from the bottom 75, and existing positions can stay beyond that cutoff. I use the [staggered schedule]({% link _posts/2026-09-05-rebalancing-luck.md %}), with three sleeves that each rebalance every three weeks on $5 million, trade at the next close and take at most 10% of average daily dollar volume on ordinary fills. From 2011 I charge 5 bp on long trades and 7.5 bp on shorts, with higher rates earlier. The portfolio results cover 26 January 1999 through 31 December 2021 and 3 January 2022 through 27 May 2026.
 
@@ -379,7 +379,7 @@ It’s zero for a perfect forecast. Forecasting half the true variance costs 0.3
 
 On spreads with randomly chosen longs and shorts and equal weights, the factor target had the lower QLIKE at 75, 100 and 150 names after 2021, and all three paired intervals favored it. Both estimates ran high. At 150 names, stock shrinkage forecast 3.6% volatility and the factor target 3.4%, against 2.7% realized.
 
-On a book the optimizer built, the error went the other way. Figure 3 takes the stock-shrinkage book and holds its positions fixed. After 2021, stock shrinkage forecast 7% for its own book while the factor target forecast about 10%. Realized gross risk was 9.6%.
+On a portfolio the optimizer built, the error went the other way. Figure 3 takes the stock-shrinkage portfolio and holds its positions fixed. After 2021, stock shrinkage forecast 7% for its own portfolio while the factor target forecast about 10%. Realized gross risk was 9.6%.
 
 <div id="figure-3" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/fixed-book" mobile="/assets/factor-risk-sizing/fixed-book_mobile" version="2" alt="On the same stock-shrinkage holdings, the two models forecast 7% and about 10% in the later period. Calibration brings both close to the 9.6% realized gross risk." %}
@@ -388,7 +388,7 @@ On a book the optimizer built, the error went the other way. Figure 3 takes the 
 
 This is a known pattern. Risk models tend to underpredict the risk of optimized portfolios, because stocks that look like good hedges in the sample hedge less well afterwards. Estimation error is a likely reason here too, though I haven’t tested it.
 
-Dividing out the recent error fixes the level. After rescaling each forecast by its mean ratio of realized to forecast variance over the last 52 completed periods, both came out near 9.7%. Stock shrinkage then had the lower QLIKE on its own book after 2021, and on the other two books the interval included zero. The catch is that the error depends on the holdings. Stock shrinkage forecast too much risk on the random spreads and too little on the optimized book, so the adjustment has to come from the holdings it will be used on.
+Dividing out the recent error fixes the level. After rescaling each forecast by its mean ratio of realized to forecast variance over the last 52 completed periods, both came out near 9.7%. Stock shrinkage then had the lower QLIKE on its own portfolio after 2021, and on the other two portfolios the interval included zero. The catch is that the error depends on the holdings. Stock shrinkage forecast too much risk on the random spreads and too little on the optimized portfolio, so the adjustment has to come from the holdings it will be used on.
 
 ## Portfolios after fees
 {: #how-the-risk-estimate-changes-the-portfolio}
@@ -417,27 +417,27 @@ Now each estimate picks its own positions, and holdings, size and trading all mo
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Net cumulative P&amp;L and drawdown.</span> The upper panel accumulates the schedules’ mean daily net P&amp;L in points of capital. Each window starts at zero. Drawdown is the point loss from the peak within that window.</p>
 
-All three optimizers had the same 7% budget, and they ran different amounts of risk. After 2021 the factor target realized 7.25% and stock shrinkage 9.65%. Stock shrinkage earned more in both periods, with more risk and a bigger book, so the returns don’t compare directly.
+All three optimizers had the same 7% budget, and they ran different amounts of risk. After 2021 the factor target realized 7.25% and stock shrinkage 9.65%. Stock shrinkage earned more in both periods, with more risk and a bigger portfolio, so the returns don’t compare directly.
 
 I expected stock shrinkage to hold up well, and on Sharpe it did. It’s a very simple estimate, and it’s hard to beat: 1.22 against 1.24 for the factor target through 2021, and 0.79 against 0.66 after.
 
 ## Where the volatility gap came from
 {: #why-the-same-risk-budget-produced-different-volatility }
 
-The same cap bought different amounts of exposure. After 2021 gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage. Figure 5 shows the volatility each book ran over the preceding 252 sessions. Above the 7% line, it took more risk than planned.
+The same cap bought different amounts of exposure. After 2021 gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage. Figure 5 shows the volatility each portfolio ran over the preceding 252 sessions. Above the 7% line, it took more risk than planned.
 
 <div id="figure-5" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/realized-risk" mobile="/assets/factor-risk-sizing/realized-risk_mobile" version="2" alt="Trailing annualized volatility of the original sizing rules before the rolling calibration." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Realized volatility against the 7% forecast limit.</span> Monthly observations use 252 sessions of net returns, averaged across schedules.</p>
 
-To separate level from correlations, I make the two models agree on one reference book, the stock-shrinkage positions $$w_0$$ at each decision. With $$\Sigma_s$$ the stock-shrinkage covariance and $$\Sigma_f$$ the factor-target one, I rescale
+To separate level from correlations, I make the two models agree on one reference portfolio, the stock-shrinkage positions $$w_0$$ at each decision. With $$\Sigma_s$$ the stock-shrinkage covariance and $$\Sigma_f$$ the factor-target one, I rescale
 
 $$
 \widetilde\Sigma_f=\frac{w_0^\top\Sigma_s w_0}{w_0^\top\Sigma_f w_0}\,\Sigma_f .
 $$
 
-If the forecasts are 7% and 10%, the multiplier is $$7^2/10^2=0.49$$. Every correlation stays as it was, and the two models now agree on how risky that book is. I also do the reverse, and let each optimizer trade again (Table 4).
+If the forecasts are 7% and 10%, the multiplier is $$7^2/10^2=0.49$$. Every correlation stays as it was, and the two models now agree on how risky that portfolio is. I also do the reverse, and let each optimizer trade again (Table 4).
 
 <table id="table-4" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 4.</span> <span class="caption-title">Portfolio outcomes at a common risk scale.</span> Each cell gives annual net P&amp;L in points and realized volatility in percent. Rows share the forecast scale named above their block.</caption>
@@ -456,7 +456,7 @@ Read down the columns and the volatility follows the risk level. After 2021, mov
 
 ## Trading with a calibrated risk budget
 
-Matching the models to each other shows where the gap came from, and it doesn’t make either one right about risk. For that I use each book’s own history. Over its last 52 completed holding periods, with $$u_i$$ realized and $$v_i$$ forecast daily variance, the next covariance matrix is multiplied by
+Matching the models to each other shows where the gap came from, and it doesn’t make either one right about risk. For that I use each portfolio’s own history. Over its last 52 completed holding periods, with $$u_i$$ realized and $$v_i$$ forecast daily variance, the next covariance matrix is multiplied by
 
 $$
 k=\frac1{52}\sum_{i=1}^{52}\frac{u_i}{v_i}.
@@ -464,7 +464,7 @@ $$
 
 This $$k$$ minimizes the average QLIKE. It assumes the recent ratio carries over: if realized variance has run 20% above forecast, every variance goes up 20% and the optimizer has to hold less.
 
-Any adjustment did most of the work. A fixed one estimated through 2021 brought the stock-shrinkage book to 7.5% realized volatility afterwards, and the rolling one to 7.1%.
+Any adjustment did most of the work. A fixed one estimated through 2021 brought the stock-shrinkage portfolio to 7.5% realized volatility afterwards, and the rolling one to 7.1%.
 
 <table id="table-5" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 5.</span> <span class="caption-title">Portfolios after rolling risk calibration.</span> Annual P&amp;L and Sharpe are net above, gross below. Gross exposure counts both longs and shorts at market value per dollar of capital.</caption>
@@ -481,12 +481,12 @@ Any adjustment did most of the work. A fixed one estimated through 2021 brought 
   </tbody>
 </table>
 
-With calibration (Table 5), stock shrinkage and the factor target ended up the same size after 2021, at $1.19 of gross exposure per dollar of capital, and both realized close to 7%. Stock shrinkage still earned more in those years, 6.14 points a year against 4.66, but the interval for the net Sharpe difference included zero. Before 2022 the two Sharpes were hardly apart. The diagonal factor model had the lowest Sharpe of the three in both periods and the smallest book.
+With calibration (Table 5), stock shrinkage and the factor target ended up the same size after 2021, at $1.19 of gross exposure per dollar of capital, and both realized close to 7%. Stock shrinkage still earned more in those years, 6.14 points a year against 4.66, but the interval for the net Sharpe difference included zero. Before 2022 the two Sharpes were hardly apart. The diagonal factor model had the lowest Sharpe of the three in both periods and the smallest portfolio.
 
 ## Can a better covariance close the gap?
 {: #what-id-improve }
 
-The calibration corrects the level after the fact. I also want to know whether a better estimate of $$F$$ and $$\Omega$$ would have been closer to begin with. On its own book the sector and style model forecast 7.0% volatility in both periods, against a realized 8.1% through 2021 and 8.3% after. I hold the filled books fixed, change one part of the estimate at a time with settings from the literature,[^use4] and compare the forecasts. Nothing is traded again.
+The calibration corrects the level after the fact. I also want to know whether a better estimate of $$F$$ and $$\Omega$$ would have been closer to begin with. On its own portfolio the sector and style model forecast 7.0% volatility in both periods, against a realized 8.1% through 2021 and 8.3% after. I hold the filled portfolios fixed, change one part of the estimate at a time with settings from the literature,[^use4] and compare the forecasts. Nothing is traded again.
 
 The half-life is the first suspect. One window of 63 sessions has to follow volatility, which moves quickly, and estimate 171 correlations, which takes more data. I can estimate them apart and put them back together,
 
@@ -516,10 +516,10 @@ v_i&=\frac{q\,|\widehat\sigma_i-\bar\sigma|}{\Delta_\sigma+q\,|\widehat\sigma_i-
 \end{aligned}
 $$
 
-Here $$\Delta_\sigma$$ is the standard deviation of the volatilities in the decile and $$q=0.1$$. Table 6 gives the change in QLIKE on the model’s own book. A negative number is a better forecast.
+Here $$\Delta_\sigma$$ is the standard deviation of the volatilities in the decile and $$q=0.1$$. Table 6 gives the change in QLIKE on the model’s own portfolio. A negative number is a better forecast.
 
 <table id="table-6" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 6.</span> <span class="caption-title">Change in QLIKE on the factor model’s own book.</span> Against the original model, with joint 95% intervals across the arms tested.</caption>
+  <caption><span class="caption-number">Table 6.</span> <span class="caption-title">Change in QLIKE on the factor model’s own portfolio.</span> Against the original model, with joint 95% intervals across the arms tested.</caption>
   <thead><tr><th scope="col">Refinement</th><th scope="col">1999–2021</th><th scope="col">2022–26</th></tr></thead>
   <tbody>
     <tr><th scope="row">Separate half-lives</th><td>−0.023 [−0.044, −0.002]</td><td>−0.046 [−0.083, −0.010]</td></tr>
@@ -528,9 +528,9 @@ Here $$\Delta_\sigma$$ is the standard deviation of the volatilities in the deci
   </tbody>
 </table>
 
-Separating the half-lives improved the forecast on this book in both periods. After 2021 it raised ex ante volatility from 7.0% to 7.6%. The catch is that it raised the forecast on the other two books too, where the model already ran high in those years, at 11.0% against 9.6% on the stock-shrinkage book, and it didn’t help there. With the rolling calibration the difference was gone, with intervals that include zero on all three books in both periods.
+Separating the half-lives improved the forecast on this portfolio in both periods. After 2021 it raised ex ante volatility from 7.0% to 7.6%. The catch is that it raised the forecast on the other two portfolios too, where the model already ran high in those years, at 11.0% against 9.6% on the stock-shrinkage portfolio, and it didn’t help there. With the rolling calibration the difference was gone, with intervals that include zero on all three portfolios in both periods.
 
-Newey–West is meant for the move over the whole holding period, so I also scored it on that, and no interval excluded zero. Shrinking the idiosyncratic volatilities did remove the bias it targets: the least volatile decile realized 1.09 times its ex ante volatility before and 0.98 after, and the most volatile 0.93 and 0.99. The book’s forecast still got slightly worse, because it was too low to begin with and this lowers it further.
+Newey–West is meant for the move over the whole holding period, so I also scored it on that, and no interval excluded zero. Shrinking the idiosyncratic volatilities did remove the bias it targets: the least volatile decile realized 1.09 times its ex ante volatility before and 0.98 after, and the most volatile 0.93 and 0.99. The portfolio’s forecast still got slightly worse, because it was too low to begin with and this lowers it further.
 
 I also looked at the factors themselves. A loading that changes completely from month to month is hard to hedge, and a correlation of at least 0.80 between one month’s loadings and the next is a common rule of thumb. Six of the seven styles average 0.96 or more. Short-term return averages 0.08, because a 21-session return is almost entirely replaced within a month. Collinearity is mild. Regressing each style on the sectors and the other styles, the variance inflation factor $$1/(1-R^2)$$ averages at most 2.8, for residual volatility.
 
@@ -539,9 +539,9 @@ I also looked at the factors themselves. A loading that changes completely from 
 
 The factor model found better one-day hedges, most clearly when its idiosyncratic returns were allowed to be correlated. That didn’t turn into a better portfolio here. After 2021 the three-week advantage over stock shrinkage was uncertain, and with the risk level calibrated the point estimates for return and Sharpe were no higher for the factor target in either period.
 
-What mattered most for realized volatility was the level of the forecast. The optimizer only sees risk through the volatility cap, so stock shrinkage, which forecast 7% on a book that realized 9.6%, bought more exposure than the budget intended. The refinements mostly moved the level as well. On these books I trust the calibration more than any of them, although with the books held fixed I can’t say which positions a refined model would have picked.
+What mattered most for realized volatility was the level of the forecast. The optimizer only sees risk through the volatility cap, so stock shrinkage, which forecast 7% on a portfolio that realized 9.6%, bought more exposure than the budget intended. The refinements mostly moved the level as well. On these portfolios I trust the calibration more than any of them, although with the portfolios held fixed I can’t say which positions a refined model would have picked.
 
-Still, I wouldn’t read this as a reason to skip the factor model. Stock shrinkage gives the optimizer a covariance matrix and little else. The factor model also shows which style exposures the book carries, how much of its variance is idiosyncratic and what each bet earned, and those are the numbers a market-neutral book is run on.
+Still, I wouldn’t read this as a reason to skip the factor model. Stock shrinkage gives the optimizer a covariance matrix and little else. The factor model also shows which style exposures the portfolio carries, how much of its variance is idiosyncratic and what each bet earned, and those are the numbers a market-neutral portfolio is run on.
 
 If I took it further I’d start with the industries. In [Part 2]({% link _posts/2026-11-20-residual-risk.md %}) most of the co-movement that persists is within sectors, and industry factors could pick that up, at the cost of thin groups where few stocks set the factor return. After that I’d let the optimizer use the refined covariance, together with an adjustment for the combinations it favors. I’d also question the short-term return style. With a stability of 0.08 it behaves more like a signal than a risk factor.
 

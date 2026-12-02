@@ -12,7 +12,7 @@ toc: false
 permalink: /quants/residual-risk.html
 ---
 
-The more factor risk a market-neutral book hedges away, the more of its variance is idiosyncratic. The usual factor model then treats those idiosyncratic returns as uncorrelated across stocks, so it sees no hedge in them and no concentration either.
+The more factor risk a market-neutral portfolio hedges away, the more of its variance is idiosyncratic. The usual factor model then treats those idiosyncratic returns as uncorrelated across stocks, so it sees no hedge in them and no concentration either.
 
 Take two stocks, A and B, that rely on the same supplier. When it has a problem, both can do worse than the market, sector and style moves suggest. Long A and short B, part of that shock cancels. Long both, it adds up, and a diagonal model misses either one. I want to know how much of this co-movement lasts long enough to use. The factor model and the three stocks are those of [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}).
 
@@ -184,7 +184,7 @@ The second term can’t be negative, since the diagonal of $$U$$ holds the varia
 
 The effect on forecast portfolio risk was small. On the positions held after fills, dropping residual correlations moved the factor target’s later volatility forecasts by less than a tenth of a percentage point on either set of holdings. One possible reason is that each covariance enters portfolio variance multiplied by the two signed weights, so contributions can cancel across the long and short sides even when individual residual correlations are material.
 
-## What changed in the long/short book
+## What changed in the long/short portfolio
 
 In the backtest, the residual estimate can change which stocks the optimizer holds. I keep the Ridge scores, turnover penalty and [limits from Part 1]({% link _posts/2026-11-20-factor-risk-sizing.md %}#the-objective-and-constraints) fixed, including the 3.5% absolute target weight per stock. I compare what the resulting portfolios delivered after fees.
 
@@ -213,9 +213,9 @@ In the later sample ordinary residual shrinkage had higher net P&amp;L than diag
 
 Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at higher volatility than any of the residual estimates. That row is a different covariance model, though, and Part 1 found that most of its extra volatility came from the level of its variance forecast.
 
-The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five directions at full strength was too much: less than a third of their variance was left a year later. In a long/short book, the sign of each position determines which of those relationships actually matters for total risk.
+The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five directions at full strength was too much: less than a third of their variance was left a year later. In a long/short portfolio, the sign of each position determines which of those relationships actually matters for total risk.
 
-In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage book and use the factor model to see which exposures earned a return and which drove the book's swings.
+In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage portfolio and use the factor model to see which exposures earned a return and which drove the portfolio's swings.
 
 ## References
 
