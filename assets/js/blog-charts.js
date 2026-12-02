@@ -188,7 +188,7 @@
     return (episodes||[]).map(([label,opening,end])=>{
       // When a period starts on a holiday, rebase to the preceding close.
       const start=rebased&&!dates.includes(opening)?dates.findLast(d=>d<opening)||opening:opening;
-      if(!/^(Development|Later( period)?|After \d{4}|Post-\d{4}|Test:.*)$/i.test(label))return [label,start,end];
+      if(!/^(Validation|Later( period)?|After \d{4}|Post-\d{4}|Test:.*)$/i.test(label))return [label,start,end];
       const first=dates.find(date=>(rebased?date>start:date>=start)&&date<=end);
       if(!first)return [label,start,end];
       const last=new Date(end+'T00:00:00Z');

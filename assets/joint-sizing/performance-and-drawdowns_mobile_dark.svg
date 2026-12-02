@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="650" viewBox="0 0 480 650">
 <g font-family="DejaVu Sans, sans-serif">
-<text x="55.0" y="28.0" fill="#AAB2C0" font-size="18" font-weight="400" text-anchor="start">Development · 1998–2021</text>
+<text x="55.0" y="28.0" fill="#AAB2C0" font-size="18" font-weight="400" text-anchor="start">Validation · 1998–2021</text>
 <text x="55.0" y="70.0" fill="#F3F4F6" font-size="20" font-weight="600" text-anchor="start">Net growth index (log scale)</text>
 <text x="55.0" y="440.0" fill="#F3F4F6" font-size="20" font-weight="600" text-anchor="start">Drawdown (%)</text>
 <line x1="55.0" y1="380.0" x2="335.0" y2="380.0" stroke="#3B4250" stroke-width="1"/>
