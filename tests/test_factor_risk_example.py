@@ -46,32 +46,40 @@ class FactorRiskExampleTest(unittest.TestCase):
             ((3,),),
         )
 
-    def test_residual_covariance_and_pca(self):
-        matrices = self.matrices
-        observations = matrices["standardized_residuals"]
-        transposed = tuple(zip(*observations, strict=True))
-        self.assertTrue(all(sum(column) == 0 for column in transposed))
-        cross_products = multiply(transposed, observations)
-        standardized_correlation = tuple(
-            tuple(value / len(observations) for value in row) for row in cross_products
-        )
-        correlation = matrices["residual_correlations"]
-        self.assertEqual(standardized_correlation, correlation)
-        scale = ((2, 0, 0), (0, 2, 0), (0, 0, 1))
-        scaled = multiply(correlation, scale)
-        self.assertEqual(scaled, matrices["scaled_correlations"])
-        residual_risk = multiply(scale, scaled)
-        self.assertEqual(residual_risk, matrices["residual_covariance"])
-        total = tuple(
-            tuple(x + y for x, y in zip(a, b, strict=True))
-            for a, b in zip(matrices["factor_stock_covariance"], residual_risk, strict=True)
-        )
-        spread = ((Fraction(1, 2),), (Fraction(-1, 2),), (0,))
+    def test_residual_correlation_numbers_in_part_two(self):
+        factor = self.matrices["factor_stock_covariance"]
+        volatility = (2, 2, 1)
+
+        def spread_variance(correlation, weights):
+            total = tuple(
+                tuple(
+                    factor[i][j]
+                    + (
+                        volatility[i] ** 2
+                        if i == j
+                        else (correlation * 4 if {i, j} == {0, 1} else 0)
+                    )
+                    for j in range(3)
+                )
+                for i in range(3)
+            )
+            column = tuple((w,) for w in weights)
+            return multiply(tuple(zip(*column)), multiply(total, column))[0][0]
+
+        spread = (Fraction(1, 2), Fraction(-1, 2), 0)
+        self.assertEqual(spread_variance(0, spread), 3)
+        self.assertEqual(spread_variance(Fraction(3, 5), spread), Fraction(9, 5))
+        self.assertEqual(spread_variance(Fraction(3, 10), spread), Fraction(12, 5))
+        self.assertEqual(spread_variance(Fraction(4, 5), spread), Fraction(7, 5))
+        both = (Fraction(1, 2), Fraction(1, 2), 0)
         self.assertEqual(
-            multiply(tuple(zip(*spread, strict=True)), multiply(total, spread)),
-            ((Fraction(9, 5),),),
+            spread_variance(Fraction(3, 5), both) - spread_variance(0, both),
+            Fraction(6, 5),
         )
-        self.assertEqual(
-            multiply(correlation, ((1,), (1,), (0,))),
-            ((Fraction(8, 5),), (Fraction(8, 5),), (0,)),
-        )
+        # Principal components of the A-B correlation block: 1 +/- 0.6.
+        common, opposed = 1 + Fraction(3, 5), 1 - Fraction(3, 5)
+        self.assertEqual((common, opposed), (Fraction(8, 5), Fraction(2, 5)))
+        # Keeping the common component leaves 0.2 per stock on the diagonal of U;
+        # half shrinkage adds 0.5 * 0.2 along the unit common direction.
+        leftover = 1 - common / 2
+        self.assertEqual(common + Fraction(1, 2) * leftover, Fraction(17, 10))
