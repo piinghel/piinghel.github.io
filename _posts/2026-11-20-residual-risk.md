@@ -162,7 +162,11 @@ Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at highe
 
 ## Discussion
 
-The groups tell me where to look for residual co-movement. The next-year tests tell me how much of it to carry into the forecast. The estimates weakened after formation, especially across sectors, and keeping five directions at full strength was too much: less than a third of their variance was left a year later. In a long/short portfolio, the sign of each position determines which of those relationships actually matters for total risk.
+There is co-movement left in the residuals after sectors and styles, and some of it lasts. Groups formed in one year were still about 2 correlation points tighter the next, more than a sector-matched shuffle gives, and most of that sat within sectors. The principal directions held up less well. They kept less than a third of their variance a year later, so keeping five of them at full strength was too much.
+
+In the portfolio, plain shrinkage of the residual correlations did about as well as the more elaborate estimates. After 2021 it earned more than diagonal residuals with a bit less volatility, and adding components on top barely moved it. So if I carry residual correlations forward at all, I'd shrink them and leave the components out.
+
+The banks point the same way as the sector results. When a shared risk has a name, a factor is the more direct fix: the banking factor closed most of the gap on banks against other financials, where the broad sector missed by the most. Since most of the persistent co-movement sat within sectors, I'd try finer industry factors before more residual machinery.
 
 In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage portfolio and use the factor model to see which exposures earned a return and which drove the portfolio's swings.
 
