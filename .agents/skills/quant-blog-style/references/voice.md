@@ -124,7 +124,7 @@ how the evidence changes the author's interpretation. Merely reporting
 results misses that personal connection. Use the reasoning the work supports.
 
 Explain what is new to a quant and skip what they know. Use “lowest-volatility
-decile” and “long and short books” as working vocabulary, and assume Sharpe
+decile” and “long and short portfolios” as working vocabulary, and assume Sharpe
 ratios, beta, exposure, turnover, leverage and compounding. A tabular foundation
 model or a method from another field is new: start from something the reader
 already uses, follow one example through, then name the idea. Explain
@@ -333,9 +333,9 @@ Use these to judge the kind of edit, not as sentences to paste into every post.
   equal-weighted groups,” use “Figure 3 shows annual return and volatility,
   before costs, for equal-weighted deciles of each model’s score. If the
   ranking works, returns should climb from left to right.”
-- **Follow what was done.** Instead of “The unadjusted book's names carrying the
-  50%-removal book's style exposures would have earned a Sharpe ratio of 1.19,”
-  use “I kept the unadjusted book's names and gave them the 50%-removal book's
+- **Follow what was done.** Instead of “The unadjusted portfolio's names carrying the
+  50%-removal portfolio's style exposures would have earned a Sharpe ratio of 1.19,”
+  use “I kept the unadjusted portfolio's names and gave them the 50%-removal portfolio's
   style exposures. That would have earned a Sharpe ratio of 1.19, almost the
   same as the 1.20 with no removal.”
 - **Keep a conclusion as open as the evidence.** Instead of “Medium beat Ridge,”

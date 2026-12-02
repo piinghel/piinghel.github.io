@@ -101,6 +101,8 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
   `_posts/2026-10-26-ridge-style-removal.md`. Keep Resources mostly links.
 - Start from a concrete case or fact, not from a general statement or an earlier
   article. Put the link to the earlier article in the second paragraph.
+- Say "portfolio", not "book", in prose, headings, tables and chart labels
+  (long and short portfolios, the combined portfolio).
 - Avoid possessive model and portfolio labels such as "my Ridge strategy",
   "my strategy", "my portfolio", or "our model" across all articles. Use
   "the Ridge model", "the portfolio", or the specific method's name. Keep
@@ -136,8 +138,8 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
   Label whether a result averages statistics across schedules or describes
   their combined daily path. Show gross factor contributions and trading
   costs on their own lines.
-- Books that rebuild a published baseline are checked against it with
-  `tools/book_parity.py` before their results are written up. A book that runs
+- Portfolios that rebuild a published baseline are checked against it with
+  `tools/book_parity.py` before their results are written up. A portfolio that runs
   at a different risk level says so once, in plain terms (realized volatility),
   without dwelling on configuration settings.
 - Describe what measures show and which assumptions they use. Replace repeated
@@ -170,7 +172,7 @@ This is a Jekyll site for concise, technically serious research articles. Keep p
 - The low-volatility performance figure combines performance and drawdown.
 - Its rally figure has a 2-by-2 composition: dot-com on the left and the
   April 2025–May 2026 rally on the right, indexed growth above linked gross
-  book contributions. Do not assign an AI or growth-factor cause without
+  portfolio contributions. Do not assign an AI or growth-factor cause without
   holdings-level attribution.
 - Keep figures minimal: restrained grids, subtle reference lines, no unnecessary axis pins, and no duplicate legends.
 - Use the shared interactive chart helper for finalized evidence, with quiet

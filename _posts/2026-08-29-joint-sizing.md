@@ -145,7 +145,7 @@ and one means forecast and realized risk agree. I set the multiplier to 1.55, wh
 calibration is 1.01. That match holds by construction, so the real check is
 the later period, where calibration is 1.06.
 
-**Update, December 2026.** The catch with 1.55 is that I picked it on the development returns, and the level a book needs drifts over time. With 1.18 instead, a backtest with the same ranking and limits ran at 9.7% volatility after 2021 against its 7% target. So I now let the backtest learn the multiplier as it goes.
+**Update, December 2026.** The catch with 1.55 is that I picked it on the development returns, and the level a portfolio needs drifts over time. With 1.18 instead, a backtest with the same ranking and limits ran at 9.7% volatility after 2021 against its 7% target. So I now let the backtest learn the multiplier as it goes.
 {: #learned-risk-scale }
 
 At each rebalance I look at the holding periods that have already finished and compare what the portfolio realized with what the model forecast. For a finished period $$k$$, $$D_k$$ is the sum of the portfolio's squared daily returns, using the positions held after trading, and $$F_k$$ is the forecast variance over the same days with the multiplier set to one. $$R_m$$ is $$\sum D_k/\sum F_k$$ over the last $$m$$ finished periods. With $$n$$ periods finished, the squared multiplier is
@@ -155,7 +155,7 @@ c_t^2=\frac{12\,\bar c_t^{\,2}+m\,R_m}{12+m},\qquad
 \bar c_t^{\,2}=\frac{12\cdot1.18^2+n\,R_n}{12+n},\qquad m=\min(n,52).
 $$
 
-So the multiplier tracks roughly the last year, and the 12 in each fraction pulls it toward its long-run value while there's little history. Before any period has finished it starts at 1.18. It only moves at rebalances. I use daily returns rather than whole-period returns because a book that earns money most periods would otherwise look riskier than it is: its average return would show up as variance.
+So the multiplier tracks roughly the last year, and the 12 in each fraction pulls it toward its long-run value while there's little history. Before any period has finished it starts at 1.18. It only moves at rebalances. I use daily returns rather than whole-period returns because a portfolio that earns money most periods would otherwise look riskier than it is: its average return would show up as variance.
 
 I also raised the target to 8%, since with a calibrated forecast the target is close to the volatility I actually get. Realized volatility came in at 8.2% in both periods. Calibration was 1.09 in development and 1.02 after 2021, and I never had to choose a multiplier on development returns.
 
@@ -178,7 +178,7 @@ setting up to 0.75, a bias I come back to below.
 ## Portfolio limits
 
 In the regression article, volatility scaling runs 35–50% net long through
-2021 with market beta near 0.1, because the lower-volatility long book gets larger
+2021 with market beta near 0.1, because the lower-volatility long portfolio gets larger
 positions. The limits in $$\mathcal W_t$$ stop that and a few other failures:
 
 - Gross exposure (200%) stops the optimizer from levering up low-risk
@@ -187,11 +187,11 @@ positions. The limits in $$\mathcal W_t$$ stop that and a few other failures:
   beta is $$\widehat\beta_i=\widehat\rho_{i,m}\,\widehat\sigma_i/\widehat\sigma_m$$,
   with $$\widehat\rho_{i,m}$$ its correlation with the market and the two
   volatilities over the windows in Table 1. Extreme values are clipped. Because
-  the long book has the lower beta, I limit beta rather than dollars and cap
+  the long portfolio has the lower beta, I limit beta rather than dollars and cap
   net exposure at ±25%.
 - The name limit (4%) caps the damage from one bad forecast or one
   underestimated volatility.
-- Sector limits (±20% net, 30% of either book) matter because the Ridge
+- Sector limits (±20% net, 30% of either portfolio) matter because the Ridge
   target is ranked within sectors: a sector tilt would be a bet the ranking
   was never trained to make.
 
@@ -204,9 +204,9 @@ their side.[^drift] Table 1 lists all settings.
   <thead><tr><th>Component</th><th>Setting</th></tr></thead>
   <tbody>
     <tr><th scope="row">Selection</th><td>75 long + 75 short; with the buffer, existing holdings stay eligible through rank 175</td></tr>
-    <tr><th scope="row">Volatility-scaled rules</th><td>Equal or logistic (slope 2) signal weights; 60-session volatility, 20% reference and 5% floor; 4% name cap; each book scaled down above 100% gross</td></tr>
+    <tr><th scope="row">Volatility-scaled rules</th><td>Equal or logistic (slope 2) signal weights; 60-session volatility, 20% reference and 5% floor; 4% name cap; each portfolio scaled down above 100% gross</td></tr>
     <tr><th scope="row">Joint portfolio limits</th><td>7% ex ante volatility; 200% gross; 4% per name; ±25% net; ±0.05 estimated beta</td></tr>
-    <tr><th scope="row">Sector limits</th><td>±20% net; 30% of either book</td></tr>
+    <tr><th scope="row">Sector limits</th><td>±20% net; 30% of either portfolio</td></tr>
     <tr><th scope="row">Covariance estimate</th><td>21-session volatility; 756-session correlations of volatility-standardized returns (252 observations minimum); 50% shrinkage toward identity; volatility multiplier 1.55, estimated on development data</td></tr>
     <tr><th scope="row">Beta estimate</th><td>756-session correlation with the market (252 observations minimum) combined with 21-session stock and market volatility</td></tr>
     <tr><th scope="row">Turnover penalty</th><td><i>c</i> = 2.5 × 10<sup>−4</sup> on the absolute change from drifted pre-trade weights</td></tr>
@@ -218,7 +218,7 @@ their side.[^drift] Table 1 lists all settings.
 
 Table 2 compares four portfolio rules, from the regression article's rule to
 joint sizing with trading controls. The Ridge ranking stays the same throughout.
-The first two rules start with different weights inside each selected book. Row 1 gives every stock the same share. Row 2 starts from the Ridge scores:
+The first two rules start with different weights inside each selected portfolio. Row 1 gives every stock the same share. Row 2 starts from the Ridge scores:
 
 $$
 \begin{aligned}
@@ -227,7 +227,7 @@ p_i&=\min\!\left(0.10,\frac{u_i}{\sum_{j\in L}u_j}\right).
 \end{aligned}
 $$
 
-Here $$L$$ is one selected book and $$z_i$$ is the stock’s Ridge score in standard deviations from that book’s mean. For longs $$d=+1$$. For shorts $$d=-1$$, so a lower score gets more weight. A long one standard deviation above average gets $$0.88/0.50\approx1.76$$ times the signal weight of an average long before the 10% cap. I then apply the volatility scaling and final position limits in Table 1 to these shares $$p_i$$.
+Here $$L$$ is one selected portfolio and $$z_i$$ is the stock’s Ridge score in standard deviations from that portfolio’s mean. For longs $$d=+1$$. For shorts $$d=-1$$, so a lower score gets more weight. A long one standard deviation above average gets $$0.88/0.50\approx1.76$$ times the signal weight of an average long before the 10% cap. I then apply the volatility scaling and final position limits in Table 1 to these shares $$p_i$$.
 
 Row 3 sizes the stocks jointly. Row 4 adds a rank buffer that keeps existing holdings eligible and a penalty on trading.
 
@@ -251,7 +251,7 @@ schedule ranges of the two rules overlap.
 
 Joint sizing adds less than half a point of gross return, but it does so at
 7.1% volatility instead of 8.7%, which lifts Sharpe to 1.26. The maximum drawdown falls from about 22% to 15%,
-partly because the book runs smaller, and turnover rises from 30× to 36× a
+partly because the portfolio runs smaller, and turnover rises from 30× to 36× a
 year.
 
 The trading controls keep almost all of the gross return and bring turnover
@@ -288,7 +288,7 @@ when the expected benefit is smaller than the trading cost.
 
 Take a long stock whose rank slips from 60 to 110. The optimizer without controls drops
 it, because only the top 75 enter the new selection. With a *rank buffer*,
-existing holdings stay eligible through rank 175 (the short book uses the
+existing holdings stay eligible through rank 175 (the short portfolio uses the
 matching bottom ranks). Holdings outside that range are still closed.
 
 The buffer only keeps a holding eligible; a *turnover penalty* makes keeping it
@@ -364,8 +364,8 @@ little low: calibration after 2021 is 1.06, so the portfolio runs about 6%
 above its forecast.
 
 The optimizer's worst stretch after 2021 is the market rebound of December
-2022–February 2023, a 7.5-point drawdown for the three schedules combined: the long book made about 3.3%
-of fixed capital and the short book lost 10.8%.
+2022–February 2023, a 7.5-point drawdown for the three schedules combined: the long portfolio made about 3.3%
+of fixed capital and the short portfolio lost 10.8%.
 
 ## Ex ante and realized beta
 {: #forecast-beta-versus-realized-beta }

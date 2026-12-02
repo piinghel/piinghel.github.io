@@ -190,13 +190,17 @@ for byte), run the renderer from this directory, then
 | Regression | 1 (explorer), 3–6 | Shared chart helper and `assets/js/predictor-structure.js`; data from `scripts/export_predictor_data.py` and `scripts/export_combining_predictors_charts.py` |
 | | 1 (no-JavaScript fallback) | `scripts/render_predictor_structure.py` |
 | | 2 | `scripts/render_predictor_training_design.py` |
+| | 3 (no-JavaScript fallback) | `scripts/render_predictor_deciles.py` from the published `deciles.json` |
 | | 6 (no-JavaScript fallback) | `scripts/render_panel_fallbacks.py` |
 | Joint sizing | all | `scripts/export_joint_sizing_charts.py` and the shared helper; Figure 1 fallback from `scripts/render_panel_fallbacks.py`, other fallbacks from the private portfolio-optimization project |
-| Attribution Part 1 | 1–3 | `scripts/export_calibrated_attribution.py` generates the chart data and fallbacks for the calibrated Ridge book |
-| Attribution Part 2 | 1–2 | Same exporter and calibrated Ridge book |
+| Attribution Part 1 | 1–3 | `scripts/export_calibrated_attribution.py` generates the chart data and fallbacks for the calibrated Ridge portfolio |
+| Attribution Part 2 | 1–2 | Same exporter and calibrated Ridge portfolio |
 | Rebalancing luck | 1 and 3 | `rebalance_tranching.ridge_figures` in [rebalance-tranching](https://github.com/piinghel/rebalance-tranching). Figure 2 is the HTML sleeve schedule in the article. |
 | Momentum crashes | 1 and 3 | `scripts/render_momentum_figures.py` |
 | | 2 and 4 | `scripts/export_momentum_charts.py`; SVG fallbacks from `scripts/render_momentum_figures.py` |
+| Style removal | all | `scripts/export_style_removal_charts.py` from the `projects/ridge_style_removal` evidence |
+| Factor risk | Part 1 Figures 3–5, Part 2 residual figure | `scripts/export_factor_risk_charts.py` (`--daily`, `--pair-history`, `--clusters`, `--fixed-book-forecasts`, `--output`) from the factor-risk-model study |
+| Stock-ranking models | all | `scripts/export_equity_model_charts.py` (`--report`, `--profiles`, `--correlations`, `--books`, `--period`) |
 
 The momentum figures use portfolio-level development evidence in
 `projects/momentum_crashes_public/outputs/evidence` and the verified Ridge

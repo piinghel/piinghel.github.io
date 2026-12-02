@@ -52,16 +52,16 @@ falls from 0.90 in decile 1 to 0.20 in decile 10.
 ## Equal capital, unequal risk
 
 The portfolio buys the lowest-volatility decile and shorts the highest, roughly
-100 names each. I start with equal weights within each book and 100% of capital
+100 names each. I start with equal weights within each portfolio and 100% of capital
 on each side, for 200% gross exposure.
 
 As Table 1 shows,
-the short book has more than three times the long book's standalone volatility
+the short portfolio has more than three times the long portfolio's standalone volatility
 and almost three times its ex ante beta.[^windows] So the shorts carry more
 market exposure than the longs, and the combined portfolio’s realized beta is −1.12.
 
 <table id="table-1" class="research-table comparison-table leg-risk-table">
-  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Risk on each side of the book.</span> Beta is measured before applying the short sign, July 1995–May 2026.</caption>
+  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Risk on each side of the portfolio.</span> Beta is measured before applying the short sign, July 1995–May 2026.</caption>
   <thead><tr><th scope="col">Stock decile</th><th scope="col">Annual volatility</th><th scope="col">Mean ex ante beta</th></tr></thead>
   <tbody>
     <tr><th scope="row">Low volatility (long)</th><td>11.9%</td><td>0.55</td></tr>
@@ -70,9 +70,9 @@ market exposure than the longs, and the combined portfolio’s realized beta is 
 </table>
 
 ## Inverse-volatility sizing
-{: #sizing-the-two-books }
+{: #sizing-the-two-portfolios }
 
-Within each book, a stock at 20% annual volatility starts at its equal weight. A stock with twice that volatility starts at half the weight. I calculate the initial allocation $$a_i$$ and signed portfolio weight $$w_i$$ at each rebalance as
+Within each portfolio, a stock at 20% annual volatility starts at its equal weight. A stock with twice that volatility starts at half the weight. I calculate the initial allocation $$a_i$$ and signed portfolio weight $$w_i$$ at each rebalance as
 
 $$
 \begin{aligned}
@@ -82,18 +82,18 @@ w_i &= \frac{d\,a_i}{\max(1,\sum_{j\in L}a_j)}.
 \end{aligned}
 $$
 
-Here $$L$$ is one book of $$N$$ stocks, $$d=+1$$ for longs and $$-1$$ for shorts, and $$\widehat\sigma_i$$ is annualized volatility over the past 60 sessions. With 100 stocks, a 40%-volatility name starts at 0.5% of capital. The 5% floor limits how much a low volatility estimate can raise a position, and the 4% cap applies to each stock. The second line cuts the whole book proportionally if its gross weight exceeds 100%, and it never scales a book up.
+Here $$L$$ is one portfolio of $$N$$ stocks, $$d=+1$$ for longs and $$-1$$ for shorts, and $$\widehat\sigma_i$$ is annualized volatility over the past 60 sessions. With 100 stocks, a 40%-volatility name starts at 0.5% of capital. The 5% floor limits how much a low volatility estimate can raise a position, and the 4% cap applies to each stock. The second line cuts the whole portfolio proportionally if its gross weight exceeds 100%, and it never scales a portfolio up.
 
-Both books use the same reference, so the rule also decides how big the
-short book is next to the long book. With a 20% reference, the long book comes in at about 97% gross, just under the
-100% limit, while the short book shrinks to 34%. Total gross falls from 200% to about
-131%, and the portfolio is about 63% net long in dollars. Each book's
+Both portfolios use the same reference, so the rule also decides how big the
+short portfolio is next to the long portfolio. With a 20% reference, the long portfolio comes in at about 97% gross, just under the
+100% limit, while the short portfolio shrinks to 34%. Total gross falls from 200% to about
+131%, and the portfolio is about 63% net long in dollars. Each portfolio's
 standalone volatility is about 10%. Their daily P&L partly offsets, and the
 combined portfolio's volatility is also about 10%.
 
 Realized beta also came out close to zero, although the rule never looks at
 beta. In this sample, the ratio of the two deciles’ volatilities was
-close to the ratio of their betas, so scaling the books by volatility scaled
+close to the ratio of their betas, so scaling the portfolios by volatility scaled
 their market exposures by about the same amount. I expected
 the beta to come down a lot, but not to land this close to zero.
 
@@ -106,7 +106,7 @@ $$
 h_t=-\sum_i w_{i,t}\widehat\beta_{i,t}.
 $$
 
-Here $$w_{i,t}$$ is the signed stock weight and $$\widehat\beta_{i,t}$$ its trailing 252-session beta to the index.[^beta-check] A stock book with estimated beta −0.40 needs a long index position worth 40% of capital. Table 2 compares all four portfolios. Before the hedge, two-way
+Here $$w_{i,t}$$ is the signed stock weight and $$\widehat\beta_{i,t}$$ its trailing 252-session beta to the index.[^beta-check] A stock portfolio with estimated beta −0.40 needs a long index position worth 40% of capital. Table 2 compares all four portfolios. Before the hedge, two-way
 stock turnover is about 19 times capital a year with equal weights and 12 times
 with inverse volatility. The hedge adds 1.3 and 0.6 times capital, respectively.
 
@@ -123,7 +123,7 @@ with inverse volatility. The hedge adds 1.3 and 0.6 times capital, respectively.
   </tbody>
 </table>
 
-The unhedged equal-weight book averaged 2.2 points a year on fixed capital,
+The unhedged equal-weight portfolio averaged 2.2 points a year on fixed capital,
 which explains its positive Sharpe. Compounding the same volatile daily
 returns gave −3.3% a year.
 
@@ -143,7 +143,7 @@ Figure 2 follows the portfolios through time. The dashed line is equal weighting
   {% include blog-chart.html chart="performance" source="/assets/low-volatility-sizing/performance.json" base="/assets/low-volatility-sizing/performance_and_drawdowns" mobile="/assets/low-volatility-sizing/performance_and_drawdowns_mobile" label="Growth and drawdowns for equal-weight, inverse-volatility and equal-weight with a point-in-time Russell 1000 beta hedge" version="20" %}
 </div>
 
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown after trading costs.</span> The lower panel measures how far each portfolio has fallen from its own peak. The dashed line adds a Russell 1000 hedge to the equal-weighted book. Table 2 gives the corresponding inverse-volatility hedge.</p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown after trading costs.</span> The lower panel measures how far each portfolio has fallen from its own peak. The dashed line adds a Russell 1000 hedge to the equal-weighted portfolio. Table 2 gives the corresponding inverse-volatility hedge.</p>
 
 ## Losses in strong rallies
 
@@ -155,8 +155,8 @@ before costs while the market rose about 52%. In the second, April 2025 to May
 2026, it lost about 12% while the market rose about 39%.
 
 <div id="figure-3" class="research-figure regime-comparison-figure responsive-figure" data-shared-series>
-  {% include blog-chart.html chart="rally-a" source="/assets/low-volatility-sizing/episodes.json" base="/assets/low-volatility-sizing/regime_comparison" mobile="/assets/low-volatility-sizing/regime_comparison_mobile" label="Panel A: dot-com rally and reversal, with linked book contributions" version="22" %}
-  <section class="blog-chart" data-source="{{ '/assets/low-volatility-sizing/episodes.json' | relative_url }}" data-chart="rally-b" aria-label="Panel B: April 2025–May 2026 rally, with linked book contributions">
+  {% include blog-chart.html chart="rally-a" source="/assets/low-volatility-sizing/episodes.json" base="/assets/low-volatility-sizing/regime_comparison" mobile="/assets/low-volatility-sizing/regime_comparison_mobile" label="Panel A: dot-com rally and reversal, with linked portfolio contributions" version="22" %}
+  <section class="blog-chart" data-source="{{ '/assets/low-volatility-sizing/episodes.json' | relative_url }}" data-chart="rally-b" aria-label="Panel B: April 2025–May 2026 rally, with linked portfolio contributions">
     <div class="blog-chart-ui" hidden></div>
     <p class="blog-chart-status" role="status"></p>
     <div class="blog-chart-fallback"></div>
@@ -169,15 +169,15 @@ The realized portfolio betas were −0.055 and −0.106, and net market beta
 explains only 2 to 7 points of either loss, depending on how beta is
 measured. So the beta hedge wouldn't have prevented them.
 
-Gross contributions point at the short book: roughly −27 points against −10
+Gross contributions point at the short portfolio: roughly −27 points against −10
 for the longs in the dot-com rally, and −16 against +4 in the later one. But
-they include each book's market exposure: a short book's negative market
+they include each portfolio's market exposure: a short portfolio's negative market
 exposure loses when the market rises.
 
-Net of each book's own beta,[^rally-beta] both books did worse than their
+Net of each portfolio's own beta,[^rally-beta] both portfolios did worse than their
 betas implied in the dot-com rally: the longs by about 24 points and the
-shorts by about 20. In the later rally the short book did roughly what its
-beta implied, and the shortfall of about 6 points came from the long book.
+shorts by about 20. In the later rally the short portfolio did roughly what its
+beta implied, and the shortfall of about 6 points came from the long portfolio.
 
 The dot-com loss was temporary: by April 2001 the portfolio was back to roughly
 where it started.
@@ -193,7 +193,7 @@ cost nothing to fund. These Sharpe ratios are point estimates from one
 history. At about 131%
 gross, the inverse-volatility portfolio's realized beta was near zero before
 hedging, which isn't bad for a rule that never looks at beta. Both strong rallies
-still exposed a vulnerability: the long book lagged what its own beta
+still exposed a vulnerability: the long portfolio lagged what its own beta
 implied.
 
 [^bab]: Andrea Frazzini and Lasse Heje Pedersen, *Betting Against Beta*, *Journal of Financial Economics*, 2014 ([author draft](https://w4.stern.nyu.edu/facdir/lpederse/papers/BettingAgainstBeta.pdf#page=2)). Their mechanism concerns market beta; this article ranks total volatility.
@@ -202,4 +202,4 @@ implied.
 
 [^beta-check]: The hedge trades with the stocks at the next close. Costs are 5 bp per dollar traded; funding, borrow fees and delisting returns are excluded.
 
-[^rally-beta]: Summed daily before-cost P&L of each book net of its in-window market beta, so not directly comparable with the linked contributions in Figure 3; ex ante betas give the same split.
+[^rally-beta]: Summed daily before-cost P&L of each portfolio net of its in-window market beta, so not directly comparable with the linked contributions in Figure 3; ex ante betas give the same split.

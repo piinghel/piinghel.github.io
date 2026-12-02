@@ -25,7 +25,7 @@ the choice can make a sizeable difference to the backtest. Hoffstein, Sibears an
 Faber call this rebalance timing luck.
 
 I wanted to see what happens if I put a third of the notional on each
-schedule. This is called *tranching*. The three books get new targets in different weeks, so there are
+schedule. This is called *tranching*. The three portfolios get new targets in different weeks, so there are
 two ways this might help. Their daily returns can partly offset each other,
 and the result can depend less on which dates I happen to pick.
 
@@ -58,12 +58,12 @@ penalty. The backtest fills orders at the next session's close and charges
 joint-sizing article, with a lower volatility forecast for the same holdings
 that allows larger positions.
 
-## Three staggered books
+## Three staggered portfolios
 {: #split-the-portfolio-across-three-weeks }
 
 Staggering turns one rebalance every three weeks into a smaller one every
-week. The first book in Figure 2 gets a new target in week 1, carries its
-positions for two weeks, and rebalances in week 4. The other two books start
+week. The first portfolio in Figure 2 gets a new target in week 1, carries its
+positions for two weeks, and rebalances in week 4. The other two portfolios start
 one week apart, so one third of the notional comes due each week.
 
 <figure id="figure-2" class="sleeve-figure">
@@ -71,7 +71,7 @@ one week apart, so one third of the notional comes due each week.
     <colgroup span="1"></colgroup><colgroup span="3"></colgroup><colgroup span="3"></colgroup>
     <thead>
       <tr><td></td><th scope="colgroup" colspan="3">First cycle</th><th scope="colgroup" colspan="3">Second cycle</th></tr>
-      <tr><th scope="col">Book</th>{% for week in (1..6) %}<th scope="col" aria-label="Week {{ week }}">W{{ week }}</th>{% endfor %}</tr>
+      <tr><th scope="col">Portfolio</th>{% for week in (1..6) %}<th scope="col" aria-label="Week {{ week }}">W{{ week }}</th>{% endfor %}</tr>
     </thead>
     <tbody>
       {% for book in (1..3) %}
@@ -89,7 +89,7 @@ one week apart, so one third of the notional comes due each week.
       {% endfor %}
     </tbody>
   </table>
-  <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One book rebalances each week.</span> Dots mark scheduled rebalances. Holidays can shift the signal and fill dates.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One portfolio rebalances each week.</span> Dots mark scheduled rebalances. Holidays can shift the signal and fill dates.</figcaption>
 </figure>
 
 Each schedule gets one third of the fixed notional. Its share of a stock position and its share of daily P&L enter the blend the same way:
@@ -101,14 +101,14 @@ r_t^{\rm blend}&=\tfrac13\sum_{j=1}^{3}r_{j,t}.
 \end{aligned}
 $$
 
-The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in book $$j$$ on day $$t$$ as a fraction of that book’s notional. If two books are 3% and 1.5% long a stock and the third holds none, the blend is 1.5% long. Likewise, $$r_{j,t}$$ is each book’s daily net P&L per unit of its own notional. Averaging fixes the blend’s daily return, but its volatility also depends on how the three books move together.
+The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in portfolio $$j$$ on day $$t$$ as a fraction of that portfolio’s notional. If two portfolios are 3% and 1.5% long a stock and the third holds none, the blend is 1.5% long. Likewise, $$r_{j,t}$$ is each portfolio’s daily net P&L per unit of its own notional. Averaging fixes the blend’s daily return, but its volatility also depends on how the three portfolios move together.
 
 ## Lower volatility
-{: #staggering-the-books-lowers-volatility }
+{: #staggering-the-portfolios-lowers-volatility }
 
-The three books share many holdings. When their positions differ, a bad day
-for one book can be milder for another, and the less closely they move
-together, the more volatility the blend removes. For three books with the
+The three portfolios share many holdings. When their positions differ, a bad day
+for one portfolio can be milder for another, and the less closely they move
+together, the more volatility the blend removes. For three portfolios with the
 same volatility $$\sigma$$ and pairwise correlation $$\rho$$, the
 equal-weight blend has volatility
 
@@ -118,10 +118,10 @@ $$
 
 I repeat the Friday comparison for all five weekdays. For every weekday in
 both periods, the blend had lower volatility than any of its three
-standalone books. In development the average fell from 8.75% to 8.15%.
+standalone portfolios. In development the average fell from 8.75% to 8.15%.
 
 The reduction was smaller in the later sample, from 9.65% to 9.26%, because
-the books moved more closely together: their average correlation rose from
+the portfolios moved more closely together: their average correlation rose from
 0.80 to 0.88. With similar standalone volatilities, the formula gives
 reductions of about 7% and 4%, close to what I find.
 
@@ -151,15 +151,15 @@ slightly higher. The drawdown changed very little.
 {: #staggering-narrows-the-spread-across-calendars }
 
 The other question is how much the annualized return changes when I pick
-a different calendar. With a single book I have 15 choices, one for each
-weekday and starting-week combination. With three books I use all the
+a different calendar. With a single portfolio I have 15 choices, one for each
+weekday and starting-week combination. With three portfolios I use all the
 starting weeks and have five choices left, one per weekday. I measure the
 spread as the standard deviation of the annualized returns across the
 choices in each case.
 
-Each extra book cut the spread in the later sample. I included the middle
-option too, since two books still leave a choice of which starting week to
-skip. Dispersion fell from 1.11 percentage points with one book to 0.62
+Each extra portfolio cut the spread in the later sample. I included the middle
+option too, since two portfolios still leave a choice of which starting week to
+skip. Dispersion fell from 1.11 percentage points with one portfolio to 0.62
 with two and 0.31 with three.
 
 The fall was smaller in development, from 0.75 to 0.50 points. That was
@@ -167,7 +167,7 @@ still more weekday sensitivity than the quietest single starting week in
 development, at 0.34 points.
 
 Part of the narrowing is built in, since a blend sits near the middle of
-its three books. The backtest tells me how much, and how much weekday spread
+its three portfolios. The backtest tells me how much, and how much weekday spread
 is left.
 
 Figure 3 shows the ranges. In the later period, the fifteen single
@@ -176,8 +176,8 @@ to 8.08%. Holding all three starting weeks lifted the weakest outcome and
 gave up the strongest. Picking the weekday still matters.
 
 <figure id="figure-3" class="research-figure rebalancing-figure responsive-figure">
-  {% include blog-chart.html chart="calendars" source="/assets/rebalancing-luck/ridge-calendars.json?v=7" base="/assets/rebalancing-luck/ridge-calendars" mobile="/assets/rebalancing-luck/ridge-calendars_mobile" label="Annualized net returns for 15 single schedules, 15 pairs and five three-book blends in each period. After 2021, the range narrows from 5.65–9.42% for one book to 7.13–8.08% for three." version="7" %}
-  <figcaption class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Return dispersion across schedules and blends.</span> Each dot is one of 15 schedules, 15 same-weekday pairs or five three-book blends. Lines span each group’s range; a narrower range means the calendar choice mattered less.</figcaption>
+  {% include blog-chart.html chart="calendars" source="/assets/rebalancing-luck/ridge-calendars.json?v=7" base="/assets/rebalancing-luck/ridge-calendars" mobile="/assets/rebalancing-luck/ridge-calendars_mobile" label="Annualized net returns for 15 single schedules, 15 pairs and five three-portfolio blends in each period. After 2021, the range narrows from 5.65–9.42% for one portfolio to 7.13–8.08% for three." version="7" %}
+  <figcaption class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Return dispersion across schedules and blends.</span> Each dot is one of 15 schedules, 15 same-weekday pairs or five three-portfolio blends. Lines span each group’s range; a narrower range means the calendar choice mattered less.</figcaption>
 </figure>
 
 ## Week and weekday
@@ -241,7 +241,7 @@ size alone gives me little reason to back the historical winner.
 {: #smaller-trades-more-rebalance-cycles }
 
 Staggering slices the same trading into more orders. The average order
-count rose from 2,429 to 7,288 a year after 2021, with each book's order
+count rose from 2,429 to 7,288 a year after 2021, with each portfolio's order
 sizes scaled to a third, so the total amount traded stayed the same on
 average. Two-way turnover, the value of purchases plus sales divided by
 portfolio notional, was 18.83 times notional a year in both cases.

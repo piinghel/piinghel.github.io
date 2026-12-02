@@ -432,7 +432,7 @@ An expanding context assumes the old rows still help. A rolling one spends the r
 budget on the last two to three years. I ran the expanding version for all three
 sizes and the rolling one for Small only. With the recent, short context Small did
 much worse: over 1999–2021 its net Sharpe was 0.39 against 1.24, most of the gap
-coming from the short book, and after 2021 it lost money before fees. The two
+coming from the short portfolio, and after 2021 it lost money before fees. The two
 runs differ in the window and in the sampling density, so the comparison doesn’t
 separate the two or say whether the larger models would behave the same way.
 
@@ -659,7 +659,7 @@ fold, had a mean rank IC of 0.051 and a net Sharpe of 1.88. It is a single run
 next to a mean of three, and it changes both the dates and the tails filter, so it
 doesn’t show that more rows help.
 
-The foundation models trade more. The TabPFN-4 and Kumo books turned over 31 to
+The foundation models trade more. The TabPFN-4 and Kumo portfolios turned over 31 to
 36 times a year, against about 24.5 for LightGBM at the same turnover penalty.
 Their scores move faster: from one rebalance to the next, about three weeks later,
 the rank correlation of the scores is about 0.58 for TabPFN-4 and 0.57 to 0.59

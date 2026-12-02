@@ -150,7 +150,7 @@
     group.setAttribute('aria-label',label);
     return group;
   }
-  // Both episodes compare the same books, so one key controls both plots.
+  // Both episodes compare the same portfolios, so one key controls both plots.
   function sharedSeriesKey(group,series,visible,redraw,label='Series in both episodes') {
     let key=group.querySelector('.shared-series');
     if(!key) {
@@ -532,7 +532,7 @@
               layout.yaxis2={domain:[0,.29],anchor:'x',gridcolor:t.grid,zerolinecolor:t.grid,
                 tickformat:cfg.additive?'.0f':cfg.drawdown?'.0%':'.0f',ticksuffix:cfg.contributions?' pp':''};
               if(cfg.contributionRange&&range[0]===full[0]&&range[1]===full[1])layout.yaxis2.range=cfg.contributionRange;
-              heading(cfg.drawdown?(cfg.drawdownUnit||(cfg.additive?'Drawdown (points)':'Drawdown (%)')):'Linked book contributions (pp)',.29,8);
+              heading(cfg.drawdown?(cfg.drawdownUnit||(cfg.additive?'Drawdown (points)':'Drawdown (%)')):'Linked portfolio contributions (pp)',.29,8);
             }
             for(const s of plottedSeries) {
               if(s.contribution) {
@@ -679,8 +679,8 @@
     markPresets(range,view);
     const choices=controlRow(extra,'Show');
     if(cfg.kind==='attribution') {
-      const select=element('select');for(const [key,label] of [['total','Book'],['long','Long leg'],['short','Short leg']])select.add(new Option(label,key));
-      select.setAttribute('aria-label','Book or leg');select.onchange=async()=>{
+      const select=element('select');for(const [key,label] of [['total','Portfolio'],['long','Long leg'],['short','Short leg']])select.add(new Option(label,key));
+      select.setAttribute('aria-label','Portfolio or leg');select.onchange=async()=>{
         const selected=select.value;select.disabled=true;
         try {
           if(selected!=='total'&&!all.has(selected+'_book')) {
@@ -943,7 +943,7 @@
       return select;
     }
     const measure=choice('Measure',Object.entries(cfg.measures));
-    const book=choice(cfg.compareExposureLegs?'Book or leg':'Portfolio',Object.entries(cfg.books).sort(([a],[b])=>Number(b==='usual')-Number(a==='usual')).map(([k,v])=>[k,v.label]));
+    const book=choice(cfg.compareExposureLegs?'Portfolio or leg':'Portfolio',Object.entries(cfg.books).sort(([a],[b])=>Number(b==='usual')-Number(a==='usual')).map(([k,v])=>[k,v.label]));
     book.value=cfg.defaultBook||'usual';
     const full=cfg.dateBounds||[cfg.dates[0],cfg.dates.at(-1)];
     const from=element('input'),to=element('input');
@@ -1112,7 +1112,7 @@
           showarrow:false,yanchor:'top',font:{size:12}}]};
       graph.style.height=height+'px';
       const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday'];
-      const labels=['One book','Two books','Three books'];
+      const labels=['One portfolio','Two portfolios','Three portfolios'];
       for(const [i,period] of periods.entries()) {
         const s=i?String(i+1):'',x='x'+s,y='y'+s;
         const xd=mobile||periods.length===1?[0,1]:[i*.54,i*.54+.46],yd=mobile&&periods.length>1?(i?[0,.42]:[.58,1]):[0,1];

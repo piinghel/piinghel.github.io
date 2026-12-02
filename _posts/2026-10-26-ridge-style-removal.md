@@ -14,7 +14,7 @@ article_label: Portfolio construction · Style removal
 About half of the [Ridge forecast]({% link _posts/2025-02-09-combining-predictors.md %})
 is explained by six styles: beta, residual volatility, momentum, size, liquidity
 and short-term reversal. So a large part of the ranking is a bet on things many
-stocks share. I wanted to see what happens to the book's volatility and net Sharpe
+stocks share. I wanted to see what happens to the portfolio's volatility and net Sharpe
 ratio when I take some of that out, and whether the effect held up over time.
 
 In [*What the Portfolio Is Paid For*]({% link _posts/2026-09-09-portfolio-attribution.md %}),
@@ -51,7 +51,7 @@ predictors or the training target, adjust the forecast after fitting, or limit
 exposures when building the portfolio. Each changes a different part of the
 problem: cleaning the target changes what the model learns; adjusting the
 forecast can change which stocks are selected; portfolio limits control the
-resulting book but can restrict sizing. A factor risk model can keep the
+resulting portfolio but can restrict sizing. A factor risk model can keep the
 forecast intact and account for estimated style risk in the optimizer. Here I
 adjust the forecast after fitting.
 
@@ -80,7 +80,7 @@ vector. $$x$$ holds the fitted coefficient for each sector and style that day,
 and $$\epsilon$$ is the part these loadings don't explain. In other words, $$Bx$$ is the part
 of the alpha spanned by the factors and $$\epsilon$$ the part orthogonal to them. A risk model runs the same
 regression with returns on the left, and then $$x$$ is the day's factor returns;
-the attribution articles do exactly that for the book's P&L.
+the attribution articles do exactly that for the portfolio's P&L.
 
 A style loading measures how far a stock sits from the market on one characteristic. I start with the raw values in Table 1 as of that day’s close and clip outliers at five scaled median absolute deviations from the median, using 1.4826 as the scale. For beta, residual volatility, momentum, size and liquidity, I fill missing values with the capitalization-weighted mean of the available stocks. For reversal I use stocks with an observed value.
 
@@ -179,16 +179,16 @@ optimizer starts from 75 long and 75 short candidates with a 7%
 ex ante volatility limit and the same position, sector and beta constraints.
 The risk forecast is the one from the
 [rebalancing study]({% link _posts/2026-09-05-rebalancing-luck.md %}), and
-the reference book realizes about 8.9% volatility against its 7% forecast limit. Learning the volatility multiplier from realized daily returns closes most of that gap, as I describe in [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#learned-risk-scale).
+the reference portfolio realizes about 8.9% volatility against its 7% forecast limit. Learning the volatility multiplier from realized daily returns closes most of that gap, as I describe in [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#learned-risk-scale).
 
-The optimizer sizes every book with the same stock-return covariance estimator.
+The optimizer sizes every portfolio with the same stock-return covariance estimator.
 
 $$
 \Sigma = D\,C\,D,\qquad C=\tfrac{1}{2}\hat R+\tfrac{1}{2}I .
 $$
 
 The diagonal of $$D$$ contains each stock's volatility, estimated from its last
-21 daily returns and scaled by the reference book’s fixed risk adjustment.
+21 daily returns and scaled by the reference portfolio’s fixed risk adjustment.
 $$\hat R$$ is the correlation matrix of
 volatility-standardized daily returns over the last 756 sessions, with at least
 252 observations per pair, daily returns capped at ±30% and negative eigenvalues
@@ -204,7 +204,7 @@ the two sides. The effect on forecast risk depends on the holdings.
 The [factor-risk study]({% link _posts/2026-11-20-factor-risk-sizing.md %})
 holds the Ridge forecast fixed and changes the covariance estimate directly.
 
-The books don't all end up at the same realized risk, so I compare net Sharpe
+The portfolios don't all end up at the same realized risk, so I compare net Sharpe
 ratios: a lower return can be acceptable if volatility falls enough too.
 All results are means over three rebalance schedules, after 5 bp per dollar
 traded, from January 1999 to April 2026. Intervals are paired 120-session
@@ -223,7 +223,7 @@ at 1.20.
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Portfolio volatility and net Sharpe by removal strength.</span> Three-schedule means, January 1999–April 2026. The dotted line marks the unadjusted portfolio.</p>
 
 <table id="table-2" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Net Sharpe by removal strength and period.</span> Differences are relative to the unadjusted book, averaged across three schedules. The full-period interval is 95%. The final five years begin in May 2021.</caption>
+  <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Net Sharpe by removal strength and period.</span> Differences are relative to the unadjusted portfolio, averaged across three schedules. The full-period interval is 95%. The final five years begin in May 2021.</caption>
   <thead>
     <tr><th>Removal</th><th>Net Sharpe</th><th>Δ full [95%]</th><th>Δ 1999–2018</th><th>Δ 2019–2026</th><th>Δ last five years</th></tr>
   </thead>
@@ -247,13 +247,13 @@ a year at 50%, and the net figures already pay 5 bp per dollar traded for it.
 
 ### Exposures or names
 
-Removing style gives up something that paid: in the unadjusted book the style
+Removing style gives up something that paid: in the unadjusted portfolio the style
 P&L has a Sharpe ratio of 0.93, against 0.49 for the idiosyncratic P&L.
 
 To see whether the gain came from the style exposures or the stocks,
-I kept the unadjusted book's names and gave them the 50%-removal book's
+I kept the unadjusted portfolio's names and gave them the 50%-removal portfolio's
 style exposures. That would have earned a Sharpe ratio of 1.19, against
-1.20 with no removal. The actual 50% book earned 1.38, with about
+1.20 with no removal. The actual 50% portfolio earned 1.38, with about
 a third of its weight in different names. The choice of stocks seems to
 matter in this comparison.
 
@@ -282,10 +282,10 @@ less and kept most of it.
 <div id="figure-5" class="research-figure responsive-figure">
   {% include blog-chart.html chart="gap" source="/assets/ridge-style-removal/equal-vol-gap.json?v=5" base="/assets/ridge-style-removal/equal-vol-gap" mobile="/assets/ridge-style-removal/equal-vol-gap_mobile" version="4" label="Cumulative net return against no removal at equal volatility for style 25% and 50% and PCA 50%, 1999 to April 2026, with 2019 onward shaded." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Cumulative net return difference at equal volatility.</span> Each strategy is retrospectively scaled to the unadjusted book’s full-period volatility. Net differences are summed in points of capital. A rising line means the adjustment earned more at that common risk level. Shading starts in 2019.</p>
+<p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Cumulative net return difference at equal volatility.</span> Each strategy is retrospectively scaled to the unadjusted portfolio’s full-period volatility. Net differences are summed in points of capital. A rising line means the adjustment earned more at that common risk level. Shading starts in 2019.</p>
 
 One possibility is that the
-trade-off changed: since 2019 the book's
+trade-off changed: since 2019 the portfolio's
 idiosyncratic P&L has paid much less (a Sharpe ratio of 0.10, against 0.63
 before) while the style P&L kept paying. That fits the fade, but doesn't tell me how much of it this explains.
 The optimizer may be part of it too: a plain
@@ -328,7 +328,7 @@ interval that includes zero). Its point estimates are below style removal
 before 2019 and a bit above since. The components
 start only in 2002, so I read it as a cross-check.
 
-Limiting style exposure on the held book came in 0.13 Sharpe below 25% forecast
+Limiting style exposure on the held portfolio came in 0.13 Sharpe below 25% forecast
 removal, before charging for the trades added by the limit. A cap works on the
 optimizer’s existing candidate list. Removing style from the forecasts can
 change which stocks make the list in the first place.
@@ -337,7 +337,7 @@ change which stocks make the list in the first place.
 {: #what-i-take-from-this }
 
 Removing part of the six-style component brought realized volatility closer to
-the 7% target in this book. The full-period Sharpe gain was uncertain after
+the 7% target in this portfolio. The full-period Sharpe gain was uncertain after
 accounting for the strengths tested, and the improvement was concentrated
 before 2019.
 

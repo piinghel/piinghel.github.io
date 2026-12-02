@@ -1,4 +1,4 @@
-"""Export a single reconciled calibrated Ridge book for both attribution articles."""
+"""Export a single reconciled calibrated Ridge portfolio for both attribution articles."""
 
 import argparse
 import hashlib
@@ -243,7 +243,7 @@ def export(output, daily, books, masks, windows, labels, components, fit_evidenc
         lines.append(
             series(
                 side + "_book",
-                "Book, net" if side == "total" else f"{side.title()} leg, net",
+                "Portfolio, net" if side == "total" else f"{side.title()} leg, net",
                 "strategy",
                 frame.select(pl.sum_horizontal([*total_columns, "cost"]))
                 .to_series()
@@ -279,7 +279,7 @@ def export(output, daily, books, masks, windows, labels, components, fit_evidenc
         ),
     }
     gross = series(
-        "gross", "Book, gross", "strategy", daily["long_short_gross"].to_list()
+        "gross", "Portfolio, gross", "strategy", daily["long_short_gross"].to_list()
     )
     rows = {item["id"]: item["values"] for item in [*all_rows["total"], *all_rows["long"], *all_rows["short"], gross]}
     charts["themes"]["intervals"] = chart_intervals(dates, rows, charts["themes"])
@@ -365,7 +365,7 @@ def render(output, daily, notes, labels, components, annualization):
             theme_overview(aggregates, dark=dark, mobile=mobile, output=output)
             paired_periods(
                 regimes,
-                [("book", "Book, net"), *keys],
+                [("book", "Portfolio, net"), *keys],
                 "theme-regimes",
                 "Gross P&L (% of capital per year)",
                 dark=dark,

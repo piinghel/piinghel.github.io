@@ -33,7 +33,7 @@ Daniel and Moskowitz found the same pattern in US data going back to the 1920s. 
 
 The winners and losers are fixed at each month-end, and I compare two ways of sizing them. *Portfolio scaling* starts with equal weights and adjusts the size of the whole long–short portfolio. *Stock sizing* starts with smaller allocations to more volatile names. Both rules then get the same 12% annual portfolio volatility target and the same exposure limits, so they differ only in the starting weights.
 
-Let $$b_{i,t}$$ be stock $$i$$’s starting weight at month-end $$t$$, positive for longs and negative for shorts. With equal weights, each stock has absolute weight $$1/N_L$$, where $$N_L$$ is the number of stocks on its side. For stock sizing, I apply the [low-volatility study’s allocation rule]({% link _posts/2024-12-15-low-volatility-sizing.md %}#sizing-the-two-books) to the names on each side:
+Let $$b_{i,t}$$ be stock $$i$$’s starting weight at month-end $$t$$, positive for longs and negative for shorts. With equal weights, each stock has absolute weight $$1/N_L$$, where $$N_L$$ is the number of stocks on its side. For stock sizing, I apply the [low-volatility study’s allocation rule]({% link _posts/2024-12-15-low-volatility-sizing.md %}#sizing-the-two-portfolios) to the names on each side:
 
 $$
 \begin{aligned}
@@ -86,13 +86,13 @@ The full sample doesn’t rank the two rules. Stock sizing had the higher gross 
 
 A standalone momentum strategy has only one trade to resize. In a portfolio that combines momentum with dozens of other predictors, cutting every position will also cut the other bets. Moreira and Muir studied sizing by inverse variance, which reduces exposure faster than volatility targeting. Daniel and Moskowitz also allowed the expected momentum premium to change with market conditions. Both ideas give a reason to vary exposure, but the choice of *which positions* to resize still matters for Ridge. [Moreira and Muir](https://www.nber.org/papers/w22208) · [Daniel and Moskowitz](https://doi.org/10.1016/j.jfineco.2015.12.002)
 
-The [Ridge portfolio]({% link _posts/2026-08-29-joint-sizing.md %}) already has a 7% annual volatility budget at rebalance. I compared two additional rules that multiply the whole book’s daily net return by a single weight. The first uses the book’s own volatility:
+The [Ridge portfolio]({% link _posts/2026-08-29-joint-sizing.md %}) already has a 7% annual volatility budget at rebalance. I compared two additional rules that multiply the whole portfolio’s daily net return by a single weight. The first uses the portfolio’s own volatility:
 
 $$
 \ell_t=\min\!\left(1,\frac{M_{t-1}}{\widehat\sigma_{t-1}}\right).
 $$
 
-Here $$\widehat\sigma_{t-1}$$ is the annualized standard deviation of the book’s previous 63 daily returns and $$M_{t-1}$$ is its expanding historical median. If volatility doubles relative to that median, the rule holds half the book. Over 1998–2021 it cut realized volatility from 7.0% to 6.1%, and Sharpe was 1.37 against the baseline’s 1.32.
+Here $$\widehat\sigma_{t-1}$$ is the annualized standard deviation of the portfolio’s previous 63 daily returns and $$M_{t-1}$$ is its expanding historical median. If volatility doubles relative to that median, the rule holds half the portfolio. Over 1998–2021 it cut realized volatility from 7.0% to 6.1%, and Sharpe was 1.37 against the baseline’s 1.32.
 
 The second rule uses $$\ell_t=1/g_t^2$$, where $$g_t$$ measures the volatility of the long–short momentum portfolio relative to its history, as defined below. It cut realized volatility to 4.9%, with a Sharpe of 1.36. Both comparisons scale the baseline’s net daily returns and omit the additional trading costs of changing exposure. So both mostly cut risk; Sharpe is a few hundredths higher before those costs.
 

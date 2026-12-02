@@ -73,8 +73,8 @@ def main():
         ("hedged_strategy", "Inverse-volatility + beta hedge", "strategy", read_series(args.hedge / "daily.parquet", "vol_scaled_ls", pl.col("net_return") + pl.col("hedge_gross_return") - pl.col("hedge_cost")), {"dash": "dot", "visible": False}),
         ("index", "Russell 1000", "index", read_series(base, "vol_scaled_ls", pl.col("market_return")), {}),
         ("gross", "Inverse-volatility", "strategy", read_series(base, "vol_scaled_ls", pl.col("gross_return")), {}),
-        ("long", "Long book", "long", read_series(args.baseline / "scaled_leg_daily.parquet", "scaled_long_leg", pl.col("portfolio_relative_value") - 1), {"contribution": True, "parent": "gross"}),
-        ("short", "Short book", "short", read_series(args.baseline / "scaled_leg_daily.parquet", "scaled_short_leg", pl.col("portfolio_relative_value") - 1), {"contribution": True, "parent": "gross"}),
+        ("long", "Long portfolio", "long", read_series(args.baseline / "scaled_leg_daily.parquet", "scaled_long_leg", pl.col("portfolio_relative_value") - 1), {"contribution": True, "parent": "gross"}),
+        ("short", "Short portfolio", "short", read_series(args.baseline / "scaled_leg_daily.parquet", "scaled_short_leg", pl.col("portfolio_relative_value") - 1), {"contribution": True, "parent": "gross"}),
     ]
     dates = frames[0][3]["date"].to_list()
     for _, _, _, frame, _ in frames:
@@ -96,12 +96,12 @@ def main():
                         growthRange=[60, 170], contributionRange=[-30, 20],
                         start="1998-10-08", end="2001-04-03", benchmark=True, contributions=True,
                         episodes=[episodes[0]], marker="2000-03-09",
-                        note="A · Dot-com rally, then reversal. Before costs; 100 at the first visible close. Book contributions link daily P&L to the preceding strategy value, in percentage points."),
+                        note="A · Dot-com rally, then reversal. Before costs; 100 at the first visible close. Portfolio contributions link daily P&L to the preceding strategy value, in percentage points."),
         "rally-b": dict(kind="performance", series=["gross", "index", "long", "short"],
                         heading="B · April 2025–May 2026 rally", statisticsOpen=False,
                         growthRange=[60, 170], contributionRange=[-30, 20],
                         start="2025-04-03", end="2026-05-27", benchmark=True, contributions=True,
-                        note="B · April 2025–May 2026 rally. Before costs; 100 at the first visible close. Book contributions are not standalone investment returns."),
+                        note="B · April 2025–May 2026 rally. Before costs; 100 at the first visible close. Portfolio contributions are not standalone investment returns."),
     }
     write_chart(args.output / "performance.json", dates_with_opening_mark(dates),
                 [series(key, label, role, [0.0] + frame["return"].to_list(), **options)
