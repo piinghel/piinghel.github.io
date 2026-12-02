@@ -4,7 +4,7 @@ interactive_charts: true
 title: "From Volatility Scaling to Joint Sizing"
 description: "Sizing stocks together under a risk budget, then slowing the trading down with a rank buffer and a turnover penalty."
 date: 2026-08-29
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Joint sizing
 permalink: /quants/joint-sizing.html
@@ -144,6 +144,22 @@ $$
 and one means forecast and realized risk agree. I set the multiplier to 1.55, where development
 calibration is 1.01. That match holds by construction, so the real check is
 the later period, where calibration is 1.06.
+
+**Update, December 2026.** The catch with 1.55 is that I picked it on the development returns, and the level a book needs drifts over time. With 1.18 instead, a backtest with the same ranking and limits ran at 9.7% volatility after 2021 against its 7% target. So I now let the backtest learn the multiplier as it goes.
+{: #learned-risk-scale }
+
+At each rebalance I look at the holding periods that have already finished and compare what the portfolio realized with what the model forecast. For a finished period $$k$$, $$D_k$$ is the sum of the portfolio's squared daily returns, using the positions held after trading, and $$F_k$$ is the forecast variance over the same days with the multiplier set to one. $$R_m$$ is $$\sum D_k/\sum F_k$$ over the last $$m$$ finished periods. With $$n$$ periods finished, the squared multiplier is
+
+$$
+c_t^2=\frac{12\,\bar c_t^{\,2}+m\,R_m}{12+m},\qquad
+\bar c_t^{\,2}=\frac{12\cdot1.18^2+n\,R_n}{12+n},\qquad m=\min(n,52).
+$$
+
+So the multiplier tracks roughly the last year, and the 12 in each fraction pulls it toward its long-run value while there's little history. It only moves at rebalances. I use daily returns rather than whole-period returns because a book that earns money most periods would otherwise look riskier than it is: its average return would show up as variance.
+
+With an 8% target, realized volatility came in at 8.2% in both periods. Calibration was 1.09 in development and 1.02 after 2021, and I never had to choose a multiplier on development returns.
+
+Sharpe didn't suffer. It was 1.26 in development and 0.84 after 2021, against 1.21 and 0.79 for the same backtest with a fixed 1.18; after 2021 the interval for the difference runs from −0.02 to +0.12. The price is a slightly higher market correlation after 2021, by about 0.03. These backtests charge 5–10 bp per dollar depending on side and period, so their returns don't match Table 2, and I haven't rerun the fixed 1.55 under those costs.
 
 Figure 1 changes only the shrinkage, in five development backtests that run from the estimated correlations to none at all. The panels show what each setting does to risk calibration, market-beta forecast error, turnover and net Sharpe.
 

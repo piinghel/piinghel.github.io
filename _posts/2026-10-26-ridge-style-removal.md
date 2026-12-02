@@ -6,7 +6,7 @@ description: "Where to deal with style exposure, and what happens when part of i
 permalink: /quants/ridge-style-removal.html
 toc: true
 date: 2026-10-26
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Style removal
 ---
@@ -179,7 +179,7 @@ optimizer starts from 75 long and 75 short candidates with a 7%
 ex ante volatility limit and the same position, sector and beta constraints.
 The risk forecast is the one from the
 [rebalancing study]({% link _posts/2026-09-05-rebalancing-luck.md %}), and
-the reference book realizes about 8.9% volatility against its 7% forecast limit.
+the reference book realizes about 8.9% volatility against its 7% forecast limit. Learning the volatility multiplier from realized daily returns closes most of that gap, as I describe in [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#learned-risk-scale).
 
 The optimizer sizes every book with the same stock-return covariance estimator.
 
