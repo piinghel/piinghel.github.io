@@ -669,9 +669,9 @@ over 28 to 36 times a year, against about 24.5 for LightGBM at the same turnover
 penalty. Their scores move faster: from one rebalance to the next, about three
 weeks later, the rank correlation of the scores is about 0.58 for TabPFN-4, 0.63
 for Medium and 0.57 for Large, against 0.66 for LightGBM. Averaging slowed Medium
-down, from 0.59 for a single run and from 31 to 28 times a year in turnover, but
-it didn’t slow TabPFN-4, so fees take more of TabPFN-4’s edge: its Sharpe lead
-over LightGBM is 0.10 before fees and 0.04 after. I didn’t adjust anything to
+a little (0.59 and 31 times a year for a single run), but not TabPFN-4, so fees
+take more of TabPFN-4’s edge: its Sharpe lead over LightGBM is 0.10 before fees
+and 0.03 after. I didn’t adjust anything to
 reduce the turnover.
 
 ### Could the models have seen this data?

@@ -588,6 +588,16 @@
               layout.yaxis.zeroline=true;layout.yaxis.zerolinecolor=t.text;layout.yaxis.zerolinewidth=1;
             }
           }
+          if(showLegend&&!bars) {
+            // Make room above the panel heading for each wrapped legend row.
+            const width=host.clientWidth-layout.margin.l;let rows=1,used=0;
+            for(const name of traces.filter(tr=>tr.showlegend!==false).map(tr=>tr.name)) {
+              const item=42+name.length*(mobile?6.8:7.4);
+              if(used&&used+item>width){rows+=1;used=0;}
+              used+=item;
+            }
+            layout.margin.t=mobile?69+Math.max(0,rows-2)*18:57+(rows-1)*20;
+          }
           await Plotly.react(graph,traces,layout,{responsive:true,displayModeBar:mobile?false:'hover',displaylogo:false,scrollZoom:false,doubleClickDelay:300,
             modeBarButtonsToRemove:['select2d','lasso2d','autoScale2d'],toImageButtonOptions:{format:'svg',filename:'quant-notes-chart'}});
           if(!statisticsPanel.hidden)updateTable(plottedSeries,first,last);
