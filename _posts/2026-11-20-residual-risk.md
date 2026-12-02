@@ -44,7 +44,7 @@ Figure 1 shows the comparison for one formation year. The first two heatmaps com
 {: #stock-correlations }
 
 <div id="figure-1" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="5" alt="Raw returns, formation residuals, and the following year's residuals for the same 850 stocks. Average correlation falls from about 25% to near zero after removing factors. Positive residual blocks weaken but remain visible in the following year." %}
+  {% include theme-svg-figure.html base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="6" alt="Raw returns, formation residuals, and the following year's residuals for the same 850 stocks. Average correlation falls from about 25% to near zero after removing factors. Positive residual blocks weaken but remain visible in the following year." %}
   <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Stock correlations before and after factor removal.</span> Each tile is the correlation of one pair of stocks. The same 850 stocks and December 2021 groups appear in all three panels. Tile colours saturate at ±40%. This year had the strongest forward gap.</p>
 </div>
 

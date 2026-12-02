@@ -19,7 +19,7 @@
   // The plot area is painted in the page colour: Plotly outlines its hover line in the plot colour,
   // and a transparent plot is treated as white, which drew a bright line in dark mode.
   const plotSurface=()=>isDark()?'#0d1117':'#ffffff';
-  const signedColorScale=()=>[[0,isDark()?'#d5a081':'#976047'],[.5,isDark()?'#20282b':'#f5f4ef'],[1,isDark()?'#86bfd1':'#396a83']];
+  const signedColorScale=()=>[[0,isDark()?'#d46c6c':'#b33a3a'],[.5,isDark()?'#20282b':'#f5f4ef'],[1,isDark()?'#6aa9c8':'#2c6a8a']];
   // Plotly's default hover box is white; match it to the page in both themes.
   function hoverStyle() {
     const dark=isDark();
