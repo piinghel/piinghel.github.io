@@ -77,10 +77,10 @@ $$
 
 This is Paleologo's Procedure 6.3 with the forecast in place of the alpha
 vector. $$x$$ holds the fitted coefficient for each sector and style that day,
-and $$\epsilon$$ is the part these loadings don't explain. In other words, $$Bx$$ is the part
+and $$\epsilon$$ is the part these loadings don't explain. So $$Bx$$ is the part
 of the alpha spanned by the factors and $$\epsilon$$ the part orthogonal to them. A risk model runs the same
 regression with returns on the left, and then $$x$$ is the day's factor returns;
-the attribution articles do exactly that for the portfolio's P&L.
+the attribution articles do this for the portfolio's P&L.
 
 A style loading measures how far a stock sits from the market on one characteristic. I start with the raw values in Table 1 as of that day’s close and clip outliers at five scaled median absolute deviations from the median, using 1.4826 as the scale. For beta, residual volatility, momentum, size and liquidity, I fill missing values with the capitalization-weighted mean of the available stocks. For reversal I use stocks with an observed value.
 
@@ -118,7 +118,7 @@ $$
 \sum_i \sqrt{c_i}\,(y_i-B_ix)^2 .
 $$
 
-Square-root capitalization is a common proxy for return precision in risk models,[^wls] and a stock with four times the market cap gets twice the weight in the fit. Here the response is a forecast, so the weights decide whose scores the fit tracks most closely: the larger stocks'. The same coefficients then apply to every stock, small ones included. Every stock belongs to one sector, and the sector columns supply the intercept.
+Square-root capitalization is a common proxy for return precision in risk models,[^wls] and a stock with four times the market cap gets twice the weight in the fit. Here the response is a forecast, so the weights make the fit track the larger stocks' scores most closely. The same coefficients then apply to every stock, small ones included. Every stock belongs to one sector, and the sector columns supply the intercept.
 
 Removal subtracts a share $$\lambda$$ of the fitted style part and keeps the
 sector part and the residual:
@@ -137,7 +137,7 @@ the removal follows the forecast's style tilt on that date.
 The same $$\lambda$$ applies to all six styles and to every date. I
 tried $$\lambda$$ = 25%, 50%, 75% and 100%. That gives me one setting to vary,
 but I can't tell which style does the work.
-Momentum gives one check, and it matters here: leaving it out of the 50%
+Momentum gives one check: leaving it out of the 50%
 removal lowers Sharpe by 0.10 and adds half a point of
 volatility.
 
@@ -343,7 +343,7 @@ Removing part of the six-style component brought realized volatility closer to
 the 7% target in this portfolio. The full-period Sharpe gain was uncertain, with the strengths chosen on the
 same history, and the improvement was concentrated before 2019.
 
-Changing the rankings changes which bets reach the portfolio. Taking out common
+Taking out common
 exposures can lower volatility, give up returns from styles that pay, and leave
 stocks that still move together. I trust the lower volatility more
 than the Sharpe gain, which depends on the years you look at.

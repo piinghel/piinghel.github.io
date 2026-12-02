@@ -27,7 +27,7 @@ At each month end I rank Russell 1000 stocks by their return over the past year,
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">The March–May 2009 rebound.</span> Each path starts at 100 at the 6 March close and compounds daily returns through 29 May. The losers line shows the stocks’ return before shorting.</p>
 
-Daniel and Moskowitz found the same pattern in US data going back to the 1920s. Fourteen of the fifteen worst months for momentum followed a negative two-year market return, and in all fifteen the market rose.[^dm] One explanation is that after a long decline, equity in a distressed firm can behave like a call option on its assets, so a recovery that modestly improves the firm’s prospects can more than double the value left for shareholders. Those are precisely the stocks a momentum portfolio may have sold short.
+Daniel and Moskowitz found the same pattern in US data going back to the 1920s. Fourteen of the fifteen worst months for momentum followed a negative two-year market return, and in all fifteen the market rose.[^dm] One explanation is that after a long decline, equity in a distressed firm can behave like a call option on its assets, so a recovery that modestly improves the firm’s prospects can more than double the value left for shareholders. A momentum portfolio may well be short those stocks.
 
 ## Sizing a standalone momentum portfolio
 
@@ -131,7 +131,7 @@ $$
 
 The first line uses the annualized root mean square of daily long–short returns, as in the portfolio scaling rule above. The second is a five-session-span exponential average, and on day $$t$$ it uses returns only through the previous close.
 
-If expected momentum returns stay constant, inverse-variance sizing keeps the fraction $$1/g_t^2$$ of the exposure, and I apply the same fraction to the part of the Ridge score that favours winners. That “if” matters: when momentum is volatile and still earning, the rule gives up return. And since $$u_t$$ is floored at one, it only ever cuts.
+If expected momentum returns stay constant, inverse-variance sizing keeps the fraction $$1/g_t^2$$ of the exposure, and I apply the same fraction to the part of the Ridge score that favours winners. When momentum is volatile and still earning, that assumption fails and the rule gives up return. And since $$u_t$$ is floored at one, it only ever cuts.
 
 On each date I regress the Ridge scores $$y_i$$ on the sector-demeaned momentum ranks $$m_i$$ across stocks. The slope $$\beta_t$$ measures the score advantage associated with a higher momentum rank. The adjusted score is
 
@@ -139,7 +139,7 @@ $$
 y'_i=y_i-\left(1-\frac{1}{g_t^2}\right)\max(\beta_t,0)\,(m_i-\bar m).
 $$
 
-The positive-part term preserves a ranking that already favours losers. At the end of 2008, $$g_t$$ was about four, so the rule would remove 94% of any positive linear momentum component. The removal is linear in one momentum rank, so whatever Ridge’s trend predictors contribute beyond that rank stays in the scores, and the optimizer can still choose past winners or losers for other reasons. [Removing Style Bets from a Ridge Forecast]({% link _posts/2026-10-26-ridge-style-removal.md %})
+The positive-part term preserves a ranking that already favours losers. At the end of 2008, $$g_t$$ was about four, so the rule would remove 94% of any positive linear momentum component. The removal is linear in one momentum rank, so whatever Ridge’s trend predictors contribute beyond that rank stays in the scores, and the optimizer can still choose past winners or losers for other reasons. [Removing Style Bets from a Ridge Forecast]({% link _posts/2026-10-26-ridge-style-removal.md %}) removes the other styles from the scores in a similar way.
 
 ### Letting Ridge learn the adjustment
 
@@ -232,7 +232,7 @@ The learned interactions went the other way and added 7.42 points, of which 6.67
 
 ## What the protection bought
 
-The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. In effect it works like insurance: it paid off in two rebounds and costs return in between. It triggers on elevated volatility, which can show up months before a reversal, while the trend is still paying.
+The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. It behaved like insurance, paying off in two rebounds and costing return in between. It triggers on elevated volatility, which can show up months before a reversal, while the trend is still paying.
 
 The learned interactions also increased momentum exposure in calm markets. Their gains after 2021 show how they performed when momentum earned high returns, and that period provides little evidence about their protection in a crash. The whole-portfolio rules remain a useful benchmark here: their validation results show how much risk a simpler position cut removed, although the later comparison covers only the three targeted rules.
 

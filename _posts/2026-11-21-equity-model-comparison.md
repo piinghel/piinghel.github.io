@@ -35,8 +35,7 @@ I need to score new stock-dates, and the rows they came from can go.
 A tabular foundation model (TFM) such as TabPFN splits the work
 differently. It’s a neural network trained once, mostly or entirely on synthetic tables, before it ever sees my data. I hand the network the past rows with their outcomes together
 with the new rows, and the predictions come out of a single forward
-pass. So the weights don’t hold anything about stocks. What they hold is
-a method for learning from the examples in front of them. Figure 1 puts
+pass. So the weights hold nothing about stocks, only a method for learning from the examples in front of them. Figure 1 puts
 the two workflows side by side.
 
 <figure id="figure-1" class="research-figure responsive-figure">
@@ -60,8 +59,7 @@ error updates the same weights whatever table it came from. Since the
 rule changes from table to table, memorising any one of them doesn’t
 help. What does help is reading the labeled rows, working out which
 relationships are plausible given them, and predicting the hidden rows
-on that basis. So the weights don’t store a linear effect or an interaction for
-stocks; they hold the skill of spotting which kind the labeled rows show.
+on that basis. So the weights store no linear effect or interaction for stocks, only a way of spotting which kind the labeled rows show.
 
 That’s where TabPFN’s name comes from: *prior-data fitted networks*
 (PFNs). The *prior* is the mix of tables the simulator produces, and the
@@ -222,8 +220,7 @@ has no notion of time, so a row from 1999 counts as much as one from 2021 if its
 predictors look alike, and stocks on the same date share that day’s market. And
 only a sliver of the history fits in the context. At the last refit Kumo’s context held about
 110,000 of the 7.34 million eligible rows, roughly 1.5%, and that’s already longer
-than any table it saw in pretraining. Ridge and LightGBM use all of them. So going
-in I didn’t expect much, and the results surprised me.
+than any table it saw in pretraining. Ridge and LightGBM use all of them. So going in I didn’t expect much.
 
 ## The stock-ranking test
 
@@ -364,7 +361,7 @@ keeps six of the ten stocks on each date, leaving 24 or 18 labeled rows.
 
 ### Averaging over shifted dates
 
-A single run turned out to depend a lot on which days it sampled. When I started
+My Mac's memory limits each run to a sample of the dates, and a single run depends a lot on which days it gets. When I started
 TabPFN-4’s sampling 13 trading days later, with everything else the same, its
 scores had a rank correlation of only 0.56 with the first run’s, while
 reshuffling the order of the same rows mattered far less, at 0.95. Across three
@@ -385,7 +382,7 @@ ranking comes from which rows it happened to see, and with a signal this weak a
 different sample of dates can tip the prior toward a different rule. Averaging is
 bagging over those samples, and for each model the mean ranked better than any
 single run: 0.060 against at most 0.053 for TabPFN-4, 0.053 against 0.047 for
-Medium and 0.050 against 0.046 for Small.
+Medium and 0.050 against 0.046 for Small. The averaging is a workaround for that memory limit rather than part of the method: a run that saw every date wouldn't carry this sampling noise, and with more of the data it would probably rank better too.
 
 That is a different averaging from the one in the paper, whose defaults run 8
 estimators for Medium and 16 for Large, each seeing the same table under a
@@ -608,7 +605,7 @@ anything to reduce the turnover.
 ## Could the models have seen this data?
 
 The worry with any pretrained model is that it already knows the answer.
-My own side of it is simple: at each refit the context only holds labels that had
+On my side, at each refit the context only holds labels that had
 finished before the first date I score, and the rows carry no tickers or dates.
 
 The network’s side is harder. Kumo’s authors say they pretrained
@@ -641,22 +638,14 @@ like the simulator’s than raw stock data would.
 
 ## Takeaways
 
-I’m impressed by how far this got, and most of all by TabPFN-4 once I averaged the
-predictions of its three runs. A network pretrained, as far as I can tell, on
+This went further than I expected, especially TabPFN-4 once I averaged the predictions of its three runs. A network pretrained, as far as I can tell, on
 synthetic tables ranked stocks better than LightGBM over the full history and was
 level with it after fees, and I probably haven’t got the most out of it yet. Kumo
 learned its weights on synthetic tables too, and with only a sliver of the history
 Medium ranked stocks about as well as LightGBM, though it stayed behind after fees.
 
-I don’t consider this finished, and plenty is still unclear to me, but I find it
-very exciting. It’s important to stay skeptical: these are backtests on a history I’ve
-used before, with a hosted model whose training data I can’t see. My goal is to
-understand these models better, because they might be the future of this kind of
-modelling. The most practical lesson is that a single run on a sparse context
-understates these models: averaging three runs lifted every model I tried it on,
-in ranking and after fees. The alternative is one run that sees all the dates,
-and I haven’t tested which of the two does better for the same compute. That’s
-the first thing I want to study, along with running Large the same way. After that
+These are backtests on a history I’ve
+used before, with a hosted model whose training data I can’t see. I want to understand these models better, since they may become a standard tool for this kind of modelling. Averaging three runs was a way around my Mac’s memory: it took out some of the noise from sampling the dates, and it lifted every model I tried it on, in ranking and after fees. None of these models saw all the data, though, and a run on the full context would probably do better still. That’s the first thing I want to test, along with running Large the same way. After that
 I’d use the rest of the predicted distribution, since the mean is all I rank on,
 and look for a way to slow the turnover.
 

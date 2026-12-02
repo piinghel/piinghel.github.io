@@ -172,7 +172,7 @@ So momentum lost 2% per unit of loading that day. Figure 1 puts the pieces toget
 
 ### Factor and idiosyncratic covariance
 
-One day tells me what happened. For risk I need to know how much the factors move and whether they move together, with recent days weighted more. With a half-life of 63 sessions, the weights and the factor covariance are
+For risk I need to know how much the factors move and whether they move together, with recent days weighted more. With a half-life of 63 sessions, the weights and the factor covariance are
 
 $$
 \begin{aligned}
@@ -239,7 +239,7 @@ The loadings and the regression follow the usual recipe for a fundamental model.
 ## Three covariance estimates
 {: #what-goes-into-a-position }
 
-There are a few ways to fill in $$\Sigma$$, and each trusts something different. I could take the factor model as it stands, $$\Sigma=BFB^\top+\Omega$$, and believe that stocks share nothing beyond the named factors. I call this sector and style factors.
+There are a few ways to fill in $$\Sigma$$. I could take the factor model as it stands, $$\Sigma=BFB^\top+\Omega$$, and believe that stocks share nothing beyond the named factors. I call this sector and style factors.
 
 Or I could leave the factors out and start from the historical correlations, pulling each one halfway toward zero because they’re estimated with a lot of error. That’s stock shrinkage:
 
@@ -278,7 +278,7 @@ kept between 0 and 1. The numerator estimates the sampling error in $$S$$ and th
 
 For a pair with a historical correlation of 0.40 and a factor correlation of 0.30, stock shrinkage uses 0.20 and the factor target 0.35.
 
-The difference matters for a long–short portfolio. At 0.35 the optimizer sees more risk in holding both stocks on the same side, and more of a hedge in going long one and short the other.
+In a long–short portfolio, at 0.35 the optimizer sees more risk in holding both stocks on the same side, and more of a hedge in going long one and short the other.
 
 As a reference without any correlations I keep volatility scaling. A stock’s initial absolute weight is $$N^{-1}\times0.20/\max(0.05,\widehat\sigma_i)$$, with $$N$$ names on its side and $$\widehat\sigma_i$$ its annualized 60-session volatility.
 
@@ -324,7 +324,7 @@ $$
 w^\star=\frac{\sigma_{\rm target}}{\sqrt A}\,\frac{\Sigma^{-1}\mu}{\sqrt{\mu^\top\Sigma^{-1}\mu}} .
 $$
 
-The precision matrix $$\Sigma^{-1}$$ sets the relative positions, and the level of $$\Sigma$$ sets their size. Replace $$\Sigma$$ by $$4\Sigma$$ and every position halves. So two risk models can agree on every correlation and still run portfolios of very different size, which turns out to matter a lot below.
+The precision matrix $$\Sigma^{-1}$$ sets the relative positions, and the level of $$\Sigma$$ sets their size. Replace $$\Sigma$$ by $$4\Sigma$$ and every position halves. So two risk models can agree on every correlation and still run portfolios of very different size.
 
 New longs come from the top 75 scores in the Russell 1000 and new shorts from the bottom 75, and existing positions can stay beyond that cutoff. The portfolios rebalance every three weeks on $5 million, trade at the next close and take at most 10% of average daily dollar volume on ordinary fills. From 2011 I charge 5 bp on long trades and 7.5 bp on shorts, with higher rates earlier. The portfolio results cover 26 January 1999 through 31 December 2021 and 3 January 2022 through 27 May 2026.
 
@@ -390,7 +390,7 @@ On a portfolio the optimizer built, the error went the other way. Figure 3 takes
 
 This is a known pattern. Risk models tend to underpredict the risk of optimized portfolios, because stocks that look like good hedges in the sample hedge less well afterwards. Estimation error is a likely reason here too, though I haven’t tested it.
 
-Dividing out the recent error fixes the level. After rescaling each forecast by its mean ratio of realized to forecast variance over the last 52 completed periods, both came out near 9.7%. Stock shrinkage then had the lower QLIKE on its own portfolio after 2021, and on the other two portfolios the interval included zero. The catch is that the error depends on the holdings. Stock shrinkage forecast too much risk on the random spreads and too little on the optimized portfolio, so the adjustment has to come from the holdings it will be used on.
+Dividing out the recent error fixes the level. After rescaling each forecast by its mean ratio of realized to forecast variance over the last 52 completed periods, both came out near 9.7%. Stock shrinkage then had the lower QLIKE on its own portfolio after 2021, and on the other two portfolios the interval included zero. But the error depends on the holdings. Stock shrinkage forecast too much risk on the random spreads and too little on the optimized portfolio, so the adjustment has to come from the holdings it will be used on.
 
 ## Portfolios after fees
 {: #how-the-risk-estimate-changes-the-portfolio}
@@ -421,7 +421,7 @@ Now each estimate picks its own positions, so holdings, size and trading all cha
 
 All three optimizers had the same 7% budget but ran different amounts of risk. After 2021 the factor target realized 7.25% and stock shrinkage 9.65%. Stock shrinkage earned more in both periods, with more risk and a bigger portfolio, so the returns don’t compare directly.
 
-I expected stock shrinkage to hold up well, and on Sharpe it did. It’s a very simple estimate, and it’s hard to beat: 1.22 against 1.24 for the factor target through 2021, and 0.79 against 0.66 after.
+I expected stock shrinkage to hold up well, and on Sharpe it did. It’s a very simple estimate: 1.22 against 1.24 for the factor target through 2021, and 0.79 against 0.66 after.
 
 ## Where the volatility gap came from
 {: #why-the-same-risk-budget-produced-different-volatility }
@@ -466,7 +466,7 @@ $$
 
 This $$k$$ minimizes the average QLIKE. It assumes the recent ratio carries over: if realized variance has run 20% above forecast, every variance goes up 20% and the optimizer has to hold less.
 
-Either adjustment did most of the work. A fixed one estimated through 2021 brought the stock-shrinkage portfolio to 7.5% realized volatility afterwards, and the rolling one to 7.1%.
+A fixed or a rolling adjustment did most of the work. A fixed one estimated through 2021 brought the stock-shrinkage portfolio to 7.5% realized volatility afterwards, and the rolling one to 7.1%.
 
 <table id="table-5" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 5.</span> <span class="caption-title">Portfolios after rolling risk calibration.</span> Annual P&amp;L and Sharpe are net above, gross below. Gross exposure counts both longs and shorts at market value per dollar of capital.</caption>
@@ -490,7 +490,7 @@ With calibration (Table 5), stock shrinkage and the factor target ended up the s
 
 The calibration corrects the level after the fact. I also want to know whether a better estimate of $$F$$ and $$\Omega$$ would have been closer to begin with. On its own portfolio the sector and style model forecast 7.0% volatility in both periods, against a realized 8.1% through 2021 and 8.3% after. I hold the filled portfolios fixed, change one part of the estimate at a time with settings from the literature,[^use4] and compare the forecasts. Nothing is traded again.
 
-The half-life is the first suspect. One window of 63 sessions has to follow volatility, which moves quickly, and estimate 171 correlations, which takes more data. I can estimate them apart and put them back together,
+I start with the half-life. One window of 63 sessions has to follow volatility, which moves quickly, and estimate 171 correlations, which takes more data. I can estimate them apart and put them back together,
 
 $$
 F_{kl}=\rho_{kl}\,\sigma_k\,\sigma_l ,
@@ -530,7 +530,7 @@ Here $$\Delta_\sigma$$ is the standard deviation of the volatilities in the deci
   </tbody>
 </table>
 
-Separating the half-lives improved the forecast on this portfolio in both periods. After 2021 it raised ex ante volatility from 7.0% to 7.6%. The catch is that it raised the forecast on the other two portfolios too, where the model already ran high in those years, at 11.0% against 9.6% on the stock-shrinkage portfolio, and it didn’t help there. With the rolling calibration the difference was gone, with intervals that include zero on all three portfolios in both periods.
+Separating the half-lives improved the forecast on this portfolio in both periods. After 2021 it raised ex ante volatility from 7.0% to 7.6%. But it also raised the forecast on the other two portfolios, where the model already ran high in those years, at 11.0% against 9.6% on the stock-shrinkage portfolio, and it didn’t help there. With the rolling calibration the difference was gone, with intervals that include zero on all three portfolios in both periods.
 
 Newey–West is meant for the move over the whole holding period, so I also scored it on that, and no interval excluded zero. Shrinking the idiosyncratic volatilities did remove the bias it targets: the least volatile decile realized 1.09 times its ex ante volatility before and 0.98 after, and the most volatile 0.93 and 0.99. The portfolio’s forecast still got slightly worse, because it was too low to begin with and this lowers it further.
 

@@ -15,9 +15,9 @@ series_order: 1
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=8">
 
-A long–short portfolio earns something from the market and something from the kinds of stocks it holds. From 26 January 1999 to 27 May 2026 the calibrated Ridge portfolio made 9.07 points of fixed capital a year after trading fees. I wanted to know how much of that came from the market and how much from the kinds of stocks it holds.
+A long–short portfolio earns something from the market and something from the kinds of stocks it holds. From 26 January 1999 to 27 May 2026 the calibrated Ridge portfolio made 9.07 points of fixed capital a year after trading fees. I wanted to know how that split.
 
-I use the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk, and use the seven-style factor model to attribute its P&L and its day-to-day swings.
+I take the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk, and attribute its P&L and its day-to-day swings with the seven-style factor model.
 
 ## The longs carry the portfolio
 {: #the-portfolio }
@@ -169,7 +169,7 @@ Momentum accounted for much more of the portfolio’s swings than reversal, yet 
 
 #### Uncertainty in the daily factor fit
 
-In §14.2 of *The Elements of Quantitative Investing*, Giuseppe Paleologo starts with a given set of stocks, factor loadings and realized returns. The fitted factor returns have estimation error. If the regression overstates a factor’s P&L by 20 basis points, the total assigned to the other pieces must fall by 20 basis points. With the other fitted factor returns held fixed, all 20 go to the residual. Reporting standard errors shows readers how precise the split is; see [The Elements of Quantitative Investing, §§14.2.2–14.2.3](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459)
+In §14.2 of *The Elements of Quantitative Investing*, Giuseppe Paleologo starts with a given set of stocks, factor loadings and realized returns. The fitted factor returns have estimation error. If the regression overstates a factor’s P&L by 20 basis points, the total assigned to the other pieces must fall by 20 basis points. With the other fitted factor returns held fixed, all 20 go to the residual. Reporting standard errors shows readers how precise the split is; see [The Elements of Quantitative Investing, §§14.2.2–14.2.3](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459).
 
 Paleologo derives the covariance of the factor-return errors for generalized least squares. Write $$X$$ for the full-rank matrix of stock loadings and $$\Omega$$ for the known covariance of the stock residuals. The covariance of the fitted factor-return error $$\widehat\theta_t-\theta_t$$ is $$(X^\top\Omega^{-1}X)^{-1}$$, and each day’s portfolio exposures turn it into a standard error for attributed P&L. I follow the same idea with the cap-based weights above. In place of a known $$\Omega$$ I estimate the covariance from each day’s fitted residuals using HC3, which allows stocks to have different residual variances and gives extra weight to residuals from stocks with high leverage in the regression.
 

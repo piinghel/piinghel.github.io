@@ -178,8 +178,7 @@ remains.
 
 Figure 3 shows the ranges. In the later period, the fifteen single
 schedules ranged from 5.65% to 9.42% a year and the five blends from 7.13%
-to 8.08%. Holding all three starting weeks lifted the weakest outcome and
-gave up the strongest. Picking the weekday still matters.
+to 8.08%. Holding all three starting weeks lifted the weakest outcome and gave up the strongest, but the weekday choice still mattered.
 
 <figure id="figure-3" class="research-figure rebalancing-figure responsive-figure">
   {% include blog-chart.html chart="calendars" source="/assets/rebalancing-luck/ridge-calendars.json?v=7" base="/assets/rebalancing-luck/ridge-calendars" mobile="/assets/rebalancing-luck/ridge-calendars_mobile" label="Annualized net returns for 15 single schedules, 15 pairs and five three-portfolio blends in each period. After 2021, the range narrows from 5.65–9.42% for one portfolio to 7.13–8.08% for three." version="7" %}

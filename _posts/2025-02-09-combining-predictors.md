@@ -38,8 +38,7 @@ predictions, so each model is fitted only on earlier observations. Still, I
 used those returns to choose predictors and settings, so the reported results
 also reflect those choices. Holding out the later years helps only until I use them to revise
 the design, and these years have already been looked at in related
-research. The real check is new data, over enough time to see different
-markets.
+research. Only new data, over enough time to cover different markets, can test the design properly.
 
 ## Setup
 {: #what-i-ask-the-model-to-predict }
@@ -208,8 +207,7 @@ falls to 0.024 with a negative 2025.
 Short-term return is the exception. Its IC turns negative, at −0.016, and is
 negative in every year from 2022.
 
-That's the catch for any learned combination: it has to carry weights fitted
-in one decade into the next.
+A learned combination has to carry weights fitted in one decade into the next.
 
 ## Three ways to combine them
 {: #combining-them }
@@ -276,7 +274,7 @@ influence over each fit.[^fitting]
 The blue blocks are out of sample relative to each fit, in both reporting
 periods. Refitting continues after 2021, and observations from the later
 period enter subsequent training windows once their outcomes are known.
-What stays fixed is the specification. The later period is short, about 54
+The specification stays fixed. The later period is short, about 54
 non-overlapping 20-session windows, which limits how much confidence I can place in a difference between models.
 
 Every score goes through the same volatility-scaled rule (Table 1): the low-volatility article's inverse-volatility sizing, applied to 75 names per side. Because
@@ -337,9 +335,7 @@ I use $c=0.1$, which has the highest validation IC, the most direct measure
 of how well a score ranks the target; its Sharpe is within 0.01 of the best.
 It's a choice among near-equals, though: the three lightest penalties differ
 in the third decimal of IC, and OLS has the higher IC IR and the lower
-volatility. I was a bit surprised that OLS does as well as Ridge here. I'd
-still keep a little shrinkage, though that's me being careful more than
-something these numbers show.
+volatility. I was a bit surprised that OLS does as well as Ridge here. I'd still keep a little shrinkage, as a precaution rather than because these numbers call for it.
 
 ## Results
 {: #prediction-quality-and-portfolio-results }
@@ -379,12 +375,11 @@ Sharpe, 0.89, with less return and less volatility.
 
 The same deciles sort volatility more cleanly than return. For both scores
 volatility falls steadily from around 30% in decile 1 to 16–18% in decile 10.
-So, just as the target hinted, much of what these scores learn is a volatility
-sort.
+So, as the target's construction suggests, much of what these scores learn is a volatility sort.
 
 After 2021 the return ordering almost disappears above decile 3, and most of
 the spread comes from the bottom decile, while the volatility sort remains.
-The portfolio returns tell the same story: Ridge's daily returns correlate 0.62
+Ridge's daily returns correlate 0.62
 with the volatility-scaled portfolio from the [low-volatility article]({% link _posts/2024-12-15-low-volatility-sizing.md %})
 through 2021 and 0.78 after.
 
@@ -452,9 +447,7 @@ ranks fixed.
 
 <p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Ridge coefficients across refits.</span> The ten largest mean absolute coefficients appear first; Explore lets you choose from all 80. Each column averages three training fits and is dated by the start of its prediction block.</p>
 
-The largest coefficient in absolute value is negative, and it belongs to a
-predictor whose own IC is close to zero. That's the 10/21-day MACD, a trend
-measure whose information is split between the last month and the two before.
+The largest coefficient in absolute value is negative and belongs to the 10/21-day MACD, a trend measure whose own IC is close to zero and whose information is split between the last month and the two before.
 Positive weights on the 126-day Sharpe ratio and the 12-month return favour
 long, steady trends, so together these weights lean against the most recent move,
 the same contrast between short and long horizons that Figure 1 shows between
@@ -495,7 +488,7 @@ its predecessor. The one step back is the 2010 refit, at 0.93: it is the first
 whose training window contains the 2008 crisis and the 2009 reversal in
 medium- and long-term return.
 
-Small steps still add up. Measured against the last refit, the first has a
+Measured against the last refit, the first has a
 similarity of 0.71 and the 2010 refit 0.92, so the weights of the early 2000s
 were a visibly different mix from the later ones.
 
@@ -519,15 +512,12 @@ short-term return's falls from 19% to 14%.
 Much of this stability is built into the expanding window. The second
 training window is two thirds longer than the first, while the last refit adds
 less than a tenth to its history, so late refits could not move far even if a
-relationship changed. That is the trade-off I accepted in Figure 2: weights
-that move slowly and are easy to read, and that would be slow to follow a
-relationship that changed.
+relationship changed. I accepted this when I chose the expanding window (Figure 2): the weights move slowly and are easy to read, but they would be slow to follow a relationship that changed.
 
 ## What learning the weights buys
 
 I got more from estimating the weights jointly than from tuning the penalty.
-At the light end the penalty hardly mattered. Still, I wouldn't oversell the joint estimation,
-since the interval for its lead over equal weights starts near zero in
+At the light end the penalty hardly mattered. I wouldn't oversell the joint estimation, though, since the interval for its lead over equal weights starts near zero in
 both periods.
 The lightly penalized Ridge and OLS rankings had similar Sharpe ratios, and
 a heavy penalty moved the Ridge score back toward equal weights.

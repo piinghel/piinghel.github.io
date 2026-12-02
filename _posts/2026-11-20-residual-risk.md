@@ -30,7 +30,7 @@ $$
 w^\top\Omega w=\sum_i w_i^2\,\omega_i^2+\sum_{i\neq j}w_i\,w_j\,\rho_{ij}\,\omega_i\,\omega_j .
 $$
 
-The first sum is all a diagonal model sees. The second has a term for every pair, and its sign depends on the positions as well as the correlation: a positive $$\rho_{ij}$$ adds risk when $$i$$ and $$j$$ are on the same side and offsets it when one is long and the other short. That is what happened on 27 January: even with the factor moves taken out, the short in Vertiv earned more than the long in NVIDIA lost, and the pair made $11.26 on residual returns alone. A market-neutral portfolio leans on the diagonal assumption more than most, because much of its factor risk cancels and most of what's left is idiosyncratic.
+The first sum is all a diagonal model sees. The second has a term for every pair, and its sign depends on the positions as well as the correlation: a positive $$\rho_{ij}$$ adds risk when $$i$$ and $$j$$ are on the same side and offsets it when one is long and the other short. On 27 January, even with the factor moves taken out, the short in Vertiv earned more than the long in NVIDIA lost, and the pair made $11.26 on residual returns alone. A market-neutral portfolio leans on the diagonal assumption more than most, because much of its factor risk cancels and most of what's left is idiosyncratic.
 
 Every estimate in this article changes only $$R$$, so the question is how much of the sample correlation to keep. A residual correlation estimated from one year moves around: across the four year-ends before the selloff, the NVIDIA–Vertiv residual correlation ranged from −0.03 to 0.21. So the tests below estimate residual correlations over one year and check how much of them is still there in the next, first for groups of stocks and then for principal components, before the estimates go into the portfolio.
 
@@ -112,7 +112,7 @@ Figure 4 shows the change in that error relative to predicting zero correlation,
 
 For pairs in different sectors and groups, zero was hard to improve on. Predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
 
-NVIDIA and Vertiv are one such cross-sector pair, and one pair isn't the average. At the end of 2024 their trailing residual correlation was 0.13; shrinkage cut it to 0.04, and five components with shrinkage gave 0.10. Over the next 252 sessions the pair realized 0.25, so the trailing estimate came closest.
+NVIDIA and Vertiv are one such cross-sector pair, though a single pair says little about the average. At the end of 2024 their trailing residual correlation was 0.13; shrinkage cut it to 0.04, and five components with shrinkage gave 0.10. Over the next 252 sessions the pair realized 0.25, so the trailing estimate came closest.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/pair-errors" mobile="/assets/residual-risk/pair-errors_mobile" version="1" alt="Changes in next-year pair correlation error versus forecasting zero. All estimators improved on zero for stocks in the same sector and cluster. The cross-sector, different-cluster forecasts increased error in both periods." %}

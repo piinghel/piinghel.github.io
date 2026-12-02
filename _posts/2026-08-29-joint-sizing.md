@@ -60,7 +60,7 @@ of the portfolio open. Portfolio limits break that separation: scaling from
 5% to 7% ex ante (forecast) volatility turns a 4% position into 5.6% and breaches the
 name cap. So I put the volatility budget inside the optimization.
 
-There's a practical snag: I don't have calibrated expected returns. The Ridge
+I don't have calibrated expected returns. The Ridge
 target is a sector-ranked forward Sharpe ratio, so I multiply each prediction
 $$s_{i,t}$$ by the stock's estimated daily volatility
 $$\widehat\sigma_{i,t}$$ to get an alpha up to scale, the *sizing score*
@@ -84,7 +84,7 @@ limits below.
 ## Covariance and correlation shrinkage
 {: #covariance-and-risk-forecasts }
 
-The optimizer is only as good as $$\Sigma_t$$. The default in equity market neutral
+The optimizer's weights depend heavily on $$\Sigma_t$$. The default in equity market neutral
 is a factor model, which I take up in [*Factor Risk Models*]({% link _posts/2026-11-20-factor-risk-sizing.md %}).
 Here I start with something simpler. I let each stock's volatility
 react faster than the correlations: 21-session volatility, 756-session
@@ -99,8 +99,7 @@ At $$\rho=0$$ I keep the estimated correlations; at $$\rho=1$$ I discard
 them. I use $$\rho=0.5$$, which halves every off-diagonal correlation and
 leaves each stock's own variance unchanged.
 
-I like how Pedersen, Babu and Levine's *Enhanced Portfolio Optimization*
-explains why this helps, through principal components. Each
+Pedersen, Babu and Levine's *Enhanced Portfolio Optimization* explains why this helps through principal components. Each
 component weights the volatility-standardized returns by a unit-length
 eigenvector $$q_j$$ and has estimated variance $$\lambda_j$$.
 Shrinkage keeps the eigenvectors and gives
@@ -114,7 +113,7 @@ $$
 
 The inverse divides each component by its estimated variance, so the
 optimizer puts its largest bets in the directions with the smallest estimated
-variance, which is exactly where an underestimate does most damage. Shrinkage
+variance, which is where an underestimate does the most damage. Shrinkage
 pulls the eigenvalues toward their average of one, giving up some apparent
 diversification for weights that are less sensitive to estimation error.
 
@@ -148,7 +147,7 @@ and one means forecast and realized risk agree. I set the multiplier to 1.55, wh
 calibration is 1.01. That match holds by construction, so the real check is
 the later period, where calibration is 1.06.
 
-**Update, December 2026.** The catch with 1.55 is that I picked it on the validation returns, and the level a portfolio needs drifts over time. With 1.18 instead, a backtest with the same ranking and limits ran at 9.7% volatility after 2021 against its 7% target. So I now let the backtest learn the multiplier as it goes.
+**Update, December 2026.** I picked 1.55 on the validation returns, and the level a portfolio needs drifts over time. With 1.18 instead, a backtest with the same ranking and limits ran at 9.7% volatility after 2021 against its 7% target. So I now let the backtest learn the multiplier as it goes.
 {: #learned-risk-scale }
 
 At each rebalance I look at the holding periods that have already finished and compare what the portfolio realized with what the model forecast. For a finished period $$k$$, $$D_k$$ is the sum of the portfolio's squared daily returns, using the positions held after trading, and $$F_k$$ is the forecast variance over the same days with the multiplier set to one. $$R_m$$ is $$\sum D_k/\sum F_k$$ over the last $$m$$ finished periods. With $$n$$ periods finished, the squared multiplier is
@@ -402,7 +401,7 @@ back to 1.05. After 2021 I’m less convinced. Net return was lower, the Sharpe
 gain depended on the rebalance schedule, and the paired interval included zero.
 Realized beta also ran above the rebalance-time estimate for months at a time.
 
-The price is complexity and, without controls, turnover. The optimizer needs a
+Joint sizing adds complexity and, without controls, turnover. The optimizer needs a
 covariance estimate, a shrinkage choice, a risk multiplier and a set of limits,
 and without the controls its advantage would be gone at about 22 bp per dollar traded.
 With the controls it trades less than volatility scaling, so higher costs widen
