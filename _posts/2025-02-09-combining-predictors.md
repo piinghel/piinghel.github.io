@@ -296,13 +296,11 @@ scores reaches a Sharpe of 1.32 through 2021 and 0.87 after.
   </tbody>
 </table>
 
-The portfolios rebalance every three weeks. Which week a rebalance happens to
-fall in shouldn't decide the result, and it can move it a fair amount: through
-2021 Ridge's Sharpe ranges from 0.89 to 1.16 depending on the starting week
-(Table 4). So I run three copies of each portfolio on schedules that start a
-week apart, compute each statistic on each schedule and report the average of
-the three. That takes out some of the luck of which weeks happen to trade.
-Returns are compounded annually, Sharpe uses a zero cash rate, and two-way
+The portfolios rebalance every three weeks, and the starting week matters more
+than it should: through 2021 Ridge's Sharpe ranges from 0.89 to 1.16 depending
+on it (Table 4). So I run three copies of each portfolio on schedules that start
+a week apart, compute each statistic on each schedule and report the average of
+the three. Returns are compounded annually, Sharpe uses a zero cash rate, and two-way
 turnover annualizes mean daily traded notional using 252 sessions. The growth
 paths in Figure 4 and the bootstrap intervals use the combined path instead: the
 mean daily return of the three schedules.

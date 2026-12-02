@@ -36,13 +36,10 @@ but I chose the sizing and trading rules on the validation returns. The
 later period shows how the same rules behave outside that history,
 though four and a half years say little about how durable they are.
 
-The portfolios rebalance every three weeks. Which week a rebalance happens to
-fall in shouldn't decide the result, so I run three schedules that start a week
-apart, compute each statistic (return, volatility, Sharpe, maximum drawdown and
-turnover) on each schedule and report the average of the three. Returns
-compound, Sharpe uses a zero cash rate, and I annualize two-way turnover by
-dividing total traded notional by capital and elapsed calendar years. Where a
-number uses the three schedules combined instead, as the bootstrap does, I say so.
+As in that article, each portfolio runs on three schedules that rebalance every
+three weeks, a week apart, and the tables average each statistic over the three.
+The bootstrap uses their combined daily returns. Turnover is two-way traded
+notional per calendar year, as a multiple of capital.
 
 ## Sizing under a volatility budget
 

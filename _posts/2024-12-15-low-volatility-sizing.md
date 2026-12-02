@@ -37,7 +37,7 @@ $$
 
 Here $$H$$ contains the available windows of 21, 63 and 126 sessions. Each $$\widehat\sigma_{i,t,h}$$ is the standard deviation of daily stock returns over that window, multiplied by $$\sqrt{252}$$. I average the estimates and limit the score to the range from 5% to 200% annual volatility. Blending horizons gave a steadier ranking and less turnover than any single window. I use the index membership known at the time, re-form the deciles every three weeks and trade at the next close.
 
-Every portfolio in this post follows that one three-week schedule, so each statistic comes from a single path. Annual returns and drawdowns come from compounding the daily returns. Volatility and Sharpe annualize the daily returns over 252 trading days, and Sharpe uses a zero cash return.
+Each portfolio follows that one schedule, so every statistic comes from a single daily path. Annual returns and drawdowns compound the daily returns; volatility and Sharpe annualize them over 252 trading days, with a zero cash return.
 
 Figure 1 shows annual return, volatility and Sharpe ratio for each decile, from the hundred or so least volatile stocks on the left to the most volatile on the right. Compounded returns are almost flat across the seven least volatile
 deciles, 10.5–11.6% a year, while volatility nearly doubles. After that, returns

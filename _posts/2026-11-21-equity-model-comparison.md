@@ -259,15 +259,12 @@ context is refreshed at the same refits. The test runs from 1999 through May 27,
 2026, with 2022 onward shown separately. Every model scores the same 1.39 million
 stock-dates: every eligible stock on three staggered signal calendars.
 
-The portfolios built from these scores rebalance every three weeks. Which week a
-rebalance happens to fall in shouldn’t decide the result, so there are three
-schedules, one per calendar, that start a week apart. I compute each statistic
-(return, volatility, Sharpe and turnover, for the deciles and the portfolios) on
-each schedule and report the average of the three, which takes out some of the
-luck of which weeks happen to trade. I annualize using 252 trading days and use
-zero cash return for Sharpe. The cumulative P&L and drawdowns in Figure 7 are the
-exception: they follow the combined path, the daily P&L averaged across the three
-schedules and added up as a share of fixed capital.
+The portfolios built from these scores rebalance every three weeks, [one
+schedule per calendar]({% link _posts/2026-09-05-rebalancing-luck.md %}), and I report the average of each statistic
+(return, volatility, Sharpe and turnover, for the deciles and the portfolios)
+over the three schedules. I annualize using 252 trading days and use a zero cash
+return for Sharpe. Figure 7 instead follows the combined path: the daily P&L
+averaged across the three schedules and added up as a share of fixed capital.
 
 For **Ridge**, I use a penalty of $c=0.1$. Several predictors overlap,
 such as momentum measured over nearby horizons, and the penalty

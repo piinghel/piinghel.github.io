@@ -34,7 +34,7 @@ Trading fees took another 43.72, leaving 247.45 points net. The economic case fo
 ### P&L conventions
 {: #pnl-conventions }
 
-The portfolio rebalances every three weeks. Which week a rebalance happens to fall in shouldn’t decide the result, so it runs as three schedules that start a week apart, each with a third of the capital. Here I attribute the combined portfolio: each day I average the three schedules’ P&L and exposures into one daily path, and every P&L figure, exposure and variance share in this article comes from that path.
+The portfolio runs as [three schedules]({% link _posts/2026-09-05-rebalancing-luck.md %}) that rebalance every three weeks, a week apart, each with a third of the capital. I attribute their combination: each day I average the three schedules’ P&L and exposures into one path, and every P&L figure, exposure and variance share in this article comes from it.
 
 One P&L point is 1% of fixed capital, and Figure 1 sums daily P&L in those units. With gross leg P&L $$R_t^L$$ and $$R_t^S$$ per dollar of fixed capital, fees per dollar traded $$k_t^\ell$$ and absolute traded notional per dollar of capital $$Q_t^\ell$$, daily net P&L per dollar is
 

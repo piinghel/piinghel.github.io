@@ -167,7 +167,7 @@ The third approach uses the same volatility ratio as the score overlay, so it re
 
 Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the Ridge portfolio’s volatility budget, rank buffer and turnover penalty. At each historical refit, Ridge used only the information then available.
 
-The Ridge portfolios rebalance every three weeks. Which week a rebalance happens to fall in shouldn’t decide the result, so I run three copies that start a week apart, compute each statistic on each copy and report the average of the three. Returns and drawdowns come from each copy’s compounded path, and Sharpe uses a zero cash return. Added P&L is the exception: it sums daily net return differences against the baseline in points of capital.
+Each portfolio runs on the usual [three staggered schedules]({% link _posts/2026-09-05-rebalancing-luck.md %}), and the tables average each statistic over the three, with compounded returns and a zero cash return in Sharpe. Added P&L instead sums the daily net return differences against the baseline, in points of capital.
 
 I chose the controls on September 1998–December 2021, including the definition of market conditions and how momentum is cut. The Sharpe differences in [Table 2](#table-2) are point estimates from that same history, so they partly reflect those choices.
 
