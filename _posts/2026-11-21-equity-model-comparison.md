@@ -704,18 +704,23 @@ the simulator’s than raw stock data would.
 
 ## What I took away
 
-I’m impressed by how far this got. Kumo learned its weights on synthetic
-tables, and I gave it only a sliver of the history. Medium’s net Sharpe was
+I’m impressed by how far this got, and most of all by TabPFN-4 once I averaged the
+predictions of its three runs. A network trained on synthetic tables ranked stocks better than LightGBM over the full history and was level with it after
+fees, at 1.97 against 1.94, and I
+probably haven’t got the most out of it yet. Kumo learned its weights on synthetic
+tables too, and I gave it only a sliver of the history. Medium’s net Sharpe was
 still higher than Ridge’s in both periods, although its mean rank IC after 2021
 was slightly lower and it traded more.
 
-LightGBM led the other models on net Sharpe over the full backtest at every width.
-TabPFN-4 matched it at 75 candidates, the only width I ran for it, with an interval
-that includes zero, and ranked stocks better. After 2021 the order depends on how many names I give the
+Among the other models, LightGBM led on net Sharpe over the full backtest at every
+width. I ran TabPFN-4 at 75 candidates only. After 2021 the order depends on how many names I give the
 optimizer, and the intervals there include zero too.
 
 I don’t consider this finished, and plenty is still unclear to me, but I find it
-very exciting. Next I want to run Medium and Large the same way, as the mean of three runs, since
+very exciting. It’s important to stay skeptical: these are backtests on a history I’ve
+used before, with a hosted model whose training data I can’t see. My goal is to
+understand these models better, because they might be the future of this kind of
+modelling. Next I want to run Medium and Large the same way, as the mean of three runs, since
 one run depends this much on the days it samples. After that I’d use the rest of
 the predicted distribution, since the mean is all I rank on, and look for a way to
 slow the turnover. I’d also like to know what TabPFN-4 was trained on, and whether
