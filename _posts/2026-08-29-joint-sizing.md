@@ -151,15 +151,15 @@ the later period, where calibration is 1.06.
 At each rebalance I look at the holding periods that have already finished and compare what the portfolio realized with what the model forecast. For a finished period $$k$$, $$D_k$$ is the sum of the portfolio's squared daily returns, using the positions held after trading, and $$F_k$$ is the forecast variance over the same days with the multiplier set to one. $$R_m$$ is $$\sum D_k/\sum F_k$$ over the last $$m$$ finished periods. With $$n$$ periods finished, the squared multiplier is
 
 $$
-c_t^2=\frac{12\,\bar c_t^{\,2}+m\,R_m}{12+m},\qquad
-\bar c_t^{\,2}=\frac{12\cdot1.18^2+n\,R_n}{12+n},\qquad m=\min(n,52).
+c_t^2=\frac{4\,\bar c_t^{\,2}+m\,R_m}{4+m},\qquad
+\bar c_t^{\,2}=\frac{4\cdot1.18^2+n\,R_n}{4+n},\qquad m=\min(n,17).
 $$
 
-So the multiplier tracks roughly the last year, and the 12 in each fraction pulls it toward its long-run value while there's little history. Before any period has finished it starts at 1.18. It only moves at rebalances. I use daily returns rather than whole-period returns because a portfolio that earns money most periods would otherwise look riskier than it is: its average return would show up as variance.
+Each of the three rebalance calendars learns only from its own finished periods, since a live portfolio has no other history to learn from. So the multiplier tracks roughly the last year, 17 three-week periods, and the 4 in each fraction pulls it toward its long-run value while there's little history. Before any period has finished it starts at 1.18. It only moves at rebalances. I use daily returns rather than whole-period returns because a portfolio that earns money most periods would otherwise look riskier than it is: its average return would show up as variance.
 
-I also raised the target to 8%, since with a calibrated forecast the target is close to the volatility I actually get. Realized volatility came in at 8.2% in both periods. Calibration was 1.09 in development and 1.02 after 2021, and I never had to choose a multiplier on development returns.
+I also raised the target to 8%, since with a calibrated forecast the target is close to the volatility I actually get. Realized volatility came in at 8.2% in both periods. Calibration was 1.10 in development and 1.01 after 2021, and I never had to choose a multiplier on development returns.
 
-Sharpe was about the same, slightly higher in both periods than with a fixed 1.18: by 0.04 in development and 0.05 after 2021, where the interval runs from −0.02 to +0.12. The price is a slightly higher market correlation after 2021, by about 0.03.
+Sharpe was about the same, 0.05 higher in both periods than with a fixed 1.18; after 2021 the interval runs from −0.02 to +0.12. The price is a slightly higher market correlation after 2021, by about 0.03.
 
 Figure 1 changes only the shrinkage, in five development backtests that run from the estimated correlations to none at all. The panels show what each setting does to risk calibration, market-beta forecast error, turnover and net Sharpe.
 
