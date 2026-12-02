@@ -12,9 +12,9 @@ toc: false
 permalink: /quants/residual-risk.html
 ---
 
-Hold the 20 largest banks long, 5% each. After 2021 the factor model from Part 1, which has one broad financials sector, forecast about 24% annual volatility for that basket, and it realized 26%. Put the same banks long against other financials and the miss gets worse: a forecast of 4.9% against a realized 8.9%. The banks share a risk that the broad sector doesn't capture. It ends up in their residuals, and a factor model treats residuals as uncorrelated across stocks.
+On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA fell 17%. Vertiv, which builds power and cooling for NVIDIA-based data centers and is classified in Industrials, fell 30%. Workday, an HR-software company in the same technology sector as NVIDIA, rose 2%. Hold $100 long NVIDIA against $100 short Vertiv and the pair made $12.91 that day. Against Workday it lost $19.26. By sector the Workday pair looks like the hedge, but the shared AI exposure sat with Vertiv, in another sector.[^vertiv]
 
-Barra's models make the same assumption and put the burden on the factors: they should capture every shared driver, because one that's left out leaves risk that looks diversified when it isn't.[^use4] A banking factor split out of financials fixed this case, raising the spread's forecast to 8.8%. That works when the shared risk has a name. [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) built the factor model. Here I keep its factors and idiosyncratic volatilities and look at what's left in the residuals: how much co-movement remains after sectors and styles, whether it lasts long enough to use, and whether using it changes the long/short portfolio.
+That exposure isn't one of the model's factors, so it ends up in the residuals, and a factor model treats residuals as uncorrelated across stocks. Barra's models make the same assumption and put the burden on the factors: they should capture every shared driver, because one that's left out leaves risk that looks diversified when it isn't.[^use4] The year before the selloff did point the right way. After taking out the market, sector and style moves, NVIDIA's residual correlation was 0.14 with Vertiv and −0.10 with Workday. I picked this day knowing what happened, so it illustrates the mechanism rather than testing it. [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) built the factor model. Here I keep its factors and idiosyncratic volatilities and look at what's left in the residuals: how much co-movement remains after sectors and styles, whether it lasts long enough to use, and whether using it changes the long/short portfolio.
 
 ## Residual correlation in the risk forecast
 
@@ -30,9 +30,9 @@ $$
 w^\top\Omega w=\sum_i w_i^2\,\omega_i^2+\sum_{i\neq j}w_i\,w_j\,\rho_{ij}\,\omega_i\,\omega_j .
 $$
 
-The first sum is all a diagonal model sees. The second has a term for every pair, and its sign depends on the positions as well as the correlation: a positive $$\rho_{ij}$$ adds risk when $$i$$ and $$j$$ are on the same side and offsets it when one is long and the other short. Flip ten of the twenty bank positions to short and the shared bank risk largely cancels. After 2021 that ten-against-ten portfolio realized 6.0% against a forecast of 5.8%. A market-neutral portfolio leans on the diagonal assumption more than most, because much of its factor risk cancels and most of what's left is idiosyncratic.
+The first sum is all a diagonal model sees. The second has a term for every pair, and its sign depends on the positions as well as the correlation: a positive $$\rho_{ij}$$ adds risk when $$i$$ and $$j$$ are on the same side and offsets it when one is long and the other short. That is what happened on 27 January: even with the factor moves taken out, the short in Vertiv earned more than the long in NVIDIA lost, and the pair made $11.26 on residual returns alone. A market-neutral portfolio leans on the diagonal assumption more than most, because much of its factor risk cancels and most of what's left is idiosyncratic.
 
-Every estimate in this article changes only $$R$$, so what matters is how much of a sample correlation to put in it. In Part 1's three-stock example, a residual correlation of 0.6 between A and B would take the variance of the spread, 50% long A and 50% short B, from 3 to 1.8 in squared percentage points; using half of it would give 2.4. A correlation estimated from one window can be large partly by chance, so the tests below estimate residual correlations over one year and check how much of them is still there in the next, first for groups of stocks and then for principal components, before the estimates go into the portfolio.
+Every estimate in this article changes only $$R$$, so what matters is how much of a sample correlation to put in it. A residual correlation estimated from one year moves around: across the four year-ends before the selloff, NVIDIA and Vertiv's ranged from −0.03 to 0.21. So the tests below estimate residual correlations over one year and check how much of them is still there in the next, first for groups of stocks and then for principal components, before the estimates go into the portfolio.
 
 ## Groups found in one year still move together in the next
 
@@ -65,7 +65,7 @@ Most of the persistence was within sectors. Through 2021 the forward gap was abo
 
 A group puts each stock in one place. Principal component analysis (PCA) instead looks for weighted combinations of stocks whose residuals move together, and these can cut across groups. I divide each stock's residuals by its own idiosyncratic volatility first, so the components describe co-movement rather than size. The first component is the combination with the largest variance. In a typical weekly fit it explained about 3% of the standardized idiosyncratic variance.
 
-What a component means for a portfolio depends on the portfolio's exposure to it. With A and B at 0.6, the first component is their common move, with variance 1.6, and the second is A against B, with 0.4. The spread is long one and short the other, so it has no exposure to the common move. All of its residual risk comes from the smaller component.
+What a component means for a portfolio depends on the portfolio's exposure to it. Two stocks that move together have a large common component and a smaller one that sets them against each other. A spread that is long one and short the other has no exposure to the common move, so its residual risk comes from the smaller component.
 
 A component chosen for its large variance will look strong in the window that chose it. So I hold each component's weights fixed and measure its variance over the next 252 sessions, using stocks observed in both windows. Each window is standardized by its own volatilities, so the comparison follows changes in co-movement and leaves out changes in volatility levels. Figure 3 orders the components by the variance they explained when estimated and shows how much each kept a year later, next to an industry-shuffled comparison.
 
@@ -96,7 +96,7 @@ $$
 
 where $$\operatorname{diag}(\cdot)$$ keeps only a matrix's diagonal and $$\delta$$ is the shrinkage weight.
 
-Each makes a different bet about the next year. Shrinkage assumes a same-group pair and a cross-sector pair fade by the same fraction. A kept component is carried forward at the variance it had in the trailing window. Keeping fewer components can also make a hedge look better than the sample says: with only A and B's common component kept, their correlation rises from 0.6 to 0.8 and the spread's forecast variance falls from 1.8 to 1.4.
+Each makes a different bet about the next year. Shrinkage assumes a same-group pair and a cross-sector pair fade by the same fraction. A kept component is carried forward at the variance it had in the trailing window. Keeping fewer components can also make a hedge look better than the sample says, because the dropped components are the ones that set correlated stocks against each other.
 
 ## The trailing correlation helped within sectors
 
@@ -111,6 +111,8 @@ Here $$\widehat\rho_{ij,y}$$ is the forecast correlation of stocks $$i$$ and $$j
 Figure 4 measures the change in that error relative to predicting zero correlation, with one panel for each kind of stock pair. For pairs in the same sector and group, carrying the trailing correlation forward reduced the error through 2021 from about 17 to 12 correlation points against a forecast of zero.
 
 For pairs in different sectors and groups, zero was hard to improve on. Predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
+
+NVIDIA and Vertiv are one such cross-sector pair, and one pair isn't the average. At the end of 2024 the trailing estimate of their residual correlation was 0.13, shrinkage gave 0.04 and five components with shrinkage 0.10. Over the following 252 sessions the pair realized 0.25, so for them the trailing estimate came closest.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/pair-errors" mobile="/assets/residual-risk/pair-errors_mobile" version="1" alt="Changes in next-year pair correlation error versus forecasting zero. All estimators improved on zero for stocks in the same sector and cluster. The cross-sector, different-cluster forecasts increased error in both periods." %}
@@ -127,7 +129,7 @@ $$
 q^\top Rq=\lambda+\delta\,q^\top\operatorname{diag}(U)\,q.
 $$
 
-The second term is the shrinkage weight times the variance the stocks in the direction have left after the kept components, so it can't be negative. For A and B's common direction, half shrinkage lifts the forecast from 1.6 to 1.7.
+The second term is the shrinkage weight times the variance the stocks in the direction have left after the kept components, so it can't be negative.
 
 The effect on forecast portfolio risk was small. On the positions held after fills, dropping residual correlations moved the factor target’s later volatility forecasts by less than a tenth of a percentage point on either set of holdings. One possible reason is that each covariance enters portfolio variance multiplied by the two signed weights, so contributions can cancel across the long and short sides even when individual residual correlations are material.
 
@@ -166,7 +168,7 @@ There is co-movement left in the residuals after sectors and styles, and some of
 
 In the portfolio, plain shrinkage of the residual correlations did about as well as the more elaborate estimates. After 2021 it earned more than diagonal residuals with a bit less volatility, and adding components on top barely moved it. So if I carry residual correlations forward at all, I'd shrink them and leave the components out.
 
-The banks point the same way as the sector results. When a shared risk has a name, a factor is the more direct fix: the banking factor closed most of the gap on banks against other financials, where the broad sector missed by the most. Since most of the persistent co-movement sat within sectors, I'd try finer industry factors before more residual machinery.
+NVIDIA and Vertiv show what the groups can miss. The groups frozen in December 2024 put NVIDIA, Vertiv and Workday in three different clusters. A stock gets one label, and a link to a single business partner can matter even when other relationships decide its group. Since most of the persistent co-movement sat within sectors, I'd try finer industry factors before more residual machinery, though a cross-sector link like this one would still be left to the residuals.
 
 In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage portfolio and use the factor model to see which exposures earned a return and which drove the portfolio's swings.
 
@@ -176,3 +178,4 @@ In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.m
 - Letchford, Adrian (2025). “[Statistical Factor Modeling](https://osquant.com/papers/2025/statistical-factor-modelling/).” *OSQuant*.
 
 [^use4]: Menchero, Orr and Wang (2011), §§1.3 and 2.1.
+[^vertiv]: Vertiv announced the power and cooling design, co-developed with NVIDIA for the GB200 NVL72 platform, on 15 October 2024. The returns are close to close, before fees.
