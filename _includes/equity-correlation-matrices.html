@@ -1,14 +1,19 @@
 <div class="equity-correlation">
   {% assign labels = site.data.equity_model_correlations.labels %}
   {% assign columns = labels.size | minus: 1 %}
+  {% assign kumo = 0 %}
+  {% for label in labels limit: columns %}{% if label contains "Kumo " %}{% assign kumo = kumo | plus: 1 %}{% endif %}{% endfor %}
+  {% assign others = columns | minus: kumo %}
   <div class="equity-correlation-grid">
     {% for matrix in site.data.equity_model_correlations.matrices %}
     <table class="equity-correlation-table">
       <caption>{{ matrix.title | escape }}</caption>
+      <colgroup><col class="equity-correlation-names">{% for label in labels limit: columns %}<col>{% endfor %}</colgroup>
       <thead>
-        <tr><th scope="col" aria-label="Model"></th>
+        <tr class="equity-correlation-group"><td colspan="{{ others | plus: 1 }}"></td><th scope="colgroup" colspan="{{ kumo }}">Kumo</th></tr>
+        <tr><td></td>
           {% for label in labels limit: columns %}
-          <th scope="col">{{ label | escape }}</th>
+          <th scope="col">{{ label | remove_first: "Kumo " | escape }}</th>
           {% endfor %}
         </tr>
       </thead>

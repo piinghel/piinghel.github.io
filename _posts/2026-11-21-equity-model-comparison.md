@@ -582,7 +582,7 @@ returns.
   {% include equity-correlation-matrices.html %}
 </div>
 
-Medium and TabPFN-4 sit closest to LightGBM on both sides of the table, and
+Medium and TabPFN-4 sit closest to LightGBM on both measures, and
 closest to each other, at 0.82 on rankings. That fits with them picking up
 some of the nonlinear structure the trees find, although a correlation between
 rankings can’t show which structure it is.
