@@ -2,10 +2,10 @@
   "labels": [
     "Ridge",
     "LightGBM",
-    "Small 6w",
-    "Medium",
-    "Small rolling",
-    "Large",
+    "Kumo Small",
+    "Kumo Medium",
+    "Kumo Small rolling",
+    "Kumo Large",
     "TabPFN-4"
   ],
   "matrices": [

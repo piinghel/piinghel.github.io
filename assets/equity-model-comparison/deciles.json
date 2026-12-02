@@ -28,22 +28,22 @@
         },
         {
           "id": "kumo_small",
-          "label": "Small 6w",
+          "label": "Kumo Small",
           "role": "equity_small_six"
         },
         {
           "id": "kumo_medium",
-          "label": "Medium",
+          "label": "Kumo Medium",
           "role": "equity_medium"
         },
         {
           "id": "kumo_small_roll3",
-          "label": "Small rolling",
+          "label": "Kumo Small rolling",
           "role": "equity_rolling"
         },
         {
           "id": "kumo_large",
-          "label": "Large",
+          "label": "Kumo Large",
           "role": "equity_large"
         },
         {

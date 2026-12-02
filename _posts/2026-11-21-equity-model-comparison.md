@@ -194,8 +194,8 @@ quantile levels. Figure 3 follows one new row through these stages.
   <figcaption class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">From a table to a prediction.</span> The labeled rows feed into the new row’s representation. The output shows three of the predicted quantile levels.</figcaption>
 </figure>
 
-Kumo comes in three sizes, with about 28, 62 and 216 million parameters, and I
-test all of them. In the paper’s benchmarks accuracy improves with size, and the
+Kumo comes in three sizes, Kumo Small, Medium and Large, with about 28, 62 and 216
+million parameters, and I test all of them. I call them Small, Medium and Large below. In the paper’s benchmarks accuracy improves with size, and the
 gain of Large over Medium is most pronounced on tables between 1,000 and 100,000
 rows.
 
@@ -297,7 +297,7 @@ The main test uses an expanding walk-forward window. The history
 starts in January 1995 and grows at each refit as more 20-day
 outcomes become known. I use each fit to score the dates that follow.
 I refit about every two years and call each of those a fold. Kumo’s context is
-refreshed at the same refits. Rolling Small is the exception: it uses a rolling context. The
+refreshed at the same refits. Kumo Small rolling is the exception: it uses a rolling context. The
 test runs from 1999 through May 27, 2026, with 2022 onward
 shown separately.
 
@@ -325,8 +325,7 @@ an expanding and a rolling history.
 Consecutive days carry much of the same information. Take the same
 stock on two consecutive trading days. A rolling predictor like
 one-month momentum changes as one day enters the window and one drops
-out, and the two targets share 19 of their 20 forward returns. So for
-expanding Small I kept one date every 30 trading days, or roughly six
+out, and the two targets share 19 of their 20 forward returns. So for Small I kept one date every 30 trading days, or roughly six
 weeks. For Medium and Large I kept one every 40 trading days, or
 roughly eight weeks.
 
@@ -461,8 +460,8 @@ TabPFN-4 had the highest mean IC over the full history, 0.060 against 0.054 for
 LightGBM, and the paired interval for the gap, 0.003 to 0.009, excludes zero.
 After 2021 it was lower, 0.041 against 0.046, with an interval that includes zero.
 
-The two Small runs did worse. Six-week Small (the expanding run) had a mean
-IC of 0.025 over that window, and Rolling Small’s was negative, at −0.010.
+Both Small runs did worse. Small had a mean IC of 0.025 over that window, and Small
+rolling’s was negative, at −0.010.
 
 Large’s mean rank IC was higher than Medium’s in 1999–2021 and lower
 in 2022–May 2026. Over the full period the increase was 0.0009, with a
@@ -489,7 +488,7 @@ decile comparison for Ridge in
 </figure>
 
 Over the full history, LightGBM’s top decile earned about 18% a year
-and its bottom decile was roughly flat. For Rolling Small, even the
+and its bottom decile was roughly flat. For Small rolling, even the
 lowest-scoring stocks earned about 9% a year. That left much less
 room for a long–short spread before sizing or trading fees.
 
@@ -562,7 +561,7 @@ sizing rules and fees.
 </div>
 
 Sizing and fees changed the order of Small and Medium. In the
-1999–2021 decile spread, six-week Small had the higher Sharpe. Once I
+1999–2021 decile spread, Small had the higher Sharpe. Once I
 sized the portfolios with 75 new candidates per side, Medium was
 slightly higher before fees. Small also traded about a third more, so
 after fees the gap widened to a net Sharpe of 1.44 for Medium against
@@ -622,7 +621,7 @@ while Table 3 gives compounded returns.
 
 <figure id="figure-7" class="research-figure portfolio-path-figure responsive-figure">
   {% include blog-chart.html chart="pnl" source="/assets/equity-model-comparison/net-pnl.json?v=8" base="/assets/equity-model-comparison/net-pnl" mobile="/assets/equity-model-comparison/net-pnl_mobile" version="7" label="Cumulative net P&L and drawdown through May 2026, rescaled to 7% annualized volatility by default." %}
-  <figcaption class="figure-caption"><span class="caption-number">Figure 7.</span> <span class="caption-title">Cumulative P&amp;L and drawdown after fees.</span> These portfolios use 75 new candidates per side. I average daily P&amp;L across the three schedules and add it up. Both panels show percentages of fixed capital. The chart opens with each path rescaled to 7% annualized volatility in the selected window; clear the checkbox for the original paths. Rolling Small is under <strong>Explore</strong>.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 7.</span> <span class="caption-title">Cumulative P&amp;L and drawdown after fees.</span> These portfolios use 75 new candidates per side. I average daily P&amp;L across the three schedules and add it up. Both panels show percentages of fixed capital. The chart opens with each path rescaled to 7% annualized volatility in the selected window; clear the checkbox for the original paths. Kumo Small rolling is under <strong>Explore</strong>.</figcaption>
 </figure>
 
 LightGBM finished with the highest cumulative P&L over the full
