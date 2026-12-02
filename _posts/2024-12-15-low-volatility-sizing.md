@@ -13,11 +13,13 @@ github_repositories:
     url: https://github.com/piinghel/low-vol-to-portfolio
 ---
 
-Ranking stocks by volatility is the easy part of a low-volatility
-long–short portfolio. The next decision is how big each position should be.
-Equal weights and equal capital on both sides can create a large market bet.
-I compare equal weighting with inverse-volatility sizing, then use a market
-hedge to see how much of the difference comes from market exposure.
+Buy the hundred least volatile stocks in the Russell 1000 and short the hundred
+most volatile, with equal weights and the same capital on each side, and the
+portfolio’s realized beta comes out at −1.12. The shorts are more than three
+times as volatile as the longs and carry almost three times their market
+exposure, so much of the result is a bet against the market. I compare equal
+weighting with inverse-volatility sizing, then add a market hedge to see how much
+of the difference comes from market exposure.
 
 Blitz and van Vliet (2007) document higher risk-adjusted returns for less
 volatile stocks in [*The Volatility Effect: Lower Risk Without Lower
