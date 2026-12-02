@@ -104,7 +104,7 @@ def export(assets: Path, *, settings: MomentumEvidence = MomentumEvidence()) -> 
         seriesButtons=True, showLegend=False, drawdown=True, referenceLevel=100,
         dateTicks=[dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2022-01-01", "2026-01-01"],
         mobileDateTicks=[dates[0], "2009-01-01", "2022-01-01", "2026-01-01"],
-        episodes=[["Development", dates[0], settings.end.isoformat()],
+        episodes=[["Validation", dates[0], settings.end.isoformat()],
                   ["Later", settings.end.isoformat(), dates[-1]],
                   ["2009 rebound", "2009-03-06", "2009-05-29"],
                   ["2020", "2019-12-31", "2020-12-31"],
@@ -136,7 +136,7 @@ def export(assets: Path, *, settings: MomentumEvidence = MomentumEvidence()) -> 
         seriesButtons=True, showLegend=False,
 
         start=dates[0], marker="2022-01-01", shade=[["2022-01-01", dates[-1]]],
-        episodes=[["Development", dates[0], "2021-12-31"], ["Test: 2022–2026", "2021-12-31", dates[-1]]],
+        episodes=[["Validation", dates[0], "2021-12-31"], ["Test: 2022–2026", "2021-12-31", dates[-1]]],
         note="Daily net return differences against Ridge, summed in points of capital and averaged across three schedules. Shading begins in January 2022.")})
 
 

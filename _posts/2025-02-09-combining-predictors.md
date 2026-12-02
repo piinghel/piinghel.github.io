@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Combining Multiple Predictors: The Linear Case"
 description: "How 80 overlapping stock predictors relate, and whether learning their weights with OLS or Ridge beats equal weights."
 date: 2025-02-09
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 categories: ["Signals"]
 article_label: Signals · Linear and Ridge regression
 permalink: /quants/combining-predictors.html
@@ -15,7 +15,7 @@ github_repositories:
 
 <link rel="stylesheet" href="/assets/css/combining-predictors.css?v=12">
 
-With one characteristic, the ranking is the selection rule. With several, I
+With one characteristic, I just rank stocks on it. With several, I
 need weights, and the predictors overlap. The same price move can lift both
 a six-month and a twelve-month momentum score. Fitting the weights together
 lets each estimate account for the information in the other predictors. This is
@@ -32,12 +32,12 @@ compare weights learned by ordinary least squares (OLS) or Ridge with simply
 giving everything the same weight, and judge them by the Sharpe ratio of the
 same long–short portfolio.
 
-I use September 1998–December 2021 for development and report January
-2022–May 2026 separately. The development returns come from walk-forward
+I use September 1998–December 2021 as the validation period and report January
+2022–May 2026 separately. The validation returns come from walk-forward
 predictions, so each model is fitted only on earlier observations. Still, I
 used those returns to choose predictors and settings, so the reported results
-also reflect those choices. Keeping later years aside helps, but only until I use them to revise
-the design, and the later years here have already been examined in related
+also reflect those choices. Holding out the later years helps only until I use them to revise
+the design, and these years have already been looked at in related
 research. The real check is new data, over enough time to see different
 markets.
 
@@ -144,14 +144,14 @@ $$
 C_{i,G,t}=\sum_{j\in G} d_j\,z_{i,j,t}.
 $$
 
-Here $$z_{i,j,t}$$ is stock $$i$$’s rank on predictor $$j$$, standardized across stocks on date $$t$$. The sign $$d_j$$ is negative for predictors with negative average development IC and positive for the others. Every predictor in the theme gets the same absolute weight.
+Here $$z_{i,j,t}$$ is stock $$i$$’s rank on predictor $$j$$, standardized across stocks on date $$t$$. The sign $$d_j$$ is negative for predictors with negative average validation IC and positive for the others. Every predictor in the theme gets the same absolute weight.
 
 Figure 1 has the pairwise correlations on top, for all 80 predictors or the
 seven theme composites, and each composite's cumulative IC below.
 The predictors are ordered by a dendrogram, which joins the most similar
 predictors first using average linkage on 1 − |ρ|. I fitted the signs and the
 dendrogram on 1998–2021 and reused them unchanged for 2022–2026, so the later
-years show how relationships fixed in development held up. In the lower panel
+years show how relationships fixed in the validation period held up. In the lower panel
 a steadily rising line is a theme that kept ranking stocks well.
 
 {% include predictor-structure-explorer.html id="figure-1" %}
@@ -168,12 +168,12 @@ a steadily rising line is a theme that kept ranking stocks well.
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Predictor agreement and rank IC.</span> Blue indicates agreement after aligning predictors by their 1998–2021 IC. Both periods use the same signs and clustering. The lower panel tracks cumulative rank IC, sampled every fifth session. Pick a period and switch between all predictors and the seven theme composites; the colour strip identifies each theme. For one theme, thin lines are its predictors and the heavy line is their composite, and hovering names a line.</p>
 
 The themes differ in how closely their own predictors agree. Over
-1998–2021, size and volatility are the most coherent themes after the
-two-predictor market correlation: their predictors correlate 0.67 and 0.65 on
+1998–2021, apart from market correlation, whose two predictors agree most,
+size and volatility are the most coherent themes: their predictors correlate 0.67 and 0.65 on
 average. Trading activity and short interest are the least coherent, at 0.19.
 
-The two return themes sit in between, and the longer one pulls in two
-directions. Medium- and long-term return averages 0.33, and 15% of its signed
+The two return themes sit in between, and the medium- and long-term theme
+pulls in two directions. It averages 0.33, and 15% of its signed
 pairs are negatively correlated: after the flip, a market value far above its
 six-month low counts against a stock, while a price far above its one-year low
 counts for it. Short-term return averages 0.43.
@@ -226,17 +226,17 @@ So equal weights treat every predictor as equally informative, and two
 neighbouring momentum horizons count as two votes. There's only a sign per
 predictor to overfit, but a near-duplicate can't be downweighted.
 
-The regressions learn the weights instead. Fitting them jointly makes each one
-conditional: the coefficient on the 12-month return measures its relationship
-with the target holding the other inputs fixed, including the neighbouring
-momentum horizons, and its sign can differ from the 12-month return's own IC.
+The regressions learn the weights instead. Fitted jointly, each weight is
+conditional. The coefficient on the 12-month return measures its relationship
+with the target with the other inputs held fixed, neighbouring momentum
+horizons included, and its sign can differ from the 12-month return's own IC.
 That is useful when two predictors differ in a meaningful way. For example,
 $2x_1-1.8x_2=0.2x_1+1.8(x_1-x_2)$ combines a small common exposure with a
 large weight on the difference between two signals. But if the two move
 closely together, the sample contains little variation in their difference,
 and OLS can assign large, opposing coefficients that mostly fit noise.
 
-Both regressions add the predictor ranks up linearly, with one set of weights
+Both regressions are linear in the predictor ranks, with one set of weights
 for every stock and date in the training window. The theme ICs above show the
 weak spot: a pooled fit averages over a relationship that changed. The squared
 error also counts every stock equally, while the portfolio only holds the top
@@ -251,8 +251,8 @@ $$
 The fitted score is $$a+\mathbf x_{i,t}^{\top}\boldsymbol\beta$$. The vector $$\mathbf x_{i,t}$$ contains the same 80 bounded predictor ranks, $$\boldsymbol\beta$$ gives their fitted weights, and $$n$$ counts the stock-date observations. The intercept $$a$$ is unpenalized. Setting $$c=0$$ gives OLS. Ridge shrinks most along directions in which the predictors barely
 vary, such as the difference between two nearly identical momentum horizons
 ([Hastie](https://arxiv.org/abs/2006.00371) explains this view well). As $c$ grows, each coefficient becomes proportional
-to its predictor's own covariance with the target, so a heavily penalized Ridge
-weights each predictor by its own correlation with the target, close to the
+to its predictor's covariance with the target, so a heavily penalized Ridge
+weights each predictor by its own correlation, close to the
 equal-weight score.
 
 The price is that the penalty can't tell a real difference between two
@@ -261,7 +261,7 @@ similar predictors from a spurious one, so it shrinks both.
 ## Fitting through time
 {: #from-predictions-to-portfolios }
 
-Each row of Figure 2 is one fit. The estimation window always starts in January 1995 and ends before a short gap, and the block after the gap is where I use those weights to forecast. So each fit has more history than the one before.
+Each row of Figure 2 is one fit. The estimation window always starts in January 1995 and ends before a short gap, and the block after the gap is where I use those weights to forecast. Because the start is fixed, each fit has more history than the one before.
 
 I chose the expanding window because accumulating data stabilizes the weights
 between refits. A shorter rolling window would give recent changes more
@@ -301,16 +301,16 @@ scores reaches a Sharpe of 1.32 through 2021 and 0.87 after.
 
 The penalty should damp large weights on small differences between
 similar predictors while preserving the ranking. I compare penalties
-on development data using mean IC for the ranking and net Sharpe for
+on validation data using mean IC for the ranking and net Sharpe for
 the portfolio built from it.
 
-Up to $c=0.1$, development IC and Sharpe barely move (Table 2), even though
-the coefficients shrink to less than half their OLS size; from $c=1$, Ridge
+Up to $c=0.1$, validation IC and Sharpe barely move (Table 2), even though
+the coefficients shrink to less than half their OLS size. From $c=1$, Ridge
 drifts toward the equal-weight score, its volatility rising toward 9% and its
 Sharpe falling.
 
 <table id="table-2" class="research-table comparison-table">
-  <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Ridge penalty on development data.</span> September 1998–December 2021, after costs, averaged across three schedules. Coefficient length is relative to OLS (c = 0). IC IR is unannualized.</caption>
+  <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Ridge penalty on validation data.</span> September 1998–December 2021, after costs, averaged across three schedules. Coefficient length is relative to OLS (c = 0). IC IR is unannualized.</caption>
   <thead>
     <tr><th>Penalty $c$</th><th>Coefficient size</th><th>Mean daily IC</th><th>IC IR</th><th>Volatility</th><th>Sharpe</th></tr>
   </thead>
@@ -324,7 +324,7 @@ Sharpe falling.
   </tbody>
 </table>
 
-I use $c=0.1$, which has the highest development IC, the most direct measure
+I use $c=0.1$, which has the highest validation IC, the most direct measure
 of how well a score ranks the target; its Sharpe is within 0.01 of the best.
 It's a choice among near-equals, though: the three lightest penalties differ
 in the third decimal of IC, and OLS has the higher IC IR and the lower
@@ -341,7 +341,7 @@ something these numbers show.
     <tr><th>Score</th><th>Mean daily IC</th><th>IC SD</th><th>IC IR</th></tr>
   </thead>
   <tbody>
-    <tr class="period-heading"><th colspan="4">Development · September 1998–December 2021</th></tr>
+    <tr class="period-heading"><th colspan="4">Validation · September 1998–December 2021</th></tr>
     <tr><th scope="row">Equal-weight</th><td>0.0467</td><td>0.1049</td><td>0.445</td></tr>
     <tr><th scope="row">OLS</th><td>0.0466</td><td>0.0834</td><td>0.558</td></tr>
     <tr><th scope="row">Ridge</th><td>0.0481</td><td>0.0900</td><td>0.534</td></tr>
@@ -364,7 +364,7 @@ Figure 3 shows annual return and volatility, before costs, for equal-weighted de
 
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Returns by score decile.</span> Decile 10 holds the highest scores. Portfolios are equally weighted and trade at the next close. Results average three schedules before costs.</p>
 
-Through 2021 returns climb with the score. Ridge's deciles climb from about 3% a year to 16%, and the top decile's Sharpe ratio is 0.90
+Through 2021 returns rise with the score: Ridge's deciles go from about 3% a year to 16%, and the top decile's Sharpe ratio is 0.90
 against 0.26 at the bottom. Equal weights reach almost the same top-decile
 Sharpe, 0.89, with less return and less volatility.
 
@@ -375,7 +375,7 @@ sort.
 
 After 2021 the return ordering almost disappears above decile 3, and most of
 the spread comes from the bottom decile, while the volatility sort remains.
-The portfolio returns lean the same way: Ridge's daily returns correlate 0.62
+The portfolio returns tell the same story: Ridge's daily returns correlate 0.62
 with the volatility-scaled portfolio from the [low-volatility article]({% link _posts/2024-12-15-low-volatility-sizing.md %})
 through 2021 and 0.78 after.
 
@@ -387,7 +387,7 @@ Returns are compounded annually. Sharpe uses a zero cash rate, and two-way turno
     <tr><th>Score</th><th>Net return</th><th>Volatility</th><th>Sharpe</th><th>Max drawdown</th><th>Market beta</th><th>Gross exposure</th><th>Two-way turnover / year</th></tr>
   </thead>
   <tbody>
-    <tr class="period-heading"><th colspan="8">Development · September 1998–December 2021</th></tr>
+    <tr class="period-heading"><th colspan="8">Validation · September 1998–December 2021</th></tr>
     <tr><th scope="row">Equal-weight</th><td>7.35%</td><td>9.20%</td><td>0.82<br><small>(0.74–0.93)</small></td><td>−24.9%</td><td>0.11</td><td>134%</td><td>25.9×</td></tr>
     <tr><th scope="row">OLS</th><td>7.29%</td><td>7.37%</td><td>0.99<br><small>(0.90–1.05)</small></td><td>−18.7%</td><td>0.09</td><td>139%</td><td>29.0×</td></tr>
     <tr><th scope="row">Ridge</th><td>7.88%</td><td>8.05%</td><td>0.98<br><small>(0.89–1.16)</small></td><td>−19.8%</td><td>0.10</td><td>138%</td><td>28.4×</td></tr>
@@ -414,8 +414,7 @@ to 0.4, so I wouldn't lean on its size.
 Trading costs would have to be several times what I charge to close the gap.
 The learned scores trade a little more, 28× a year against 26×, and Ridge
 stays ahead of equal weights up to costs of about 28 bp per dollar traded
-(43 bp after 2021), against the 5 bp charged here; borrow, financing and
-market impact are excluded.
+(43 bp after 2021), against the 5 bp charged here.
 
 Figure 4 shows the Ridge and equal-weight paths and their drawdowns.
 
@@ -431,8 +430,8 @@ Both scores also lean toward larger stocks, because within the Russell 1000 larg
 mostly means lower volatility. Through 2021 the stocks Ridge selects for the
 long side sit on average at the 62nd market-cap percentile and its shorts at
 the 31st; equal weights lean further, to the 68th and 31st, and both tilts
-widen after 2021. The tilt is common to both scores, so it is unlikely to explain Ridge's advantage,
-and whether to keep it is a portfolio-construction question.
+widen after 2021. The tilt is common to both scores, so it is unlikely to explain Ridge's advantage.
+Whether to keep it is a portfolio-construction question.
 
 ## What Ridge learned
 {: #reading-the-predictors }
@@ -450,7 +449,7 @@ The largest coefficient in absolute value is negative, and it belongs to a
 predictor whose own IC is close to zero. That's the 10/21-day MACD, a trend
 measure whose information is split between the last month and the two before.
 Positive weights on the 126-day Sharpe ratio and the 12-month return favour
-long, steady trends, so together these weights lean against the latest spurt,
+long, steady trends, so together these weights lean against the most recent move,
 the same contrast between short and long horizons that Figure 1 shows between
 the two return themes.
 
@@ -484,7 +483,7 @@ that size, the length of the coefficient vector.
 <p class="figure-caption"><span class="caption-number">Figure 6.</span> <span class="caption-title">Stability of the Ridge coefficients.</span> Cosine similarity compares each refit to the previous one. Vector length is relative to the first refit.</p>
 
 The mix of weights settles quickly. The second refit has a similarity of 0.85
-with the first, and from the 2012 refit on each one stays within 0.98–0.99 of
+with the first, and each refit from 2012 on has a similarity of 0.98–0.99 with
 its predecessor. The one step back is the 2010 refit, at 0.93: it is the first
 whose training window contains the 2008 crisis and the 2009 reversal in
 medium- and long-term return.
@@ -520,8 +519,8 @@ relationship that changed.
 ## What learning the weights buys
 
 I got more from estimating the weights jointly than from tuning the penalty.
-At the light end the penalty hardly mattered. I wouldn't oversell the first part either,
-since the interval for the lead over equal weights starts near zero in
+At the light end the penalty hardly mattered. Still, I wouldn't oversell the joint estimation,
+since the interval for its lead over equal weights starts near zero in
 both periods.
 The lightly penalized Ridge and OLS rankings had similar Sharpe ratios, and
 a heavy penalty moved the Ridge score back toward equal weights.

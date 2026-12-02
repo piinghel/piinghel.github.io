@@ -29,14 +29,13 @@ buffer plus a turnover penalty for the second.
 The setup follows the [regression article]({% link _posts/2025-02-09-combining-predictors.md %}#portfolio-construction):
 the same universe and Ridge ranking, 75 long and 75 short names, three
 rebalance schedules that each trade every three weeks starting a week apart,
-and next-close execution. I charge 5 bp per dollar traded and ignore borrow,
-financing and market impact. I report September 1998–December 2021, the
-development period, and January 2022–May 2026, the later period, separately.
+and next-close execution, with 5 bp charged per dollar traded. I report September 1998–December 2021, the
+validation period, and January 2022–May 2026, the later period, separately.
 
 The Ridge scores are [walk-forward predictions]({% link _posts/2025-02-09-combining-predictors.md %}#from-predictions-to-portfolios),
-but I chose the sizing and trading rules on the development returns. The
-later period shows how the same rules behave outside that history, over
-four and a half years that give limited evidence about their durability.
+but I chose the sizing and trading rules on the validation returns. The
+later period shows how the same rules behave outside that history,
+though four and a half years say little about how durable they are.
 
 ## Sizing under a volatility budget
 
@@ -96,10 +95,10 @@ At $$\rho=0$$ I keep the estimated correlations; at $$\rho=1$$ I discard
 them. I use $$\rho=0.5$$, which halves every off-diagonal correlation and
 leaves each stock's own variance unchanged.
 
-I like the explanation of why this helps in Pedersen, Babu and Levine's
-*Enhanced Portfolio Optimization*, through principal components. Each
-component is a combination of volatility-standardized returns with
-unit-length eigenvector $$q_j$$ and estimated variance $$\lambda_j$$.
+I like how Pedersen, Babu and Levine's *Enhanced Portfolio Optimization*
+explains why this helps, through principal components. Each
+component weights the volatility-standardized returns by a unit-length
+eigenvector $$q_j$$ and has estimated variance $$\lambda_j$$.
 Shrinkage keeps the eigenvectors and gives
 
 $$
@@ -141,11 +140,11 @@ $$
 \sqrt{\frac{\sum_j u_j}{\sum_j v_j}},
 $$
 
-and one means forecast and realized risk agree. I set the multiplier to 1.55, where development
+and one means forecast and realized risk agree. I set the multiplier to 1.55, where validation
 calibration is 1.01. That match holds by construction, so the real check is
 the later period, where calibration is 1.06.
 
-**Update, December 2026.** The catch with 1.55 is that I picked it on the development returns, and the level a portfolio needs drifts over time. With 1.18 instead, a backtest with the same ranking and limits ran at 9.7% volatility after 2021 against its 7% target. So I now let the backtest learn the multiplier as it goes.
+**Update, December 2026.** The catch with 1.55 is that I picked it on the validation returns, and the level a portfolio needs drifts over time. With 1.18 instead, a backtest with the same ranking and limits ran at 9.7% volatility after 2021 against its 7% target. So I now let the backtest learn the multiplier as it goes.
 {: #learned-risk-scale }
 
 At each rebalance I look at the holding periods that have already finished and compare what the portfolio realized with what the model forecast. For a finished period $$k$$, $$D_k$$ is the sum of the portfolio's squared daily returns, using the positions held after trading, and $$F_k$$ is the forecast variance over the same days with the multiplier set to one. $$R_m$$ is $$\sum D_k/\sum F_k$$ over the last $$m$$ finished periods. With $$n$$ periods finished, the squared multiplier is
@@ -155,13 +154,13 @@ c_t^2=\frac{4\,\bar c_t^{\,2}+m\,R_m}{4+m},\qquad
 \bar c_t^{\,2}=\frac{4\cdot1.18^2+n\,R_n}{4+n},\qquad m=\min(n,17).
 $$
 
-Each of the three rebalance calendars learns only from its own finished periods, since a live portfolio has no other history to learn from. So the multiplier tracks roughly the last year, 17 three-week periods, and the 4 in each fraction pulls it toward its long-run value while there's little history. Before any period has finished it starts at 1.18. It only moves at rebalances. I use daily returns rather than whole-period returns because a portfolio that earns money most periods would otherwise look riskier than it is: its average return would show up as variance.
+Each of the three rebalance schedules learns only from its own finished periods, as it would in real time. The multiplier tracks roughly the last year (17 three-week periods), and the 4 in each fraction pulls it toward its long-run value while there's little history. Before any period has finished it starts at 1.18. It only moves at rebalances. I use daily returns rather than whole-period returns because a portfolio that earns money most periods would otherwise look riskier than it is: its average return would show up as variance.
 
-I also raised the target to 8%, since with a calibrated forecast the target is close to the volatility I actually get. Realized volatility came in at 8.2% in both periods. Calibration was 1.10 in development and 1.01 after 2021, and I never had to choose a multiplier on development returns.
+I also raised the target to 8%, since with a calibrated forecast the target is close to the volatility I actually get. Realized volatility came in at 8.2% in both periods. Calibration was 1.10 in the validation period and 1.01 after 2021, and I never had to choose a multiplier on validation returns.
 
-Sharpe was about the same, 0.05 higher in both periods than with a fixed 1.18; after 2021 the interval runs from −0.02 to +0.12. The price is a slightly higher market correlation after 2021, by about 0.03.
+Sharpe was about the same, 0.05 higher in both periods than with a fixed 1.18; after 2021 the interval on that difference runs from −0.02 to +0.12. The price is a market correlation about 0.03 higher after 2021.
 
-Figure 1 changes only the shrinkage, in five development backtests that run from the estimated correlations to none at all. The panels show what each setting does to risk calibration, market-beta forecast error, turnover and net Sharpe.
+Figure 1 varies only the shrinkage, across five validation backtests that run from the estimated correlations to none at all. The panels show what each setting does to risk calibration, market-beta forecast error, turnover and net Sharpe.
 
 <div id="correlation-shrinkage" class="research-figure rho-ladder-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="shrinkage" source="/assets/joint-sizing/comparisons.json" base="/assets/joint-sizing/rho-ladder" mobile="/assets/joint-sizing/rho-ladder_mobile" label="Four panels showing risk calibration, beta bias, annual turnover and net Sharpe across correlation shrinkage for the optimizer with trading controls" version="19" %}
@@ -207,14 +206,14 @@ their side.[^drift] Table 1 lists all settings.
     <tr><th scope="row">Volatility-scaled rules</th><td>Equal or logistic (slope 2) signal weights; 60-session volatility, 20% reference and 5% floor; 4% name cap; each portfolio scaled down above 100% gross</td></tr>
     <tr><th scope="row">Joint portfolio limits</th><td>7% ex ante volatility; 200% gross; 4% per name; ±25% net; ±0.05 estimated beta</td></tr>
     <tr><th scope="row">Sector limits</th><td>±20% net; 30% of either portfolio</td></tr>
-    <tr><th scope="row">Covariance estimate</th><td>21-session volatility; 756-session correlations of volatility-standardized returns (252 observations minimum); 50% shrinkage toward identity; volatility multiplier 1.55, estimated on development data</td></tr>
+    <tr><th scope="row">Covariance estimate</th><td>21-session volatility; 756-session correlations of volatility-standardized returns (252 observations minimum); 50% shrinkage toward identity; volatility multiplier 1.55, estimated on validation data</td></tr>
     <tr><th scope="row">Beta estimate</th><td>756-session correlation with the market (252 observations minimum) combined with 21-session stock and market volatility</td></tr>
     <tr><th scope="row">Turnover penalty</th><td><i>c</i> = 2.5 × 10<sup>−4</sup> on the absolute change from drifted pre-trade weights</td></tr>
   </tbody>
 </table>
 
 ## From volatility scaling to joint sizing
-{: #development-results }
+{: #validation-results }
 
 Table 2 compares four portfolio rules, from the regression article's rule to
 joint sizing with trading controls. The Ridge ranking stays the same throughout.
@@ -270,14 +269,14 @@ with the score-weighted rule's 1.03, so most of the gain seems to come from the 
 Figure 2 shows the volatility-scaled portfolio and the optimizer with trading controls, with growth after costs on top and each portfolio’s loss from its own peak below.
 
 <div id="figure-2" class="research-figure performance-figure responsive-figure">
-  {% include blog-chart.html chart="performance" source="/assets/joint-sizing/performance.json" base="/assets/joint-sizing/performance-and-drawdowns" mobile="/assets/joint-sizing/performance-and-drawdowns_mobile" label="Development-period net growth and drawdowns for volatility scaling and the optimizer with trading controls" version="18" %}
+  {% include blog-chart.html chart="performance" source="/assets/joint-sizing/performance.json" base="/assets/joint-sizing/performance-and-drawdowns" mobile="/assets/joint-sizing/performance-and-drawdowns_mobile" label="Validation-period net growth and drawdowns for volatility scaling and the optimizer with trading controls" version="18" %}
 </div>
 
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown in development.</span> Paths average the three separately compounded schedules after costs. Table 2 measures maximum drawdown within each schedule.</p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown in the validation period.</span> Paths average the three separately compounded schedules after costs. Table 2 measures maximum drawdown within each schedule.</p>
 
 The lead builds steadily: scaled to the same volatility, no single year
 supplies more than about a sixth of it, and 1999–2000 together about a fifth.
-It shows most in the two large drawdowns, about 13% against 18% in 2008–09 and
+The gap is widest in the two large drawdowns: about 13% against 18% in 2008–09 and
 14% against 18% in 2020–21.
 
 ## Trading controls
@@ -321,10 +320,10 @@ The two controls do more together than apart. The buffer alone cuts
 turnover by about 3× capital a year and the penalty alone by about 7×;
 together they cut it by 13.5×, more than the sum of the two. The buffer
 keeps more holdings eligible, and the penalty makes keeping them the default. The
-penalty gives up some gross return and the buffer alone doesn't, and net
-Sharpe is within a few hundredths across the three controlled rows.
+penalty gives up some gross return; the buffer alone doesn't. Net
+Sharpe stays within a few hundredths across the three controlled rows.
 
-<p id="trading-control-sensitivity">Development Sharpe hardly moves with either setting. I varied each control while holding the other at its chosen setting. Raising the penalty coefficient from 0 to 5&nbsp;×&nbsp;10<sup>−4</sup> cut annual turnover from 33× to 19× capital, while mean net Sharpe across the three schedules stayed between 1.29 and 1.33.</p>
+<p id="trading-control-sensitivity">Validation Sharpe hardly moves with either setting. I varied each control while holding the other at its chosen setting. Raising the penalty coefficient from 0 to 5&nbsp;×&nbsp;10<sup>−4</sup> cut annual turnover from 33× to 19× capital, while mean net Sharpe across the three schedules stayed between 1.29 and 1.33.</p>
 
 <p>Widening the rank cutoff from 75 to 225 gave a similar result: turnover fell from 29× to 21×, with Sharpe between 1.30 and 1.32. So these settings mostly pick how much I trade. At the settings I use (2.5&nbsp;×&nbsp;10<sup>−4</sup> and rank 175), the individual schedules had net Sharpes from 1.26 to 1.36.</p>
 
@@ -345,12 +344,12 @@ Table 4 runs the same rules over January 2022–May 2026.
   </tbody>
 </table>
 
-All four rules earned less in the later period than in development, and the
-optimizer on its own lost its lead: the Sharpe point estimates of the first
+All four rules earned less in the later period than in the validation period, and the
+optimizer without trading controls lost its lead: the Sharpe point estimates of the first
 three rows are within a few hundredths of each other.
 
 With the trading controls the optimizer has the higher Sharpe, 0.87 against
-0.73 for volatility scaling. The Sharpe difference is not firm: a paired block
+0.73 for volatility scaling. The Sharpe difference is uncertain: a paired block
 bootstrap of the combined schedules puts its 95% interval at −0.34 to
 +0.65,[^bootstrap] so I wouldn't call a winner.
 
@@ -380,22 +379,22 @@ reflects holdings and market moves throughout that year.
 
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Realized market beta.</span> Month-end estimates use 252 sessions and average three schedules. The band shows the ±0.05 limit on the beta forecast at rebalance. Where a line leaves the band, realized beta was outside the limit set when I chose the positions.</p>
 
-Over the full development period, realized beta is 0.10 for volatility
+Over the full validation period, realized beta is 0.10 for volatility
 scaling and 0.08 for the optimizer with trading controls; after 2021 it is
 0.07 and 0.02.
 
-The trailing-year beta is less comfortable. In development the optimizer's
+The trailing-year beta is less comfortable. In the validation period the optimizer's beta
 sits above the +0.05 limit at 77% of month-ends (38% after 2021), peaks near
 0.3 and tracks volatility scaling closely, even though that rule has no beta
 limit.
 
-It is the bias from Figure 1: the rebalance-time estimate understates the
+This is the same bias as in Figure 1: the rebalance-time estimate understates the
 portfolio's beta by about 0.06.
 
 ## Joint sizing lowered risk and turnover once trading was controlled
 
 With the trading controls, joint sizing lowered volatility and turnover in both
-periods. In development it also had the higher Sharpe, 1.32 against 0.98, and
+periods. In the validation period it also had the higher Sharpe, 1.32 against 0.98, and
 most of that seems to come from the correlations: shrink them away and it falls
 back to 1.05. After 2021 I’m less convinced. Net return was lower, the Sharpe
 gain depended on the rebalance schedule, and the paired interval included zero.
@@ -403,10 +402,9 @@ Realized beta also ran above the rebalance-time estimate for months at a time.
 
 The price is complexity and, without controls, turnover. The optimizer needs a
 covariance estimate, a shrinkage choice, a risk multiplier and a set of limits,
-and on its own its advantage would be gone at about 22 bp per dollar traded.
+and without the controls its advantage would be gone at about 22 bp per dollar traded.
 With the controls it trades less than volatility scaling, so higher costs widen
-its lead. It does run at about 160% average gross against 138% in development,
-so the borrow, financing and impact costs left out here weigh more on it.
+its lead. It does run at about 160% average gross against 138% in the validation period.
 
 The sensitivity to the starting week is what I examine in
 [*Reducing Rebalancing Luck*]({% link _posts/2026-09-05-rebalancing-luck.md %}).

@@ -9,7 +9,7 @@
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.10.7, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -282,7 +282,7 @@ z
 " clip-path="url(#pf545b82daa)" style="fill: #3987e5; stroke: #0d1117; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="text_8">
-    <text style="font-size: 10px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #9aa6af" x="265.444999" y="47.714654" transform="rotate(-0 265.444999 47.714654)">Development</text>
+    <text style="font-size: 10px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #9aa6af" x="265.444999" y="47.714654" transform="rotate(-0 265.444999 47.714654)">Validation</text>
    </g>
    <g id="text_9">
     <text style="font-size: 10px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #9aa6af" x="547.168487" y="47.714654" transform="rotate(-0 547.168487 47.714654)">Later</text>

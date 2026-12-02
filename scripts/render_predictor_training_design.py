@@ -79,7 +79,7 @@ def render(*, dark: bool, mobile: bool, settings: TrainingFigure = TrainingFigur
             # A thin background edge separates each prediction block from its training window.
             ax.barh(row, num(end) - num(start), left=num(start), height=0.56,
                     color=c["predict"], edgecolor=c["bg"], linewidth=1.2, zorder=2)
-        for x, text in ((settings.training_start + (settings.test_start - settings.training_start) / 2, "Development"),
+        for x, text in ((settings.training_start + (settings.test_start - settings.training_start) / 2, "Validation"),
                         (settings.test_start + (settings.last_date - settings.test_start) / 2, "Later")):
             ax.annotate(text, (num(x), -0.9), ha="center", va="bottom", fontsize=label - 0.5,
                         color=c["muted"], annotation_clip=False)

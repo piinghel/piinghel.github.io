@@ -65,8 +65,8 @@ drawdown in points from the running cumulative peak. Use the same convention
 for paths, tables and prose. Use a compounded wealth index and percentage
 drawdown when a study has a specific reinvestment assumption, and state
 that assumption. Label log scales explicitly.
-Mark a development/later boundary with a quiet line and short label. Make
-development-only scope visible in the caption or a compact scope label.
+Mark a validation/test boundary with a quiet line and short label. Make
+validation-only scope visible in the caption or a compact scope label.
 
 ## Heatmaps and sensitivity panels
 
@@ -93,7 +93,7 @@ or trough supported by the data.
 
 Use no vertical rules and no routine lines between data rows. Left-align text,
 right-align numbers and align each header with its data. Preserve tabular
-numerals. Group Development and Later periods using a clear spanning header
+numerals. Group validation and test periods using a clear spanning header
 and whitespace; keep strategy order stable across tables and figures.
 
 Use short labels explained once. Precision follows the question: normally one

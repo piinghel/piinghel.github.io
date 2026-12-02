@@ -6,7 +6,7 @@ toc: true
 title: "Reducing Rebalancing Luck"
 description: "Staggering three Ridge portfolios lowers realized volatility and narrows the spread of returns across rebalance calendars."
 date: 2026-09-05
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Rebalancing
 permalink: /quants/rebalancing-luck.html
@@ -25,15 +25,15 @@ the choice can make a sizeable difference to the backtest. Hoffstein, Sibears an
 Faber call this rebalance timing luck.
 
 I wanted to see what happens if I put a third of the notional on each
-schedule. This is called *tranching*. The three portfolios get new targets in different weeks, so there are
-two ways this might help. Their daily returns can partly offset each other,
+schedule. That's *tranching*. Because the three portfolios get new targets in different weeks,
+it might help in two ways. Their daily returns can partly offset each other,
 and the result can depend less on which dates I happen to pick.
 
 I keep the Ridge ranking from [*Combining Multiple Predictors:
 The Linear Case*]({% link _posts/2025-02-09-combining-predictors.md %}#from-predictions-to-portfolios)
 and the trading rules from [*From Volatility Scaling to Joint
-Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#trading-controls) fixed
-and vary the rebalance dates. I show September 1998–December 2021
+Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#trading-controls) fixed,
+and vary only the rebalance dates. I show September 1998–December 2021
 and January 2022–May 2026 separately.
 
 ## The starting week
@@ -44,7 +44,7 @@ Friday lines in Figure 1 use the same signal and trading rule and differ
 only in the week they start. From January 2022 to May 2026 the weakest
 earned 5.73% a year after costs and the strongest 8.95%, while the three
 together earned 7.70%. Had I picked the weakest week, the entire portfolio
-would have followed that path. In the blend, it accounts for a third of each
+would have followed that path. In the blend, that schedule carries only a third of each
 day's P&L.
 
 <figure id="figure-1" class="research-figure rebalancing-figure responsive-figure">
@@ -55,8 +55,8 @@ day's P&L.
 All three schedules use the same 80 ranking predictors, rank buffer and trade
 penalty. The backtest fills orders at the next session's close and charges
 5 bp per dollar traded. It uses the same 7% ex ante risk budget as the
-joint-sizing article, with a lower volatility forecast for the same holdings
-that allows larger positions.
+joint-sizing article, but its volatility forecast for the same holdings
+is lower than there, so positions are larger.
 
 ## Three staggered portfolios
 {: #split-the-portfolio-across-three-weeks }
@@ -92,7 +92,7 @@ one week apart, so one third of the notional comes due each week.
   <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One portfolio rebalances each week.</span> Dots mark scheduled rebalances. Holidays can shift the signal and fill dates.</figcaption>
 </figure>
 
-Each schedule gets one third of the fixed notional. Its share of a stock position and its share of daily P&L enter the blend the same way:
+Each schedule gets one third of the fixed notional. The blend’s positions and daily P&L are both simple averages of the three schedules:
 
 $$
 \begin{aligned}
@@ -101,7 +101,7 @@ r_t^{\rm blend}&=\tfrac13\sum_{j=1}^{3}r_{j,t}.
 \end{aligned}
 $$
 
-The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in portfolio $$j$$ on day $$t$$ as a fraction of that portfolio’s notional. If two portfolios are 3% and 1.5% long a stock and the third holds none, the blend is 1.5% long. Likewise, $$r_{j,t}$$ is each portfolio’s daily net P&L per unit of its own notional. Averaging fixes the blend’s daily return, but its volatility also depends on how the three portfolios move together.
+The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in portfolio $$j$$ on day $$t$$ as a fraction of that portfolio’s notional. If two portfolios are 3% and 1.5% long a stock and the third holds none, the blend is 1.5% long. Likewise, $$r_{j,t}$$ is each portfolio’s daily net P&L per unit of its own notional. The blend’s daily return is just the average, but its volatility also depends on how closely the three portfolios move together.
 
 ## Lower volatility
 {: #staggering-the-portfolios-lowers-volatility }
@@ -118,17 +118,17 @@ $$
 
 I repeat the Friday comparison for all five weekdays. For every weekday in
 both periods, the blend had lower volatility than any of its three
-standalone portfolios. In development the average fell from 8.75% to 8.15%.
+standalone portfolios. In the validation period the average fell from 8.75% to 8.15%.
 
 The reduction was smaller in the later sample, from 9.65% to 9.26%, because
 the portfolios moved more closely together: their average correlation rose from
 0.80 to 0.88. With similar standalone volatilities, the formula gives
 reductions of about 7% and 4%, close to what I find.
 
-I calculate each blend's Sharpe from its combined daily returns. In the
-later period, the average went from 0.81 to 0.84. The same arithmetic
-return came with a little less volatility, and the compounded return was
-slightly higher. The drawdown changed very little.
+Computed from each blend's combined daily returns, the average Sharpe in the
+later period went from 0.81 to 0.84: the same arithmetic return with a little
+less volatility, a slightly higher compounded return and much the same
+drawdown.
 
 <table id="table-1" class="research-table comparison-table risk-performance-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Standalone schedules and weekday blends.</span> Averages across 15 schedules or five blends. Return, volatility and drawdown are percentages. Returns are compounded and annualized. Sharpe uses 252 sessions and a zero cash rate.</caption>
@@ -157,18 +157,18 @@ starting weeks and have five choices left, one per weekday. I measure the
 spread as the standard deviation of the annualized returns across the
 choices in each case.
 
-Each extra portfolio cut the spread in the later sample. I included the middle
-option too, since two portfolios still leave a choice of which starting week to
+Each extra portfolio cut the spread in the later sample. I also tried two
+portfolios, which still leaves a choice of which starting week to
 skip. Dispersion fell from 1.11 percentage points with one portfolio to 0.62
 with two and 0.31 with three.
 
-The fall was smaller in development, from 0.75 to 0.50 points. That was
-still more weekday sensitivity than the quietest single starting week in
-development, at 0.34 points.
+The fall was smaller in the validation period, from 0.75 to 0.50 points. Even so, the
+blends varied more across weekdays than the steadiest single starting week
+did, at 0.34 points.
 
 Part of the narrowing is built in, since a blend sits near the middle of
-its three portfolios. The backtest tells me how much, and how much weekday spread
-is left.
+its three portfolios. The backtest measures how large that effect is and how much weekday spread
+remains.
 
 Figure 3 shows the ranges. In the later period, the fifteen single
 schedules ranged from 5.65% to 9.42% a year and the five blends from 7.13%
@@ -228,9 +228,9 @@ of 63 sessions. Every calendar gets the same blocks, so the returns still
 move together within each sampled block. For each of 2,000 draws, I measure the distance from the
 lowest to the highest compounded annual return.
 
-In development, 48% of
+In the validation period, 48% of
 the draws produced a range at least as wide as the observed 2.65 points.
-Later, 87% matched or exceeded the observed 3.77 points.
+In the later period, 87% matched or exceeded the observed 3.77 points.
 
 The block length made little difference: across 21, 63 and 126 sessions,
 the frequencies were 45–55% and 87–90%, respectively. So a gap this wide is
@@ -240,20 +240,19 @@ size alone gives me little reason to back the historical winner.
 ## Smaller trades, more orders
 {: #smaller-trades-more-rebalance-cycles }
 
-Staggering slices the same trading into more orders. The average order
-count rose from 2,429 to 7,288 a year after 2021, with each portfolio's order
+Staggering slices the same trading into more orders. After 2021 the average
+number of orders rose from 2,429 to 7,288 a year, with each portfolio's order
 sizes scaled to a third, so the total amount traded stayed the same on
 average. Two-way turnover, the value of purchases plus sales divided by
 portfolio notional, was 18.83 times notional a year in both cases.
 
 At 5 bp per dollar traded, that works out to 0.94 percentage points a year
-in either case and 1.29 points in development. Smaller
+after 2021 with or without staggering, and 1.29 points in the validation period. Smaller
 orders spread demand for liquidity across dates and may reduce market
 impact, while more orders and rebalance cycles can add ticket charges and
 operational work. Which matters more depends on order size relative to
 available liquidity and how the orders are worked. The backtest prices
-traded notional at a flat rate. Market impact, fixed charges, borrow and
-financing sit outside that calculation. A study by
+traded notional at a flat rate. A study by
 Zarattini and Pagani models how these execution trade-offs vary with account
 size.
 
@@ -263,8 +262,8 @@ size.
 What I like about weekly thirds is that I can keep the three-week cycle and
 take the starting-week decision off the table. In this backtest, the
 portfolio moved a little less day to day and the annual return depended
-less on the calendar. The later Sharpe gain was small enough that the way
-I price and work the extra orders could matter more than the backtest gain.
+less on the calendar. After 2021 the Sharpe gain was small enough that the way
+I price and work the extra orders could outweigh it.
 
 ## References
 

@@ -6,7 +6,7 @@ description: "How stock characteristics and market exposure contribute to the po
 permalink: /quants/portfolio-attribution.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 1 of 2
 series_id: performance-attribution
@@ -15,7 +15,7 @@ series_order: 1
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=8">
 
-A long–short portfolio earns something from the market and something from the kinds of stocks it holds. From 26 January 1999 to 27 May 2026 the calibrated Ridge portfolio made 9.07 points of fixed capital a year after trading fees. I wanted to know how much of that came from each.
+A long–short portfolio earns something from the market and something from the kinds of stocks it holds. From 26 January 1999 to 27 May 2026 the calibrated Ridge portfolio made 9.07 points of fixed capital a year after trading fees. I wanted to know how much of that came from the market and how much from the kinds of stocks it holds.
 
 I use the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk. I give each of the three rebalancing schedules equal capital and use the seven-style factor model to attribute the combined P&L and its day-to-day swings.
 
@@ -40,7 +40,7 @@ $$
 R_t^{\rm net}=R_t^L+R_t^S-k_t^L Q_t^L-k_t^S Q_t^S.
 $$
 
-The headline averages daily net P&L and multiplies by 252 sessions and by 100 to express it in points per year. The long and short fee rates are 7.5 and 10 bp through 2010, then 5 and 7.5 bp from 2011. The backtest assumes stock is available to borrow and sets borrow and financing costs to zero.
+The headline figure is mean daily net P&L times 252 sessions, times 100 for points per year. The long and short fee rates are 7.5 and 10 bp through 2010, then 5 and 7.5 bp from 2011.
 
 ## Long and short exposures in the calibrated Ridge portfolio
 
@@ -51,7 +51,7 @@ E^\ell_{j,t-1} = \sum_{i\in\ell}|w_{i,t-1}|\,b_{ij,t-1},
 \qquad \ell\in\{L,S\}.
 $$
 
-The sign describes the stocks on that side, so a negative size loading on the short leg means I short smaller stocks. The effect of shorting only enters when I calculate P&L. Table 1 gives the averages for each leg.
+The sign describes the stocks on that side, so a negative size loading on the short leg means I short smaller stocks. The short position’s sign only enters the P&L calculation. Table 1 gives the averages for each leg.
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-1" class="research-table comparison-table compact-table attribution-exposures">
@@ -90,7 +90,7 @@ C^B_{j,t}&=C^L_{j,t}+C^S_{j,t},
 \end{aligned}
 $$
 
-where $$B$$ denotes the combined portfolio. At the average momentum loadings in Table 1, a 1% momentum factor return contributes 0.44 points on the long side and $$-(-0.71)\times 1\%=0.71\%$$ on the short side. The short side earns here because its average momentum loading is negative. In Table 2, annual P&L uses the mean of each day’s contribution, $$252\times100\,\overline{C_j^v}$$, for view $$v\in\{L,S,B\}$$.
+where $$B$$ denotes the combined portfolio. At the average momentum exposures in Table 1, a 1% momentum factor return contributes 0.44 points on the long side and $$-(-0.71)\times 1\%=0.71\%$$ on the short side. The short side earns here because its average momentum loading is negative. In Table 2, annual P&L uses the mean of each day’s contribution, $$252\times100\,\overline{C_j^v}$$, for view $$v\in\{L,S,B\}$$.
 
 ### Market, beta style and residual volatility
 
@@ -109,11 +109,11 @@ Here $$\widehat\beta_i$$ is the fitted slope, $$v_i$$ its estimated sampling var
 - **Beta style** uses that standardized beta. The portfolio’s tilt toward lower-beta stocks earns when those stocks outperform higher-beta stocks after accounting for the other factors.
 - **Residual volatility** uses the log of the root-mean-square residual before standardization. Its daily factor return captures how stocks with larger residual swings performed relative to stocks with smaller swings, conditional on the other factors.
 
-I group these three because a beta hedge can leave the lower-risk tilt with net long dollars. For example, a dollar of longs at beta 0.8 and 80 cents of shorts at beta 1.0 give estimated beta exposure $$1.00\times0.8-0.80\times1.0=0$$ and leave 20 cents net long. Ridge’s shorts also have higher residual volatility. The **Market + risk styles** subtotal shows what the net dollars and both relative stock-risk tilts earned together.
+I group these three because hedging beta with lower-beta longs can leave the portfolio net long in dollars. For example, a dollar of longs at beta 0.8 and 80 cents of shorts at beta 1.0 give estimated beta exposure $$1.00\times0.8-0.80\times1.0=0$$ and leave 20 cents net long. Ridge’s shorts also have higher residual volatility. The **Market + risk styles** subtotal shows what the net dollars and both relative stock-risk tilts earned together.
 
 ### What the split assumes
 
-The fit treats market, sector and style effects as additive and holds the opening loadings fixed over the session. Anything else, say an effect that needs two characteristics together, ends up in the unexplained line: the idiosyncratic P&L plus whatever the factor coverage misses. That line reconciles daily gross P&L after market, sector and style attribution, including P&L where factor coverage is missing.
+The fit treats market, sector and style effects as additive and holds the opening loadings fixed over the session. Anything else, say an effect that needs two characteristics together, ends up in the unexplained line: the idiosyncratic P&L plus whatever the factor coverage misses. By construction it closes the gap to daily gross P&L, including P&L where factor coverage is missing.
 
 Each factor return is also conditional on the other inputs. The momentum factor return is what a unit of momentum earned once the market, the sectors and the other six styles have taken their part. So a different set of styles would split the same P&L differently.
 
@@ -128,7 +128,7 @@ $$
          {\operatorname{Var}_t(R_t^{v,\rm gross})}.
 $$
 
-The daily contributions, including the remainder, add to gross P&L, so their covariances with gross P&L add to gross variance. I sum the three daily P&L series before calculating the market subtotal’s share. A negative share means the component dampened realized fluctuations, and a share can exceed 100% when other components provide an offset. Table 2 puts annual gross P&L beside these shares for each leg and for the portfolio.
+The daily contributions, including the remainder, add to gross P&L, so their covariances with gross P&L add to gross variance. For the market + risk styles subtotal, I sum its three daily P&L series before calculating the share. A negative share means the component dampened realized fluctuations, and a share can exceed 100% when other components provide an offset. Table 2 puts annual gross P&L beside these shares for each leg and for the portfolio.
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-2" class="research-table comparison-table compact-table attribution-summary">
@@ -167,7 +167,7 @@ Momentum accounted for much more of the portfolio’s swings than reversal, yet 
 
 #### Uncertainty in the daily factor fit
 
-In §14.2 of *The Elements of Quantitative Investing*, Giuseppe Paleologo starts with a given set of stocks, factor loadings and realized returns. The fitted factor returns have estimation error. If the regression overstates a factor’s P&L by 20 basis points, the total assigned to the other pieces must fall by 20 basis points. With the other fitted factor returns held fixed, all 20 go to the residual. He recommends reporting standard errors so readers can see how precise the split is. [The Elements of Quantitative Investing, §§14.2.2–14.2.3](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459)
+In §14.2 of *The Elements of Quantitative Investing*, Giuseppe Paleologo starts with a given set of stocks, factor loadings and realized returns. The fitted factor returns have estimation error. If the regression overstates a factor’s P&L by 20 basis points, the total assigned to the other pieces must fall by 20 basis points. With the other fitted factor returns held fixed, all 20 go to the residual. Reporting standard errors shows readers how precise the split is; see [The Elements of Quantitative Investing, §§14.2.2–14.2.3](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459)
 
 Paleologo derives the covariance of the factor-return errors for generalized least squares. Write $$X$$ for the full-rank matrix of stock loadings and $$\Omega$$ for the known covariance of the stock residuals. The covariance of the fitted factor-return error $$\widehat\theta_t-\theta_t$$ is $$(X^\top\Omega^{-1}X)^{-1}$$, and each day’s portfolio exposures turn it into a standard error for attributed P&L. I follow the same idea with the cap-based weights above. In place of a known $$\Omega$$ I estimate the covariance from each day’s fitted residuals using HC3, which allows stocks to have different residual variances and gives extra weight to residuals from stocks with high leverage in the regression.
 
@@ -193,13 +193,13 @@ The **Factor-fit interval** shows the estimate plus or minus 1.96 standard error
 
 #### Uncertainty across trading dates
 
-The regression can identify a factor return fairly precisely on a given day, while an entire stretch of history may favor one style. So I keep the fitted factor returns and daily holdings together and resample 21-session blocks. Each draw picks block starts uniformly from the observed sessions, wraps at the end of the sample, and stops when it has the original number of sessions. I use the same dates for both legs and all contributions so their co-movement survives the draw. I then recompute annual P&L and the covariance shares and take the 2.5th and 97.5th percentiles of 8,000 draws.
+A factor return can be pinned down fairly precisely each day and still come from a stretch of history that favored one style. So I keep the fitted factor returns and daily holdings together and resample 21-session blocks. Each draw picks block starts uniformly from the observed sessions, wraps at the end of the sample, and stops when it has the original number of sessions. I use the same dates for both legs and all contributions so their co-movement survives the draw. I then recompute annual P&L and the covariance shares and take the 2.5th and 97.5th percentiles of 8,000 draws.
 
-The calculation treats the observed blocks as representative of the selected period and preserves dependence within blocks, so anything that persists for longer than a block is broken up. It also takes the factor returns as fitted, which leaves out the regression error from the previous section. So each interval covers one source of error and neither covers both.
+The calculation treats the observed blocks as representative of the selected period and preserves dependence within blocks, so anything that persists for longer than a block is broken up. It also takes the factor returns as fitted, which leaves out the regression error from the previous section. So each interval covers one source of error, not both.
 
-Over the full history, the combined momentum variance share is 31.0%. The factor-fit interval is 30.3% to 31.7% and the date-block interval is 27.7% to 34.4%. Reversal accounts for 5.0%, with a date-block interval of 3.6% to 6.7%. To compare P&L directly, I subtract momentum from reversal inside each draw. The observed edge is 0.50 points a year. The factor-fit interval for that difference is −0.25 to +1.25 points and the paired date-block interval is −1.9 to +3.1 points.
+Over the full history, the combined momentum variance share is 31.0%. The factor-fit interval is 30.3% to 31.7% and the date-block interval is 27.7% to 34.4%. Reversal accounts for 5.0%, with a date-block interval of 3.6% to 6.7%. To compare P&L directly, I subtract momentum from reversal inside each draw. Reversal’s observed edge over momentum is 0.50 points a year. The factor-fit interval for that difference is −0.25 to +1.25 points and the paired date-block interval is −1.9 to +3.1 points.
 
-Figure 2 puts each factor’s contribution to gross P&L beside its share of portfolio variance. One measures what the exposure earned, the other how much it contributed to the portfolio’s day-to-day swings. Momentum was clearly the bigger source of the portfolio’s swings. Which of the two styles paid more is much less clear. Using 42- or 63-session blocks doesn’t change that reading.
+Figure 2 puts each factor’s contribution to gross P&L beside its share of portfolio variance. One measures what the exposure earned, the other how much it contributed to the portfolio’s day-to-day swings. Momentum was clearly the bigger source of the portfolio’s swings; which of the two styles paid more is open. Using 42- or 63-session blocks doesn’t change that reading.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="2" label="Annual gross P&L and variance share by factor family, with 95% date-block or factor-fit intervals for preset periods." %}
@@ -220,4 +220,4 @@ For momentum the exposure and the factor return moved in opposite directions. Fr
 
 ## Momentum was the largest single source of risk
 
-Over the full history the longs earned more than the portfolio kept after fees, mostly from the market. The shorts lost money, but they took out most of the longs’ market risk. Momentum accounted for nearly a third of the combined variance, and the market and risk styles together for more than a quarter. Momentum’s P&L was too close to reversal’s for this backtest to separate them. After 2021 a smaller momentum bet paid more per unit, so the mix of what the portfolio is paid for also depends on the period.
+Over the full history the longs earned more than the portfolio kept after fees, and most of it came from the market. The shorts lost money, but they took out most of the longs’ market risk. Momentum accounted for nearly a third of the combined variance, and the market and risk styles together for more than a quarter. Momentum’s P&L was too close to reversal’s for this backtest to separate them. After 2021 a smaller momentum bet paid more per unit, so the mix of what the portfolio is paid for also depends on the period.

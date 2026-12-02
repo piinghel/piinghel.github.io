@@ -12,13 +12,13 @@ toc: false
 permalink: /quants/residual-risk.html
 ---
 
-On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA fell 17%. Vertiv, which builds power and cooling for NVIDIA-based data centers and is classified in Industrials, fell 30%. Workday, an HR-software company in the same technology sector as NVIDIA, rose 2%. Hold $100 long NVIDIA against $100 short Vertiv and the pair made $12.91 that day. Against Workday it lost $19.26. By sector the Workday pair looks like the hedge, but the shared AI exposure sat with Vertiv, in another sector.[^vertiv]
+On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA fell 17%. Vertiv, which builds power and cooling for NVIDIA-based data centers and is classified in Industrials, fell 30%. Workday, an HR-software company in the same technology sector as NVIDIA, rose 2%. A $100 long in NVIDIA against $100 short Vertiv made $12.91 that day; against Workday it lost $19.26. By sector the Workday pair looks like the hedge, but the shared AI exposure sat with Vertiv, in another sector.[^vertiv]
 
-That exposure isn't one of the model's factors, so it ends up in the residuals, and a factor model treats residuals as uncorrelated across stocks. Barra's models make the same assumption and put the burden on the factors: they should capture every shared driver, because one that's left out leaves risk that looks diversified when it isn't.[^use4] The year before the selloff did point the right way. After taking out the market, sector and style moves, NVIDIA's residual correlation was 0.14 with Vertiv and −0.10 with Workday. I picked this day knowing what happened, so it illustrates the mechanism rather than testing it. [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) built the factor model. Here I keep its factors and idiosyncratic volatilities and look at what's left in the residuals: how much co-movement remains after sectors and styles, whether it lasts long enough to use, and whether using it changes the long/short portfolio.
+That exposure isn't one of the model's factors, so it ends up in the residuals, and a factor model treats residuals as uncorrelated across stocks. Barra's models make the same assumption and put the burden on the factors: they should capture every shared driver, because a missing driver leaves risk that looks diversified when it isn't.[^use4] Residual correlations from the year before the selloff did point the right way: after taking out the market, sector and style moves, NVIDIA's residual correlation was 0.14 with Vertiv and −0.10 with Workday. I picked this day knowing what happened, so it illustrates the mechanism rather than testing it. [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) built the factor model. Here I keep its factors and idiosyncratic volatilities and look at what's left in the residuals: how much co-movement remains after sectors and styles, whether it lasts long enough to use, and whether using it changes the long/short portfolio.
 
 ## Residual correlation in the risk forecast
 
-Idiosyncratic returns are the residuals of Part 1's daily cross-sectional regression, and I use both words. Part 1 gave them a diagonal covariance, $$\Omega=\operatorname{diag}(\omega_1^2,\dots,\omega_n^2)$$, with $$\omega_i$$ the idiosyncratic volatility of stock $$i$$. Letting the residuals correlate fills in the off-diagonal entries,
+Idiosyncratic returns are the residuals of Part 1's daily cross-sectional regression; I use the two terms interchangeably. Part 1 gave them a diagonal covariance, $$\Omega=\operatorname{diag}(\omega_1^2,\dots,\omega_n^2)$$, with $$\omega_i$$ the idiosyncratic volatility of stock $$i$$. Letting the residuals correlate fills in the off-diagonal entries,
 
 $$
 \Omega_{ij}=\rho_{ij}\,\omega_i\,\omega_j,
@@ -32,13 +32,13 @@ $$
 
 The first sum is all a diagonal model sees. The second has a term for every pair, and its sign depends on the positions as well as the correlation: a positive $$\rho_{ij}$$ adds risk when $$i$$ and $$j$$ are on the same side and offsets it when one is long and the other short. That is what happened on 27 January: even with the factor moves taken out, the short in Vertiv earned more than the long in NVIDIA lost, and the pair made $11.26 on residual returns alone. A market-neutral portfolio leans on the diagonal assumption more than most, because much of its factor risk cancels and most of what's left is idiosyncratic.
 
-Every estimate in this article changes only $$R$$, so what matters is how much of a sample correlation to put in it. A residual correlation estimated from one year moves around: across the four year-ends before the selloff, NVIDIA and Vertiv's ranged from −0.03 to 0.21. So the tests below estimate residual correlations over one year and check how much of them is still there in the next, first for groups of stocks and then for principal components, before the estimates go into the portfolio.
+Every estimate in this article changes only $$R$$, so the question is how much of the sample correlation to keep. A residual correlation estimated from one year moves around: across the four year-ends before the selloff, the NVIDIA–Vertiv residual correlation ranged from −0.03 to 0.21. So the tests below estimate residual correlations over one year and check how much of them is still there in the next, first for groups of stocks and then for principal components, before the estimates go into the portfolio.
 
 ## Groups found in one year still move together in the next
 
 I use residuals from a daily fit with a market intercept, broad sectors and seven style factors. At each year-end I group stocks by their trailing 252-session residual correlations, keep each stock’s group fixed through the following year and measure the correlations again. If pairs in the same group still move together more than pairs in different groups, the grouping has picked up a relationship that lasts beyond the year used to find it.
 
-The groups are fixed before the following year starts, so a gap there can’t come from fitting the same data twice. The comparison uses stocks observed in both windows, about 93% of the initial names on average.
+The groups are fixed before the following year starts, so a gap in that year can’t come from fitting the same data twice. The comparison uses stocks observed in both windows, about 93% of the initial names on average.
 
 Figure 1 shows the comparison for one formation year. The first two heatmaps compare stock returns and residual returns on the same dates and in the same stock order, and the third keeps that order for the next 252 sessions. A block in the same place in the last two panels means the group still moves together.
 {: #stock-correlations }
@@ -48,7 +48,7 @@ Figure 1 shows the comparison for one formation year. The first two heatmaps com
   <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Stock correlations before and after factor removal.</span> Each tile is the correlation of one pair of stocks. The same 850 stocks and December 2021 groups appear in all three panels. Tile colours saturate at ±40%. This year had the strongest forward gap.</p>
 </div>
 
-After removing the factors, average correlation fell from about 25% to near zero, but stocks in the same group were still about 8.5 correlation points more correlated than stocks in different groups. The difference was about 5 points in the next 252 sessions.
+After removing the factors, average correlation fell from about 25% to near zero, but within-group correlation was still about 8.5 points above between-group correlation. The difference was about 5 points in the next 252 sessions.
 
 That heatmap shows the strongest year, so Figure 2 repeats the comparison for each formation year. Across all 27 formation years, the average gap was about 5 points in the year that formed the groups and about 2 points the next year.
 
@@ -108,7 +108,7 @@ $$
 
 Here $$\widehat\rho_{ij,y}$$ is the forecast correlation of stocks $$i$$ and $$j$$ at formation in year $$y$$, $$\rho_{ij,y}^{\,\rm next}$$ is the correlation observed over the next 252 sessions, $$N_y$$ is the number of pairs and $$Y$$ the number of years. Each year counts equally, and $$E$$ is in correlation points.
 
-Figure 4 measures the change in that error relative to predicting zero correlation, with one panel for each kind of stock pair. For pairs in the same sector and group, carrying the trailing correlation forward reduced the error through 2021 from about 17 to 12 correlation points against a forecast of zero.
+Figure 4 shows the change in that error relative to predicting zero correlation, with one panel for each kind of stock pair. For pairs in the same sector and group, carrying the trailing correlation forward cut the error through 2021 from about 17 correlation points (forecasting zero) to 12.
 
 For pairs in different sectors and groups, zero was hard to improve on. Predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
 
@@ -121,7 +121,7 @@ NVIDIA and Vertiv are one such cross-sector pair, and one pair isn't the average
 
 ## Keeping five components overstated their forward risk
 
-The five-component estimate forecast much more variance in its retained directions than the next year delivered. Through 2021 it assigned about 15 units of variance per direction to components two through five, and the following year delivered about 4, close to the ordinary-shrinkage forecast. Ordinary shrinkage also had lower forecast loss for that band in all 27 formation years.
+The five-component estimate forecast much more variance in its retained directions than the next year delivered. Through 2021 it assigned about 15 units of variance per direction to components two through five, and the following year delivered about 4, close to the ordinary-shrinkage forecast. Ordinary shrinkage also had lower forecast loss for components two through five in all 27 formation years.
 
 Most of that is the fade after formation, since this estimate carries each direction forward at its trailing variance. Shrinking the leftover adds a little more. In the leftover $$U$$, a kept direction has no variance: the stocks' leftover variances and covariances cancel along it. Shrinking the covariances removes part of that cancellation, so the forecast for the direction ends up above its trailing variance $$\lambda$$:
 
@@ -129,7 +129,7 @@ $$
 q^\top Rq=\lambda+\delta\,q^\top\operatorname{diag}(U)\,q.
 $$
 
-The second term is the shrinkage weight times the variance the stocks in the direction have left after the kept components, so it can't be negative.
+The second term is the shrinkage weight times the stocks' leftover variance along that direction, so it can't be negative.
 
 The effect on forecast portfolio risk was small. On the positions held after fills, dropping residual correlations moved the factor target’s later volatility forecasts by less than a tenth of a percentage point on either set of holdings. One possible reason is that each covariance enters portfolio variance multiplied by the two signed weights, so contributions can cancel across the long and short sides even when individual residual correlations are material.
 

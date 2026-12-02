@@ -6,7 +6,7 @@ description: "How the calibrated Ridge portfolio behaves in market declines, ral
 permalink: /quants/short-book-rebounds.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 2 of 2
 series_id: performance-attribution
@@ -20,9 +20,9 @@ Over the full calibrated Ridge backtest the shorts lost money. They can still be
 ## When the shorts cushion the longs
 {: #market-regimes }
 
-I label declines and strong rallies with hindsight, from the full Russell 1000 path. A decline runs from the session after a local peak to the trough of a fall greater than 15%, before a 15% recovery from the trough. Strong rallies merge overlapping 63-session windows where the index gained more than 13%. When a session qualifies for both, I count it in the decline.
+I label declines and strong rallies with hindsight, from the full Russell 1000 path. A decline is a fall of more than 15% from a local peak. It runs from the session after the peak to the trough, the low before the index recovers 15%. A strong rally merges overlapping 63-session windows in which the index gained more than 13%. When a session qualifies for both, I count it in the decline.
 
-For a set of sessions $$S$$, the annual P&L in points is $$25200\,\lvert S\rvert^{-1}\sum_{t\in S}C_t$$, with $$C_t$$ the leg or factor’s daily P&L per dollar of fixed capital. An episode is a loss if the portfolio’s net P&L sums to a negative number over its assigned sessions.
+For a set of sessions $$S$$, the annual P&L in points is $$25200\,\lvert S\rvert^{-1}\sum_{t\in S}C_t$$, with $$C_t$$ the daily P&L of a leg or factor per dollar of fixed capital. A decline or rally counts as a losing episode if the portfolio’s net P&L over its sessions is negative.
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-1" class="research-table comparison-table compact-table">
@@ -39,7 +39,7 @@ On average the shorts more than covered long losses in declines, and the longs d
 
 ## Market and stock-risk effects offset
 
-The offset shows up in three exposures, which Part 1 groups as the [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility). The portfolio is net long in dollars, so its market contribution tends to lose when the market falls. The shorts hold higher-beta stocks with larger residual swings than the longs, so beta style and residual volatility can cushion that loss when higher-risk stocks underperform (Figure 1).
+The offset shows up in three exposures, which Part 1 groups as the [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility). The portfolio is net long in dollars, so it tends to lose on the market when the market falls. The shorts hold higher-beta stocks with larger residual swings than the longs, so beta style and residual volatility can cushion that loss when higher-risk stocks underperform (Figure 1).
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="regimes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-regimes" mobile="/assets/portfolio-attribution/calibrated/theme-regimes_mobile" version="1" label="Factor P&L in market declines and strong rallies, with market, beta style and residual volatility available separately." %}
@@ -48,7 +48,7 @@ The offset shows up in three exposures, which Part 1 groups as the [market and r
 
 In both regimes the three exposures roughly cancelled. In declines, beta style and residual volatility earned 10.38 and 6.86 annualized points, absorbing most of the 19.75-point market loss and leaving the subtotal at −2.50 points. In rallies the signs flip: the market earned 15.25 points while the two styles cost 8.12 and 4.72, leaving +2.41.
 
-Momentum helped in declines, earning 5.75 points. Reversal helped in rallies, earning 4.69.
+Momentum earned 5.75 points in declines, and reversal 4.69 in rallies.
 
 ## Momentum and stock-risk tilts account for different drawdowns
 {: #two-drawdowns-with-different-causes }
@@ -60,8 +60,8 @@ Next I look at the two deepest drawdowns and what each factor contributed from p
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Gross factor P&amp;L from peak to trough.</span> Each point is measured relative to fixed portfolio capital.</p>
 
-The first drawdown was mostly a momentum loss. From July 2008 to September 2009 the portfolio lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers had concentrated both legs in the same spread, so the shorts gave no offset on it. In total the shorts lost 10.75 gross points and the longs 1.17.
+The first drawdown was mostly a momentum loss. From July 2008 to September 2009 the portfolio lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers put both legs in the same momentum trade, so the shorts gave no offset on that loss. In total the shorts lost 10.75 gross points and the longs 1.17.
 
-The second drawdown came while the index was rising, and most of it was the two risk styles. From February 2020 to January 2021 the portfolio lost 11.34 net points while the index gained 18.70 points. Beta style and residual volatility together cost 8.49 points, against 1.47 earned on the market. The longs took most of the gross loss, 9.69 points. The shorts lost only 1.02, which hides how much they lost on residual volatility.
+The second drawdown came while the index was rising, and most of it was the two risk styles. From February 2020 to January 2021 the portfolio lost 11.34 net points while the index gained 18.70 points. Beta style and residual volatility together cost 8.49 points, against 1.47 earned on the market. The longs took most of the gross loss, 9.69 points. The shorts lost only 1.02 in total, a net figure that hides a larger loss on residual volatility.
 
-So the shorts help when the market falls, but not when a shared style turns: momentum on both legs in the first, the risk styles that cushion declines in the second. In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}), I test what happens when I reduce one of those exposures as its risk rises.
+So the shorts help when the market falls, but not when a style both legs share turns: momentum in the 2008–09 drawdown, and in 2020–21 the same risk styles that cushion declines. In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}), I test what happens when I reduce one of those exposures as its risk rises.

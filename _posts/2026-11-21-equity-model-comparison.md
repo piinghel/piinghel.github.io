@@ -33,7 +33,7 @@ where the learning happens. Afterwards the coefficients or trees are all
 I need to score new stock-dates, and the rows they came from can go.
 
 A tabular foundation model (TFM) such as TabPFN splits the work
-differently. It’s a neural network that was trained once, before it saw any of my data, mostly or entirely on synthetic tables. I hand the network the past rows with their outcomes together
+differently. It’s a neural network trained once, mostly or entirely on synthetic tables, before it ever sees my data. I hand the network the past rows with their outcomes together
 with the new rows, and the predictions come out of a single forward
 pass. So the weights don’t hold anything about stocks. What they hold is
 a method for learning from the examples in front of them. Figure 1 puts
@@ -177,7 +177,7 @@ from Prior Labs runs on their servers and takes up to 10 million rows. Its
 weights aren’t released, so I can’t pin them, and a later run could give
 different numbers.
 
-The rest of this description follows that paper on Kumo, since TabPFN-4’s architecture and pretraining aren’t published in the
+The rest of this section follows the Kumo paper, since TabPFN-4’s architecture and pretraining aren’t published in the
 same detail. The network works in three stages. It first embeds every cell. A
 table encoder then alternates attention across columns and attention across
 rows, and ends with one vector per row. The last stage is a transformer over
@@ -214,13 +214,13 @@ well.
 
 The stock panel doesn’t fit those assumptions well. The signal is weak: the rank
 correlation between score and outcome across stocks is about 0.05 for these
-models over the full period, the case above where the prior does most of the
-work. I can’t
+models over the full period. That’s the weak-signal case from above, where the
+prior does most of the work. I can’t
 tell from the paper whether a target this weak would have passed the simulator’s
 filter. The relationships drift, and the rows aren’t independent: the network
 has no notion of time, so a row from 1999 counts as much as one from 2021 if its
 predictors look alike, and stocks on the same date share that day’s market. And
-only a sliver of the history fits. At the last refit Kumo’s context held about
+only a sliver of the history fits in the context. At the last refit Kumo’s context held about
 110,000 of the 7.34 million eligible rows, roughly 1.5%, and that’s already longer
 than any table it saw in pretraining. Ridge and LightGBM use all of them. So going
 in I didn’t expect much, and the results surprised me.
@@ -302,9 +302,9 @@ the rows I score. I can’t tell from this test whether that changes the orderin
 of the forecasts or only their level.
 
 Together the two steps left 110,167 rows across 186 dates in the last Medium and
-Large fold. Memory set the spacing: weekly sampling with the same tails would have
+Large fold. Memory set the spacing: weekly sampling with the same tails filter would have
 left about 760,000 rows in Small’s last fold before 2022, which I estimated would
-need about 35 GiB on a 16 GB Mac.
+need about 35 GiB, more than twice the 16 GB on my Mac.
 
 Figure 4 shows both steps on a small example, with spacings of 20 and 30 days
 where the test uses 30 and 40. Sampling every 20 trading
@@ -364,28 +364,31 @@ scores had a rank correlation of only 0.56 with the first run’s, while
 reshuffling the order of the same rows mattered far less, at 0.95. Across three
 starting days, 0, 13 and 27, its mean rank IC ranged from 0.048 to 0.053. Kumo
 behaves the same way: Medium’s runs on those days correlated 0.54 to 0.61 with
-each other, with mean ICs from 0.043 to 0.047.
+each other, with mean ICs from 0.043 to 0.047, and Small’s, starting on days 0,
+10 and 20 of its 30-day spacing, correlated 0.46 to 0.54, with mean ICs from 0.040
+to 0.046.
 
-So the forecasts of TabPFN-4 and Medium are each the mean of the predictions of
-three runs, which together see three days in every 40, much as LightGBM’s
-forecast is the mean of three models. Averaging also
+So the forecasts of TabPFN-4, Medium and Small are each the mean of the
+predictions of three runs, which together see three days in every 40, or every 30
+for Small, much as LightGBM’s forecast is the mean of three models. Averaging also
 moved the forecasts toward LightGBM’s: single TabPFN-4 runs had rank correlations
-of 0.62 to 0.70 with LightGBM and their mean 0.78, and for Medium 0.65 to 0.71
-against 0.81. The three Medium runs agree with each other less than their mean
-agrees with LightGBM, so a single run behaves like a single tree, with much of its
-ranking coming from which rows it happened to see: with a signal this weak, a
+of 0.62 to 0.70 with LightGBM and their mean 0.78, for Medium 0.65 to 0.71
+against 0.81, and for Small 0.52 to 0.64 against 0.68. The three Medium runs agree with each other less than their mean
+agrees with LightGBM. So a single run behaves like a single tree: much of its
+ranking comes from which rows it happened to see, and with a signal this weak a
 different sample of dates can tip the prior toward a different rule. Averaging is
-bagging over those samples, and the mean ranked better than any single run, 0.060
-against at most 0.053 for TabPFN-4 and 0.053 against at most 0.047 for Medium.
+bagging over those samples, and for each model the mean ranked better than any
+single run: 0.060 against at most 0.053 for TabPFN-4, 0.053 against 0.047 for
+Medium and 0.050 against 0.046 for Small.
 
 That is a different averaging from the one in the paper, whose defaults run 8
 estimators for Medium and 16 for Large, each seeing the same table under a
 different transformation and column order. The architecture can’t tell apart
-features with the same marginal distribution, which describes every predictor
-here, a rank on the same −1 to +1 scale. I ran one estimator per run and haven’t
+features with the same marginal distribution, and every predictor here has one,
+a rank on the same −1 to +1 scale. I ran one estimator per run and haven’t
 tested what that costs. More TabPFN-4
-runs cost API calls, and a Kumo run takes two to six hours on my Mac, so Small and
-Large are still single runs.
+runs cost API calls, and a Kumo run takes two to six hours on my Mac, so Large is
+still a single run.
 
 ### Expanding or rolling
 
@@ -404,19 +407,21 @@ realized targets across stocks, the **rank information coefficient** (IC). Figur
 shows its mean and standard deviation across dates and their ratio, the ICIR.
 
 <figure id="figure-5" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="rank" source="/assets/equity-model-comparison/rank-metrics.json?v=7" base="/assets/equity-model-comparison/rank-metrics" mobile="/assets/equity-model-comparison/rank-metrics_mobile" version="8" label="Bar plots for rank IC, standard deviation of IC and ICIR by model through May 2026, with selectable periods." %}
+  {% include blog-chart.html chart="rank" source="/assets/equity-model-comparison/rank-metrics.json?v=8" base="/assets/equity-model-comparison/rank-metrics" mobile="/assets/equity-model-comparison/rank-metrics_mobile" version="9" label="Bar plots for rank IC, standard deviation of IC and ICIR by model through May 2026, with selectable periods." %}
   <figcaption class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Rank metrics by period.</span> Each metric keeps the same scale across periods.</figcaption>
 </figure>
 
 Over the full history TabPFN-4 had the highest mean IC, 0.060 against 0.054 for
 LightGBM. The paired 95% interval for that gap, from resampling blocks of 21
 trading days, runs from 0.003 to 0.009. Medium’s was almost the same as
-LightGBM’s, 0.053, with an interval of −0.0035 to 0.0010.
+LightGBM’s, 0.053, with an interval of −0.0035 to 0.0010. Small came in at 0.050,
+level with Ridge and with Medium but below LightGBM, with an interval of −0.008 to
+−0.001 for that gap.
 
 After 2021 the order changed: LightGBM had the highest mean IC, and TabPFN-4 fell
 below it, with an interval that includes zero. Medium’s IC bounced around less
 from one date to the next than Ridge’s, so its ICIR was higher, 0.42 against 0.34.
-Small did worse, at 0.025, and Small rolling’s IC was negative.
+Small trailed the others at 0.036, and Small rolling’s IC was negative.
 
 Large, a single run, ranked worse than Medium: over the full period its mean rank
 IC was 0.007 lower, with an interval of −0.010 to −0.004. Against a single Medium
@@ -436,7 +441,7 @@ comparison for Ridge in
 [*Combining Multiple Predictors*]({% link _posts/2025-02-09-combining-predictors.md %}#figure-3).
 
 <figure id="figure-6" class="research-figure decile-profile-figure responsive-figure">
-  {% include blog-chart.html chart="profiles" source="/assets/equity-model-comparison/deciles.json?v=6" base="/assets/equity-model-comparison/scheduled-decile-profile" mobile="/assets/equity-model-comparison/scheduled-decile-profile_mobile" version="11" label="Return, volatility and Sharpe by stock score decile from 1999 through May 2026, with selectable periods and models." %}
+  {% include blog-chart.html chart="profiles" source="/assets/equity-model-comparison/deciles.json?v=7" base="/assets/equity-model-comparison/scheduled-decile-profile" mobile="/assets/equity-model-comparison/scheduled-decile-profile_mobile" version="12" label="Return, volatility and Sharpe by stock score decile from 1999 through May 2026, with selectable periods and models." %}
   <figcaption class="figure-caption"><span class="caption-number">Figure 6.</span> <span class="caption-title">Return, volatility and Sharpe by score decile.</span> Deciles are equal weighted and before costs. Decile 10 holds the highest scores.</figcaption>
 </figure>
 
@@ -449,7 +454,7 @@ room for a long–short spread.
 
 The decile spread weights all names in each tail equally. Sizing
 positions changes which stocks drive returns, and trading costs can
-change the ordering again. So I give the optimizer the 75 highest- and
+reorder the models again. So I give the optimizer the 75 highest- and
 75 lowest-scoring stocks as new candidates and let it size them under a
 volatility target. Table 2 lists the settings, and the sizing method is in
 [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#sizing-under-a-volatility-budget).
@@ -472,8 +477,8 @@ volatility target. Table 2 lists the settings, and the sizing method is in
 
 The turnover penalty sits in the optimizer’s objective and the fees are charged on
 the simulated fills. I compute each figure per schedule and average across the
-three. Two-way turnover counts all dollars bought and sold on both sides, over
-fixed capital, annualized. Table 3 shows all seven models at 75 candidates per
+three. Two-way turnover is the dollars bought and sold per year across both sides,
+divided by fixed capital. Table 3 shows all seven models at 75 candidates per
 side, and all but Large and TabPFN-4 at 100 and 150.
 
 <div id="portfolio-breadth" class="equity-breadth">
@@ -519,18 +524,23 @@ Medium came next after fees, at 1.70, and the interval for its gap to LightGBM,
 −0.45 to −0.01, just excludes zero. It ranked stocks about as well as LightGBM, so the
 gap is in the tails the optimizer trades. I annualize the differences in average
 daily P&L so the long, short and fee pieces add up: the long sides earned the
-same, while Medium lost about 1.1 points of capital a year more on the short side
+same, while Medium lost about 1.1 more points of capital a year on the short side
 and paid 0.3 more in fees. The short side is also where averaging helped most,
 halving the single run’s loss there.
 
+Small gained the most from averaging: its net Sharpe rose from 1.05 for a single
+run to 1.64, and before fees it was level with Medium. Its steadier ranking cut
+turnover from 43 to 36 times a year, but that is still more than Medium’s 28, so
+after fees it stays a little behind.
+
 After 2021 the point estimates put Medium first, at 1.16 against 1.04 for
-LightGBM, but the interval, −0.34 to 0.58, leaves the comparison open over a
-window under four and a half years. Medium’s higher net P&L there came from the long side,
+LightGBM, but over a window of under four and a half years the interval, −0.34 to
+0.58, leaves the comparison open. Medium’s higher net P&L there came from the long side,
 and TabPFN-4 trailed both, with intervals that include zero.
 
 Large fell behind Medium in every period; over the full history the interval for
 the net Sharpe gap, −0.65 to −0.15, excludes zero. As with the rankings, most of
-that gap likely comes from averaging Medium. I’d expected Large to help, since the
+that gap likely comes from Medium being the mean of three runs. I’d expected Large to help, since the
 paper’s benchmarks mostly improve with size.
 
 The order after 2021 also depends on how many names the optimizer gets: at 100
@@ -547,7 +557,7 @@ were. The curves add up daily net P&L as a share of fixed capital,
 while Table 3 gives compounded returns.
 
 <figure id="figure-7" class="research-figure portfolio-path-figure responsive-figure">
-  {% include blog-chart.html chart="pnl" source="/assets/equity-model-comparison/net-pnl.json?v=9" base="/assets/equity-model-comparison/net-pnl" mobile="/assets/equity-model-comparison/net-pnl_mobile" version="8" label="Cumulative net P&L and drawdown through May 2026, rescaled to 7% annualized volatility by default." %}
+  {% include blog-chart.html chart="pnl" source="/assets/equity-model-comparison/net-pnl.json?v=10" base="/assets/equity-model-comparison/net-pnl" mobile="/assets/equity-model-comparison/net-pnl_mobile" version="9" label="Cumulative net P&L and drawdown through May 2026, rescaled to 7% annualized volatility by default." %}
   <figcaption class="figure-caption"><span class="caption-number">Figure 7.</span> <span class="caption-title">Cumulative P&amp;L and drawdown after fees.</span> These portfolios use 75 new candidates per side. I average daily P&amp;L across the three schedules and add it up. Both panels show percentages of fixed capital. The chart opens with each path rescaled to 7% annualized volatility in the selected window; clear the checkbox for the original paths. Kumo Small rolling is under <strong>Explore</strong>.</figcaption>
 </figure>
 
@@ -569,27 +579,27 @@ correlations across the three schedules.
   {% include equity-correlation-matrices.html %}
 </div>
 
-Medium and TabPFN-4, the two means of three runs, sit closest to LightGBM on both
-sides of the table, and closest to each other, at 0.82 on rankings. That fits with them picking up
+Medium and TabPFN-4 sit closest to LightGBM on both sides of the table, and
+closest to each other, at 0.82 on rankings. That fits with them picking up
 some of the nonlinear structure the trees find, although a correlation between
 rankings can’t show which structure it is.
 
 ## More rows and more trading with TabPFN-4
 {: #tabpfn-4 }
 
-The hosted model could take far more of the history than my Mac. One run that kept
+The hosted model can take far more of the history than Kumo can on my Mac. One run that kept
 every seventh trading day and all the stocks, about 1.05 million rows in the last
 fold, had a mean rank IC of 0.051 and a net Sharpe of 1.88. It is a single run
 next to a mean of three, and it also drops the tails filter, so it changes the
 design along with the context size.
 
-The foundation models trade more. The TabPFN-4, Medium and Large portfolios turned
-over 28 to 36 times a year, against about 24.5 for LightGBM at the same turnover
-penalty. Their scores move faster: from one
-rebalance to the next, about three weeks later, the rank correlation of the scores
-is about 0.58 for TabPFN-4, 0.63 for Medium and 0.57 for Large, against 0.66 for
-LightGBM. Averaging slowed Medium a little, from 0.59 for a single run, but not
-TabPFN-4, so fees take more of TabPFN-4’s edge over LightGBM. I didn’t adjust
+The foundation models trade more. TabPFN-4 and the three Kumo sizes turned over
+28 to 36 times a year, against about 24.5 for LightGBM at the same turnover
+penalty. Their scores move faster: from one rebalance to the next, about three
+weeks later, the rank correlation of the scores is about 0.58 for TabPFN-4 and
+0.51 to 0.63 for Kumo, against 0.66 for LightGBM. Averaging slowed Medium a little
+(from 0.59 for a single run) and Small more (from 0.43), but not TabPFN-4, which is
+why fees take more of TabPFN-4’s edge over LightGBM. I didn’t adjust
 anything to reduce the turnover.
 
 ## Could the models have seen this data?
@@ -613,11 +623,11 @@ they arrive would settle it.
 
 ## How far the results go
 
-For Kumo I ran one spacing and one tails rule per size, and the only context
-without the tails filter is the TabPFN-4 run with more rows, which also changes the
-spacing. The spacing, the tails rule and the averaging were chosen on this same
-history, and the intervals don’t allow for that. Small’s and Large’s places could
-also change once they’re averaged.
+Each Kumo size ran with a single choice of date spacing and tails filter, so I
+don’t know how sensitive its results are to either. The only context without the
+tails filter is the TabPFN-4 run with more rows, which also changes the spacing. The spacing, the tails rule and the averaging were chosen on this same
+history, and the intervals don’t allow for that. Large’s place could also change
+once it’s averaged.
 
 None of the papers tests a weak, drifting target like this one. Molnar makes the
 same point about the benchmarks: they are mostly high-signal tables with
@@ -639,10 +649,13 @@ I don’t consider this finished, and plenty is still unclear to me, but I find 
 very exciting. It’s important to stay skeptical: these are backtests on a history I’ve
 used before, with a hosted model whose training data I can’t see. My goal is to
 understand these models better, because they might be the future of this kind of
-modelling. Next I want to run Small and Large the same way, as the mean of three runs. After
-that I’d use the rest of the predicted distribution, since the mean is all I rank
-on, look for a way to slow the turnover, and see whether more rows help once the
-runs are averaged.
+modelling. The most practical lesson is that a single run on a sparse context
+understates these models: averaging three runs lifted every model I tried it on,
+in ranking and after fees. The alternative is one run that sees all the dates,
+and I haven’t tested which of the two does better for the same compute. That’s
+the first thing I want to study, along with running Large the same way. After that
+I’d use the rest of the predicted distribution, since the mean is all I rank on,
+and look for a way to slow the turnover.
 
 ## References
 

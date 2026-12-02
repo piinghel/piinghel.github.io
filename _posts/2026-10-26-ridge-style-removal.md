@@ -40,9 +40,9 @@ model misses. And a shared style bet can earn enough to justify its risk.
 One way to understand and adjust those exposures is to separate the style part
 of the forecast. Giuseppe Paleologo's
 *Advanced Portfolio Management* regresses a fundamental investor's alphas on
-factor loadings and sizes positions from the residual.[^book] This is usually called factor neutralization, and here it is partial. Numerai does something similar with machine-learning predictions, subtracting
-part of their fitted feature exposure. A study on its forum finds that this
-adds bias and reduces variance.[^numerai]
+factor loadings and sizes positions from the residual.[^book] This is usually called factor neutralization; here I only do part of it. Numerai does something similar with machine-learning predictions, subtracting
+part of the predictions' fitted feature exposure, and a forum study shows the
+trade-off: more bias, less variance.[^numerai]
 MSCI evaluates published equity signals after neutralizing them to eight style
 factors, and the average signal's information ratio rises from 0.17 to 0.28.[^msci]
 
@@ -118,7 +118,7 @@ $$
 \sum_i \sqrt{c_i}\,(y_i-B_ix)^2 .
 $$
 
-Square-root capitalization is a common proxy for return precision in risk models,[^wls] and a stock with four times the market cap gets twice the weight in the fit. Here the response is a forecast, so the weights decide whose scores the fit tracks most closely, and that's the larger stocks. The same coefficients then apply to every stock, small ones included. Every stock belongs to one sector, and the sector columns supply the intercept.
+Square-root capitalization is a common proxy for return precision in risk models,[^wls] and a stock with four times the market cap gets twice the weight in the fit. Here the response is a forecast, so the weights decide whose scores the fit tracks most closely: the larger stocks'. The same coefficients then apply to every stock, small ones included. Every stock belongs to one sector, and the sector columns supply the intercept.
 
 Removal subtracts a share $$\lambda$$ of the fitted style part and keeps the
 sector part and the residual:
@@ -137,8 +137,8 @@ the removal follows the forecast's style tilt on that date.
 The same $$\lambda$$ applies to all six styles and to every date. I
 tried $$\lambda$$ = 25%, 50%, 75% and 100%. That gives me one setting to vary,
 but I can't tell which style does the work.
-One check on that is momentum, and it matters in this comparison: leaving
-it out of the removal at 50% lowers Sharpe by 0.10 and adds half a point of
+Momentum gives one check, and it matters here: leaving it out of the 50%
+removal lowers Sharpe by 0.10 and adds half a point of
 volatility.
 
 The adjusted forecasts go into the optimizer as they are, without re-ranking,
@@ -150,7 +150,7 @@ At 25%, the forecast's variance falls by about a fifth.
 Before the optimizer sizes any positions, I want to see how much of the
 ranking moves with the fitted styles. On each date, let $$s$$ and $$a$$ be the
 fitted style and sector components of the score $$y$$. I use the same
-square-root capitalization weights $$w$$ as in the regression. Figure 2 follows the fraction of the differences between stock scores attributable to styles, sectors and the residual in each year. It shows the style share $$h_s$$ and the sector share including overlap $$h_a$$.
+square-root capitalization weights $$w$$ as in the regression. Figure 2 shows, year by year, how much of the scores' cross-sectional variance comes from styles, sectors and the residual, using the style share $$h_s$$ and a sector share $$h_a$$ that includes the sector–style covariance.
 
 $$
 \begin{aligned}
@@ -159,12 +159,12 @@ h_a&=\frac{\operatorname{Var}_w(a)+2\operatorname{Cov}_w(a,s)}{\operatorname{Var
 \end{aligned}
 $$
 
-The six styles account for about half of those differences: averaging
+The six styles account for about half of that variance: averaging
 the daily ratios, 50% across the full period and
 58% from 2019 onward. The residual is orthogonal to both fitted components
-under those weights, so the three shares add to one. A possible reason for the
-tilt is the forward Sharpe target: at the same
-positive return, it ranks the less volatile stock higher.
+under those weights, so the three shares add to one. One possible reason for the
+large style share is the forward Sharpe target, which ranks the less volatile of
+two stocks with the same positive return higher.
 
 <div id="figure-2" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/ridge-style-removal/forecast-style-share" mobile="/assets/ridge-style-removal/forecast-style-share_mobile" alt="The style share ranges from 40% to 65% of forecast variance. The part orthogonal to styles and sectors accounts for most of the remainder." version="5" %}
@@ -197,8 +197,8 @@ set to zero. Shrinking it halfway to the identity, as in the
 reduces the optimizer's reliance on individual correlation estimates, at the
 cost of pulling potentially useful correlations toward zero.
 
-A factor risk model separates factor risk from idiosyncratic risk.
-Shrinking stock correlations toward zero can make shared exposures look
+Unlike a factor risk model, this estimator doesn't separate factor from
+idiosyncratic risk. Shrinking stock correlations toward zero can make shared exposures look
 cheaper on one side of the portfolio and reduce the hedging credit between
 the two sides. The effect on forecast risk depends on the holdings.
 The [factor-risk study]({% link _posts/2026-11-20-factor-risk-sizing.md %})
@@ -260,7 +260,7 @@ matter in this comparison.
 ## The Sharpe gain came mostly from the earlier years
 
 Figure 4 splits the net Sharpe difference into two periods, for the six named styles and for the statistical directions derived by principal component analysis. Before 2019 the gains at 25% to 75% style removal were positive. Since 2019 the estimates are close to zero or negative, and every
-interval spans zero, so the later years don't settle it. The difference
+interval spans zero, so the later years alone don't settle whether removal helps. The difference
 between the two periods is clear at 50% and above.
 
 <div id="figure-4" class="research-figure responsive-figure">
@@ -276,7 +276,7 @@ though: I picked 2019 as the
 split after looking at the data, and with a split at 2016 the later period is
 slightly positive.
 
-Figure 5 follows the same comparison through time, with each variant put at the full-period volatility of the unadjusted portfolio. The 50% removal was 54 points ahead at the end of 2018 and ends at 45; 25% gained
+Figure 5 follows the same comparison through time, with each variant put at the full-period volatility of the unadjusted portfolio. The 50% removal was 54 points ahead at the end of 2018 and finished 45 ahead; 25% gained
 less and kept most of it.
 
 <div id="figure-5" class="research-figure responsive-figure">
@@ -287,10 +287,10 @@ less and kept most of it.
 One possibility is that the
 trade-off changed: since 2019 the portfolio's
 idiosyncratic P&L has paid much less (a Sharpe ratio of 0.10, against 0.63
-before) while the style P&L kept paying. That fits the fade, but doesn't tell me how much of it this explains.
+before) while the style P&L kept paying. That fits the fade, but I can't tell how much of the fade it explains.
 The optimizer may be part of it too: a plain
 score-weighted portfolio of the adjusted forecast, with no optimizer, still
-improves at every strength after 2019, though the two portfolios differ
+improves on its unadjusted version at every strength after 2019, though the two portfolios differ
 in other ways as well.
 
 ## Short interest is a separate trade-off
@@ -314,8 +314,8 @@ penalty. The paired comparison covers 1999–2021.
   </tbody>
 </table>
 
-Adding short interest reduced measured forecast dependence on the included
-factors, but increased information-coefficient volatility. The full-period
+Adding short interest lowered the forecasts' measured exposure to the included
+factors but made the information coefficient more volatile. The full-period
 Sharpe differences are negative in all four comparisons, though their intervals
 include zero. The last five years are mildly positive. Short interest may be
 useful to control a particular exposure, but I don't see a clear gain in return or signal stability in this test.
@@ -328,8 +328,8 @@ interval that includes zero). Its point estimates are below style removal
 before 2019 and a bit above since. The components
 start only in 2002, so I read it as a cross-check.
 
-Limiting style exposure on the held portfolio came in 0.13 Sharpe below 25% forecast
-removal, before charging for the trades added by the limit. A cap works on the
+Capping the portfolio's style exposure instead came in 0.13 Sharpe below 25% forecast
+removal, and that's before charging for the extra trades the cap needs. A cap works on the
 optimizer’s existing candidate list. Removing style from the forecasts can
 change which stocks make the list in the first place.
 
@@ -337,9 +337,8 @@ change which stocks make the list in the first place.
 {: #what-i-take-from-this }
 
 Removing part of the six-style component brought realized volatility closer to
-the 7% target in this portfolio. The full-period Sharpe gain was uncertain after
-accounting for the strengths tested, and the improvement was concentrated
-before 2019.
+the 7% target in this portfolio. The full-period Sharpe gain was uncertain, with the strengths chosen on the
+same history, and the improvement was concentrated before 2019.
 
 Changing the rankings changes which bets reach the portfolio. Taking out common
 exposures can lower volatility, give up returns from styles that pay, and leave

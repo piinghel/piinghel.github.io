@@ -3,7 +3,7 @@ layout: post
 title: "Sizing a Low-Volatility Portfolio"
 description: "How equal weighting and inverse-volatility sizing compare in risk, market exposure and performance."
 date: 2024-12-15
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 interactive_charts: true
 categories: ["Signals"]
 article_label: Signals · Low volatility
@@ -82,10 +82,10 @@ w_i &= \frac{d\,a_i}{\max(1,\sum_{j\in L}a_j)}.
 \end{aligned}
 $$
 
-Here $$L$$ is one portfolio of $$N$$ stocks, $$d=+1$$ for longs and $$-1$$ for shorts, and $$\widehat\sigma_i$$ is annualized volatility over the past 60 sessions. With 100 stocks, a 40%-volatility name starts at 0.5% of capital. The 5% floor limits how much a low volatility estimate can raise a position, and the 4% cap applies to each stock. The second line cuts the whole portfolio proportionally if its gross weight exceeds 100%, and it never scales a portfolio up.
+Here $$L$$ is one portfolio of $$N$$ stocks, $$d=+1$$ for longs and $$-1$$ for shorts, and $$\widehat\sigma_i$$ is annualized volatility over the past 60 sessions. With 100 stocks, a 40%-volatility name starts at 0.5% of capital. The 5% floor limits how much a low volatility estimate can raise a position, and no stock starts above 4%. The second line cuts the whole portfolio proportionally if its gross weight exceeds 100%, and it never scales a portfolio up.
 
-Both portfolios use the same reference, so the rule also decides how big the
-short portfolio is next to the long portfolio. With a 20% reference, the long portfolio comes in at about 97% gross, just under the
+Both portfolios use the same 20% reference volatility, so the rule also sets the
+short portfolio's size relative to the long one. With a 20% reference, the long portfolio comes in at about 97% gross, just under the
 100% limit, while the short portfolio shrinks to 34%. Total gross falls from 200% to about
 131%, and the portfolio is about 63% net long in dollars. Each portfolio's
 standalone volatility is about 10%. Their daily P&L partly offsets, and the
@@ -128,7 +128,7 @@ which explains its positive Sharpe. Compounding the same volatile daily
 returns gave −3.3% a year.
 
 Hedging lifts equal weighting's Sharpe from 0.07 to 0.44, so its short market
-exposure explains much of its weakness, but inverse volatility still reaches
+exposure explains much of its weakness. Inverse volatility still reaches
 0.70, with 40% of the volatility and about half the drawdown. The hedge
 brings realized beta close to zero for both rules.
 
@@ -143,12 +143,12 @@ Figure 2 follows the portfolios through time. The dashed line is equal weighting
   {% include blog-chart.html chart="performance" source="/assets/low-volatility-sizing/performance.json" base="/assets/low-volatility-sizing/performance_and_drawdowns" mobile="/assets/low-volatility-sizing/performance_and_drawdowns_mobile" label="Growth and drawdowns for equal-weight, inverse-volatility and equal-weight with a point-in-time Russell 1000 beta hedge" version="20" %}
 </div>
 
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown after trading costs.</span> The lower panel measures how far each portfolio has fallen from its own peak. The dashed line adds a Russell 1000 hedge to the equal-weighted portfolio. Table 2 gives the corresponding inverse-volatility hedge.</p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown after trading costs.</span> The lower panel measures how far each portfolio has fallen from its own peak. The dashed line adds a Russell 1000 hedge to the equal-weighted portfolio. Table 2 gives the hedged inverse-volatility results.</p>
 
 ## Losses in strong rallies
 
 The inverse-volatility portfolio’s deepest losses came in strong
-market rallies. Figure 3 follows it from its high before two of them.
+market rallies. Figure 3 follows it through two of them, each from the portfolio’s peak just before the rally.
 The first window, October
 1998 to March 2000, is also its deepest drawdown: the portfolio lost about 38%
 before costs while the market rose about 52%. In the second, April 2025 to May
@@ -171,11 +171,11 @@ measured. So the beta hedge wouldn't have prevented them.
 
 Gross contributions point at the short portfolio: roughly −27 points against −10
 for the longs in the dot-com rally, and −16 against +4 in the later one. But
-they include each portfolio's market exposure: a short portfolio's negative market
-exposure loses when the market rises.
+they include each side's market exposure, and a short portfolio loses on its
+beta when the market rises.
 
-Net of each portfolio's own beta,[^rally-beta] both portfolios did worse than their
-betas implied in the dot-com rally: the longs by about 24 points and the
+After removing each portfolio's own beta,[^rally-beta] both sides did worse than
+that beta implied in the dot-com rally: the longs by about 24 points and the
 shorts by about 20. In the later rally the short portfolio did roughly what its
 beta implied, and the shortfall of about 6 points came from the long portfolio.
 
@@ -185,21 +185,20 @@ where it started.
 ## Inverse-volatility sizing raised Sharpe and lowered risk
 {: #from-individual-weights-to-joint-construction }
 
-Inverse-volatility sizing reached about 0.7 Sharpe with or without the
-hedge, against 0.44 for hedged equal weighting. It also had less than half
+Inverse-volatility sizing reached a Sharpe ratio of about 0.7 with or without the
+hedge, against 0.44 for hedged equal weighting, though these are point estimates
+from one history. It also had less than half
 the volatility, about half the drawdown and lower turnover. Hedged equal weighting
 compounded faster, at 8.0% against 6.6% a year, when its large index hedge
-cost nothing to fund. These Sharpe ratios are point estimates from one
-history. At about 131%
+cost nothing to fund. At about 131%
 gross, the inverse-volatility portfolio's realized beta was near zero before
-hedging, which isn't bad for a rule that never looks at beta. Both strong rallies
-still exposed a vulnerability: the long portfolio lagged what its own beta
-implied.
+hedging. Both strong rallies still hurt it, and in each the long portfolio
+lagged what its own beta implied.
 
 [^bab]: Andrea Frazzini and Lasse Heje Pedersen, *Betting Against Beta*, *Journal of Financial Economics*, 2014 ([author draft](https://w4.stern.nyu.edu/facdir/lpederse/papers/BettingAgainstBeta.pdf#page=2)). Their mechanism concerns market beta; this article ranks total volatility.
 
 [^windows]: Ex-ante beta is a stock's trailing 252-session beta; realized beta regresses daily portfolio returns on the Russell 1000.
 
-[^beta-check]: The hedge trades with the stocks at the next close. Costs are 5 bp per dollar traded; funding, borrow fees and delisting returns are excluded.
+[^beta-check]: The hedge trades with the stocks at the next close. Costs are 5 bp per dollar traded, and delisting returns are excluded.
 
 [^rally-beta]: Summed daily before-cost P&L of each portfolio net of its in-window market beta, so not directly comparable with the linked contributions in Figure 3; ex ante betas give the same split.

@@ -3,7 +3,7 @@ layout: post
 title: "Resources"
 description: "Writers, papers, and software I return to."
 date: 2025-04-20
-last_modified_at: 2026-11-30
+last_modified_at: 2026-12-02
 categories: ["Resources"]
 article_label: Resources · Research and software
 permalink: /quants/resources.html
@@ -15,10 +15,10 @@ math: false
 
 - [Chip Huyen](https://huyenchip.com/blog/) — Excellent book: [*Designing Machine Learning Systems*](https://huyenchip.com/books/). Next on my list: *AI Engineering*.
 - [Max Halford](https://maxhalford.github.io/blog/)
-- [Bryan Kelly](https://www.bryankellyacademic.org/) — Excellent academic research on ML asset pricing.
-- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — Two excellent books: [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459).
+- [Bryan Kelly](https://www.bryankellyacademic.org/) — Academic research on machine-learning asset pricing.
+- [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — Two books I keep returning to: [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459).
 - [Gautier Marti](https://marti.ai/)
-- [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — New post on [true backtesting](https://qoppac.blogspot.com/2026/11/introducing-true-backtesting.html).
+- [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — A recent post on [true backtesting](https://qoppac.blogspot.com/2026/11/introducing-true-backtesting.html).
 - [Open Source Quant](https://osquant.com/)
 - [CalmCode](https://calmcode.io/)
 - [fast.ai](https://www.fast.ai/)
@@ -52,4 +52,4 @@ math: false
 - [How Global Is Predictability? The Power of Financial Transfer Learning](https://research.cbs.dk/en/publications/how-global-is-predictability-the-power-of-financial-transfer-lear/) — Hellum, Pedersen, and Rønn-Nielsen (2025 conference version).
 - [Replicating Anomalies](https://www.nber.org/papers/w23394) — Hou, Xue, and Zhang (2017).
 - [TabPFN-2.5: Advancing the State of the Art in Tabular Foundation Models](https://arxiv.org/abs/2511.08667) — Grinsztajn et al. (2025).
-- [Bottom-Up Capacity Constraints and the Limits of Anomaly Profitability](https://ssrn.com/abstract=5797502) — Cartea, Cucuringu, Jin, and Zhu (2025, revised 2026).
+- [Bottom-Up Capacity Constraints and the Limits of Anomaly Profitability](https://ssrn.com/abstract=5797502) — Cartea, Cucuringu, Jin, and Zhu (2025; revised 2026).
