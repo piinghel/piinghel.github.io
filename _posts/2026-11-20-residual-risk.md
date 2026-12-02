@@ -12,7 +12,7 @@ toc: false
 permalink: /quants/residual-risk.html
 ---
 
-On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA fell 17%. Vertiv, which builds power and cooling for NVIDIA-based data centers and is classified in Industrials, fell 30%. Workday, an HR-software company in the same technology sector as NVIDIA, rose 2%. A $100 long in NVIDIA against $100 short Vertiv made $12.91 that day; against Workday it lost $19.26. By sector the Workday pair looks like the hedge, but the shared AI exposure sat with Vertiv, in another sector.[^vertiv]
+On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA fell 17%. Vertiv, which builds power and cooling for NVIDIA-based data centers and is classified in Industrials, fell 30%. Workday, an HR-software company in the same technology sector as NVIDIA, rose 2%. A pair long $100 of NVIDIA and short $100 of Vertiv made $12.91 that day; the same long against a $100 Workday short lost $19.26. By sector, Workday looks like the hedge, but the shared AI exposure sat with Vertiv, in another sector.[^vertiv]
 
 That exposure isn't one of the model's factors, so it ends up in the residuals, and a factor model treats residuals as uncorrelated across stocks. Barra's models make the same assumption and put the burden on the factors: they should capture every shared driver, because a missing driver leaves risk that looks diversified when it isn't.[^use4] Residual correlations from the year before the selloff did point the right way: after taking out the market, sector and style moves, NVIDIA's residual correlation was 0.14 with Vertiv and −0.10 with Workday. I picked this day knowing what happened, so it illustrates the mechanism rather than testing it. [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) built the factor model. Here I keep its factors and idiosyncratic volatilities and look at what's left in the residuals: how much co-movement remains after sectors and styles, whether it lasts long enough to use, and whether using it changes the long/short portfolio.
 
@@ -44,7 +44,7 @@ Figure 1 shows the comparison for one formation year. The first two heatmaps com
 {: #stock-correlations }
 
 <div id="figure-1" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="4" alt="Raw returns, formation residuals, and the following year's residuals for the same 850 stocks. Average correlation falls from about 25% to near zero after removing factors. Positive residual blocks weaken but remain visible in the following year." %}
+  {% include theme-svg-figure.html base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="5" alt="Raw returns, formation residuals, and the following year's residuals for the same 850 stocks. Average correlation falls from about 25% to near zero after removing factors. Positive residual blocks weaken but remain visible in the following year." %}
   <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Stock correlations before and after factor removal.</span> Each tile is the correlation of one pair of stocks. The same 850 stocks and December 2021 groups appear in all three panels. Tile colours saturate at ±40%. This year had the strongest forward gap.</p>
 </div>
 
@@ -112,7 +112,7 @@ Figure 4 shows the change in that error relative to predicting zero correlation,
 
 For pairs in different sectors and groups, zero was hard to improve on. Predicting zero or using ordinary shrinkage gave errors of around 8 points, and keeping five components pushed the error higher. An individual cross-sector hedge can be sensitive to a miss of that size.
 
-NVIDIA and Vertiv are one such cross-sector pair, and one pair isn't the average. At the end of 2024 the trailing estimate of their residual correlation was 0.13, shrinkage gave 0.04 and five components with shrinkage 0.10. Over the following 252 sessions the pair realized 0.25, so for them the trailing estimate came closest.
+NVIDIA and Vertiv are one such cross-sector pair, and one pair isn't the average. At the end of 2024 their trailing residual correlation was 0.13; shrinkage cut it to 0.04, and five components with shrinkage gave 0.10. Over the next 252 sessions the pair realized 0.25, so the trailing estimate came closest.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/pair-errors" mobile="/assets/residual-risk/pair-errors_mobile" version="1" alt="Changes in next-year pair correlation error versus forecasting zero. All estimators improved on zero for stocks in the same sector and cluster. The cross-sector, different-cluster forecasts increased error in both periods." %}
@@ -164,7 +164,7 @@ After 2021 ordinary residual shrinkage had higher net P&amp;L than diagonal resi
 
 Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at higher volatility than any of the residual estimates. That row is a different covariance model, though, and Part 1 found that most of its extra volatility came from the level of its variance forecast.
 
-## Discussion
+## What I took away
 
 There is co-movement left in the residuals after sectors and styles, and some of it lasts. Groups formed in one year were still about 2 correlation points tighter the next, more than a sector-matched shuffle gives, and most of that sat within sectors. The principal directions held up less well. They kept less than a third of their variance a year later, so keeping five of them at full strength was too much.
 
