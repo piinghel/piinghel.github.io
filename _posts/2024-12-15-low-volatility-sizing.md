@@ -13,19 +13,18 @@ github_repositories:
     url: https://github.com/piinghel/low-vol-to-portfolio
 ---
 
-Buy the hundred least volatile stocks in the Russell 1000 and short the hundred
-most volatile, with equal weights and the same capital on each side, and the
-portfolio’s realized beta comes out at −1.12. The shorts are more than three
-times as volatile as the longs and carry almost three times their market
-exposure, so much of the result is a bet against the market. I compare equal
-weighting with inverse-volatility sizing, then add a market hedge to see how much
-of the difference comes from market exposure.
+Low volatility is one of the better-documented equity anomalies: stocks with
+lower past volatility have earned about as much as riskier stocks, and so more
+per unit of risk. Blitz and van Vliet (2007) document it in [*The Volatility
+Effect: Lower Risk Without Lower Return*](https://repub.eur.nl/pub/10460).
+Frazzini and Pedersen offer one explanation: investors who cannot easily borrow
+bid up stocks with more market exposure, lowering their expected returns.[^bab]
 
-Blitz and van Vliet (2007) document higher risk-adjusted returns for less
-volatile stocks in [*The Volatility Effect: Lower Risk Without Lower
-Return*](https://repub.eur.nl/pub/10460). Frazzini and Pedersen offer
-one explanation: investors who cannot easily borrow bid up stocks with more
-market exposure, lowering their expected returns.[^bab]
+Most of that evidence comes from sorting stocks into portfolios. A long–short
+portfolio also needs position sizes, and the sizes decide how much market
+exposure it carries. I compare equal weighting with inverse-volatility sizing,
+then add a market hedge to see how much of the difference comes from market
+exposure.
 
 ## Returns and risk across volatility deciles
 {: #what-the-ranking-selects }
@@ -53,7 +52,7 @@ falls from 0.90 in decile 1 to 0.20 in decile 10.
 
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Returns across volatility deciles.</span> Each decile holds about 100 equally weighted stocks. Decile 1 has the lowest volatility. Returns are before costs, July 1995–May 2026.</p>
 
-## Equal capital, unequal risk
+## Risk with equal capital on each side
 
 The portfolio buys the lowest-volatility decile and shorts the highest, roughly
 100 names each. I start with equal weights within each portfolio and 100% of capital
