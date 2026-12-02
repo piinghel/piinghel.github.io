@@ -600,6 +600,23 @@
           }
           await Plotly.react(graph,traces,layout,{responsive:true,displayModeBar:mobile?false:'hover',displaylogo:false,scrollZoom:false,doubleClickDelay:300,
             modeBarButtonsToRemove:['select2d','lasso2d','autoScale2d'],toImageButtonOptions:{format:'svg',filename:'quant-notes-chart'}});
+          if(showLegend&&!bars) {
+            // The row estimate can miss a wrap, notably after a resize. If the drawn legend
+            // runs into the panel heading, raise the top margin once by the overlap, and
+            // keep the change only if it moved the legend clear.
+            const gap=()=>{
+              const legend=graph.querySelector('.legend')?.getBoundingClientRect();
+              const tops=[...graph.querySelectorAll('.annotation-text')].map(a=>a.getBoundingClientRect().top);
+              return legend&&legend.height&&tops.length?Math.min(...tops)-legend.bottom:0;
+            };
+            const overlap=gap();
+            if(overlap<0) {
+              const estimated=layout.margin.t;
+              layout.margin.t=estimated+Math.ceil(6-overlap);
+              await Plotly.relayout(graph,{'margin.t':layout.margin.t});
+              if(gap()<=overlap){layout.margin.t=estimated;await Plotly.relayout(graph,{'margin.t':estimated});}
+            }
+          }
           if(!statisticsPanel.hidden)updateTable(plottedSeries,first,last);
           const fullWindow=range[0]===full[0]&&range[1]===full[1];
           const datesLabel=dates[0]+' – '+dates.at(-1);
