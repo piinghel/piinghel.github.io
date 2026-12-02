@@ -12,23 +12,27 @@ toc: false
 permalink: /quants/residual-risk.html
 ---
 
-Two stocks that rely on the same supplier can both fall when it has a problem, by more than the market, their sector and their styles explain. Long one and short the other, and part of that shock cancels. Long both, and it adds up. A factor model treats what's left after the factors as uncorrelated across stocks, so it sees neither the hedge nor the concentration. That matters most in a market-neutral portfolio, because the more factor risk it hedges away, the more of its variance is idiosyncratic.
+Hold the 20 largest banks long, 5% each. After 2021 the factor model from Part 1, which has one broad financials sector, forecast about 24% annual volatility for that basket, and it realized 26%. Put the same banks long against other financials and the miss gets worse: a forecast of 4.9% against a realized 8.9%. The banks share a risk that the broad sector doesn't capture. It ends up in their residuals, and a factor model treats residuals as uncorrelated across stocks.
 
-[*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) built the factor model and its three-stock example. Here I keep its factors and idiosyncratic volatilities and look at the correlations between the residuals: how much of that co-movement lasts long enough to use, and whether using it changes the long/short portfolio.
+Barra's models make the same assumption and put the burden on the factors: they should capture every shared driver, because one that's left out leaves risk that looks diversified when it isn't.[^use4] A banking factor split out of financials fixed this case, raising the spread's forecast to 8.8%. That works when the shared risk has a name. [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) built the factor model. Here I keep its factors and idiosyncratic volatilities and look at what's left in the residuals: how much co-movement remains after sectors and styles, whether it lasts long enough to use, and whether using it changes the long/short portfolio.
 
 ## Residual correlation in the risk forecast
 
-Idiosyncratic returns are the residuals of Part 1's daily cross-sectional regression, and I use both words. Their covariance matrix splits into volatilities and correlations,
+Idiosyncratic returns are the residuals of Part 1's daily cross-sectional regression, and I use both words. Part 1 gave them a diagonal covariance, $$\Omega=\operatorname{diag}(\omega_1^2,\dots,\omega_n^2)$$, with $$\omega_i$$ the idiosyncratic volatility of stock $$i$$. Letting the residuals correlate fills in the off-diagonal entries,
 
 $$
-\Omega=DRD,
+\Omega_{ij}=\rho_{ij}\,\omega_i\,\omega_j,
 $$
 
-where $$D$$ is the diagonal matrix of idiosyncratic volatilities and $$R$$ is the residual correlation matrix. The usual factor model sets $$R=I$$. Every estimate in this article changes only $$R$$, so the forecasts differ only in how residuals move together.
+where $$\rho_{ij}$$ is the residual correlation of stocks $$i$$ and $$j$$ and $$\rho_{ii}=1$$. In matrix form $$\Omega=DRD$$, with $$D=\operatorname{diag}(\omega_1,\dots,\omega_n)$$ and $$R$$ the matrix of the $$\rho_{ij}$$. For portfolio weights $$w$$ the idiosyncratic variance then has two parts:
 
-The sign of the positions decides whether a residual correlation helps. Part 1's spread, 50% long A and 50% short B, had a daily variance of 3 in squared percentage points, two thirds of it idiosyncratic. Give A and B a residual correlation of 0.6 and the spread's variance falls to 1.8, because the short now offsets part of the long's residual move. Held long together, the same correlation would add 1.2 instead.
+$$
+w^\top\Omega w=\sum_i w_i^2\,\omega_i^2+\sum_{i\neq j}w_i\,w_j\,\rho_{ij}\,\omega_i\,\omega_j .
+$$
 
-Using half of the 0.6 would put the spread at 2.4 rather than 1.8, so the forecast depends on how much of a sample correlation I trust. A correlation estimated from one window can be large partly by chance, so the tests below estimate residual correlations over one year and check how much of them is still there in the next, first for groups of stocks and then for principal components, before the estimates go into the portfolio.
+The first sum is all a diagonal model sees. The second has a term for every pair, and its sign depends on the positions as well as the correlation: a positive $$\rho_{ij}$$ adds risk when $$i$$ and $$j$$ are on the same side and offsets it when one is long and the other short. Flip ten of the twenty bank positions to short and the shared bank risk largely cancels. After 2021 that ten-against-ten portfolio realized 6.0% against a forecast of 5.8%. A market-neutral portfolio leans on the diagonal assumption more than most, because much of its factor risk cancels and most of what's left is idiosyncratic.
+
+Every estimate in this article changes only $$R$$, so what matters is how much of a sample correlation to put in it. In Part 1's three-stock example, a residual correlation of 0.6 between A and B would take the variance of the spread, 50% long A and 50% short B, from 3 to 1.8 in squared percentage points; using half of it would give 2.4. A correlation estimated from one window can be large partly by chance, so the tests below estimate residual correlations over one year and check how much of them is still there in the next, first for groups of stocks and then for principal components, before the estimates go into the portfolio.
 
 ## Groups found in one year still move together in the next
 
@@ -152,7 +156,7 @@ In the backtest, the residual estimate can change which stocks the optimizer hol
   </tbody>
 </table>
 
-After 2021 ordinary residual shrinkage had higher net P&amp;L than diagonal residuals, 4.2 points a year against 3.0, with modestly lower volatility. Through 2021 it lowered volatility with a small decline in P&amp;L. Adding five components barely moved net Sharpe after 2021, and the paired interval allowed small gains or losses.
+After 2021 ordinary residual shrinkage had higher net P&amp;L than diagonal residuals, 4.2 points a year against 3.0, with modestly lower volatility. Its net Sharpe was 0.16 higher, and the paired interval runs from +0.06 to +0.25. Through 2021 it lowered volatility with a small decline in P&amp;L. Adding five components barely moved net Sharpe after 2021, and the paired interval allowed small gains or losses.
 
 Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at higher volatility than any of the residual estimates. That row is a different covariance model, though, and Part 1 found that most of its extra volatility came from the level of its variance forecast.
 
@@ -164,4 +168,7 @@ In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.m
 
 ## References
 
+- Menchero, Jose, D. J. Orr and Jun Wang (2011). “[The Barra US Equity Model (USE4): Methodology Notes](https://www.top1000funds.com/wp-content/uploads/2011/09/USE4_Methodology_Notes_August_2011.pdf).” MSCI.
 - Letchford, Adrian (2025). “[Statistical Factor Modeling](https://osquant.com/papers/2025/statistical-factor-modelling/).” *OSQuant*.
+
+[^use4]: Menchero, Orr and Wang (2011), §§1.3 and 2.1.
