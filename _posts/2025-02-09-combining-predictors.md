@@ -291,10 +291,21 @@ scores reaches a Sharpe of 1.32 through 2021 and 0.87 after.
   <tbody>
     <tr><th scope="row">Holdings</th><td>Long the top 75 stocks, short the bottom 75</td></tr>
     <tr><th scope="row">Position size</th><td>20% divided by the stock's past 60-session volatility (floored at 5%); at most 4% per stock and 100% of capital per side</td></tr>
-    <tr><th scope="row">Rebalancing</th><td>Every three weeks at the next close, on three schedules that start one week apart. Tables report the mean of each schedule's statistics; the bootstrap holds the three schedules together at equal notional.</td></tr>
+    <tr><th scope="row">Rebalancing</th><td>Every three weeks at the next close, on three schedules that start one week apart</td></tr>
     <tr><th scope="row">Costs</th><td>5 bp per dollar traded</td></tr>
   </tbody>
 </table>
+
+The portfolios rebalance every three weeks. Which week a rebalance happens to
+fall in shouldn't decide the result, and it can move it a fair amount: through
+2021 Ridge's Sharpe ranges from 0.89 to 1.16 depending on the starting week
+(Table 4). So I run three copies of each portfolio on schedules that start a
+week apart, compute each statistic on each schedule and report the average of
+the three. That takes out some of the luck of which weeks happen to trade.
+Returns are compounded annually, Sharpe uses a zero cash rate, and two-way
+turnover annualizes mean daily traded notional using 252 sessions. The growth
+paths in Figure 4 and the bootstrap intervals use the combined path instead: the
+mean daily return of the three schedules.
 
 ## Choosing the penalty
 {: #choosing-the-penalty }
@@ -379,8 +390,6 @@ The portfolio returns tell the same story: Ridge's daily returns correlate 0.62
 with the volatility-scaled portfolio from the [low-volatility article]({% link _posts/2024-12-15-low-volatility-sizing.md %})
 through 2021 and 0.78 after.
 
-Returns are compounded annually. Sharpe uses a zero cash rate, and two-way turnover annualizes mean daily traded notional using 252 sessions.
-
 <table id="table-4" class="research-table comparison-table">
   <caption><span class="caption-number">Table 4.</span> <span class="caption-title">Net performance and trading.</span> Three-schedule means after 5 bp per dollar traded. Parentheses show the schedule range of Sharpe. Beta is relative to the Russell 1000.</caption>
   <thead>
@@ -407,7 +416,7 @@ Sharpe is 0.73 against 0.52, with a higher return and lower volatility.
 Ridge's return falls from 7.9% to 7.1% a year and its volatility rises from 8%
 to 10%.
 
-A block bootstrap of daily returns, averaged across the three schedules, puts Ridge's Sharpe
+A block bootstrap of the combined daily returns puts Ridge's Sharpe
 advantage at about 0.2 in both periods, with 95% intervals from roughly zero
 to 0.4, so I wouldn't lean on its size.
 

@@ -17,6 +17,8 @@ series_order: 2
 
 Over the full calibrated Ridge backtest the shorts lost money. They can still be useful if they cushion losses on the longs. I use the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
 
+The portfolio rebalances every three weeks. So that the week a rebalance happens to fall in doesn’t decide the result, it runs on three schedules that start a week apart. As in Part 1, each schedule gets a third of the capital and I work with their combined daily P&L, so every portfolio number below describes that one path rather than an average of per-schedule statistics. P&L is in points of fixed capital (one point is 1% of capital), and annual figures multiply the mean daily P&L by 252 sessions.
+
 ## When the shorts cushion the longs
 {: #market-regimes }
 

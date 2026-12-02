@@ -33,7 +33,7 @@ def export_interactive(returns, portfolios, output):
     ]
     chart = dict(kind="performance", series=[line["id"] for line in lines], additive=True, drawdown=True,
                  unit="Net P&L (points)",
-                 episodes=[["Development", dates[0], "2021-12-31"],
+                 episodes=[["Validation", dates[0], "2021-12-31"],
                            ["Later period", "2021-12-31", dates[-1]]],
                  note="Cumulative P&L from equal capital in each schedule. The article table averages each schedule’s own statistic.")
     write_chart(output / "performance.json", dates,

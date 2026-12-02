@@ -257,8 +257,17 @@ outcomes become known. I refit about every two years, call each of those a
 fold, and use each fit to score the dates that follow. The foundation models’
 context is refreshed at the same refits. The test runs from 1999 through May 27,
 2026, with 2022 onward shown separately. Every model scores the same 1.39 million
-stock-dates: every eligible stock on three staggered signal calendars, each with a
-rebalance roughly every three weeks.
+stock-dates: every eligible stock on three staggered signal calendars.
+
+The portfolios built from these scores rebalance every three weeks. Which week a
+rebalance happens to fall in shouldn’t decide the result, so there are three
+schedules, one per calendar, that start a week apart. I compute each statistic
+(return, volatility, Sharpe and turnover, for the deciles and the portfolios) on
+each schedule and report the average of the three, which takes out some of the
+luck of which weeks happen to trade. I annualize using 252 trading days and use
+zero cash return for Sharpe. The cumulative P&L and drawdowns in Figure 7 are the
+exception: they follow the combined path, the daily P&L averaged across the three
+schedules and added up as a share of fixed capital.
 
 For **Ridge**, I use a penalty of $c=0.1$. Several predictors overlap,
 such as momentum measured over nearby horizons, and the penalty
@@ -433,9 +442,8 @@ comparison of single runs mostly measures which days each one sampled.
 ## Return and risk by score decile
 
 A model can rank well and still give a weak long–short spread, so I sort each
-model’s scores into equal-weighted deciles on the signal date, trade at the next
-close and average the returns over the three schedules. I annualize using 252
-trading days and use zero cash return for Sharpe. If the ranking is informative,
+model’s scores into equal-weighted deciles on the signal date and trade them at
+the next close. If the ranking is informative,
 return and Sharpe in Figure 6 should rise with the score; I use the same decile
 comparison for Ridge in
 [*Combining Multiple Predictors*]({% link _posts/2025-02-09-combining-predictors.md %}#figure-3).
@@ -476,8 +484,7 @@ volatility target. Table 2 lists the settings, and the sizing method is in
 </div>
 
 The turnover penalty sits in the optimizer’s objective and the fees are charged on
-the simulated fills. I compute each figure per schedule and average across the
-three. Two-way turnover is the dollars bought and sold per year across both sides,
+the simulated fills. Two-way turnover is the dollars bought and sold per year across both sides,
 divided by fixed capital. Table 3 shows all seven models at 75 candidates per
 side, and all but Large and TabPFN-4 at 100 and 150.
 
@@ -553,8 +560,7 @@ Ridge mixes the forecasts with a trading setting.
 ## How the P&L built up
 
 Figure 7 shows how those gaps built up over time and how deep the drawdowns
-were. The curves add up daily net P&L as a share of fixed capital,
-while Table 3 gives compounded returns.
+were, on the combined path rather than as compounded returns like Table 3.
 
 <figure id="figure-7" class="research-figure portfolio-path-figure responsive-figure">
   {% include blog-chart.html chart="pnl" source="/assets/equity-model-comparison/net-pnl.json?v=10" base="/assets/equity-model-comparison/net-pnl" mobile="/assets/equity-model-comparison/net-pnl_mobile" version="9" label="Cumulative net P&L and drawdown through May 2026, rescaled to 7% annualized volatility by default." %}
@@ -571,8 +577,8 @@ volatility and rescaled to 7%.
 
 Two portfolios can finish close together even if their models
 rank stocks differently. The left side of Table 4 averages rank correlations of
-the scores across signal dates; the right side averages daily net return
-correlations across the three schedules.
+the scores across signal dates; the right side correlates their daily net
+returns.
 
 <div role="group" aria-labelledby="table-4">
   <p id="table-4" class="table-caption"><span class="caption-number">Table 4.</span> <span class="caption-title">Correlations between models, 1999–May 2026.</span></p>

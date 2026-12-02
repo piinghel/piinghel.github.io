@@ -206,9 +206,14 @@ holds the Ridge forecast fixed and changes the covariance estimate directly.
 
 The portfolios don't all end up at the same realized risk, so I compare net Sharpe
 ratios: a lower return can be acceptable if volatility falls enough too.
-All results are means over three rebalance schedules, after 5 bp per dollar
-traded, from January 1999 to April 2026. Intervals are paired 120-session
-block-bootstrap 95% intervals against no removal.
+
+As in the rebalancing study, the portfolios rebalance every three weeks.
+Which week a rebalance happens to fall in shouldn't decide the result, so I
+run three copies that start a week apart, compute each statistic (Sharpe,
+volatility, turnover) on each copy and report the average of the three.
+Results are after 5 bp per dollar traded, from January 1999 to April 2026,
+and the intervals are paired 120-session block-bootstrap 95% intervals
+against no removal.
 
 ## Lower volatility, less certain Sharpe gains
 

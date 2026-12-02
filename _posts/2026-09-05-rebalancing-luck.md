@@ -52,12 +52,6 @@ day's P&L.
   <figcaption class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Three Friday starting weeks.</span> Each selected period starts at 100 and compounds daily net P&amp;L per unit of fixed notional, so the distance between the lines is the effect of the starting week.</figcaption>
 </figure>
 
-All three schedules use the same 80 ranking predictors, rank buffer and trade
-penalty. The backtest fills orders at the next session's close and charges
-5 bp per dollar traded. It uses the same 7% ex ante risk budget as the
-joint-sizing article, but its volatility forecast for the same holdings
-is lower than there, so positions are larger.
-
 ## Three staggered portfolios
 {: #split-the-portfolio-across-three-weeks }
 
@@ -92,6 +86,12 @@ one week apart, so one third of the notional comes due each week.
   <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One portfolio rebalances each week.</span> Dots mark scheduled rebalances. Holidays can shift the signal and fill dates.</figcaption>
 </figure>
 
+All three schedules use the same 80 ranking predictors, rank buffer and trade
+penalty. The backtest fills orders at the next session's close and charges
+5 bp per dollar traded. It uses the same 7% ex ante risk budget as the
+joint-sizing article, but its volatility forecast for the same holdings
+is lower than there, so positions are larger.
+
 Each schedule gets one third of the fixed notional. The blend’s positions and daily P&L are both simple averages of the three schedules:
 
 $$
@@ -102,6 +102,13 @@ r_t^{\rm blend}&=\tfrac13\sum_{j=1}^{3}r_{j,t}.
 $$
 
 The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in portfolio $$j$$ on day $$t$$ as a fraction of that portfolio’s notional. If two portfolios are 3% and 1.5% long a stock and the third holds none, the blend is 1.5% long. Likewise, $$r_{j,t}$$ is each portfolio’s daily net P&L per unit of its own notional. The blend’s daily return is just the average, but its volatility also depends on how closely the three portfolios move together.
+
+So there are two kinds of average in this post. For a single schedule I compute
+return, volatility, Sharpe and drawdown on its own daily P&L, and an average
+over schedules is the average of those statistics. For a blend I average the
+daily P&L first, as above, and compute the statistics on that combined path;
+an average over blends is the average of those. Returns are compounded and
+annualized, and Sharpe uses 252 sessions and a zero cash rate.
 
 ## Lower volatility
 {: #staggering-the-portfolios-lowers-volatility }
@@ -125,13 +132,12 @@ the portfolios moved more closely together: their average correlation rose from
 0.80 to 0.88. With similar standalone volatilities, the formula gives
 reductions of about 7% and 4%, close to what I find.
 
-Computed from each blend's combined daily returns, the average Sharpe in the
-later period went from 0.81 to 0.84: the same arithmetic return with a little
+The average Sharpe in the later period went from 0.81 to 0.84: the same arithmetic return with a little
 less volatility, a slightly higher compounded return and much the same
 drawdown.
 
 <table id="table-1" class="research-table comparison-table risk-performance-table">
-  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Standalone schedules and weekday blends.</span> Averages across 15 schedules or five blends. Return, volatility and drawdown are percentages. Returns are compounded and annualized. Sharpe uses 252 sessions and a zero cash rate.</caption>
+  <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Standalone schedules and weekday blends.</span> Averages across 15 schedules or five blends. Return, volatility and drawdown are percentages.</caption>
   <thead><tr><th>Metric</th><th>Single<br>schedule</th><th>Three<br>tranches</th></tr></thead>
   <tbody>
     <tr class="period-heading"><th colspan="3">September 1998–December 2021</th></tr>

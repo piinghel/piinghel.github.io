@@ -17,7 +17,7 @@ series_order: 1
 
 A long–short portfolio earns something from the market and something from the kinds of stocks it holds. From 26 January 1999 to 27 May 2026 the calibrated Ridge portfolio made 9.07 points of fixed capital a year after trading fees. I wanted to know how much of that came from the market and how much from the kinds of stocks it holds.
 
-I use the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk. I give each of the three rebalancing schedules equal capital and use the seven-style factor model to attribute the combined P&L and its day-to-day swings.
+I use the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk, and use the seven-style factor model to attribute its P&L and its day-to-day swings.
 
 ## The longs carry the portfolio
 {: #the-portfolio }
@@ -33,6 +33,8 @@ Trading fees took another 43.72, leaving 247.45 points net. The economic case fo
 
 ### P&L conventions
 {: #pnl-conventions }
+
+The portfolio rebalances every three weeks. Which week a rebalance happens to fall in shouldn’t decide the result, so it runs as three schedules that start a week apart, each with a third of the capital. Here I attribute the combined portfolio: each day I average the three schedules’ P&L and exposures into one daily path, and every P&L figure, exposure and variance share in this article comes from that path.
 
 One P&L point is 1% of fixed capital, and Figure 1 sums daily P&L in those units. With gross leg P&L $$R_t^L$$ and $$R_t^S$$ per dollar of fixed capital, fees per dollar traded $$k_t^\ell$$ and absolute traded notional per dollar of capital $$Q_t^\ell$$, daily net P&L per dollar is
 

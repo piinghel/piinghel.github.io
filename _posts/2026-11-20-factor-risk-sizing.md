@@ -326,7 +326,9 @@ $$
 
 The precision matrix $$\Sigma^{-1}$$ sets the relative positions, and the level of $$\Sigma$$ sets their size. Replace $$\Sigma$$ by $$4\Sigma$$ and every position halves. So two risk models can agree on every correlation and still run portfolios of very different size, which turns out to matter a lot below.
 
-New longs come from the top 75 scores in the Russell 1000 and new shorts from the bottom 75, and existing positions can stay beyond that cutoff. I use the [staggered schedule]({% link _posts/2026-09-05-rebalancing-luck.md %}), with three sleeves that each rebalance every three weeks on $5 million, trade at the next close and take at most 10% of average daily dollar volume on ordinary fills. From 2011 I charge 5 bp on long trades and 7.5 bp on shorts, with higher rates earlier. The portfolio results cover 26 January 1999 through 31 December 2021 and 3 January 2022 through 27 May 2026.
+New longs come from the top 75 scores in the Russell 1000 and new shorts from the bottom 75, and existing positions can stay beyond that cutoff. The portfolios rebalance every three weeks on $5 million, trade at the next close and take at most 10% of average daily dollar volume on ordinary fills. From 2011 I charge 5 bp on long trades and 7.5 bp on shorts, with higher rates earlier. The portfolio results cover 26 January 1999 through 31 December 2021 and 3 January 2022 through 27 May 2026.
+
+Which week a rebalance happens to fall in shouldn’t decide the result, so I run three copies of each portfolio that start a week apart, the [staggered schedule]({% link _posts/2026-09-05-rebalancing-luck.md %}). I compute each statistic (P&L, volatility, Sharpe, drawdown and turnover) on each schedule and report the average of the three. I measure everything on fixed capital. With $$R_t$$ daily P&L per dollar of capital, annual P&L is $$25200\,\overline R$$ points, the path is $$P_t=100\sum_{s=1}^{t}R_s$$, and drawdown is $$P_t-\max_{0\le u\le t}P_u$$. Volatility and Sharpe are annualized over 252 sessions, and Sharpe uses a zero cash return.
 
 ## Hedges on the same stocks
 {: #comparing-the-hedges-on-the-same-stocks }
@@ -393,7 +395,7 @@ Dividing out the recent error fixes the level. After rescaling each forecast by 
 ## Portfolios after fees
 {: #how-the-risk-estimate-changes-the-portfolio}
 
-Now each estimate picks its own positions, so holdings, size and trading all change at once. I measure everything on fixed capital after fees. With $$R_t$$ daily P&L per dollar of capital, annual P&L is $$25200\,\overline R$$ points, the path is $$P_t=100\sum_{s=1}^{t}R_s$$, and drawdown is $$P_t-\max_{0\le u\le t}P_u$$. Table 3 averages the three schedules and Figure 4 follows the combined path.
+Now each estimate picks its own positions, so holdings, size and trading all change at once. Table 3 compares them before and after fees, and Figure 4 follows the combined path.
 
 <table id="table-3" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Portfolio outcomes before and after fees.</span> Three-schedule means. Annual P&L and Sharpe are net above, gross below. Volatility and drawdown use net P&L. Turnover is two-way, in multiples of capital per year.</caption>

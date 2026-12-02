@@ -165,12 +165,14 @@ The third approach uses the same volatility ratio as the score overlay, so it re
 
 ## Protection paid off mainly in two years
 
-Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the Ridge portfolio’s volatility budget, rank buffer and turnover penalty, and average each statistic over three rebalance schedules a week apart. At each historical refit, Ridge used only the information then available.
+Each backtest holds 75 longs and 75 shorts, trades at the next close and charges 5 basis points per dollar traded. I keep the Ridge portfolio’s volatility budget, rank buffer and turnover penalty. At each historical refit, Ridge used only the information then available.
+
+The Ridge portfolios rebalance every three weeks. Which week a rebalance happens to fall in shouldn’t decide the result, so I run three copies that start a week apart, compute each statistic on each copy and report the average of the three. Returns and drawdowns come from each copy’s compounded path, and Sharpe uses a zero cash return. Added P&L is the exception: it sums daily net return differences against the baseline in points of capital.
 
 I chose the controls on September 1998–December 2021, including the definition of market conditions and how momentum is cut. The Sharpe differences in [Table 2](#table-2) are point estimates from that same history, so they partly reflect those choices.
 
 <table id="table-2" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Validation-period performance.</span> September 1998–December 2021. Means across three schedules after 5 bp per dollar traded. Returns are annualized and compounded.</caption>
+  <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Validation-period performance.</span> September 1998–December 2021. Three-schedule means after 5 bp per dollar traded.</caption>
   <thead>
     <tr><th>Rule</th><th>Net Sharpe</th><th>Net return</th><th>Net vol.</th><th>Max drawdown</th></tr>
   </thead>
@@ -214,7 +216,7 @@ From January 2022 I kept the three control rules fixed. The portfolios carried t
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Cumulative P&amp;L relative to Ridge.</span> Lines sum daily net return differences in points of capital, averaged across schedules. Shading begins when the crash-control rules were held fixed in January 2022. Select the later period to reset the difference to zero at the end of 2021 and see what each rule added from then on.</p>
 
 <table id="table-3" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Performance from January 2022 to May 2026.</span> Three-schedule means after 5 bp per dollar traded. Net return and drawdown use compounded paths. Added P&amp;L sums daily net return differences against the baseline in points of capital.</caption>
+  <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Performance from January 2022 to May 2026.</span> Three-schedule means after 5 bp per dollar traded.</caption>
   <thead><tr><th>Rule</th><th>Net Sharpe</th><th>Net return</th><th>Max drawdown</th><th>Added P&amp;L</th></tr></thead>
   <tbody>
     <tr><th scope="row">Baseline</th><td>0.87</td><td>6.37%</td><td>−7.31%</td><td>0.00</td></tr>

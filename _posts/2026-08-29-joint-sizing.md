@@ -27,8 +27,7 @@ changes in its inputs. I use correlation shrinkage for the first and a rank
 buffer plus a turnover penalty for the second.
 
 The setup follows the [regression article]({% link _posts/2025-02-09-combining-predictors.md %}#portfolio-construction):
-the same universe and Ridge ranking, 75 long and 75 short names, three
-rebalance schedules that each trade every three weeks starting a week apart,
+the same universe and Ridge ranking, 75 long and 75 short names,
 and next-close execution, with 5 bp charged per dollar traded. I report September 1998–December 2021, the
 validation period, and January 2022–May 2026, the later period, separately.
 
@@ -36,6 +35,14 @@ The Ridge scores are [walk-forward predictions]({% link _posts/2025-02-09-combin
 but I chose the sizing and trading rules on the validation returns. The
 later period shows how the same rules behave outside that history,
 though four and a half years say little about how durable they are.
+
+The portfolios rebalance every three weeks. Which week a rebalance happens to
+fall in shouldn't decide the result, so I run three schedules that start a week
+apart, compute each statistic (return, volatility, Sharpe, maximum drawdown and
+turnover) on each schedule and report the average of the three. Returns
+compound, Sharpe uses a zero cash rate, and I annualize two-way turnover by
+dividing total traded notional by capital and elapsed calendar years. Where a
+number uses the three schedules combined instead, as the bootstrap does, I say so.
 
 ## Sizing under a volatility budget
 
@@ -230,8 +237,6 @@ Here $$L$$ is one selected portfolio and $$z_i$$ is the stock’s Ridge score in
 
 Row 3 sizes the stocks jointly. Row 4 adds a rank buffer that keeps existing holdings eligible and a penalty on trading.
 
-I compound returns and use a zero cash rate for Sharpe. I annualize two-way turnover by dividing total traded notional by capital and elapsed calendar years.
-
 <table id="table-2" class="research-table comparison-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">From volatility scaling to joint sizing.</span> September 1998–December 2021. Three-schedule means after 5 bp per dollar traded. Parentheses give the lowest and highest schedule Sharpe.</caption>
   <thead>
@@ -323,7 +328,7 @@ keeps more holdings eligible, and the penalty makes keeping them the default. Th
 penalty gives up some gross return; the buffer alone doesn't. Net
 Sharpe stays within a few hundredths across the three controlled rows.
 
-<p id="trading-control-sensitivity">Validation Sharpe hardly moves with either setting. I varied each control while holding the other at its chosen setting. Raising the penalty coefficient from 0 to 5&nbsp;×&nbsp;10<sup>−4</sup> cut annual turnover from 33× to 19× capital, while mean net Sharpe across the three schedules stayed between 1.29 and 1.33.</p>
+<p id="trading-control-sensitivity">Validation Sharpe hardly moves with either setting. I varied each control while holding the other at its chosen setting. Raising the penalty coefficient from 0 to 5&nbsp;×&nbsp;10<sup>−4</sup> cut annual turnover from 33× to 19× capital, while net Sharpe stayed between 1.29 and 1.33.</p>
 
 <p>Widening the rank cutoff from 75 to 225 gave a similar result: turnover fell from 29× to 21×, with Sharpe between 1.30 and 1.32. So these settings mostly pick how much I trade. At the settings I use (2.5&nbsp;×&nbsp;10<sup>−4</sup> and rank 175), the individual schedules had net Sharpes from 1.26 to 1.36.</p>
 

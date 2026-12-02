@@ -137,6 +137,8 @@ The effect on forecast portfolio risk was small. On the positions held after fil
 
 In the backtest, the residual estimate can change which stocks the optimizer holds. I keep the Ridge scores, turnover penalty and [limits from Part 1]({% link _posts/2026-11-20-factor-risk-sizing.md %}#the-objective-and-constraints) fixed, including the 3.5% absolute target weight per stock. I compare what the resulting portfolios delivered after fees.
 
+As in Part 1, the portfolios rebalance every three weeks. Which week a rebalance happens to fall in shouldn’t decide the result, so each portfolio runs as three schedules that start a week apart, and I compute each statistic on each schedule and report the average of the three. P&L is in points of fixed capital, annualized over 252 sessions, and Sharpe uses a zero cash return.
+
 <table id="table-1" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Portfolios across residual risk estimates.</span> Net P&amp;L is in annual points of fixed capital. The residual methods share factors and idiosyncratic volatilities.</caption>
   <thead><tr><th>Risk estimate</th><th>Net P&amp;L (pts/yr)</th><th>Volatility</th><th>Sharpe</th></tr></thead>
