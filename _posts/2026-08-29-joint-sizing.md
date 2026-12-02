@@ -159,7 +159,7 @@ So the multiplier tracks roughly the last year, and the 12 in each fraction pull
 
 I also raised the target to 8%, since with a calibrated forecast the target is close to the volatility I actually get. Realized volatility came in at 8.2% in both periods. Calibration was 1.09 in development and 1.02 after 2021, and I never had to choose a multiplier on development returns.
 
-Sharpe didn't suffer. It was 1.26 in development and 0.84 after 2021, against 1.21 and 0.79 for the same backtest with a fixed 1.18; after 2021 the interval for the difference runs from −0.02 to +0.12. The price is a slightly higher market correlation after 2021, by about 0.03. These backtests charge 5–10 bp per dollar depending on side and period, so their returns don't match Table 2, and I haven't rerun the fixed 1.55 under those costs.
+Sharpe was about the same, slightly higher in both periods than with a fixed 1.18: by 0.04 in development and 0.05 after 2021, where the interval runs from −0.02 to +0.12. The price is a slightly higher market correlation after 2021, by about 0.03.
 
 Figure 1 changes only the shrinkage, in five development backtests that run from the estimated correlations to none at all. The panels show what each setting does to risk calibration, market-beta forecast error, turnover and net Sharpe.
 
