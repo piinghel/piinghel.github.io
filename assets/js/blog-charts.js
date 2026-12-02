@@ -12,7 +12,7 @@
     equity_ridge:['#596877','#aab3bf'], equity_lightgbm:['#2262ab','#81b4f3'],
     equity_small_four:['#945614','#e9bc83'], equity_small_six:['#5c55a3','#b9b0fa'],
     equity_medium:['#397744','#a9ccaa'], equity_large:['#a35413','#f2bd7c'],
-    equity_rolling:['#9c3d58','#e3a2b3']};
+    equity_rolling:['#9c3d58','#e3a2b3'], equity_tabpfn:['#1f1f1f','#f0f0f0']};
   const isDark=()=>typeof document!=='undefined'&&document.documentElement.dataset.theme==='dark';
   const COLORS = Object.freeze(Object.defineProperties({},Object.fromEntries(Object.entries(PALETTE).map(
     ([role,[light,dark]])=>[role,{enumerable:true,get:()=>isDark()?dark:light}]))));
@@ -844,7 +844,7 @@
       panel.append(element('div','rank-metric-title',metric.label));
       const rows=cfg.series.map(item=>{
         const row=element('div','rank-metric-row');
-        row.classList.toggle('rank-kumo',item.id.startsWith('kumo_'));
+        row.classList.toggle('rank-kumo',item.id.startsWith('kumo_')||item.id.startsWith('tabpfn'));
         const track=element('span','rank-metric-track');
         track.setAttribute('aria-hidden','true');
         const bar=element('span','rank-metric-bar'),number=element('span','rank-metric-value');

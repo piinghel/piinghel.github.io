@@ -5,13 +5,15 @@
     "Small 6w",
     "Medium",
     "Small rolling",
-    "Large"
+    "Large",
+    "TabPFN-4"
   ],
   "matrices": [
     {
       "title": "Score rankings",
       "values": [
         [
+          null,
           null,
           null,
           null,
@@ -24,6 +26,7 @@
             "value": 0.7523895096785516,
             "display": "0.75"
           },
+          null,
           null,
           null,
           null,
@@ -42,6 +45,7 @@
           null,
           null,
           null,
+          null,
           null
         ],
         [
@@ -57,6 +61,7 @@
             "value": 0.5027425962156812,
             "display": "0.50"
           },
+          null,
           null,
           null,
           null
@@ -78,6 +83,7 @@
             "value": 0.24764514842935484,
             "display": "0.25"
           },
+          null,
           null,
           null
         ],
@@ -102,6 +108,34 @@
             "value": 0.28537271716389995,
             "display": "0.29"
           },
+          null,
+          null
+        ],
+        [
+          {
+            "value": 0.6737239848108922,
+            "display": "0.67"
+          },
+          {
+            "value": 0.7845822727106012,
+            "display": "0.78"
+          },
+          {
+            "value": 0.5193221408785043,
+            "display": "0.52"
+          },
+          {
+            "value": 0.6954105930945964,
+            "display": "0.70"
+          },
+          {
+            "value": 0.302014086559851,
+            "display": "0.30"
+          },
+          {
+            "value": 0.6955440023264047,
+            "display": "0.70"
+          },
           null
         ]
       ]
@@ -115,6 +149,7 @@
           null,
           null,
           null,
+          null,
           null
         ],
         [
@@ -122,6 +157,7 @@
             "value": 0.6580553616274534,
             "display": "0.66"
           },
+          null,
           null,
           null,
           null,
@@ -140,6 +176,7 @@
           null,
           null,
           null,
+          null,
           null
         ],
         [
@@ -155,6 +192,7 @@
             "value": 0.5672515873234132,
             "display": "0.57"
           },
+          null,
           null,
           null,
           null
@@ -176,6 +214,7 @@
             "value": -0.04374547194570919,
             "display": "−0.04"
           },
+          null,
           null,
           null
         ],
@@ -199,6 +238,34 @@
           {
             "value": 0.08136880527034289,
             "display": "0.08"
+          },
+          null,
+          null
+        ],
+        [
+          {
+            "value": 0.5889298754312827,
+            "display": "0.59"
+          },
+          {
+            "value": 0.7629220535030324,
+            "display": "0.76"
+          },
+          {
+            "value": 0.5349671317768198,
+            "display": "0.53"
+          },
+          {
+            "value": 0.6819867623614065,
+            "display": "0.68"
+          },
+          {
+            "value": 0.07355679264058314,
+            "display": "0.07"
+          },
+          {
+            "value": 0.6822831382227058,
+            "display": "0.68"
           },
           null
         ]
