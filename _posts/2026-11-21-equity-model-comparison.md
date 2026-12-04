@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Can Tabular Foundation Models Rank Stocks?"
 description: "How tabular foundation models learn from examples, and how two of them compare with Ridge and LightGBM for stock ranking."
 date: 2026-11-21
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-04
 categories: ["Signals"]
 article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
@@ -631,10 +631,19 @@ once it’s averaged.
 
 None of the papers tests a weak, drifting target like this one. Molnar makes the
 same point about the benchmarks: they are mostly high-signal tables with
-independent rows, and rankings on messier data can differ. Why the foundation
-models rank this well is open. One possibility, untested, is that ranking the predictors and the target
-onto a −1 to +1 scale gives the network a clean, bounded table that looks more
-like the simulator’s than raw stock data would.
+independent rows, and rankings on messier data can differ.
+
+TabPFN can take numeric predictors on their original scales.[^raw-inputs]
+I still expect the daily cross-sectional ranks to help here. In my experience
+they help with noisy stock data, and they tell the model something specific to
+the task. A stock with 30% volatility might be among the most volatile stocks
+on a quiet date and near the middle on another. The rank on the −1 to +1 scale
+gives the model that comparison directly, though it loses the size of the gaps
+between stocks. I’d like to try TabPFN-4 with the same predictors in their
+original units, keeping the ranked target and the context rows fixed, and see
+whether the daily rank IC changes.
+
+[^raw-inputs]: [Prior Labs’ guidance on unnormalized numeric inputs](https://docs.priorlabs.ai/agentic/tutorials/mcp-claude-skills).
 
 ## Takeaways
 
