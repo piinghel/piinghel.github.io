@@ -74,23 +74,23 @@ For Amphenol, a paragraph about earnings followed by another paragraph about ear
 
 My first NLP question is whether I can give a model two successive company summaries and have it pick out the specific claims the second one adds or updates. For each claim I’d keep the earlier wording, the changed wording and a dated source where I can find one. I can then check whether the model found the change. To decide whether I could have used it in a forecast, I also need to know when the information became public. The dated sources here establish facts at the day level. The release time of each generated summary is still unknown.
 
-## What I’ll try next
+## Questions about the text
 
 For Amphenol’s January 23 result, MiniLM gave the prior quarter-specific estimate a cosine similarity of 0.795 and the sentence about Amphenol’s history of earnings beats a score of 0.349. I’d now make the choice harder. Can it find the right estimate when another candidate also discusses Amphenol’s earnings, but for a different quarter? Table 2 starts with that exercise.
 
 <table id="table-2" class="research-table">
-  <caption>Table 2. What I want to learn from the next examples.</caption>
-  <thead><tr><th scope="col">Focus</th><th scope="col">What I’ll do</th><th scope="col">What I’ll check</th></tr></thead>
+  <caption>Table 2. Questions for the company-news study.</caption>
+  <thead><tr><th scope="col">Question</th><th scope="col">What I’ll do</th><th scope="col">What I’ll check</th></tr></thead>
   <tbody>
-    <tr><th scope="row">First session<br>Find the earlier claim</th><td>Read the candidate sentences, mark the correct quarter, then compare MiniLM with TF–IDF word matching.</td><td>Which sentence ranks first? Record how many alternatives there were and where the methods disagree.</td></tr>
-    <tr><th scope="row">Next few pairs<br>Identify the update</th><td>Mark what repeated, what changed and which claims have no predecessor. Keep the amount, unit and reporting period.</td><td>Of the changes flagged, how many are real? Of the changes marked by hand, how many were found?</td></tr>
-    <tr><th scope="row">Alongside each pair<br>Date the information</th><td>Trace the changed claim to a dated release or filing. Record the encoder version and its training cutoff where known.</td><td>Count claims verified by the forecast cutoff, claims containing later information and claims with timing still unknown.</td></tr>
-    <tr><th scope="row">After recurring misses<br>Compare encoders</th><td>Try a finance-specific encoder on the same passages. Keep follow-ups to one announcement together and reserve unseen announcements for scoring.</td><td>Does it retrieve more correct first matches on those unseen cases? Read the cases where it loses as well as those where it improves.</td></tr>
-    <tr><th scope="row">Later<br>Test forecast value</th><td>Compare prices alone, prices plus coverage, then prices plus coverage and text on identical stock-dates, including no-news days.</td><td>For four-week direction, compare hit rates with the coverage model and an always-up forecast. For stock ranking, measure the change in daily rank correlation with subsequent returns at the existing forecast horizon.</td></tr>
+    <tr><th scope="row">Which earlier claim matches?</th><td>Read the candidate sentences, mark the correct quarter, then compare MiniLM with TF–IDF word matching.</td><td>Which sentence ranks first? Record how many alternatives there were and where the methods disagree.</td></tr>
+    <tr><th scope="row">What changed?</th><td>Mark what repeated, what changed and which claims have no predecessor. Keep the amount, unit and reporting period.</td><td>Of the changes flagged, how many are real? Of the changes marked by hand, how many were found?</td></tr>
+    <tr><th scope="row">When was it public?</th><td>Trace the changed claim to a dated release or filing. Record the encoder version and its training cutoff where known.</td><td>Count claims verified by the forecast cutoff, claims containing later information and claims with timing still unknown.</td></tr>
+    <tr><th scope="row">Would another encoder find a better match?</th><td>Try a finance-specific encoder on the same passages. Keep follow-ups to one announcement together and reserve unseen announcements for scoring.</td><td>Does it retrieve more correct first matches on those unseen cases? Read the cases where it loses as well as those where it improves.</td></tr>
+    <tr><th scope="row">What do the words add to the forecast?</th><td>Compare prices alone, prices plus coverage, then prices plus coverage and text on identical stock-dates, including no-news days.</td><td>For four-week direction, compare hit rates with the coverage model and an always-up forecast. For stock ranking, measure the change in daily rank correlation with subsequent returns at the existing forecast horizon.</td></tr>
   </tbody>
 </table>
 
-For the first session, one well-understood error would be enough. If both methods find the right earnings release but miss a change from estimated to reported earnings, I’d work on extracting that distinction. If I can’t establish when the result was public, I’d spend the next session on the sources.
+If both methods find the right earnings release but miss a change from estimated to reported earnings, I’d work on extracting that distinction. If I can’t establish when the result was public, I’d look for the original release or filing.
 
 For a forecast test I’d fit on 2019–2021, use 2022 for validation and evaluate 2023 once after fixing the design. I’d include a training example only after its outcome was known and assess uncertainty in blocks of dates because four-week returns overlap. If the text appears to help, shuffling it among covered stocks on the same date would test whether the company match matters. A portfolio test would also need historical eligibility, delisting outcomes and trading costs.
 
