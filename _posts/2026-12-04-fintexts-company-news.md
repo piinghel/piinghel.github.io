@@ -56,9 +56,9 @@ There’s a different timing issue in Friday’s entry. The Fox paragraph starts
 
 ## Amphenol, January 22 and 23, 2019
 
-Despite how rarely Amphenol appears, its first two entries fall on consecutive days. Tuesday’s is an earnings preview. It gives a consensus estimate of $0.98 per share and says Amphenol had beaten expectations in each quarter of the preceding year. Wednesday’s entry returns to the same quarter, this time with an observed result. Adjusted earnings came in at $1.05, seven cents above the estimate in Tuesday’s text.
+Despite how rarely Amphenol appears, its first two entries fall on consecutive days. Tuesday’s is an earnings preview. It gives a consensus estimate of 98 cents per share and says Amphenol had beaten expectations in each quarter of the preceding year. Wednesday’s entry returns to the same quarter, this time with an observed result. Adjusted earnings came in at 1.05 dollars per share, seven cents above the estimate in Tuesday’s text.
 
-The second entry also adds sales, management’s outlook and separate passages about an acquisition and cash flow. Amphenol’s January 23 release confirms the adjusted earnings figure and $2.225 billion in quarterly sales. It also shows why the word “adjusted” matters here. Reported GAAP earnings were $1.09. I can verify the result directly with the company. The consensus figure comes from the preview in FinTexTS, and its original publication time is still unverified. [Amphenol’s January 23 earnings release](https://investors.amphenol.com/news-and-events/news-details/2019/Fourth-Quarter-2018-Record-Results-Reported-by-Amphenol-Corporation/default.aspx)
+The second entry also adds sales, management’s outlook and separate passages about an acquisition and cash flow. Amphenol’s January 23 release confirms the adjusted earnings figure and quarterly sales of 2.225 billion dollars. It also shows why the word “adjusted” matters here. Reported GAAP earnings were 1.09 dollars per share. I can verify the result directly with the company. The consensus figure comes from the preview in FinTexTS, and its original publication time is still unverified. [Amphenol’s January 23 earnings release](https://investors.amphenol.com/news-and-events/news-details/2019/Fourth-Quarter-2018-Record-Results-Reported-by-Amphenol-Corporation/default.aspx)
 
 ## What the embedding sees
 
