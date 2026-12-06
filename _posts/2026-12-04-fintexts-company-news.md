@@ -7,6 +7,7 @@ last_modified_at: 2026-12-04
 categories: ["Signals"]
 article_label: Signals · Financial text
 permalink: /quants/fintexts-company-news.html
+published: false
 ---
 
 I started this project to get some experience with financial news embeddings. An embedding represents a passage as a vector, which lets me compare two stories even when they use different words. Eventually I’d like to know whether the text adds anything to a stock forecast. For now I want to understand which companies get a summary, what the words describe, and when someone following the company could have known it.
