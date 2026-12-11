@@ -123,7 +123,7 @@ What a component means for a portfolio depends on the portfolio's exposure to it
 A component chosen for its large variance will look strong in the window that chose it. So I hold each component's weights fixed and measure its variance over the next 252 sessions, using stocks observed in both windows. Each window is standardized by its own volatilities, so the comparison follows changes in co-movement and leaves out changes in volatility levels. Figure 3 orders the components by the variance they explained when estimated and shows how much each kept a year later, next to an industry-shuffled comparison.
 
 <div id="figure-3" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/residual-risk/directions" mobile="/assets/residual-risk/directions_mobile" version="2" alt="PCA directions lose variance after formation but retain more than shuffled directions with the same industry composition. Through 2021, PCs two through five fall from 14.30 to 4.36 versus 1.64 for the shuffle." %}
+  {% include theme-svg-figure.html base="/assets/residual-risk/directions" mobile="/assets/residual-risk/directions_mobile" version="3" alt="PCA directions lose variance after formation but retain more than shuffled directions with the same industry composition. Through 2021, PCs two through five fall from 14.30 to 4.36 versus 1.64 for the shuffle." %}
   <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Principal directions after formation.</span> Compare formation, following-year and industry-shuffled variances on the same doubling scale. One is the reference for uncorrelated residuals. Formation years have equal weight.</p>
 </div>
 
@@ -168,7 +168,7 @@ For pairs in different sectors and groups, zero was hard to improve on. Predicti
 NVIDIA and Vertiv are one such cross-sector pair, though a single pair says little about the average. At the end of 2024 their trailing residual correlation was 0.13; shrinkage cut it to 0.04, and five components with shrinkage gave 0.10. Over the next 252 sessions the pair realized 0.25, so the trailing estimate came closest.
 
 <div id="figure-4" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/residual-risk/pair-errors" mobile="/assets/residual-risk/pair-errors_mobile" version="1" alt="Changes in next-year pair correlation error versus forecasting zero. All estimators improved on zero for stocks in the same sector and cluster. The cross-sector, different-cluster forecasts increased error in both periods." %}
+  {% include theme-svg-figure.html base="/assets/residual-risk/pair-errors" mobile="/assets/residual-risk/pair-errors_mobile" version="2" alt="Changes in next-year pair correlation error versus forecasting zero. All estimators improved on zero for stocks in the same sector and cluster. The cross-sector, different-cluster forecasts increased error in both periods." %}
   <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Next-year correlation error by stock-pair group.</span> Negative values mean smaller errors than forecasting zero correlation. Units are correlation points. Formation years have equal weight within each panel.</p>
 </div>
 

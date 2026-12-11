@@ -265,11 +265,11 @@
   },
   "/assets/residual-risk/directions": {
     "width": 554,
-    "height": 389
+    "height": 346
   },
   "/assets/residual-risk/directions_mobile": {
-    "width": 312,
-    "height": 389
+    "width": 281,
+    "height": 335
   },
   "/assets/residual-risk/matrix": {
     "width": 600,
@@ -284,8 +284,8 @@
     "height": 432
   },
   "/assets/residual-risk/pair-errors_mobile": {
-    "width": 335,
-    "height": 432
+    "width": 288,
+    "height": 479
   },
   "/assets/ridge-style-removal/delta-sharpe": {
     "width": 571,
