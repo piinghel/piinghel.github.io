@@ -123,8 +123,6 @@ html[data-theme="dark"] .model-sketch { --sketch-mark: #91bec8; }
 }
 .post-content .model-sketch__query td { border-top: 1px dashed var(--sketch-mark); }
 .model-sketch__query td:last-child { color: var(--sketch-mark); font-weight: 600; }
-.sleeve-figure { --example-accent: #386783; }
-html[data-theme="dark"] .sleeve-figure { --example-accent: #96bfd8; }
 @media (max-width: 27rem) {
   .post-content .model-sketch :is(th, td) { padding-inline: 0.22rem; }
 }

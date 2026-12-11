@@ -145,12 +145,6 @@ html[data-theme="dark"] .rank-kumo .rank-metric-bar { background:#89b5cc; }
   .blog-chart-options .blog-chart-segments button,.blog-chart-options .blog-chart-segments button:first-child { height:var(--control-h); border:1px solid var(--rule); border-radius:6px; }
 }
 
-/* A single control for stepping through a figure, with no automatic playback. */
-.figure-steps { display:flex; align-items:center; gap:1rem; margin-bottom:.85rem; font:400 .82rem/1.4 var(--font-sans); color:var(--muted-ink); font-variant-numeric:tabular-nums; }
-.figure-play { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-width:5.7rem; font:inherit; padding:.38rem .65rem; border:0; border-radius:2rem; background:var(--soft-accent); color:var(--accent); cursor:pointer; }
-.figure-play::before { content:""; width:0; height:0; border:solid transparent; border-width:.33em 0 .33em .54em; border-left-color:currentColor; }
-.figure-play.playing::before { height:.65em; width:.18em; border:solid currentColor; border-width:0 .16em; }
-.figure-play:hover { background:color-mix(in srgb,var(--accent) 12%,var(--page-surface)); }
 .blog-chart-plot[role="slider"] .nsewdrag { cursor:col-resize !important; }
 .model-key .shared-series { display:grid; grid-template-columns:repeat(4,auto); column-gap:.6rem; margin-bottom:.65rem; }
 .model-key .shared-series button { text-align:left; }
@@ -190,26 +184,9 @@ html[data-theme="dark"] .blog-chart[data-chart="correlations"] { --stock-focus:#
   .stock-years { grid-template-columns:repeat(5,minmax(0,1fr)); }
   .stock-header span:last-child,.stock-reading { font-size:.74rem; }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .figure-play { transition:background-color .15s ease-out; }
-}
-.history-replay { gap:.8rem; margin:.2rem 0 .6rem; font-size:.78rem; }
-.history-replay .figure-play { background:none; padding:.25rem 0; min-width:4.7rem; justify-content:start; }
-.history-replay .figure-play:hover { color:var(--accent-dark); }
-.history-replay input { flex:1; min-width:0; width:0; margin:0; appearance:none; background:none; height:1.75rem; cursor:ew-resize; }
-.history-replay input::-webkit-slider-runnable-track { height:2px; background:var(--rule); }
-.history-replay input::-webkit-slider-thumb { appearance:none; background:var(--accent); border:2px solid var(--page-surface); border-radius:50%; width:12px; height:12px; margin-top:-5px; }
-.history-replay input::-moz-range-track { height:2px; background:var(--rule); }
-.history-replay input::-moz-range-thumb { background:var(--accent); border:2px solid var(--page-surface); border-radius:50%; width:9px; height:9px; }
-.history-replay > span { min-width:6.4rem; text-align:right; }
-.history-cover { position:absolute; box-sizing:border-box; pointer-events:none; border-left:1px solid var(--accent); background:color-mix(in srgb,var(--page-surface) 91%,transparent); }
 .figure-choice { display:flex; gap:.3rem; margin:0 0 .5rem; }
 .figure-choice button { background:none; border:0; color:var(--muted-ink); padding:.32rem clamp(.35rem,2cqi,.75rem); cursor:pointer; font:400 .8rem var(--font-sans); border-radius:1rem; }
 .figure-choice button[aria-pressed=true],.figure-choice button:hover { color:var(--accent); background:var(--soft-accent); }
-.pse-replay { flex-wrap:wrap; gap:.3rem; justify-content:space-between; margin-bottom:.3rem; }
-.pse-replay .figure-choice { margin-bottom:0; }
-.pse-replay .figure-choice button { padding-inline:clamp(.28rem,1.4cqi,.75rem); }
-.pse-replay .figure-play { min-width:5rem; }
 
 /* The five x ticks double as the controls for the worked example. */
 .blog-chart[data-chart="scores"] {

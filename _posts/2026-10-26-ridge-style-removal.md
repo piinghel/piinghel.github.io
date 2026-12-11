@@ -311,27 +311,28 @@ in other ways as well.
 Heavily shorted stocks can share crowding risk, so I also tried short interest
 as an extra style. I measure it as the value of shares sold short relative to market
 capitalization, with a one-month lag as a proxy for availability.
-I compared 25% removal of the six styles with 25% removal of
-those styles and short interest together, for Ridge and LightGBM,
-using both the original forecasts and forecasts trained with a style-exposure
-penalty. The paired comparison covers 1999–2021.
+I kept the removal strength at 25% and tried the same thing twice,
+once with the original Ridge forecast and once with a penalty on style
+exposure during training. In each case I added short interest as a
+seventh style (Table 3).
 
 <table id="table-3" class="research-table comparison-table compact-table">
-  <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Adding short interest to 25% style removal.</span> Net Sharpe averaged across three schedules. Differences compare seven styles with six. The full-period 95% interval uses 120-session bootstrap blocks.</caption>
-  <thead><tr><th>Forecast</th><th>Six styles</th><th>Six + short interest</th><th>Δ 1999–2021 [95%]</th><th>Δ 2017–2021</th></tr></thead>
+  <caption><span class="caption-number">Table 3.</span> <span class="caption-title">Adding short interest to the six styles.</span> Net Sharpe for Ridge over 1999–2021, averaged across three schedules. I calculated changes before rounding and used 120-session bootstrap blocks for the 95% intervals.</caption>
+  <thead><tr><th scope="col">Ridge</th><th scope="col">Original</th><th scope="col">Penalized</th></tr></thead>
   <tbody>
-    <tr><th scope="row">LightGBM, original</th><td>2.321</td><td>2.300</td><td>−0.021 [−0.067, +0.019]</td><td>+0.024</td></tr>
-    <tr><th scope="row">LightGBM, penalized</th><td>2.443</td><td>2.409</td><td>−0.033 [−0.086, +0.015]</td><td>+0.032</td></tr>
-    <tr><th scope="row">Ridge, original</th><td>1.356</td><td>1.305</td><td>−0.052 [−0.117, +0.010]</td><td>+0.053</td></tr>
-    <tr><th scope="row">Ridge, penalized</th><td>1.493</td><td>1.428</td><td>−0.065 [−0.141, +0.005]</td><td>+0.010</td></tr>
+    <tr><th scope="row">Six styles</th><td>1.356</td><td>1.493</td></tr>
+    <tr><th scope="row">With short interest</th><td>1.305</td><td>1.428</td></tr>
+    <tr><th scope="row">Change</th><td>−0.052</td><td>−0.065</td></tr>
+    <tr><th scope="row">95% interval</th><td>[−0.117, +0.010]</td><td>[−0.141, +0.005]</td></tr>
+    <tr><th scope="row">Change, 2017–&#8288;2021</th><td>+0.053</td><td>+0.010</td></tr>
   </tbody>
 </table>
 
-Adding short interest lowered the forecasts' measured exposure to the included
-factors but made the information coefficient more volatile. The full-period
-Sharpe differences are negative in all four comparisons, though their intervals
-include zero. The last five years are mildly positive. Short interest may be
-useful to control a particular exposure, but I don't see a clear gain in return or signal stability in this test.
+If I start in 2017, adding short interest looks like a small win. Go
+back to 1999 and Sharpe falls for both forecasts, though both intervals
+include zero. I did get less exposure to the styles, but the information
+coefficient became more volatile. I’d need a reason to care about that
+particular exposure before I’d add it.
 
 ## PCA and portfolio limits did less over the full period
 

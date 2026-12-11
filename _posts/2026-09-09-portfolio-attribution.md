@@ -37,7 +37,7 @@ fixed capital (Figure 1). The shorts gave back 73.80 points and trading
 fees took another 43.72, leaving 247.45 points net.
 
 <div class="research-figure responsive-figure">
-  {% include blog-chart.html id="figure-1" chart="performance" replay=true source="/assets/portfolio-attribution/calibrated/performance.json" base="/assets/portfolio-attribution/calibrated/whole-history" mobile="/assets/portfolio-attribution/calibrated/whole-history_mobile" version="1" label="Cumulative long, short and net Ridge P&L over the full history." %}
+  {% include blog-chart.html id="figure-1" chart="performance" source="/assets/portfolio-attribution/calibrated/performance.json" base="/assets/portfolio-attribution/calibrated/whole-history" mobile="/assets/portfolio-attribution/calibrated/whole-history_mobile" version="1" label="Cumulative long, short and net Ridge P&L over the full history." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Cumulative P&amp;L by leg.</span> The legs are before trading fees. The net line combines them and deducts fees. A declining short line means the shorts lost money.</p>
 

@@ -408,86 +408,19 @@
     new ResizeObserver(()=>{if(width!==host.clientWidth){width=host.clientWidth;draw();}}).observe(host);
   }
 
-  // Only a reader starts playback. Selecting a step pauses it there.
-  function playback(parent,count,paint,delay) {
-    const play=element('button','figure-play','Play');
-    play.type='button';
-    parent.append(play);
-    let step=0,timer;
-    function stop() {
-      clearInterval(timer);timer=null;
-      play.textContent=step===count()-1?'Replay':step?'Resume':'Play';
-      play.classList.remove('playing');
-    }
-    function select(index) {
-      step=index;stop();paint(step);
-    }
-    play.onclick=()=>{
-      if(timer){stop();return;}
-      if(step===count()-1)step=0;
-      paint(step);
-      play.textContent='Pause';play.classList.add('playing');
-      timer=setInterval(()=>{
-        step=Math.min(count()-1,step+Math.ceil((count()-1)/200));
-        paint(step);
-        if(step===count()-1)stop();
-      },Math.max(delay,Math.min(350,5500/count())));
-    };
-    document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)stop();});
-    select.reset=()=>{step=0;stop();};
-    return select;
-  }
-
-  // Reveal the same dates on every panel, keeping the axes and window statistics fixed.
-  function historyReplay(graph) {
-    const controls=element('div','figure-steps history-replay'),slider=element('input'),date=element('span');
-    const formatter=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-    let dates=[],start,span,panels=[];
-    const select=playback(controls,()=>dates.length,index=>{
-      if(!dates.length)return;
-      const time=Date.parse(dates[index]),fraction=Math.max(0,Math.min(1,(time-start)/span));
-      slider.value=index;
-      date.textContent=formatter.format(time);
-      slider.setAttribute('aria-valuetext',date.textContent);
-      for(const {cover,left,width} of panels) {
-        cover.hidden=index===dates.length-1;
-        cover.style.left=(left+width*fraction)+'px';
-        cover.style.width=(width*(1-fraction))+'px';
-      }
-    },65);
-    slider.type='range';slider.min=0;slider.setAttribute('aria-label','Reveal history through date');
-    slider.oninput=()=>select(Number(slider.value));
-    controls.append(slider,date);graph.after(controls);
-    return (series,range)=>{
-      dates=series;
-      for(const {cover} of panels)cover.remove();
-      const bounds=graph.getBoundingClientRect();
-      panels=[...graph.querySelectorAll('.nsewdrag')].map(area=>{
-        const box=area.getBoundingClientRect(),cover=element('div','history-cover');
-        cover.style.top=(box.top-bounds.top)+'px';cover.style.height=box.height+'px';
-        graph.append(cover);
-        return {cover,left:box.left-bounds.left,width:box.width};
-      });
-      controls.hidden=dates.length<2||!panels.length;
-      slider.max=dates.length-1;
-      start=Date.parse(range[0]);span=Date.parse(range[1])-start;
-      select(dates.length-1);
-    };
-  }
-
   function trainingWindows(host,{start,split,windows}) {
     const ui=host.querySelector('.blog-chart-ui');
-    const controls=element('div','figure-steps'),message=element('span','step-status');
+    const message=element('div','refit-dates');
+    message.setAttribute('role','status');
     const chart=buttonGroup('Walk-forward fits','refit-grid'),axis=element('div','refit-axis');
     const first=Date.parse(start),last=Date.parse(windows.at(-1)[2]);
     const position=day=>100*(Date.parse(day)-first)/(last-first);
     const date=day=>new Date(day).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).replace('Sept','Sep');
-    const select=playback(controls,()=>windows.length,i=>{
+    function select(i) {
       const [end,from,to]=windows[i];
       message.replaceChildren(element('span','','Fit through '+date(end)),element('span','','Predict '+date(from)+' – '+date(to)));
       [...chart.children].forEach((row,j)=>row.setAttribute('aria-pressed',String(i===j)));
-    },1700);
-    controls.append(message);
+    }
     chart.style.setProperty('--split',position(split)+'%');
     windows.forEach(([end,from,to],i)=>{
       const row=element('button'),training=element('span','refit-training'),forecast=element('span','refit-forecast');
@@ -505,8 +438,10 @@
     }
     const key=element('div','refit-key');
     key.append(element('span','','Training'),element('span','','Predictions'),element('span','','From 2022'));
-    ui.append(controls,chart,axis,key);
-    select(0);ui.hidden=false;
+    ui.append(message,chart,axis,key);
+    // Start with the fit used on both sides of the reporting split.
+    select(windows.findIndex(([,,to])=>to>=split));
+    ui.hidden=false;
     host.querySelector('.blog-chart-status').hidden=true;
     host.querySelector('.blog-chart-fallback').hidden=true;
   }
@@ -534,28 +469,6 @@
     });
     buttons.forEach((button,i)=>{button.onfocus=()=>mark(i);});
     mark(entries.findIndex(cell=>cell.classList.contains('matrix-focus')));
-  }
-
-  function sleeveSchedule(table) {
-    const controls=element('div','figure-steps');
-    const status=element('span','step-status');
-    table.before(controls);
-    const weeks=[...table.querySelectorAll('th[aria-label^="Week "]')];
-    const select=playback(controls,()=>weeks.length,index=>{
-      weeks.forEach((week,i)=>{
-        week.querySelector('button').setAttribute('aria-pressed',String(i===index));
-        for(const row of table.tBodies[0].rows)row.cells[i+1].classList.toggle('current',i===index);
-      });
-      const portfolio=[...table.tBodies[0].rows].find(row=>row.cells[index+1].querySelector('.sleeve-trade'));
-      status.textContent='Week '+(index+1)+' · Rebalance portfolio '+portfolio.cells[0].firstChild.textContent.trim();
-    },1450);
-    controls.append(status);
-    weeks.forEach((week,i)=>{
-      const button=element('button','',week.textContent);
-      button.type='button';button.setAttribute('aria-label',week.getAttribute('aria-label'));
-      button.onclick=()=>select(i);week.replaceChildren(button);
-    });
-    select(0);
   }
 
   // A single colour key for all 27 cohorts and all three windows.
@@ -879,7 +792,6 @@
       }
       const graph=element('div','blog-chart-plot');ui.append(graph);
       const cursor=cfg.kind==='bars'?decileCursor(graph):null;
-      const replay=host.hasAttribute('data-replay')?historyReplay(graph):null;
       const windowLabel=element('p','blog-chart-window');windowLabel.setAttribute('aria-live','polite');ui.append(windowLabel);
       if(cfg.controlsBelow||cfg.controlsInline)windowLabel.after(extra);
       const statisticsPanel=element('details','blog-chart-statistics');statisticsPanel.open=cfg.statisticsOpen??false;
@@ -923,7 +835,7 @@
           if(first<0||last<=first) {
             windowLabel.hidden=false;
             windowLabel.textContent='Choose a window containing at least two observations.';
-            body.replaceChildren();graph.hidden=true;replay?.([],range);return;
+            body.replaceChildren();graph.hidden=true;return;
           }
           graph.hidden=false;
           const dates=data.dates.slice(first,last+1),t=theme(),traces=[];
@@ -1126,7 +1038,6 @@
               if(gap()<=overlap){layout.margin.t=estimated;await Plotly.relayout(graph,{'margin.t':estimated});}
             }
           }
-          replay?.(dates,range);
           if(!statisticsPanel.hidden)updateTable(plottedSeries,first,last);
           const fullWindow=range[0]===full[0]&&range[1]===full[1];
           const datesLabel=dates[0]+' – '+dates.at(-1);
@@ -1749,10 +1660,9 @@
     new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     let width=host.clientWidth;new ResizeObserver(()=>{if(width!==host.clientWidth){width=host.clientWidth;draw();}}).observe(host);
   }
-  Object.assign(api,{load,plotly,whenVisible,periodChoices,playback});
+  Object.assign(api,{load,plotly,whenVisible,periodChoices});
   function init() {
     document.querySelectorAll('.blog-chart').forEach(host=>whenVisible(host,()=>mount(host)));
-    document.querySelectorAll('.sleeve-schedule').forEach(sleeveSchedule);
     document.querySelectorAll('.matrix-product').forEach(row=>linkCovariances(row.parentElement));
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

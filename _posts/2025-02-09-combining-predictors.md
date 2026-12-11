@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Combining Multiple Predictors: The Linear Case"
 description: "The same price move can show up in several predictors. I compared equal weights, OLS and Ridge on the same 80 inputs."
 date: 2025-02-09
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Signals"]
 article_label: Signals · Linear and Ridge regression
 permalink: /quants/combining-predictors.html
@@ -13,7 +13,7 @@ github_repositories:
     url: https://github.com/piinghel/systematic-equity-research
 ---
 
-<link rel="stylesheet" href="/assets/css/combining-predictors.css?v=13">
+<link rel="stylesheet" href="/assets/css/combining-predictors.css?v=14">
 
 With one characteristic, I just rank stocks on it. With several, I
 need weights, and the predictors overlap. The same price move can lift both

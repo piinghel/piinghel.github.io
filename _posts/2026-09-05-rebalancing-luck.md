@@ -16,7 +16,7 @@ github_repositories:
     url: https://github.com/piinghel/rebalance-tranching
 ---
 
-<link rel="stylesheet" href="{{ '/assets/css/rebalancing-luck.css' | relative_url }}?v=4">
+<link rel="stylesheet" href="{{ '/assets/css/rebalancing-luck.css' | relative_url }}?v=5">
 
 Rebalance every three weeks and you still have to choose which week to start.
 Suppose I use Friday signals. I can start this Friday, next Friday, or the
@@ -55,9 +55,9 @@ That still leaves me with a choice of weekday, which I’ll come back to.
 ## Three staggered portfolios
 {: #split-the-portfolio-across-three-weeks }
 
-Take the first portfolio in Figure 2. I give it a new target in week 1.
-By week 4, when it’s due for another rebalance, I’ve already done the
-same for the other two. From then on one third comes up each week.
+Say I rebalance the first third this Friday. By the time I get back
+to it in week 4, I’ve already rebalanced the other two. You can follow
+any row in Figure 2 and see how long I leave that third alone.
 
 <figure id="figure-2" class="sleeve-figure">
   <table class="sleeve-schedule" aria-label="Two cycles of the staggered rebalance schedule">
@@ -67,16 +67,16 @@ same for the other two. From then on one third comes up each week.
       <tr><th scope="col">Portfolio</th>{% for week in (1..6) %}<th scope="col" aria-label="Week {{ week }}">W{{ week }}</th>{% endfor %}</tr>
     </thead>
     <tbody>
-      {% for book in (1..3) %}
-      {% assign repeat = book | plus: 3 %}
+      {% for portfolio in (1..3) %}
+      {% assign next_week = portfolio | plus: 3 %}
       <tr>
-        <th scope="row">{{ book }} <small>⅓ notional</small></th>
+        <th scope="row">{{ portfolio }} <small>⅓ notional</small></th>
         {% for week in (1..6) %}
-        {% if week == book or week == repeat %}
-        <td><span class="sleeve-trade" role="img" aria-label="Rebalance">●</span></td>
-        {% else %}
-        <td><span class="sleeve-hold" role="img" aria-label="Carry positions"></span></td>
-        {% endif %}
+          {% if week == portfolio or week == next_week %}
+          <td class="sleeve-trade" aria-label="Rebalance"></td>
+          {% else %}
+          <td aria-label="Carry positions"></td>
+          {% endif %}
         {% endfor %}
       </tr>
       {% endfor %}
