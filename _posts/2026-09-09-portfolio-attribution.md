@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "Performance Attribution, Part 1: What the Portfolio Is Paid For"
-description: "How stock characteristics and market exposure contribute to the portfolio's return and risk, and how that has changed since 1999."
+description: "The longs earned more than the whole portfolio. I wanted to know which bets paid off and which ones accounted for most of the risk."
 permalink: /quants/portfolio-attribution.html
 toc: true
 date: 2026-09-09
@@ -37,7 +37,7 @@ fixed capital (Figure 1). The shorts gave back 73.80 points and trading
 fees took another 43.72, leaving 247.45 points net.
 
 <div class="research-figure responsive-figure">
-  {% include blog-chart.html id="figure-1" chart="performance" source="/assets/portfolio-attribution/calibrated/performance.json" base="/assets/portfolio-attribution/calibrated/whole-history" mobile="/assets/portfolio-attribution/calibrated/whole-history_mobile" version="1" label="Cumulative long, short and net Ridge P&L over the full history." %}
+  {% include blog-chart.html id="figure-1" chart="performance" replay=true source="/assets/portfolio-attribution/calibrated/performance.json" base="/assets/portfolio-attribution/calibrated/whole-history" mobile="/assets/portfolio-attribution/calibrated/whole-history_mobile" version="1" label="Cumulative long, short and net Ridge P&L over the full history." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Cumulative P&amp;L by leg.</span> The legs are before trading fees. The net line combines them and deducts fees. A declining short line means the shorts lost money.</p>
 
@@ -59,14 +59,17 @@ The headline figure is mean daily net P&L times 252 sessions, times 100 for poin
 
 ## Long and short exposures in the calibrated Ridge portfolio
 
-To see which stocks sit behind the leg P&L, I multiply each stock’s factor loading $$b_{ij,t-1}$$ by its absolute opening weight and sum within the leg $$\ell$$.
+I want to be able to read a negative size exposure on the short side
+as “I’m short smaller stocks”. So for each leg $$\ell\in\{L,S\}$$ I
+multiply each stock’s loading $$b_{ij,t-1}$$ by the absolute value of
+its opening weight.
 
 $$
-E^\ell_{j,t-1} = \sum_{i\in\ell}|w_{i,t-1}|\,b_{ij,t-1},
-\qquad \ell\in\{L,S\}.
+E^\ell_{j,t-1} = \sum_{i\in\ell}|w_{i,t-1}|\,b_{ij,t-1}.
 $$
 
-The sign describes the stocks on that side, so a negative size loading on the short leg means I short smaller stocks. The short position’s sign only enters the P&L calculation. Table 1 gives the averages for each leg.
+I put the minus sign back when I calculate the P&L. Table 1 shows
+the average exposures on each side.
 
 <div class="research-table-scroll" markdown="0">
 <table id="table-1" class="research-table comparison-table compact-table attribution-exposures">
@@ -237,14 +240,16 @@ Figure 2 puts the two comparisons side by side. Momentum and reversal sit close 
 ## Follow exposure and factor return together
 {: #follow-exposure-and-payoff-together }
 
-The full-period numbers hide changes in both the holdings and the factor returns. Figure 3 follows each factor’s exposure, P&L and variance share through time. Together they show whether a change in factor returns came with a change in the size of the bet.
+If I earn twice as much from momentum, I’d like to know whether I
+simply took twice the bet. Figure 3 lets me follow the
+exposure, P&L and share of variance for each factor.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-3" chart="family-history" source="/assets/portfolio-attribution/calibrated/style-history.json" base="/assets/portfolio-attribution/calibrated/style-history" mobile="/assets/portfolio-attribution/calibrated/style-history_mobile" version="1" label="Ridge factor exposure by leg, gross P&L and realized variance share by month over the full history." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Factor exposures, P&amp;L and realized risk over time.</span> The date range selects month-end observations calculated over 21 sessions for exposure and 252 for P&amp;L and variance shares.</p>
 
-For momentum the exposure and the factor return moved in opposite directions. From 2022 onward, both legs’ momentum loadings moved closer to zero. The fitted momentum factor return per unit rose from 0.68 to 4.32 annualized points, lifting its contribution to the portfolio from 1.83 to 4.23 points a year. With reversal close to flat in the later period, more of the portfolio’s earnings came from a higher factor return on a smaller momentum bet.
+In fact I had *less* momentum exposure on both sides after 2021. The fitted momentum factor return per unit rose from 0.68 to 4.32 annualized points, lifting its contribution to the portfolio from 1.83 to 4.23 points a year. Reversal, meanwhile, earned almost nothing in the later period.
 
 ## Momentum was the largest single source of risk
 

@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "From Volatility Scaling to Joint Sizing"
-description: "Sizing stocks together under a risk budget, then slowing the trading down with a rank buffer and a turnover penalty."
+description: "An optimizer can spot a hedge I’d miss by sizing each stock on its own. Without some restraint it also trades a lot."
 date: 2026-08-29
 last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
@@ -394,10 +394,11 @@ Over the full validation period, realized beta is 0.10 for volatility
 scaling and 0.08 for the optimizer with trading controls; after 2021 it is
 0.07 and 0.02.
 
-The trailing-year beta is less comfortable. In the validation period the optimizer's beta
-sits above the +0.05 limit at 77% of month-ends (38% after 2021), peaks near
-0.3 and tracks volatility scaling closely, even though that rule has no beta
-limit.
+I’m less comfortable with what I see from one month to the next.
+Through 2021 the optimizer’s trailing-year beta was above +0.05 at 77%
+of month-ends. It peaked near 0.3. After 2021 it was still above +0.05
+at 38% of month-ends. For much of the chart it tracks
+volatility scaling closely, which has no beta limit at all.
 
 This is the same bias as in Figure 1: the rebalance-time estimate understates the
 portfolio's beta by about 0.06.

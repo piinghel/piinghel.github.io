@@ -209,3 +209,64 @@ test('display sampling preserves full-window endpoints and extreme losses',()=>{
   assert.equal(Math.min(...indices.map(i=>values.drawdown[i])),Math.min(...values.drawdown));
   assert.ok(indices.length<data.dates.length);
 });
+
+test('calendar dots that share a lane stay at least a marker width apart',()=>{
+  const data=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/rebalancing-luck/ridge-calendars.json')));
+  const periods=data.charts.calendars.periods;
+  for(const period of periods)for(const count of [1,2,3]) {
+    const values=period.points.filter(point=>point.sleeves===count).map(point=>point.annual_return);
+    for(const width of [174,205,290,450,560]){
+      const spacing=(count===3?10:8)*(period.limits[1]-period.limits[0])/width;
+      const lanes=charts.calendarLanes(values,spacing);
+      assert.equal(lanes.length,values.length);
+      for(const [i,lane] of lanes.entries()) {
+        for(let j=0;j<i;j++)if(lanes[j]===lane)assert.ok(Math.abs(values[j]-values[i])>=spacing);
+      }
+    }
+  }
+  const singles=periods[1].points.filter(p=>p.sleeves===1).sort((a,b)=>a.annual_return-b.annual_return);
+  assert.deepEqual([singles[0],singles.at(-1)].map(p=>[p.weekday,p.schedules,p.annual_return.toFixed(2)]),
+    [[2,'2','5.65'],[2,'3','9.42']]);
+  assert.equal(periods[1].points.find(p=>p.weekday===2&&p.sleeves===3).annual_return.toFixed(2),'7.58');
+});
+
+test('each matrix preserves the 850-stock order and the pair-weighted mean and group contrast',()=>{
+  const data=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/residual-risk/correlations.json')));
+  const {edges,groups,panels}=data.charts.correlations;
+  assert.equal(edges[0],0);
+  assert.equal(edges.at(-1),850);
+  assert.equal(panels.length,3);
+  const sizes=edges.slice(1).map((end,i)=>end-edges[i]);
+  const group=i=>groups.filter(start=>start<=i).length;
+  const n=sizes.length;
+  for(const [index,panel] of panels.entries()){
+    assert.equal(panel.values.length,n*n);
+    const counts=[0,0],sums=[0,0];
+    panel.values.forEach((value,k)=>{
+      const row=Math.floor(k/n),col=k%n;
+      assert.equal(value,panel.values[col*n+row]);
+      assert.ok(Number.isFinite(value)&&Math.abs(value)<=1);
+      const pairs=sizes[row]*(sizes[col]-(row===col?1:0)),bucket=group(row)===group(col)?0:1;
+      counts[bucket]+=pairs;sums[bucket]+=pairs*value;
+    });
+    assert.equal(counts[0]+counts[1],850*849);
+    assert.ok(Math.abs((sums[0]+sums[1])/(850*849)-panel.mean)<1e-6);
+    if(index===0)assert.equal(Math.round(panel.mean*1000),247);
+    else assert.ok(Math.abs(sums[0]/counts[0]-sums[1]/counts[1]-[null,.084528424,.050488797][index])<1e-6);
+  }
+});
+
+test('the twelve expanding windows use the saved fit dates and keep the reporting split inside one forecast block',()=>{
+  const directory=path.join(__dirname,'../assets/combining-predictors');
+  const {windows,split,start}=JSON.parse(fs.readFileSync(path.join(directory,'refits.json'))).charts.refits;
+  const dates=fs.readFileSync(path.join(directory,'evidence/results/chosen_penalty_by_refit.csv'),'utf8').trim().split(/\r?\n/).slice(1);
+  assert.equal(start,'1995-01-12');
+  assert.equal(windows.length,12);
+  assert.deepEqual(windows.map(([end,from])=>[from,end]),dates.map(line=>line.split(',').slice(0,2)));
+  for(const [i,[end,from,to]] of windows.entries()){
+    assert.ok(start<end&&end<from&&from<to);
+    if(i)assert.equal(Date.parse(from)-Date.parse(windows[i-1][2]),86400000);
+  }
+  assert.equal(windows.at(-1)[2],'2026-05-27');
+  assert.deepEqual(windows.find(([,from,to])=>from<=split&&to>=split),['2020-01-17','2020-02-20','2022-07-07']);
+});

@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "Removing Style Bets from a Ridge Forecast"
-description: "Where to deal with style exposure, and what happens when part of it is removed from a Ridge forecast."
+description: "Taking some style out of the Ridge scores changed which stocks I held. That seems to explain more of the Sharpe gain than the smaller style bets."
 permalink: /quants/ridge-style-removal.html
 toc: true
 date: 2026-10-26
@@ -139,9 +139,11 @@ Momentum gives one check: leaving it out of the 50%
 removal lowers Sharpe by 0.10 and adds half a point of
 volatility.
 
-The adjusted forecasts go into the optimizer as they are, without re-ranking,
-so removal shrinks the spread of the scores as well as changing their order.
-At 25%, the forecast's variance falls by about a fifth.
+I don’t rank the scores again before passing them to the optimizer.
+That matters even for two stocks that stay in the same order. Their
+scores can move closer together, giving me less reason to trade one
+for the other. At 25% removal the variance of the scores falls by
+about a fifth.
 
 ## Styles explain half of the Ridge forecast's variance
 

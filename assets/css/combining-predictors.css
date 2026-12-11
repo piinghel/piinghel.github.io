@@ -11,8 +11,45 @@
 
 /* Explorer */
 .pse { margin: 1.8rem 0 0.6rem; }
+.pse-interactive, .pse[aria-busy="false"] ~ .figure-caption .pse-static { display:none; }
+.pse[aria-busy="false"] ~ .figure-caption .pse-interactive { display:inline; }
+.pse[aria-busy="true"] > :not(.pse-status),
 .pse [hidden] { display: none !important; }
 .pse-status { color: var(--muted-ink); font-size: 0.9rem; }
 .pse p.pse-heading { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: var(--ink); margin: 1rem 0 0.2rem; }
 .pse p.pse-heading:empty { display: none; }
 .pse-heat, .pse-ic { width: 100%; }
+
+.blog-chart[data-chart="refits"] {
+  --training:#c6d9d3; --forecast:#31708f; --later:#f2f4f3;
+}
+html[data-theme="dark"] .blog-chart[data-chart="refits"] {
+  --training:#3a5957; --forecast:#87bdda; --later:#19232a;
+}
+.refit-grid,.refit-axis { margin-inline:.9rem; }
+.refit-grid { background:linear-gradient(to right,transparent var(--split),var(--later) var(--split)); padding-block:.4rem; }
+.refit-grid button { display:block; width:100%; height:24px; padding:0; position:relative; border:none; background:none; cursor:pointer; }
+.refit-grid button span { position:absolute; top:6px; height:12px; }
+.refit-training { left:0; background:var(--training); }
+.refit-forecast { background:var(--forecast); box-shadow:-1px 0 var(--page-surface); }
+.refit-grid button[aria-pressed=true] .refit-training { background:color-mix(in srgb,var(--accent) 55%,var(--training)); }
+.refit-grid button[aria-pressed=true] span,.refit-grid button:hover span { top:4px; height:16px; }
+.refit-axis { position:relative; height:1.75rem; color:var(--muted-ink); font-size:.75rem; }
+.refit-axis span { position:absolute; transform:translateX(-50%); }
+.refit-key { display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem 1rem; font-size:.78rem; }
+.refit-key span::before { content:""; display:inline-block; width:.8rem; height:.6rem; margin-right:.35rem; background:var(--training); }
+.refit-key span:nth-child(2)::before { background:var(--forecast); }
+.refit-key span:last-child::before { background:var(--later); outline:1px solid var(--rule); }
+@media(prefers-reduced-motion:no-preference) {
+  .refit-grid button span { transition:height .16s ease,top .16s ease,background-color .16s ease; }
+}
+@container(max-width:500px) {
+  .refit-axis span:nth-child(even) { display:none; }
+  .refit-key { gap:.4rem .8rem; font-size:.75rem; }
+  .blog-chart[data-chart="refits"] .figure-steps { gap:.5rem; }
+}
+.blog-chart[data-chart="refits"] .step-status { display:flex; flex-wrap:wrap; column-gap:1rem; }
+@container(max-width:500px) {
+  .blog-chart[data-chart="refits"] .step-status { font-size:clamp(.7rem,3.8cqi,.8rem); }
+  .blog-chart[data-chart="refits"] .figure-play { min-width:5rem; }
+}

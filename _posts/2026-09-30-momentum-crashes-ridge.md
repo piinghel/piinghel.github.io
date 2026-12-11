@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "Managing Momentum Crashes: A Comparison of Different Approaches"
-description: "Three ways to make a Ridge strategy's momentum exposure depend on market conditions: change the scores, let the regression learn, or cap the portfolio. Validation results and the 2022–May 2026 test period."
+description: "Momentum can keep paying for months after it gets volatile. I tried three ways of cutting the exposure in Ridge."
 permalink: /quants/momentum-crashes-ridge.html
 toc: true
 date: 2026-09-30
@@ -27,7 +27,10 @@ At each month end I rank Russell 1000 stocks by their return over the past year,
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">The March–May 2009 rebound.</span> Each path starts at 100 at the 6 March close and compounds daily returns through 29 May. The losers line shows the stocks’ return before shorting.</p>
 
-Daniel and Moskowitz found the same pattern in US data going back to the 1920s. Fourteen of the fifteen worst months for momentum followed a negative two-year market return, and in all fifteen the market rose.[^dm] One explanation is that after a long decline, equity in a distressed firm can behave like a call option on its assets, so a recovery that modestly improves the firm’s prospects can more than double the value left for shareholders. A momentum portfolio may well be short those stocks.
+Daniel and Moskowitz found the same pattern in US data going back to the 1920s. Fourteen of the fifteen worst months for momentum followed a negative two-year market return, and in all fifteen the market rose.[^dm] After a long decline, equity in a distressed firm can behave like a
+call option on its assets. A modest recovery can more than double
+what’s left for shareholders. If I’ve just shorted the biggest losers,
+those are exactly the stocks I’m worried about.
 
 ## Sizing a standalone momentum portfolio
 
@@ -66,7 +69,7 @@ This only works if the last six months’ volatility says something about the ne
 [Figure 2](#figure-2) compares the two volatility-targeted rules with the original equal-weight portfolio at 100% exposure per side. These are gross factor backtests: each day applies the weights set at the prior month-end, missing stock returns count as zero, daily stock returns are clipped at −90% and +500%, and cash earns zero.
 
 <div id="figure-2" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="crash" source="/assets/momentum-crashes-ridge/crash-2009.json?v=8" base="/assets/momentum-crashes-ridge/spread" mobile="/assets/momentum-crashes-ridge/spread_mobile" version="3" label="Gross growth and drawdown of equal-weight Russell 1000 momentum and two sizing rules with a common 12% volatility target, September 1998 to May 2026." %}
+  {% include blog-chart.html chart="crash" replay=true source="/assets/momentum-crashes-ridge/crash-2009.json?v=8" base="/assets/momentum-crashes-ridge/spread" mobile="/assets/momentum-crashes-ridge/spread_mobile" version="3" label="Gross growth and drawdown of equal-weight Russell 1000 momentum and two sizing rules with a common 12% volatility target, September 1998 to May 2026." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown of long–short momentum.</span> The vertical line marks January 2022. All paths are before trading costs. Both panels reset at the start of the selected period, so select the 2009 rebound to compare losses over the same dates. The winner and loser buttons show the returns from owning either decile.</p>
 
@@ -148,13 +151,14 @@ The first line uses the annualized root mean square of daily long–short return
 
 If expected momentum returns stay constant, inverse-variance sizing keeps the fraction $$1/g_t^2$$ of the exposure, and I apply the same fraction to the part of the Ridge score that favours winners. When momentum is volatile and still earning, that assumption fails and the rule gives up return. And since $$u_t$$ is floored at one, it only ever cuts.
 
-On each date I regress the Ridge scores $$y_i$$ on the sector-demeaned momentum ranks $$m_i$$ across stocks. The slope $$\beta_t$$ measures the score advantage associated with a higher momentum rank. The adjusted score is
+On each date I regress the Ridge scores $$y_i$$ on the sector-demeaned momentum ranks $$m_i$$ across stocks. The slope $$\beta_t$$ measures the score advantage associated with a higher momentum rank. I only want to cut that advantage when the ranking favours winners.
+Writing $$\beta_t^+=\max(\beta_t,0)$$, the adjusted score is
 
 $$
-y'_i=y_i-\left(1-\frac{1}{g_t^2}\right)\max(\beta_t,0)\,(m_i-\bar m).
+y'_i=y_i-\left(1-\frac{1}{g_t^2}\right)\beta_t^+(m_i-\bar m).
 $$
 
-The positive-part term preserves a ranking that already favours losers. At the end of 2008, $$g_t$$ was about four, so the rule would remove 94% of any positive linear momentum component. The removal is linear in one momentum rank, so whatever Ridge’s trend predictors contribute beyond that rank stays in the scores, and the optimizer can still choose past winners or losers for other reasons. [Removing Style Bets from a Ridge Forecast]({% link _posts/2026-10-26-ridge-style-removal.md %}) removes the other styles from the scores in a similar way.
+If the scores already favour losers, I leave them alone. At the end of 2008, $$g_t$$ was about four, so the rule would remove 94% of any positive linear momentum component. The removal is linear in one momentum rank, so whatever Ridge’s trend predictors contribute beyond that rank stays in the scores, and the optimizer can still choose past winners or losers for other reasons. [Removing Style Bets from a Ridge Forecast]({% link _posts/2026-10-26-ridge-style-removal.md %}) removes the other styles from the scores in a similar way.
 
 ### Letting Ridge learn the adjustment
 
@@ -168,7 +172,23 @@ $$
 a_t=\tfrac13\left[V(p_t^{\rm mkt})+V(p_t^{\rm mom})+D_t\right].
 $$
 
-The two $$p$$’s are the historical percentile ranks of 21-session market volatility and 126-session momentum volatility through day $$t$$. Each runs from zero to one. For either rank $$p$$, set $$x=\min(1,\max(0,(p-0.50)/0.40))$$ and $$V(p)=x^2(3-2x)$$. A volatility reading at the median contributes zero, one at the 70th percentile contributes 0.5, and one at or above the 90th contributes one. The indicator $$D_t$$ equals one if the market lost money over the past 504 sessions and zero otherwise.
+For both volatility measures I use the percentile rank $$p$$ in the
+history through day $$t$$, on a scale from zero to one. I use 21 sessions
+for the market and 126 for momentum.
+
+I start counting volatility at the median and give it full weight
+at the 90th percentile. Halfway between the two, at the 70th percentile,
+it gets half weight. I smooth the transition with
+
+$$
+\begin{aligned}
+x &= \min(1,\max(0,(p-0.50)/0.40)),\\
+V(p)&=x^2(3-2x).
+\end{aligned}
+$$
+
+The last input, $$D_t$$, is one if the market lost money over the past
+504 sessions and zero otherwise.
 
 I take the same lagged exponential average of $$a_t$$ to get $$s_t$$. Within each training window I centre the state and rescale each interaction to the dispersion of its base predictor so the Ridge penalty treats them comparably. I chose this combination on the validation results.
 

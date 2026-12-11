@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "Can Tabular Foundation Models Rank Stocks?"
-description: "How tabular foundation models learn from examples, and how two of them compare with Ridge and LightGBM for stock ranking."
+description: "I was skeptical that a model trained on synthetic tables could rank stocks. I tried Kumo and TabPFN alongside Ridge and LightGBM."
 date: 2026-11-21
 last_modified_at: 2026-12-11
 categories: ["Signals"]
@@ -649,10 +649,10 @@ same point about the benchmarks: they are mostly high-signal tables with
 independent rows, and rankings on messier data can differ.
 
 TabPFN can take numeric predictors on their original scales.[^raw-inputs]
-I still expect the daily cross-sectional ranks to help here. In my experience
-they help with noisy stock data, and they tell the model something specific to
-the task. A stock with 30% volatility might be among the most volatile stocks
-on a quiet date and near the middle on another. The rank on the −1 to +1 scale
+I’d still lean towards daily ranks. They’ve helped me with noisy stock
+data before. Take a stock with 30% volatility. On a quiet date it might be one of the most
+volatile stocks I can buy. On another it might sit right in the middle.
+The rank on the −1 to +1 scale
 gives the model that comparison directly, though it loses the size of the gaps
 between stocks. I’d like to try TabPFN-4 with the same predictors in their
 original units, keeping the ranked target and the context rows fixed, and see

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Sizing a Low-Volatility Portfolio"
-description: "How equal weighting and inverse-volatility sizing compare in risk, market exposure and performance."
+description: "A dollar long low-volatility stocks and a dollar short high-volatility stocks left the portfolio with a beta of −1.12. I tried sizing the two sides by risk."
 date: 2024-12-15
 last_modified_at: 2026-12-11
 interactive_charts: true
@@ -40,11 +40,13 @@ Here $$H$$ contains the available windows of 21, 63 and 126 sessions. Each $$\wi
 
 Each portfolio follows that one schedule, so every statistic comes from a single daily path. Annual returns and drawdowns compound the daily returns; volatility and Sharpe annualize them over 252 trading days, with a zero cash return.
 
-Figure 1 shows annual return, volatility and Sharpe ratio for each decile, from the hundred or so least volatile stocks on the left to the most volatile on the right. Compounded returns are almost flat across the seven least volatile
-deciles, 10.5–11.6% a year, while volatility nearly doubles. After that, returns
-drop off: the most volatile decile
-compounds at only about a third of a percent a year before costs, and Sharpe
-falls from 0.90 in decile 1 to 0.20 in decile 10.
+I’d start with the first seven deciles in Figure 1. By the time I get
+from decile 1 to decile 7 I’m taking almost twice the risk for about
+the same return. All seven compounded at 10.5–11.6% a year before costs.
+
+Further to the right, returns fall away. The hundred or so most volatile
+stocks compounded at barely a third of a percent a year. The Sharpe
+ratio fell from 0.90 in decile 1 to 0.20 in decile 10.
 
 <div id="figure-1" class="research-figure decile-profile-figure responsive-figure">
   {% include blog-chart.html chart="deciles" source="/assets/low-volatility-sizing/deciles.json" base="/assets/low-volatility-sizing/decile_profile" mobile="/assets/low-volatility-sizing/decile_profile_mobile" label="Sharpe ratio, annual return and volatility across ten past-volatility deciles, from the least volatile stocks to the most volatile" version="18" %}
@@ -126,9 +128,10 @@ with inverse volatility. The hedge adds 1.3 and 0.6 times capital, respectively.
   </tbody>
 </table>
 
-The unhedged equal-weight portfolio averaged 2.2 points a year on fixed capital,
-which explains its positive Sharpe. Compounding the same volatile daily
-returns gave −3.3% a year.
+The positive Sharpe in the first row is easy to miss next to that
+−3.3% annual return. On fixed capital the daily returns added up
+to a gain of 2.2 points a year on average. Compounding those same returns
+gave me the loss in Table 2.
 
 Hedging lifts equal weighting's Sharpe from 0.07 to 0.44, so its short market
 exposure explains much of its weakness. Inverse volatility still reaches

@@ -1,12 +1,13 @@
-<div id="{{ include.id }}"><div class="pse" id="predictor-structure-explorer"
+<div id="{{ include.id }}"><div class="pse" aria-busy="true" id="predictor-structure-explorer"
      data-source="/assets/combining-predictors/predictor-structure.json?v=4">
+  <div class="figure-steps pse-replay">
+    <div class="figure-choice" role="group" aria-label="Heatmap">
+      <button type="button" aria-pressed="true" data-level="predictor">80 predictors</button>
+      <button type="button" aria-pressed="false" data-level="theme">7 themes</button>
+    </div>
+  </div>
   <details class="blog-chart-options"><summary>Explore</summary>
     <div class="blog-chart-row"><span class="blog-chart-row-label">Years</span><div class="blog-chart-controls pse-years"></div></div>
-    <div class="blog-chart-row"><span class="blog-chart-row-label">Heatmap</span>
-      <div class="blog-chart-controls"><div class="blog-chart-segments" role="radiogroup" aria-label="Heatmap">
-        <button type="button" role="radio" aria-checked="true" data-level="predictor">80 predictors</button>
-        <button type="button" role="radio" aria-checked="false" data-level="theme">7 themes</button>
-      </div></div></div>
     <div class="blog-chart-row" hidden><span class="blog-chart-row-label">IC lines</span><div class="blog-chart-controls pse-lines"></div></div>
     <div class="blog-chart-row"><span class="blog-chart-row-label">Themes</span><div class="blog-chart-controls pse-themes"></div></div>
   </details>
@@ -15,5 +16,17 @@
   <div class="pse-heat" role="img" aria-label="Correlation heatmap for the selected period"></div>
   <p class="pse-heading"></p>
   <div class="pse-ic" role="img" aria-label="Cumulative IC with the target for the selected period"></div>
-</div></div>
+</div>
+{% capture static_predictors %}
+  <div class="research-figure responsive-figure">
+    {% include theme-svg-figure.html base="/assets/combining-predictors/predictor-correlation" mobile="/assets/combining-predictors/predictor-correlation_mobile" alt="Heatmap of average rank correlations between the 80 predictors, grouped into seven theme blocks." version="7" %}
+  </div>
+  <div class="research-figure responsive-figure">
+    {% include theme-svg-figure.html base="/assets/combining-predictors/theme-ic-by-year" mobile="/assets/combining-predictors/theme-ic-by-year_mobile" alt="Heatmap of each theme composite's mean IC by year from 1998 to 2026." version="7" %}
+  </div>
+{% endcapture %}
+<template id="static-predictors">{{ static_predictors }}</template>
+<noscript><style>.pse {display:none}</style>{{ static_predictors }}</noscript>
+  <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Predictor agreement and rank IC.</span> Blue indicates agreement after aligning predictors by their 1998–2021 IC. Both periods use the same signs and clustering. <span class="pse-interactive">The lower panel tracks cumulative rank IC, sampled every fifth session. Switch between 80 predictors and seven themes. For a single theme, the thin lines show individual predictors and the thick line shows their composite.</span><span class="pse-static">The lower panel shows each theme’s mean rank IC by year.</span></p>
+</div>
 <script src="{{ '/assets/js/predictor-structure.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

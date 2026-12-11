@@ -4,8 +4,9 @@ chosen_penalty_by_refit.csv (training end and prediction start of each refit);
 every training window starts on the first panel date."""
 
 import csv
-from dataclasses import dataclass
 import datetime as dt
+import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import matplotlib
@@ -48,7 +49,19 @@ def windows(source: Path, last_date: dt.date) -> list[tuple[dt.date, dt.date, dt
     ]
 
 
-def render(*, dark: bool, mobile: bool, settings: TrainingFigure = TrainingFigure()) -> None:
+def export_windows(settings: TrainingFigure) -> None:
+    """Use exactly the same fit and forecast boundaries as the static figure."""
+    chart = {
+        "kind": "training-windows",
+        "start": settings.training_start,
+        "split": settings.test_start,
+        "windows": windows(settings.windows_file, settings.last_date),
+    }
+    payload = {"version": 1, "charts": {"refits": chart}}
+    (settings.output / "refits.json").write_text(json.dumps(payload, default=str) + "\n")
+
+
+def render(*, dark: bool, mobile: bool, settings: TrainingFigure) -> None:
     c = {
         "bg": "#0d1117" if dark else "#ffffff",
         "ink": "#e4e7ea" if dark else "#25313a",
@@ -105,6 +118,8 @@ def render(*, dark: bool, mobile: bool, settings: TrainingFigure = TrainingFigur
 
 
 if __name__ == "__main__":
+    settings = TrainingFigure()
+    export_windows(settings)
     for mobile in (False, True):
         for dark in (False, True):
-            render(dark=dark, mobile=mobile)
+            render(dark=dark, mobile=mobile, settings=settings)

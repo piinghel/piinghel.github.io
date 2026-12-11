@@ -1,7 +1,8 @@
 ---
 layout: post
+interactive_charts: true
 title: "Factor Risk Models, Part 2: Residual Risk After Sectors and Styles"
-description: "I froze groups of stocks and principal directions learned from a year of residual returns, then followed them through the next year and into a long/short portfolio."
+description: "On the day NVIDIA fell 17%, an industrial stock made a better hedge than another tech stock. I looked for clues in the previous year’s returns."
 date: 2026-11-20
 last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
@@ -56,11 +57,16 @@ I use residuals from a daily fit with a market intercept, broad sectors and seve
 
 The groups are fixed before the following year starts, so a gap in that year can’t come from fitting the same data twice. The comparison uses stocks observed in both windows, about 93% of the initial names on average.
 
-The groups I formed in December 2021 held together best over the next year, so I use them in Figure 1. The first two heatmaps compare stock returns and residual returns on the same dates and in the same stock order, and the third keeps that order for the next 252 sessions. A block in the same place in the last two panels means the group still moves together.
+I chose December 2021 for Figure 1 because those groups held together
+best over the next year. Pick a blue tile inside the large square just
+below the middle of the diagonal. How much of that blue is still there
+once I take out the market, sectors and styles? And a year later?
+I’ve kept all 850 stocks in the same order so you can follow the same
+tile through all three panels.
 {: #stock-correlations }
 
 <div id="figure-1" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="6" alt="Raw returns, formation residuals, and the following year's residuals for the same 850 stocks. Average correlation falls from about 25% to near zero after removing factors. Positive residual blocks weaken but remain visible in the following year." %}
+  {% include blog-chart.html chart="correlations" source="/assets/residual-risk/correlations.json" base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="6" label="Raw returns, formation residuals, and the following year's residuals for the same 850 stocks. Average correlation falls from about 25% to near zero after removing factors. Positive residual blocks weaken but remain visible in the following year." %}
   <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Stock correlations before and after factor removal.</span> Each tile shows the mean correlation of the stock pairs it covers. Outlines mark the December 2021 groups. All three panels keep the same 850 stocks in the same order. Colours saturate at ±40%.</p>
 </div>
 

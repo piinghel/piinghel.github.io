@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "Factor Risk Models, Part 1: An Introduction"
-description: "How factor exposures become portfolio risk, and what changes in hedges and position sizing when the Ridge forecasts stay fixed."
+description: "A risk model can find a good hedge and still get the volatility wrong. I tested the two jobs separately, using the same Ridge forecasts."
 date: 2026-11-20
 last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
@@ -57,7 +57,7 @@ r_t=B_{t-1}f_t+\epsilon_t .
 $$
 
 - $$r_t\in\mathbb R^n$$ are the close-to-close returns of $$n$$ stocks, about 1,000 in the Russell 1000.
-- $$B_{t-1}\in\mathbb R^{n\times m}$$ is the **loadings matrix**, known at the previous close. Row $$i$$ holds stock $$i$$’s loadings, or exposures.
+- $$B_{t-1}\in\mathbb R^{n\times m}$$ is the **loadings matrix**, known at the previous close. Row $$i$$ holds stock $$i$$’s loadings.
 - $$f_t\in\mathbb R^m$$ are the **factor returns**, with $$m$$ far smaller than $$n$$.
 - $$\epsilon_t\in\mathbb R^n$$ are the **idiosyncratic returns**, the residuals of the fit.
 
@@ -121,7 +121,7 @@ $$
 \widehat\theta_t=(X^\top QX)^{-1}X^\top Q\,r_t .
 $$
 
-Each row of $$P=(X^\top QX)^{-1}X^\top Q$$ is a portfolio, and the factor return is that portfolio’s return. Since $$PX=I$$, the momentum row has a loading of one on momentum, zero on every other style and zero net weight in every sector. These are the **factor-mimicking portfolios**, also called pure factor portfolios. So a momentum return of −2% is the P&L of a long–short portfolio that holds momentum and nothing else the model knows about.
+Each row of $$P=(X^\top QX)^{-1}X^\top Q$$ is a portfolio, and the factor return is that portfolio’s return. Since $$PX=I$$, the momentum portfolio has an exposure of one to momentum, zero on every other style and zero net weight in every sector. These are the **factor-mimicking portfolios**, also called pure factor portfolios. So a momentum return of −2% is the P&L of a long–short portfolio that holds momentum and nothing else the model knows about.
 
 The style entries of $$\widehat\theta_t$$ are the style returns. The sector entries $$h_g$$ still contain the market. I could add 1% to every sector and take 1% off the market and fit the same returns, so I pin the split down by calling the weighted average of the sectors the market:
 
@@ -140,7 +140,7 @@ Take three stocks with no sectors and equal weights. Each has a market loading o
 
 {% assign example = site.data.factor_risk_example %}
 <div class="matrix-calculation" role="group" aria-label="Market and momentum exposures for stocks A, B and C">
-  {% include worked-matrix.html matrix=example.exposures symbol="B" label="Stock exposures" tone="factor" mark_column="Momentum" %}
+  {% include worked-matrix.html matrix=example.exposures symbol="B" label="Stock loadings" tone="factor" mark_column="Momentum" %}
 </div>
 
 Say A falls 4.5%, B falls 0.5% and C falls 4%. The momentum loadings average to zero, so the market move is the average return, −3%. The momentum return is the slope of what’s left,
@@ -221,7 +221,11 @@ Go 50% long A and 50% short B, so $$w=(0.5,-0.5,0)^\top$$. The market exposure i
 
 For the forecast, give the market a daily volatility of 2%, momentum 1%, and no correlation between them. In squared percentage points the factor variance is $$0^2(4)+1^2(1)=1$$. With idiosyncratic volatilities of 2%, 2% and 1%, the idiosyncratic variance is $$0.5^2(4)+0.5^2(4)=2$$. The total is 3, so the spread’s daily volatility is $$\sqrt3\approx1.73\%$$.
 
-The full matrix gives the same answer. The A–B entry of $$BFB^\top$$ is $$1\times4\times1+1\times1\times(-1)=3$$: the shared market move outweighs the opposite momentum moves. Adding $$\Omega$$ only changes the diagonal.
+I can get the same answer straight from the three matrices below.
+Take the A–B entry. In the factor matrix $$BFB^\top$$ it’s $$1\times4\times1+1\times1\times(-1)=3$$.
+The shared market move outweighs the opposite momentum moves.
+Now try A–A. That’s where the residual variance comes in, taking
+the stock’s variance from 5 to 9.
 
 <div class="matrix-calculation" role="group" aria-label="Total stock covariance with a diagonal residual model">
   <div class="matrix-product">
@@ -235,7 +239,16 @@ The full matrix gives the same answer. The A–B entry of $$BFB^\top$$ is $$1\ti
   </div>
 </div>
 
-So $$w^\top\Sigma w=0.25(9)+0.25(9)-2(0.25)(3)=3$$. The last term is the credit for the hedge.
+Ignoring the covariance between A and B would give me 4.5 squared
+percentage points of daily variance. Since I’m long one and short
+the other, their positive covariance brings that back down to 3.
+
+$$
+\begin{aligned}
+w^\top\Sigma w &= 0.25(9)+0.25(9)\\
+               &\quad -2(0.25)(3) = 3.
+\end{aligned}
+$$
 
 The two parts behave differently as the portfolio grows. With $$N$$ positions of size $$1/N$$ and the same idiosyncratic variance $$\omega^2$$, the idiosyncratic part is $$\omega^2/N$$ and shrinks with every name. The factor part $$b^\top Fb$$ doesn’t: it only falls if the exposures $$b$$ do. That’s why a market-neutral portfolio is managed on its factor exposures, and why people watch the idiosyncratic share of variance:
 

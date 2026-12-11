@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "Combining Multiple Predictors: The Linear Case"
-description: "How 80 stock predictors overlap and how weights estimated by OLS and Ridge compare with equal weights."
+description: "The same price move can show up in several predictors. I compared equal weights, OLS and Ridge on the same 80 inputs."
 date: 2025-02-09
 last_modified_at: 2026-12-11
 categories: ["Signals"]
@@ -13,7 +13,7 @@ github_repositories:
     url: https://github.com/piinghel/systematic-equity-research
 ---
 
-<link rel="stylesheet" href="/assets/css/combining-predictors.css?v=12">
+<link rel="stylesheet" href="/assets/css/combining-predictors.css?v=13">
 
 With one characteristic, I just rank stocks on it. With several, I
 need weights, and the predictors overlap. The same price move can lift both
@@ -154,17 +154,6 @@ a steadily rising line is a theme that kept ranking stocks well.
 
 {% include predictor-structure-explorer.html id="figure-1" %}
 
-<noscript markdown="0">
-  <div class="research-figure responsive-figure">
-    {% include theme-svg-figure.html base="/assets/combining-predictors/predictor-correlation" mobile="/assets/combining-predictors/predictor-correlation_mobile" alt="Heatmap of average rank correlations between the 80 predictors, grouped into seven theme blocks." version="7" %}
-  </div>
-  <div class="research-figure responsive-figure">
-    {% include theme-svg-figure.html base="/assets/combining-predictors/theme-ic-by-year" mobile="/assets/combining-predictors/theme-ic-by-year_mobile" alt="Heatmap of each theme composite's mean IC by year from 1998 to 2026." version="7" %}
-  </div>
-</noscript>
-
-<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Predictor agreement and rank IC.</span> Blue indicates agreement after aligning predictors by their 1998–2021 IC. Both periods use the same signs and clustering. The lower panel tracks cumulative rank IC, sampled every fifth session. Pick a period and switch between all predictors and the seven theme composites; the colour strip identifies each theme. For one theme, thin lines are its predictors and the heavy line is their composite, and hovering names a line.</p>
-
 The themes differ in how closely their own predictors agree. Over
 1998–2021, apart from market correlation, whose two predictors agree most,
 size and volatility are the most coherent themes: their predictors correlate 0.67 and 0.65 on
@@ -259,22 +248,28 @@ similar predictors from a spurious one, so it shrinks both.
 ## Fitting through time
 {: #from-predictions-to-portfolios }
 
-Each row of Figure 2 is one fit. The estimation window always starts in January 1995 and ends before a short gap, and the block after the gap is where I use those weights to forecast. Because the start is fixed, each fit has more history than the one before.
+I start in January 1995 and fit the first set of weights using data
+through August 1998. A month later I start using them to rank stocks.
+The first blue block in Figure 2 is how long I keep those weights.
+At the next fit I go all the way back to January 1995 again, so the
+training window grows each time.
 
 I chose the expanding window because accumulating data stabilizes the weights
 between refits. A shorter rolling window would give recent changes more
 influence over each fit.[^fitting]
 
 <div id="figure-2" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/combining-predictors/expanding-walk-forward" mobile="/assets/combining-predictors/expanding-walk-forward_mobile" alt="Twelve refits on a 1995–2026 time axis. Every training window starts in January 1995 and grows with each refit; each prediction block runs until the next refit. Predictions from 2022 onward fall in the shaded later period." version="10" %}
+  {% include blog-chart.html chart="refits" source="/assets/combining-predictors/refits.json" base="/assets/combining-predictors/expanding-walk-forward" mobile="/assets/combining-predictors/expanding-walk-forward_mobile" label="Twelve refits on a 1995–2026 time axis. Every training window starts in January 1995 and grows with each refit; each prediction block runs until the next refit. Predictions from 2022 onward fall in the shaded later period." version="10" %}
 </div>
 
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Expanding walk-forward refits.</span> Each row trains from January 1995 and predicts until the next refit, with a one-month gap before predictions begin. Shading starts in January 2022.</p>
 
-The blue blocks are out of sample relative to each fit, in both reporting
-periods. Refitting continues after 2021, and observations from the later
-period enter subsequent training windows once their outcomes are known.
-The specification stays fixed. The later period is short, about 54
+The blue block that crosses into 2022 is worth a look. The reporting
+period changes in January, but I kept using the weights from 2020 until
+July 2022.
+By then I could use some of the 2022 observations for training because
+I already knew their outcomes. Each forecast is out of sample for its
+fit, and the specification stays fixed. The later period is short, about 54
 non-overlapping 20-session windows, which limits how much confidence I can place in a difference between models.
 
 Every score goes through the same volatility-scaled rule (Table 1): the low-volatility article's inverse-volatility sizing, applied to 75 names per side. Because
@@ -420,7 +415,7 @@ stays ahead of equal weights up to costs of about 28 bp per dollar traded
 
 Figure 4 shows where the paths diverged. The lower panel compares the losses from each portfolio’s own peak.
 
-{% include blog-chart.html id="figure-4" chart="performance" source="/assets/combining-predictors/performance.json" label="Ridge and equal-weight growth and drawdowns" %}
+{% include blog-chart.html id="figure-4" chart="performance" source="/assets/combining-predictors/performance.json" base="/assets/combining-predictors/portfolio-paths" mobile="/assets/combining-predictors/portfolio-paths_mobile" version="1" label="Ridge and equal-weight growth and drawdowns" %}
 
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Equal-weight and Ridge portfolio paths.</span> Growth compounds the mean daily net P&amp;L across three schedules. The dotted line marks January 2022. Table 4 compares risk-adjusted performance.</p>
 
@@ -443,7 +438,7 @@ predictors that have the largest mean absolute weight. A positive weight
 raises a stock's score as its rank on that predictor rises, holding the other
 ranks fixed.
 
-{% include blog-chart.html id="figure-5" chart="coefficients" refit_split=2022 source="/assets/combining-predictors/coefficients.json" label="Ridge coefficients by refit, with selectable predictors" %}
+{% include blog-chart.html id="figure-5" chart="coefficients" refit_split=2022 source="/assets/combining-predictors/coefficients.json" base="/assets/combining-predictors/refit-weights" mobile="/assets/combining-predictors/refit-weights_mobile" version="1" label="Ridge coefficients by refit, with selectable predictors" %}
 
 <p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Ridge coefficients across refits.</span> The ten largest mean absolute coefficients appear first; Explore lets you choose from all 80. Each column averages three training fits and is dated by the start of its prediction block.</p>
 

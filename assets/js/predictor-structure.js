@@ -199,7 +199,7 @@
     if(pick)pick.value=String(state.icTheme);
     root.querySelector('.pse-themes').closest('.blog-chart-row').hidden=state.icTheme>=0;
     root.querySelectorAll('.pse-themes input').forEach((box,i)=>{box.checked=state.visible.has(i);box.style.setProperty('--swatch',themeColor(i));});
-    root.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.level === state.level)));
+    root.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === state.level)));
     const config = { responsive: true, displayModeBar: false };
     const heat = state.level === 'theme' ? themeHeatmap() : predictorHeatmap();
     heatEl.style.height=heat.layout.height+'px';
@@ -257,16 +257,23 @@
     const base=data.base_period,last=data.years.at(-1);
     PERIODS.push([data.years[0],last]);
     if(last>base[1])PERIODS.push([...base],[base[1]+1,last]);
+    const firstBlock=PERIODS.length;
     for(let year=base[0];year<=base[1];) {
       const end=Math.min(base[1],year===base[0]?year+5:year+4);
       PERIODS.push([year,end]);year=end+1;
     }
     const custom=PERIODS.length;
     const labels=PERIODS.map(([a,b],i)=>i?`${a}–${b}`:'Full history');
+    const blocks=PERIODS.slice(firstBlock).map((_,i)=>firstBlock+i);
+    if(last>base[1])blocks.push(2);
     const selectPeriod=window.BlogCharts.periodChoices(root,labels,index=>{
-      state.period=index;icRange=null;render();
+      replay.reset();state.period=index;icRange=null;render();
     });
+    const replay=window.BlogCharts.playback(root.querySelector('.pse-replay'),()=>blocks.length,i=>{
+      state.period=blocks[i];selectPeriod(state.period);icRange=null;render();
+    },2200);
     from.onchange=to.onchange=()=>{
+      replay.reset();
       const a=Number(from.value),b=Number(to.value);
       if(a>b){from.value=PERIODS[state.period][0];to.value=PERIODS[state.period][1];return;}
       const match=PERIODS.findIndex(([start,end])=>start===a&&end===b);
@@ -281,6 +288,7 @@
       const lines=root.querySelector('.pse-lines');lines.append(pick);lines.closest('.blog-chart-row').hidden=false;
     }
     root.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => { state.level = b.dataset.level; render(); }));
+    root.setAttribute('aria-busy','false');
     root.querySelector('.pse-status').hidden = true;
     render();
     new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -292,7 +300,10 @@
     if(loading)return loading;
     loading=Promise.all([window.BlogCharts.plotly(), window.BlogCharts.load(root.dataset.source)])
       .then(([, json]) => { data = json; start(); })
-      .catch(() => { root.querySelector('.pse-status').textContent = 'The interactive figure could not load.'; });
+      .catch(() => {
+        const fallback = document.getElementById('static-predictors');
+        root.replaceWith(fallback.content.cloneNode(true));
+      });
     return loading;
   }
 

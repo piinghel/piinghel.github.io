@@ -4,7 +4,7 @@ layout: post
 interactive_charts: true
 toc: true
 title: "Reducing Rebalancing Luck"
-description: "Staggering three Ridge portfolios lowers realized volatility and narrows the spread of returns across rebalance calendars."
+description: "The same Ridge backtest gave me three different answers, depending on which Friday I started. So I tried all three at once."
 date: 2026-09-05
 last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
@@ -16,7 +16,7 @@ github_repositories:
     url: https://github.com/piinghel/rebalance-tranching
 ---
 
-<link rel="stylesheet" href="{{ '/assets/css/rebalancing-luck.css' | relative_url }}?v=3">
+<link rel="stylesheet" href="{{ '/assets/css/rebalancing-luck.css' | relative_url }}?v=4">
 
 Rebalance every three weeks and you still have to choose which week to start.
 Suppose I use Friday signals. I can start this Friday, next Friday, or the
@@ -24,10 +24,10 @@ Friday after. Each schedule uses the same Ridge model and sizing rules, yet
 the choice can make a sizeable difference to the backtest. Hoffstein, Sibears and
 Faber call this rebalance timing luck.
 
-I wanted to see what happens if I put a third of the notional on each
-schedule. That's *tranching*. Because the three portfolios get new targets in different weeks,
-it might help in two ways. Their daily returns can partly offset each other,
-and the result can depend less on which dates I happen to pick.
+I could pick a Friday and live with the result. But if I’m happy to
+rebalance a third of the portfolio each week, I can use all three
+Fridays. Each third still goes three weeks between rebalances. That’s
+*tranching*.
 
 I keep the Ridge ranking from [*Combining Multiple Predictors:
 The Linear Case*]({% link _posts/2025-02-09-combining-predictors.md %}#from-predictions-to-portfolios)
@@ -39,13 +39,13 @@ and January 2022–May 2026 separately.
 ## The starting week
 {: #the-starting-week-matters }
 
-If I’d started on the weakest Friday schedule in Figure 1, I’d have
-reported a return of 5.73% a year after costs from January 2022 to May 2026.
-On the strongest, I’d have reported 8.95%. Same model, same trading
-rule, just a different starting week.
+From January 2022 to May 2026 I could have reported either 5.73% or
+8.95% a year after costs for the same Ridge strategy. Both numbers
+come from Friday signals. All I changed was which Friday came first
+(Figure 1).
 
-Splitting the notional equally across all three gave 7.70% a year.
-I didn’t have to pick the best week in advance.
+Putting a third of the notional on each schedule gave 7.70% a year.
+That still leaves me with a choice of weekday, which I’ll come back to.
 
 <figure id="figure-1" class="research-figure rebalancing-figure responsive-figure">
   {% include blog-chart.html chart="schedules" source="/assets/rebalancing-luck/ridge-paths.json?v=4" base="/assets/rebalancing-luck/ridge-paths" mobile="/assets/rebalancing-luck/ridge-paths_mobile" label="The three Friday starting weeks finish at different levels. The equal-notional blend ends between the strongest and weakest schedules." version="3" %}
@@ -55,10 +55,9 @@ I didn’t have to pick the best week in advance.
 ## Three staggered portfolios
 {: #split-the-portfolio-across-three-weeks }
 
-Staggering turns one rebalance every three weeks into a smaller one every
-week. The first portfolio in Figure 2 gets a new target in week 1, carries its
-positions for two weeks, and rebalances in week 4. The other two portfolios start
-one week apart, so one third of the notional comes due each week.
+Take the first portfolio in Figure 2. I give it a new target in week 1.
+By week 4, when it’s due for another rebalance, I’ve already done the
+same for the other two. From then on one third comes up each week.
 
 <figure id="figure-2" class="sleeve-figure">
   <table class="sleeve-schedule" aria-label="Two cycles of the staggered rebalance schedule">
@@ -92,7 +91,10 @@ penalty. The backtest fills orders at the next session's close and charges
 joint-sizing article, but its volatility forecast for the same holdings
 is lower than there, so positions are larger.
 
-Each schedule gets one third of the fixed notional. The blend’s positions and daily P&L are both simple averages of the three schedules:
+Suppose two of the portfolios are 3% and 1.5% long the same stock and
+the third doesn’t hold it. That leaves me 1.5% long overall. Each
+schedule gets a third of the fixed notional, so I can average the
+positions and the daily P&L in exactly the same way.
 
 $$
 \begin{aligned}
@@ -101,22 +103,25 @@ r_t^{\rm blend}&=\tfrac13\sum_{j=1}^{3}r_{j,t}.
 \end{aligned}
 $$
 
-The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in portfolio $$j$$ on day $$t$$ as a fraction of that portfolio’s notional. If two portfolios are 3% and 1.5% long a stock and the third holds none, the blend is 1.5% long. Likewise, $$r_{j,t}$$ is each portfolio’s daily net P&L per unit of its own notional. The blend’s daily return is just the average, but its volatility also depends on how closely the three portfolios move together.
+Here $$w_{i,t}^{(j)}$$ is the signed weight of stock $$i$$ in portfolio
+$$j$$ on day $$t$$, and $$r_{j,t}$$ is that portfolio’s daily net P&L
+per unit of its own notional.
 
-The order matters when I calculate volatility. For a given weekday, I measure each schedule’s
-volatility first and then average the three.
-For the blend, I average the daily P&L first and measure the volatility of that
-one path. I use the same distinction for return, Sharpe and drawdown. Returns
-are compounded and annualized, and Sharpe uses 252 sessions and a zero cash rate.
+With volatility the order matters. If I calculate volatility for each
+Friday schedule and then average, I get the risk of a typical schedule.
+To get the risk I’d have taken holding all three, I average the daily
+P&L first. I make the same distinction for return, Sharpe and drawdown.
+I compound and annualize returns and use 252 sessions and a zero cash
+rate for Sharpe.
 
 ## Lower volatility
 {: #staggering-the-portfolios-lowers-volatility }
 
-The three portfolios share many holdings. When their positions differ, a bad day
-for one portfolio can be milder for another, and the less closely they move
-together, the more volatility the blend removes. For three portfolios with the
-same volatility $$\sigma$$ and pairwise correlation $$\rho$$, the
-equal-weight blend has volatility
+If all three schedules held the same stocks at the same weights every
+day, staggering wouldn’t save me any risk. They do share a lot of
+positions, so it’s worth checking how much room there is for a saving.
+With the same volatility $$\sigma$$ on each schedule and a common
+pairwise correlation $$\rho$$, the blend’s volatility is
 
 $$
 \sigma_{\mathrm{combined}}=\sigma\sqrt{\frac{1+2\rho}{3}}.
@@ -153,29 +158,25 @@ With the same average arithmetic return and a little less volatility, the averag
 ## Less calendar dispersion
 {: #staggering-narrows-the-spread-across-calendars }
 
-The other question is how much the annualized return changes when I pick
-a different calendar. With a single portfolio I have 15 choices, one for each
-weekday and starting-week combination. With three portfolios I use all the
-starting weeks and have five choices left, one per weekday. I measure the
-spread as the standard deviation of the annualized returns across the
-choices in each case.
+Choosing a single schedule means picking a weekday and a starting
+week. That gives me 15 ways to run the backtest. With two portfolios
+I still have to decide which week to leave out. With three, all I have
+left to pick is the weekday.
 
-Each extra portfolio cut the spread in the later sample. I also tried two
-portfolios, which still leaves a choice of which starting week to
-skip. Dispersion fell from 1.11 percentage points with one portfolio to 0.62
-with two and 0.31 with three.
+How much does that last choice matter? After 2021 the standard deviation
+of annualized net returns across calendars was 1.11 percentage points
+with one portfolio, 0.62 with two and 0.31 with three.
 
-The fall was smaller in the validation period, from 0.75 to 0.50 points. Even so, the
-blends varied more across weekdays than the steadiest single starting week
-did, at 0.34 points.
+I’d expect some narrowing just from averaging. In the validation
+period the spread fell from 0.75 to 0.50 points. I could have got it
+down to 0.34 by picking the single starting week with the least
+variation across weekdays, but I only know which one that was in hindsight.
 
-Part of the narrowing is built in, since a blend sits near the middle of
-its three portfolios. The backtest measures how large that effect is and how much weekday spread
-remains.
-
-Figure 3 shows the ranges. In the later period, the fifteen single
-schedules ranged from 5.65% to 9.42% a year and the five blends from 7.13%
-to 8.08%. Holding all three starting weeks lifted the weakest outcome and gave up the strongest, but the weekday choice still mattered.
+Look at the two ends of the top row for January 2022–May 2026 in
+Figure 3. Both are Tuesdays. Starting in week 2 gave 5.65% a year,
+and starting in week 3 gave 9.42%. That’s the entire spread
+across 15 backtests, just one Tuesday apart. Giving each Tuesday
+schedule a third of the capital gave me 7.58%.
 
 <figure id="figure-3" class="research-figure rebalancing-figure responsive-figure">
   {% include blog-chart.html chart="calendars" source="/assets/rebalancing-luck/ridge-calendars.json?v=7" base="/assets/rebalancing-luck/ridge-calendars" mobile="/assets/rebalancing-luck/ridge-calendars_mobile" label="Annualized net returns for 15 single schedules, 15 pairs and five three-portfolio blends in each period. After 2021, the range narrows from 5.65–9.42% for one portfolio to 7.13–8.08% for three." version="7" %}
@@ -185,9 +186,13 @@ to 8.08%. Holding all three starting weeks lifted the weakest outcome and gave u
 ## Week and weekday
 {: #the-week-and-weekday-interact }
 
-Which starting week did best depended on the weekday. To measure how much, I
-split each calendar's annual return $$R_{dk}$$, for weekday $$d$$ and starting week
-$$k$$, into
+Holding all three starting weeks narrowed the range to 7.13–8.08%
+a year after 2021. What makes picking a single week so awkward is
+that week 3, the best one for Tuesdays, was the worst one for Fridays.
+
+To put a number on that reversal, I split each calendar’s annualized
+net return $$R_{dk}$$, for weekday $$d$$ and starting week $$k$$, into
+three parts around the overall mean.
 
 $$
 \begin{aligned}
@@ -202,11 +207,6 @@ and $$\bar R_k$$ the mean for a starting week. The three terms are the weekday, 
 starting week and their interaction. Squared and summed over the calendars, they
 add up to the total, and Table 2 gives each one's share.
 
-After 2021, the third
-starting week was the best of the three with Monday signals at 8.80% a
-year, and the weakest with Friday signals at 5.73%. Averaging over weekdays makes the
-starting-week differences look small because those differences can reverse.
-
 <table id="table-2" class="research-table comparison-table compact-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Sources of calendar dispersion.</span> Shares of squared deviations in annualized net returns across 15 calendars. The interaction measures how the starting-week effect varies by weekday.</caption>
   <thead><tr><th>Component</th><th>1998–2021</th><th>2022–May 2026</th></tr></thead>
@@ -217,16 +217,17 @@ starting-week differences look small because those differences can reverse.
   </tbody>
 </table>
 
-That interaction accounts for about 92% of the squared differences
-from the average calendar return after 2021. The starting week mattered quite
-a bit for Friday even though it explained little on average.
+Averaging across weekdays, the starting week accounts for just 0.2%
+of the variation after 2021. But that average puts the 8.80% I got
+from week 3 on Mondays together with the 5.73% I got on Fridays.
+The interaction accounts for 92%.
 
 ## The historical spread
 {: #putting-the-spread-in-context }
 
-I know which calendar I’d have picked with hindsight. Before I put any
-weight on that result, I want to know how far apart the best and worst
-calendars could finish by chance.
+The Tuesday results are 3.77 percentage points apart. Before I read
+anything into that, I want to know how often I’d see a gap that wide
+somewhere among 15 calendars just by chance.
 
 I give the 15 calendars the same mean daily return, then resample blocks
 of 63 sessions. Every calendar gets the same blocks, so the returns still
@@ -264,11 +265,11 @@ Zarattini and Pagani model how that trade-off changes with account size.
 ## Weekly thirds
 {: #combining-starting-weeks-is-the-better-default }
 
-What I like about weekly thirds is that I can keep the three-week cycle and
-take the starting-week decision off the table. In this backtest, the
-portfolio moved a little less day to day and the annual return depended
-less on the calendar. After 2021 the Sharpe gain was small enough that the way
-I price and work the extra orders could outweigh it.
+I’d split the portfolio in thirds. What appeals to me is that I can
+keep the three-week holding period without having to defend one
+particular Friday. I’d be less inclined to do it for the Sharpe gain
+alone. After 2021 it was 0.03, small enough that the cost of handling
+the extra orders could easily matter more.
 
 ## References
 

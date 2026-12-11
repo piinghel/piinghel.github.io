@@ -15,6 +15,14 @@
     "width": 346,
     "height": 353
   },
+  "/assets/combining-predictors/portfolio-paths": {
+    "width": 670,
+    "height": 374
+  },
+  "/assets/combining-predictors/portfolio-paths_mobile": {
+    "width": 360,
+    "height": 374
+  },
   "/assets/combining-predictors/predictor-correlation": {
     "width": 588,
     "height": 430
@@ -30,6 +38,14 @@
   "/assets/combining-predictors/refit-stability_mobile": {
     "width": 346,
     "height": 143
+  },
+  "/assets/combining-predictors/refit-weights": {
+    "width": 670,
+    "height": 353
+  },
+  "/assets/combining-predictors/refit-weights_mobile": {
+    "width": 360,
+    "height": 432
   },
   "/assets/combining-predictors/theme-ic-by-year": {
     "width": 641,

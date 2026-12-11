@@ -3,24 +3,31 @@
   'use strict';
   // Each series keeps its identity across articles and themes.
   const PALETTE = {
-    strategy:['#27322f','#d7deda'], long:['#426e89','#89b5cc'], short:['#606e77','#a0acb4'],
-    comparison:['#78848a','#8a969f'], index:['#896835','#c4a36f'], hedged:['#736582','#b6a5c8'], cash:['#427a70','#85b9aa'],
+    strategy:['#29322f','#d9dfdf'], long:['#3c6c89','#8dbed6'], short:['#596977','#aebbc4'],
+    comparison:['#828f97','#788690'], index:['#896835','#c4a36f'], hedged:['#736582','#b6a5c8'], cash:['#427a70','#85b9aa'],
     momentum:['#426e89','#89b5cc'], reversal:['#9b626e','#d39aaa'], low_volatility:['#736582','#b6a5c8'],
     size:['#896835','#c4a36f'], liquidity:['#427a70','#85b9aa'], market:['#606e77','#a0acb4'], short_interest:['#27322f','#d7deda'],
     low_risk:['#426e89','#89b5cc'], beta:['#736582','#b6a5c8'], sector:['#78848a','#8a969f'], residual:['#606e77','#a0acb4'],
-    blend:['#365e79','#8cbdd5'],
-    equity_ridge:['#596877','#aab3bf'], equity_lightgbm:['#2262ab','#81b4f3'],
-    equity_small_four:['#945614','#e9bc83'], equity_small_six:['#5c55a3','#b9b0fa'],
-    equity_medium:['#397744','#a9ccaa'], equity_large:['#a35413','#f2bd7c'],
-    equity_rolling:['#9c3d58','#e3a2b3'], equity_tabpfn:['#1f1f1f','#f0f0f0']};
+    blend:['#295e78','#8cbed6'],
+    selection:['#28765f','#87cdb5'],
+    equity_ridge:['#68757f','#98a6ae'],
+    equity_lightgbm:['#28678e','#83b8df'],
+    equity_small_four:['#945614','#e9bc83'], equity_small_six:['#7b628f','#baa6d2'],
+    equity_medium:['#36786c','#8fcbba'],
+    equity_large:['#a06432','#e6b07f'],
+    equity_rolling:['#a44f68','#db8ba6'],
+    equity_tabpfn:['#202c30','#e4e9e9']};
   const isDark=()=>typeof document!=='undefined'&&document.documentElement.dataset.theme==='dark';
   const COLORS = Object.freeze(Object.defineProperties({},Object.fromEntries(Object.entries(PALETTE).map(
     ([role,[light,dark]])=>[role,{enumerable:true,get:()=>isDark()?dark:light}]))));
   // The plot area is painted in the page colour: Plotly outlines its hover line in the plot colour,
   // and a transparent plot is treated as white, which drew a bright line in dark mode.
-  const gridColor=()=>isDark()?'#2a343e':'#e6ebed';
+  const gridColor=()=>isDark()?'#29323a':'#e5e9e9';
+  const tickColor=()=>isDark()?'#a1adb5':'#5c6870';
   const plotSurface=()=>isDark()?'#0d1117':'#ffffff';
-  const signedColorScale=()=>[[0,isDark()?'#d46c6c':'#b33a3a'],[.5,isDark()?'#20282b':'#f5f4ef'],[1,isDark()?'#6aa9c8':'#2c6a8a']];
+  const signedColorScale=()=>isDark()?
+    [[0,'#eca78d'],[.25,'#865549'],[.5,'#192126'],[.75,'#336a77'],[1,'#80bfd1']]:
+    [[0,'#a24a36'],[.25,'#e4a998'],[.5,'#f6f6f2'],[.75,'#8fbdc9'],[1,'#256a84']];
   // Plotly's default hover box is white; match it to the page in both themes.
   function hoverStyle() {
     const dark=isDark();
@@ -104,7 +111,20 @@
     return [...selected].sort((a,b)=>a-b);
   }
 
-  const api={COLORS,signedColorScale,stats,path,narrowGrowthTicks,linked,additivePath,displayIndices,displayPeriods};
+  // A return determines the horizontal position. Move only overlapping dots vertically.
+  function calendarLanes(values,spacing) {
+    const lanes=[];
+    for(const value of values) {
+      const occupied=new Set();
+      for(const [j,lane] of lanes.entries())if(Math.abs(values[j]-value)<spacing)occupied.add(lane);
+      let lane=0;
+      while(occupied.has(lane))lane=lane<=0?1-lane:-lane;
+      lanes.push(lane);
+    }
+    return lanes;
+  }
+
+  const api={calendarLanes,COLORS,signedColorScale,stats,path,narrowGrowthTicks,linked,additivePath,displayIndices,displayPeriods};
   if (typeof module!=='undefined') module.exports=api;
   root.BlogCharts=api;
   if (!root.document) return;
@@ -161,6 +181,7 @@
     group.setAttribute('aria-label',label);
     return group;
   }
+  const seriesDash=item=>item.dash||(item.role==='equity_rolling'?'dash':'solid');
   // Both episodes compare the same portfolios, so one key controls both plots.
   function sharedSeriesKey(group,series,visible,redraw,label='Series in both episodes') {
     let key=group.querySelector('.shared-series');
@@ -170,7 +191,7 @@
       for(const item of series) {
         const button=element('button','',item.label);button.type='button';
         button.dataset.series=item.id;
-        button.dataset.dash=item.dash||'solid';
+        button.dataset.dash=seriesDash(item);
         button.setAttribute('aria-pressed',String(visible.get(item.id)));
         const [light,dark]=PALETTE[item.role]||PALETTE.comparison;
         button.style.setProperty('--series-light',light);button.style.setProperty('--series-dark',dark);
@@ -246,6 +267,53 @@
   function format(value,percent=false) {
     return value===null || !Number.isFinite(value) ? '—' :
       (percent ? (value*100).toFixed(1)+'%' : value.toFixed(2));
+  }
+  // Read one column across the three panels. The axis still works as a static chart.
+  function decileCursor(graph) {
+    let selected=0,columns=[];
+    graph.tabIndex=0;
+    graph.setAttribute('role','slider');
+    graph.setAttribute('aria-label','Volatility decile or benchmark');
+    graph.setAttribute('aria-valuemin','1');
+    function selection(index) {
+      selected=Math.min(columns.length-1,Math.max(0,index));
+      const {name,values}=columns[selected];
+      graph.setAttribute('aria-valuenow',String(selected+1));
+      graph.setAttribute('aria-valuetext',name+', Sharpe ratio '+values[0]+', annual return '+values[1]+', volatility '+values[2]);
+      return {
+        colors:columns.map((item,i)=>i===selected?COLORS.selection:COLORS.comparison),
+        labels:values.map((value,i)=>i===0?name+'  ·  '+value:value)
+      };
+    }
+    function move(index) {
+      if(!columns.length||index===selected||index<0||index>=columns.length)return;
+      const {colors,labels}=selection(index);
+      const change={};
+      labels.forEach((value,i)=>{change['annotations['+(2*i+1)+'].text']=value;});
+      Plotly.update(graph,{'marker.color':[colors]},change);
+    }
+    graph.onkeydown=event=>{
+      const target={ArrowLeft:selected-1,ArrowDown:selected-1,ArrowRight:selected+1,ArrowUp:selected+1,
+        Home:0,End:columns.length-1}[event.key];
+      if(target===undefined)return;
+      event.preventDefault();move(target);
+    };
+    function point(event) {
+      // Use the rendered axis, including any extra room Plotly needed for tick labels.
+      const bounds=graph.querySelector('.nsewdrag')?.getBoundingClientRect();
+      if(!bounds||event.target.closest('.modebar'))return;
+      move(Math.floor((event.clientX-bounds.left)*columns.length/bounds.width));
+    }
+    graph.onpointermove=event=>{if(event.pointerType==='mouse')point(event);};
+    graph.onclick=point;
+    return (series,measures)=>{
+      columns=series.map((item,i)=>({
+        name:item.id.startsWith('decile_')?'Decile '+item.label:item.tick||item.label,
+        values:[format(measures[i]?.sharpe),format(measures[i]?.annual_return,true),format(measures[i]?.volatility,true)]
+      }));
+      graph.setAttribute('aria-valuemax',String(columns.length));
+      return selection(selected);
+    };
   }
   function periodChoices(ui,labels,change,label='Chart period') {
     const group=buttonGroup(label,'blog-chart-periods');
@@ -334,12 +402,276 @@
     new ResizeObserver(()=>{if(width!==host.clientWidth){width=host.clientWidth;draw();}}).observe(host);
   }
 
+  // Only a reader starts playback. Selecting a step pauses it there.
+  function playback(parent,count,paint,delay) {
+    const play=element('button','figure-play','Play');
+    play.type='button';
+    parent.append(play);
+    let step=0,timer;
+    function stop() {
+      clearInterval(timer);timer=null;
+      play.textContent=step===count()-1?'Replay':step?'Resume':'Play';
+      play.classList.remove('playing');
+    }
+    function select(index) {
+      step=index;stop();paint(step);
+    }
+    play.onclick=()=>{
+      if(timer){stop();return;}
+      if(step===count()-1)step=0;
+      paint(step);
+      play.textContent='Pause';play.classList.add('playing');
+      timer=setInterval(()=>{
+        step=Math.min(count()-1,step+Math.ceil((count()-1)/200));
+        paint(step);
+        if(step===count()-1)stop();
+      },Math.max(delay,Math.min(350,5500/count())));
+    };
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)stop();});
+    select.reset=()=>{step=0;stop();};
+    return select;
+  }
+
+  // Reveal the same dates on every panel, keeping the axes and window statistics fixed.
+  function historyReplay(graph) {
+    const controls=element('div','figure-steps history-replay'),slider=element('input'),date=element('span');
+    const formatter=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+    let dates=[],start,span,panels=[];
+    const select=playback(controls,()=>dates.length,index=>{
+      if(!dates.length)return;
+      const time=Date.parse(dates[index]),fraction=Math.max(0,Math.min(1,(time-start)/span));
+      slider.value=index;
+      date.textContent=formatter.format(time);
+      slider.setAttribute('aria-valuetext',date.textContent);
+      for(const {cover,left,width} of panels) {
+        cover.hidden=index===dates.length-1;
+        cover.style.left=(left+width*fraction)+'px';
+        cover.style.width=(width*(1-fraction))+'px';
+      }
+    },65);
+    slider.type='range';slider.min=0;slider.setAttribute('aria-label','Reveal history through date');
+    slider.oninput=()=>select(Number(slider.value));
+    controls.append(slider,date);graph.after(controls);
+    return (series,range)=>{
+      dates=series;
+      for(const {cover} of panels)cover.remove();
+      const bounds=graph.getBoundingClientRect();
+      panels=[...graph.querySelectorAll('.nsewdrag')].map(area=>{
+        const box=area.getBoundingClientRect(),cover=element('div','history-cover');
+        cover.style.top=(box.top-bounds.top)+'px';cover.style.height=box.height+'px';
+        graph.append(cover);
+        return {cover,left:box.left-bounds.left,width:box.width};
+      });
+      controls.hidden=dates.length<2||!panels.length;
+      slider.max=dates.length-1;
+      start=Date.parse(range[0]);span=Date.parse(range[1])-start;
+      select(dates.length-1);
+    };
+  }
+
+  function trainingWindows(host,{start,split,windows}) {
+    const ui=host.querySelector('.blog-chart-ui');
+    const controls=element('div','figure-steps'),message=element('span','step-status');
+    const chart=buttonGroup('Walk-forward fits','refit-grid'),axis=element('div','refit-axis');
+    const first=Date.parse(start),last=Date.parse(windows.at(-1)[2]);
+    const position=day=>100*(Date.parse(day)-first)/(last-first);
+    const date=day=>new Date(day).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).replace('Sept','Sep');
+    const select=playback(controls,()=>windows.length,i=>{
+      const [end,from,to]=windows[i];
+      message.replaceChildren(element('span','','Fit through '+date(end)),element('span','','Predict '+date(from)+' – '+date(to)));
+      [...chart.children].forEach((row,j)=>row.setAttribute('aria-pressed',String(i===j)));
+    },1700);
+    controls.append(message);
+    chart.style.setProperty('--split',position(split)+'%');
+    windows.forEach(([end,from,to],i)=>{
+      const row=element('button'),training=element('span','refit-training'),forecast=element('span','refit-forecast');
+      row.type='button';
+      row.setAttribute('aria-label','Fit '+(i+1)+' through '+date(end)+', predict '+date(from)+' to '+date(to));
+      training.style.width=position(end)+'%';
+      forecast.style.left=position(from)+'%';forecast.style.width=(position(to)-position(from))+'%';
+      row.append(training,forecast);row.onclick=()=>select(i);
+      chart.append(row);
+    });
+    for(let year=new Date(first).getUTCFullYear();year<=new Date(last).getUTCFullYear();year+=5) {
+      const tick=element('span','',year);
+      tick.style.left=Math.max(0,position(year+'-01-01'))+'%';
+      axis.append(tick);
+    }
+    const key=element('div','refit-key');
+    key.append(element('span','','Training'),element('span','','Predictions'),element('span','','From 2022'));
+    ui.append(controls,chart,axis,key);
+    select(0);ui.hidden=false;
+    host.querySelector('.blog-chart-status').hidden=true;
+    host.querySelector('.blog-chart-fallback').hidden=true;
+  }
+
+  // A covariance entry is the sum of the same two cells in the smaller matrices.
+  function linkCovariances(group) {
+    const tables=[...group.querySelectorAll('.worked-matrix')];
+    const cells=tables.map(t=>[...t.querySelectorAll('tbody td')]);
+    const total=tables.at(-1),entries=cells.at(-1);
+    const buttons=entries.map(cell=>{
+      const button=element('button','',cell.textContent);
+      button.type='button';
+      const row=cell.parentElement.cells[0].textContent,col=total.tHead.rows[0].cells[cell.cellIndex].textContent;
+      button.setAttribute('aria-label',row+' × '+col+', '+cell.textContent);
+      cell.replaceChildren(button);
+      return button;
+    });
+    function mark(index) {
+      for(const row of cells)row.forEach((cell,i)=>cell.classList.toggle('matrix-focus',index===i));
+      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
+    }
+    for(const row of cells)row.forEach((cell,i)=>{
+      cell.onpointerenter=event=>{if(event.pointerType==='mouse')mark(i);};
+      cell.onclick=()=>mark(i);
+    });
+    buttons.forEach((button,i)=>{button.onfocus=()=>mark(i);});
+    mark(entries.findIndex(cell=>cell.classList.contains('matrix-focus')));
+  }
+
+  function sleeveSchedule(table) {
+    const controls=element('div','figure-steps');
+    const status=element('span','step-status');
+    table.before(controls);
+    const weeks=[...table.querySelectorAll('th[aria-label^="Week "]')];
+    const select=playback(controls,()=>weeks.length,index=>{
+      weeks.forEach((week,i)=>{
+        week.querySelector('button').setAttribute('aria-pressed',String(i===index));
+        for(const row of table.tBodies[0].rows)row.cells[i+1].classList.toggle('current',i===index);
+      });
+      const portfolio=[...table.tBodies[0].rows].find(row=>row.cells[index+1].querySelector('.sleeve-trade'));
+      status.textContent='Week '+(index+1)+' · Rebalance portfolio '+portfolio.cells[0].firstChild.textContent.trim();
+    },1450);
+    controls.append(status);
+    weeks.forEach((week,i)=>{
+      const button=element('button','',week.textContent);
+      button.type='button';button.setAttribute('aria-label',week.getAttribute('aria-label'));
+      button.onclick=()=>select(i);week.replaceChildren(button);
+    });
+    select(0);
+  }
+
+  // Edges are offsets in the original stock order. The bins differ in size.
+  function stockCorrelations(host,{edges,groups,panels}) {
+    const ui=host.querySelector('.blog-chart-ui');
+    const size=edges.at(-1),n=edges.length-1,limit=.4;
+    const frame=element('div','stock-frame'),stage=element('div','stock-stage');
+    const key=buttonGroup('Correlation matrices','stock-key'),controls=element('div','figure-steps');
+    const detail=element('span','step-status'),cursor=element('span','stock-cursor');
+    const scale=element('div','stock-scale');
+    const label=v=>Math.abs(v)<.0005?'≈0%':format(v,true).replace('-','−');
+    const tick=v=>element('span','',v);
+    scale.append(tick('−40%'),tick('0'),tick('+40%'));
+    const maps=[],buttons=[],readings=[];
+    let active=0,cell=null,pinned=false;
+    const date=iso=>new Date(iso).toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+    const period=panel=>date(panel.first)+' – '+date(panel.last);
+    const select=playback(controls,()=>panels.length,index=>{
+      active=index;
+      buttons.forEach((button,i)=>{
+        button.setAttribute('aria-pressed',String(i===index));
+        maps[i].classList.toggle('current',i===index);
+      });
+      update();
+    },2400);
+    const announcement=element('span','stock-announcement');
+    announcement.setAttribute('role','status');
+    controls.append(detail,announcement);
+    for(const [i,panel] of panels.entries()) {
+      const canvas=element('canvas'),thumb=element('canvas');
+      canvas.width=canvas.height=thumb.width=thumb.height=size;
+      const button=element('button'),text=element('span'),reading=element('strong');
+      button.type='button';button.onclick=()=>select(i);
+      text.append(element('span','',panel.label),element('small','',period(panel)),reading);
+      button.append(thumb,text);key.append(button);stage.append(canvas);
+      maps.push(canvas);buttons.push(button);readings.push(reading);
+    }
+    function paint() {
+      const stops=signedColorScale();
+      scale.style.backgroundImage='linear-gradient(to right,'+stops.map(s=>s[1]).join(',')+')';
+      const colors=stops.map(([,hex])=>hex.slice(1).match(/../g).map(c=>parseInt(c,16)));
+      const palette=Array.from({length:257},(_,i)=>{
+        const t=i*(colors.length-1)/256,j=Math.min(Math.floor(t),colors.length-2);
+        return 'rgb('+colors[j].map((v,k)=>Math.round(v+(colors[j+1][k]-v)*(t-j))).join(',')+')';
+      });
+      panels.forEach((panel,i)=>{
+        const ctx=maps[i].getContext('2d');
+        panel.values.forEach((value,k)=>{
+          const x=k%n,y=Math.floor(k/n);
+          ctx.fillStyle=palette[Math.round(128*(1+Math.max(-1,Math.min(1,value/limit))))];
+          ctx.fillRect(edges[x],edges[y],edges[x+1]-edges[x],edges[y+1]-edges[y]);
+        });
+        ctx.strokeStyle=isDark()?'#9aaaa9':'#526562';ctx.lineWidth=1.6;
+        let start=0;
+        for(const boundary of [...groups,n]){
+          const width=edges[boundary]-start;
+          ctx.strokeRect(start,start,width,width);
+          start=edges[boundary];
+        }
+        buttons[i].querySelector('canvas').getContext('2d').drawImage(maps[i],0,0);
+      });
+    }
+    function update(announce=false) {
+      const interval=i=>(edges[i]+1)+'–'+edges[i+1];
+      const panel=panels[active];
+      detail.textContent=cell?'Stocks '+interval(cell.y)+' × '+interval(cell.x):period(panel);
+      stage.setAttribute('aria-label',panel.label+', '+period(panel)+'. Use the arrow keys to compare tiles. Escape clears the selection.');
+      cursor.hidden=!cell;
+      if(cell) {
+        const {x,y}=cell,pc=v=>100*v/size+'%';
+        Object.assign(cursor.style,{left:pc(edges[x]),top:pc(edges[y]),
+          width:pc(edges[x+1]-edges[x]),height:pc(edges[y+1]-edges[y])});
+      }
+      panels.forEach((p,i)=>{
+        readings[i].textContent=cell?'Tile '+label(p.values[cell.y*n+cell.x]):'Mean '+label(p.mean);
+      });
+      if(announce) {
+        const values=panels.map((p,i)=>p.label+' '+readings[i].textContent);
+        announcement.textContent=[detail.textContent,...values].join('. ');
+      }
+    }
+    function pick(event) {
+      const box=stage.getBoundingClientRect();
+      const bin=f=>Math.max(0,Math.min(n-1,edges.findIndex(edge=>edge>Math.min(size-1,f*size))-1));
+      const x=bin((event.clientX-box.left)/box.width),y=bin((event.clientY-box.top)/box.height);
+      const clicked=event.type==='click',same=cell?.x===x&&cell?.y===y;
+      if(!clicked&&same)return;
+      if(clicked)pinned=!(pinned&&same);
+      cell=clicked&&!pinned?null:{x,y};
+      update(clicked);
+    }
+    stage.tabIndex=0;stage.setAttribute('role','group');
+    stage.onpointermove=event=>{if(!pinned&&event.pointerType==='mouse')pick(event);};
+    stage.onpointerleave=event=>{if(!pinned&&event.pointerType==='mouse'){cell=null;update();}};
+    stage.onclick=pick;
+    stage.onkeydown=event=>{
+      if(event.key==='Escape'){cell=null;pinned=false;update(true);return;}
+      const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[event.key];
+      if(!delta)return;
+      event.preventDefault();
+      const clamp=i=>Math.max(0,Math.min(n-1,i));
+      pinned=true;
+      cell=cell?{x:clamp(cell.x+delta[0]),y:clamp(cell.y+delta[1])}:{x:0,y:0};
+      update(true);
+    };
+    stage.append(cursor);frame.append(stage,key);
+    ui.append(controls,frame,scale);
+    paint();select(0);
+    ui.hidden=false;
+    host.querySelector('.blog-chart-status').hidden=true;
+    host.querySelector('.blog-chart-fallback').hidden=true;
+    new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  }
+
   async function mount(host) {
     const status=host.querySelector('.blog-chart-status');
     try {
       const data=await load(host.dataset.source);
       if(data.version!==1) throw new Error('Unsupported chart version');
       const cfg=data.charts[host.dataset.chart], bars=['bars','grouped-bars'].includes(cfg.kind);
+      if(cfg.kind==='training-windows'){trainingWindows(host,cfg);return;}
+      if(cfg.kind==='stock-correlations'){stockCorrelations(host,cfg);return;}
       if(cfg.kind==='rank-bars'){rankBars(host,cfg);return;}
       await plotly();
       if(cfg.kind==='family-history'){await familyHistory(host,cfg);return;}
@@ -409,6 +741,8 @@
         scaleStatus.setAttribute('role','status');scaleStatus.hidden=true;ui.append(scaleStatus);
       }
       const graph=element('div','blog-chart-plot');ui.append(graph);
+      const cursor=cfg.kind==='bars'?decileCursor(graph):null;
+      const replay=host.hasAttribute('data-replay')?historyReplay(graph):null;
       const windowLabel=element('p','blog-chart-window');windowLabel.setAttribute('aria-live','polite');ui.append(windowLabel);
       if(cfg.controlsBelow||cfg.controlsInline)windowLabel.after(extra);
       const statisticsPanel=element('details','blog-chart-statistics');statisticsPanel.open=cfg.statisticsOpen??false;
@@ -452,7 +786,7 @@
           if(first<0||last<=first) {
             windowLabel.hidden=false;
             windowLabel.textContent='Choose a window containing at least two observations.';
-            body.replaceChildren();graph.hidden=true;return;
+            body.replaceChildren();graph.hidden=true;replay?.([],range);return;
           }
           graph.hidden=false;
           const dates=data.dates.slice(first,last+1),t=theme(),traces=[];
@@ -478,9 +812,9 @@
             paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),hovermode:bars?'closest':'x unified',
             modebar:{color:t.text,bgcolor:'rgba(0,0,0,0)',activecolor:COLORS.strategy},
             dragmode:'zoom',showlegend:showLegend,legend:{orientation:'h',y:1.10,yanchor:'bottom',x:0,font:{size:12},groupclick:'togglegroup'},
-            xaxis:{type:bars?'category':'date',gridcolor:t.grid,showgrid:false,automargin:true,
+            xaxis:{type:bars?'category':'date',tickfont:{color:tickColor()},gridcolor:t.grid,showgrid:false,automargin:true,
               spikecolor:isDark()?'#8b949e':'#6e7681',spikethickness:1,spikedash:'solid'},
-            yaxis:{gridcolor:t.grid,zerolinecolor:t.grid,automargin:true,ticklabelstandoff:4},annotations:[]};
+            yaxis:{gridcolor:t.grid,zerolinecolor:t.grid,automargin:true,ticklabelstandoff:4,tickfont:{color:tickColor()}},annotations:[]};
           const paired=series.some(s=>s.role==='comparison')&&!series.some(s=>s.role==='long'||s.role==='short');
           const color=s=>paired&&s.role==='strategy'?COLORS.blend:COLORS[s.role]||COLORS.comparison;
           function trace(s,x,y,extra={}) {
@@ -488,7 +822,7 @@
             const width=cfg.emphasis ? (s.id===cfg.emphasis?2.6:1.2) : thin?1.35:1.8;
             return {type:'scatter',mode:'lines',x,y,name:s.label,legendgroup:s.id,
               visible:visible.get(s.id)?true:'legendonly',showlegend:(s.role!=='index'&&s.visible!==false)||visible.get(s.id),
-              line:{color:color(s),width,dash:s.dash||'solid'},
+              line:{color:color(s),width,dash:seriesDash(s)},
               hovertemplate:'%{x|%d %b %Y}<br>%{y:.2f}<extra>%{fullData.name}</extra>',...extra};
           }
           function heading(text,y,yshift=0) {layout.annotations.push({text,x:0,y,yshift,xref:'paper',yref:'paper',xanchor:'left',yanchor:'bottom',showarrow:false,font:{size:13,color:t.text}});}
@@ -507,19 +841,33 @@
             }
           } else if(bars) {
             const shown=series.filter(s=>visible.get(s.id));
-            const specs=[['sharpe','Sharpe ratio','', [0.72,1]],['annual_return','Annual return (%)','.1%',[0.36,.64]],['volatility','Volatility (%)','.1%',[0,.28]]];
-            for(const [panel,[key,title,format,domain]] of specs.entries()) {
+            const labels=shown.map(s=>s.label);
+            const measures=shown.map(s=>stats(s.returns.slice(first,last+1),data.annualization));
+            // One category axis keeps deciles aligned and leaves space above each panel.
+            const focus=cursor(shown,measures);
+            layout.margin.t=32;
+            layout.dragmode=false;
+            layout.hovermode=false;
+            layout.bargap=.3;
+            layout.xaxis={type:'category',anchor:'y3',showgrid:false,automargin:true,
+              categoryorder:'array',categoryarray:labels,tickvals:labels,ticktext:shown.map(s=>s.tick||s.label),
+              tickfont:{color:tickColor()},ticklabelstandoff:5};
+            const specs=[
+              ['sharpe','Sharpe ratio',[.735,1]],
+              ['annual_return','Annual return (%)',[.3675,.6325]],
+              ['volatility','Volatility (%)',[0,.265]]
+            ];
+            for(const [panel,[key,title,domain]] of specs.entries()) {
               const suffix=panel?String(panel+1):'';
-              layout['xaxis'+suffix]={type:'category',anchor:'y'+suffix,showgrid:false,tickmode:'array',tickvals:shown.map(s=>s.label),ticktext:shown.map(s=>s.tick||s.label),categoryorder:'array',categoryarray:shown.map(s=>s.label)};
-              layout['yaxis'+suffix]={domain,anchor:'x'+suffix,gridcolor:t.grid,zerolinecolor:t.grid,tickformat:format,rangemode:'tozero'};
-              heading(title,domain[1]);
-              traces.push({type:'bar',x:shown.map(s=>s.label),
-                y:shown.map(s=>stats(s.returns.slice(first,last+1),data.annualization)?.[key]),
-                name:title,showlegend:false,marker:{color:shown.map(color)},
-                xaxis:'x'+suffix,yaxis:'y'+suffix,
-                hovertemplate:'%{x}<br>'+title+': %{y'+(format?':'+format:':.2f')+'}<extra></extra>'});
+              layout['yaxis'+suffix]={domain,anchor:'x',gridcolor:t.grid,zerolinecolor:t.grid,
+                tickfont:{color:tickColor()},ticklabelstandoff:5,automargin:true,nticks:key==='sharpe'?6:4,
+                tickformat:key==='sharpe'?'':'.1~%',rangemode:'tozero'};
+              heading(title,domain[1],5);
+              layout.annotations.push({text:focus.labels[panel],x:1,y:domain[1],yshift:5,xref:'paper',yref:'paper',
+                xanchor:'right',yanchor:'bottom',showarrow:false,font:{size:13,color:COLORS.selection}});
+              traces.push({type:'bar',x:labels,y:measures.map(m=>m?.[key]),
+                name:title,showlegend:false,marker:{color:focus.colors},yaxis:'y'+suffix,hoverinfo:'skip'});
             }
-            layout.barmode='overlay';layout.legend.y=1.10;
           } else {
             layout.xaxis.range=range;layout.xaxis.autorange=false;
             layout.xaxis.ticklabelstandoff=cfg.dateLabelSpacing??4;
@@ -534,14 +882,14 @@
               else for(let exponent=-3;exponent<8;exponent++)for(const n of [1,2,5])ticks.push(n*10**exponent);
               layout.yaxis.tickmode='array';layout.yaxis.tickvals=ticks;layout.yaxis.ticktext=ticks.map(String);
             }
-            const growthLabel=initialWealth===1?'Growth of $1 after fees':'Growth · 100 at selected start';
+            const growthLabel=initialWealth===1?'Growth of $1 after fees':'Growth from 100';
             heading(cfg.unit||(cfg.additive?(benchmark&&visible.get(benchmark.id)?'P&L (points) / market change (%)':'P&L since selected start (points)'):growthLabel+(cfg.log?' (log scale)':'')),1);
             if(cfg.dateTicks&&range[0]===full[0]&&range[1]===full[1]) {
               const ticks=mobile?(cfg.mobileDateTicks||cfg.dateTicks):cfg.dateTicks;
               layout.xaxis.tickmode='array';layout.xaxis.tickvals=ticks;layout.xaxis.ticktext=ticks.map(d=>d.slice(0,4));
             }
             if(secondary) {
-              layout.yaxis2={domain:[0,.29],anchor:'x',gridcolor:t.grid,zerolinecolor:t.grid,ticklabelstandoff:4,automargin:true,
+              layout.yaxis2={domain:[0,.29],anchor:'x',tickfont:{color:tickColor()},gridcolor:t.grid,zerolinecolor:t.grid,ticklabelstandoff:4,automargin:true,
                 tickformat:cfg.additive?'.0f':cfg.drawdown?'.0%':'.0f',ticksuffix:cfg.contributions?' pp':''};
               if(cfg.contributionRange&&range[0]===full[0]&&range[1]===full[1])layout.yaxis2.range=cfg.contributionRange;
               heading(cfg.drawdown?(cfg.drawdownUnit||(cfg.additive?'Drawdown (points)':'Drawdown (%)')):'Linked portfolio contributions (pp)',.29,8);
@@ -620,6 +968,8 @@
             }
             layout.margin.t=mobile?69+Math.max(0,rows-2)*18:57+(rows-1)*20;
           }
+          // Plotly may switch the inner SVG to percentage height after an update.
+          graph.style.height=layout.height+'px';
           await Plotly.react(graph,traces,layout,{responsive:true,displayModeBar:mobile?false:'hover',displaylogo:false,scrollZoom:false,doubleClickDelay:300,
             modeBarButtonsToRemove:['select2d','lasso2d','autoScale2d'],toImageButtonOptions:{format:'svg',filename:'quant-notes-chart'}});
           if(showLegend&&!bars) {
@@ -639,6 +989,7 @@
               if(gap()<=overlap){layout.margin.t=estimated;await Plotly.relayout(graph,{'margin.t':estimated});}
             }
           }
+          replay?.(dates,range);
           if(!statisticsPanel.hidden)updateTable(plottedSeries,first,last);
           const fullWindow=range[0]===full[0]&&range[1]===full[1];
           const datesLabel=dates[0]+' – '+dates.at(-1);
@@ -648,6 +999,7 @@
           windowLabel.title=!showLegend?'Choose series under Explore.':'Click a legend entry to toggle; double-click to isolate.';
           if(benchmarkBox)benchmarkBox.checked=visible.get(benchmark.id);
           for(const [id,box] of optionalBoxes)box.checked=visible.get(id);
+          if(cursor)ready=true;
           if(!ready) {
             ready=true;
             graph.on('plotly_legendclick',event=>{
@@ -811,26 +1163,30 @@
           layout.margin={l:mobile?115:155,r:12,t:39,b:43};
           layout.showlegend=periods.length>1;
           layout.legend={orientation:'h',x:0,y:1.04,yanchor:'bottom',itemclick:false,itemdoubleclick:false};
-          layout.xaxis={range:[low-pad,high+pad],nticks:mobile?4:6,gridcolor:grid,zerolinecolor:COLORS.short,title:{text:unit,font:{size:12}}};
-          layout.yaxis={range:[rows.length-.5,-.5],tickvals:rows.map((_,i)=>i),ticktext:rows.map(row=>row.labelText.replace('Medium- and long-term return','Med./long-term return')),showgrid:false,zeroline:false,automargin:true,fixedrange:true};
+          layout.xaxis={range:[low-pad,high+pad],nticks:mobile?4:6,tickfont:{color:tickColor()},ticklabelstandoff:4,gridcolor:grid,zerolinecolor:COLORS.short,title:{text:unit,font:{size:12}}};
+          layout.yaxis={range:[rows.length-.5,-.5],ticklabelstandoff:6,tickvals:rows.map((_,i)=>i),ticktext:rows.map(row=>row.labelText.replace('Medium- and long-term return','Med./long-term return')),showgrid:false,zeroline:false,automargin:true,fixedrange:true};
           if(periods.length===2)traces.push({
             type:'scatter',mode:'lines',showlegend:false,hoverinfo:'skip',
             x:rows.flatMap(r=>[...r.values,null]),y:rows.flatMap((_,i)=>[i-.1,i+.1,null]),
             line:{color:COLORS.comparison,width:1}
           });
+          // Either endpoint gives the full comparison, including the other regime.
+          const comparisons=rows.map(row=>[row.label,...periods.map(([name],i)=>
+            name+'  '+(row.values[i]===null?'—':format(row.values[i])+(regimes?'%/yr':' pts')))].join('<br>'));
           periods.forEach(([name,days],j)=>{
             const first=j===0,offset=periods.length===1?0:first?-.1:.1;
             if(!days.length)layout.annotations.push({text:name+' · no observations',x:0,y:1.14+j*.09,xref:'paper',yref:'paper',showarrow:false,xanchor:'left'});
             traces.push({type:'scatter',mode:'markers',name,x:rows.map(row=>row.values[j]),y:rows.map((_,i)=>i+offset),
-              marker:{size:first?8:7,symbol:first?'circle':'diamond',color:first?plotSurface():COLORS.long,line:{color:first?COLORS.short:COLORS.long,width:1.5}},
-              customdata:rows.map(row=>row.label),hovertemplate:'%{customdata}<br>%{x:.2f}'+(regimes?'% per year':' points')+'<extra>'+name+'</extra>'});
+              marker:{size:first?8:7,symbol:first?'circle':'diamond',color:first?plotSurface():COLORS.selection,line:{color:first?COLORS.short:COLORS.selection,width:1.5}},
+              customdata:comparisons,hovertemplate:'%{customdata}<extra></extra>'});
           });
         } else {
           const specs=[['Gross P&L (pts/yr)','return'],['Variance share','risk']];
           const windowKey=ids.length?data.dates[ids[0]]+'/'+data.dates[ids.at(-1)]:null;
           const intervalWindows=intervalType==='fit'?cfg.fitIntervals:cfg.intervals;
           const intervals=intervalWindows?.[windowKey]?.[leg];
-          const stacked=host.clientWidth<295;
+          // Leave room for both column headings after the row labels.
+          const stacked=host.clientWidth<345;
           layout.height=(shown.length*30+75)*(stacked?2:1);
           layout.margin={l:mobile?115:153,r:10,t:34,b:30};
           specs.forEach(([label,kind],i)=>{
@@ -932,10 +1288,22 @@
     ui.hidden=false;
     let period=cfg.periods[0];
     periodChoices(ui,cfg.periods.map(item=>item.label),index=>{period=cfg.periods[index];draw();});
-    const modelKey=element('div'),graph=element('div','blog-chart-plot');
+    const modelKey=element('div','model-key'),graph=element('div','blog-chart-plot');
     ui.append(modelKey,graph);
     const visible=new Map(cfg.series.map(item=>[item.id,true]));
     sharedSeriesKey(modelKey,cfg.series,visible,draw,'Models to show');
+    // Keep a model in view across all three panels without changing the selection.
+    function emphasize(id) {
+      if(!graph.data?.length)return;
+      const active=visible.get(id);
+      Plotly.restyle(graph,{opacity:graph.data.map(t=>!active||t.legendgroup===id?1:.18)});
+    }
+    for(const button of modelKey.querySelectorAll('button')) {
+      button.onpointerenter=event=>{if(event.pointerType==='mouse')emphasize(button.dataset.series);};
+      button.onpointerleave=()=>emphasize(null);
+      button.onfocus=()=>{if(button.matches(':focus-visible'))emphasize(button.dataset.series);};
+      button.onblur=()=>emphasize(null);
+    }
 
     async function draw() {
       const stacked=host.clientWidth<580,dark=isDark(),height=stacked?650:275;
@@ -954,14 +1322,15 @@
         const values=cfg.periods.flatMap(item=>cfg.series.flatMap(s=>item.values[s.id][metric.id]));
         const lower=Math.min(...values),upper=Math.max(...values),padding=(upper-lower||1)*.09;
         layout['xaxis'+suffix]={domain:xDomain,anchor:y,tickvals:stacked?cfg.deciles:[1,3,5,7,10],
-          range:[.6,10.4],showticklabels:!stacked||index===cfg.metrics.length-1,fixedrange:true,showgrid:false};
+          range:[.6,10.4],ticklabelstandoff:4,tickfont:{color:tickColor()},showticklabels:!stacked||index===cfg.metrics.length-1,fixedrange:true,showgrid:false};
         layout['yaxis'+suffix]={domain:yDomain,anchor:x,range:[lower-padding,upper+padding],
-          tickformat:metric.format,nticks:4,fixedrange:true,gridcolor:grid,zerolinecolor:COLORS.comparison};
+          tickformat:metric.format==='.1%'?'.1~%':metric.format,nticks:4,ticklabelstandoff:3,
+          tickfont:{color:tickColor()},fixedrange:true,gridcolor:grid,zerolinecolor:COLORS.comparison};
         layout.annotations.push({text:metric.label,xref:'paper',yref:'paper',x:xDomain[0],y:yDomain[1],yshift:5,
           xanchor:'left',yanchor:'bottom',showarrow:false,font:{size:12,color:ink}});
         for(const item of shown) {
           traces.push({type:'scatter',mode:'lines',name:item.label,x:cfg.deciles,y:period.values[item.id][metric.id],
-            xaxis:x,yaxis:y,line:{color:COLORS[item.role],width:1.8},
+            xaxis:x,yaxis:y,legendgroup:item.id,line:{color:COLORS[item.role],width:1.8,dash:seriesDash(item)},
             hovertemplate:'Decile %{x}<br>'+metric.label+' %{y:'+metric.format+'}<extra>'+item.label+'</extra>'});
         }
       });
@@ -1004,7 +1373,8 @@
       input.onchange=draw;
     }
     resetDates();
-    const period=controlRow(controls,'Dates');
+    const {extra}=chartOptions(ui,cfg);
+    const period=controlRow(extra,'Dates');
     dateRange(period,from,to);
     const reset=element('button','','Full history');
     reset.type='button';
@@ -1013,9 +1383,12 @@
     const breakdown=Object.keys(cfg.components||{});
     const parts=new Set(breakdown.flatMap(key=>cfg.components[key]));
     const marketBreakdown=breakdown.length
-      ?checkControl(controls,'Separate market, beta and residual volatility',false,draw)
+      ?checkControl(controlRow(extra,'View'),'Separate market, beta and residual volatility',false,draw)
       :null;
     const selectionStatus=element('p','blog-chart-note');
+    const chosenDates=element('p','blog-chart-window');
+    chosenDates.setAttribute('aria-live','polite');
+    ui.append(chosenDates);
     selectionStatus.setAttribute('role','status');
     const graph=element('div','blog-chart-plot');
     ui.append(selectionStatus,graph);
@@ -1034,6 +1407,8 @@
       const status=!from.validity.valid||!to.validity.valid||!start||!end?'Choose two dates within the available history.'
         :start>end?'Start date must be on or before end date.'
         :!hasData?'No observations for this measure in the selected dates.':'';
+      chosenDates.hidden=Boolean(status)||(start===full[0]&&end===full[1]);
+      chosenDates.textContent=chosenDates.hidden?'':start+' – '+end;
       selectionStatus.textContent=status;
       selectionStatus.hidden=!status;
       graph.hidden=Boolean(status);
@@ -1041,8 +1416,8 @@
       const dates=indices.map(i=>cfg.dates[i]);
       const span=Date.parse(end)-Date.parse(start),day=86400000;
       const xRange=span?[start,end]:[Date.parse(start)-day,Date.parse(end)+day];
-      const dark=isDark(),ink=dark?'#dce6e4':'#213b3d',line=dark?'#adc7c4':'#28595c';
-      const pos=dark?'#365751':'#a6cdc5',neg=dark?'#684b42':'#e2ae96',grid=dark?'#303b40':'#e7eceb';
+      const dark=isDark(),ink=dark?'#d5dfdf':'#263635',line=dark?'#a1c9c5':'#326361';
+      const pos=dark?'#2f504f':'#b9d5d0',neg=dark?'#67483f':'#e2b9a7',grid=gridColor();
       const zero=dark?'#647a77':'#91aaa6';
       const cols=host.clientWidth<490?1:2,rows=Math.ceil(families.length/cols);
       const suffix=key==='risk'?'%':key==='pnl'?' pp':'';
@@ -1051,19 +1426,23 @@
       for(const stored of scaleBooks)for(const series of Object.values(stored.values[key]||{}))
         for(const v of series)if(v!==null){low=Math.min(low,v);high=Math.max(high,v);}
       const pad=(high-low||1)*.04;
-      const traces=[],layout={height:rows*(cols===1?105:115)+32,showlegend:compareLegs,dragmode:false,hovermode:'closest',
+      const traces=[],layout={height:rows*(cols===1?112:120)+(compareLegs?68:40),showlegend:compareLegs,dragmode:false,hovermode:'closest',
         legend:{orientation:'h',x:1,xanchor:'right',y:1.035,yanchor:'bottom',itemclick:false,itemdoubleclick:false},
-        margin:{l:46,r:9,t:compareLegs?51:25,b:26},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),
+        margin:{l:49,r:13,t:compareLegs?56:23,b:34},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),
         font:{family:'Bricolage Grotesque, sans-serif',size:11,color:ink},annotations:[]};
-      if(compareLegs)layout.annotations.push({x:0,y:1.035,xref:'paper',yref:'paper',xanchor:'left',yanchor:'bottom',
-        text:'Loading per $1 of capital',showarrow:false});
+      if(compareLegs&&host.clientWidth<385) {
+        layout.legend.x=0;layout.legend.xanchor='left';layout.legend.y=1.035;
+        layout.margin.t+=24;layout.height+=24;
+      }
+      if(compareLegs)layout.annotations.push({x:0,y:1.035,yshift:host.clientWidth<385?26:0,xref:'paper',yref:'paper',xanchor:'left',yanchor:'bottom',
+        text:'Exposure per $1 of capital',showarrow:false});
       families.forEach((family,i)=>{
         const col=i%cols,row=Math.floor(i/cols),id=i?String(i+1):'',x='x'+id,y='y'+id;
         const xd=cols===1?[0,1]:col?[.55,1]:[0,.45];
         const yd=[1-(row+1)/rows,1-row/rows-.25/rows];
         layout['xaxis'+id]={domain:xd,anchor:y,type:'date',range:xRange,
-          showticklabels:i+cols>=families.length,tickformat:span<730*day?'%b %Y':'%Y',nticks:cols===1?5:4,showgrid:false,fixedrange:true};
-        layout['yaxis'+id]={domain:yd,anchor:x,range:[low-pad,high+pad],nticks:3,ticksuffix:suffix,
+          ticklabelstandoff:7,tickfont:{color:tickColor()},showticklabels:i+cols>=families.length,tickformat:span<730*day?'%b %Y':'%Y',nticks:cols===1?5:4,showgrid:false,fixedrange:true};
+        layout['yaxis'+id]={domain:yd,anchor:x,range:[low-pad,high+pad],nticks:3,ticksuffix:suffix,ticklabelstandoff:4,tickfont:{color:tickColor()},
           gridcolor:grid,zerolinecolor:zero,showticklabels:col===0,fixedrange:true};
         if(key==='risk'){
           layout['yaxis'+id].range=[Math.min(-40,low-pad),high+pad];
@@ -1077,9 +1456,10 @@
         const base={type:'scatter',mode:dates.length===1?'markers':'lines',x:dates,xaxis:x,yaxis:y};
         const hover='%{x|%b %Y}<br>%{y:.2f}'+suffix+'<extra>%{fullData.name}</extra>';
         if(compareLegs){
-          for(const [leg,color] of [['long',dark?'#9ac9bf':'#28595c'],['short',dark?'#dfa895':'#944d3b']]){
+          for(const leg of ['long','short']){
+            const color=COLORS[leg];
             traces.push({...base,y:indices.map(j=>cfg.books[leg].values.exp[family][j]),
-              name:cfg.books[leg].label,showlegend:i===0,line:{color,width:1.45},marker:{color,size:5},hovertemplate:hover});
+              name:cfg.books[leg].label,showlegend:i===0,line:{color,width:1.6,dash:leg==='short'?'dash':'solid'},marker:{color,size:5},hovertemplate:hover});
           }
         } else {
           const series=indices.map(j=>values[family][j]);
@@ -1108,7 +1488,7 @@
       const dark=document.documentElement.dataset.theme==='dark',ink=dark?'#dce3eb':'#27343d',grid=gridColor();
       const height=rows*(narrow?134:145)+44;
       graph.style.height=height+'px';
-      const layout={autosize:true,height,margin:{l:32,r:9,t:21,b:38},showlegend:false,
+      const layout={autosize:true,height,margin:{l:33,r:12,t:21,b:45},showlegend:false,
         font:{family:'Bricolage Grotesque, sans-serif',size:narrow?11:12,color:ink},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),annotations:[],shapes:[]},traces=[];
       const panels=cfg.panels.map(panel=>{
         const indices=panel.x.flatMap((year,i)=>inPeriod(year)?[i]:[]);
@@ -1119,7 +1499,7 @@
           ticks:ticks.length>=2?ticks:x};
       });
       const xValues=panels.flatMap(p=>p.x),xLow=Math.min(...xValues),xHigh=Math.max(...xValues),xPad=(xHigh-xLow||1)*.06;
-      if(cfg.sharedX)layout.annotations.push({text:cfg.sharedX,x:.5,y:0,yshift:-27,xref:'paper',yref:'paper',showarrow:false});
+      if(cfg.sharedX)layout.annotations.push({text:cfg.sharedX,x:.5,y:0,yshift:-33,xref:'paper',yref:'paper',showarrow:false});
       panels.forEach((p,i)=>{
         const suffix=i?String(i+1):'',x='x'+suffix,y='y'+suffix,col=i%cols,row=Math.floor(i/cols);
         const xd=cols===1?[0,1]:col===0?[0,.43]:[.58,1];
@@ -1128,9 +1508,9 @@
         const comparable=cfg.panels.filter(q=>q.title===p.title).flatMap(q=>[...q.y,...q.low||[],...q.high||[]]);
         const lo=Math.min(...comparable),hi=Math.max(...comparable),pad=(hi-lo||1)*.1;
         layout['xaxis'+suffix]={domain:xd,anchor:y,showgrid:false,zeroline:false,title:{text:cfg.sharedX?'':p.xTitle,font:{size:12}},tickvals:p.ticks||p.x,
-          range:cfg.sharedX?[xLow-xPad,xHigh+xPad]:undefined,showticklabels:!cfg.sharedX||row===rows-1};
+          ticklabelstandoff:5,tickfont:{color:tickColor()},range:cfg.sharedX?[xLow-xPad,xHigh+xPad]:undefined,showticklabels:!cfg.sharedX||row===rows-1};
         const domain=p.domain?[Math.min(p.domain[0],lo-pad),Math.max(p.domain[1],hi+pad)]:[p.zero?Math.min(0,lo-pad):lo-pad,hi+pad];
-        layout['yaxis'+suffix]={domain:yd,anchor:x,gridcolor:grid,zeroline:false,tickvals:p.yTicks,tickformat:p.format||'',range:domain};
+        layout['yaxis'+suffix]={domain:yd,anchor:x,gridcolor:grid,zeroline:false,ticklabelstandoff:3,tickfont:{color:tickColor()},tickvals:p.yTicks,tickformat:p.format||'',range:domain};
         if(Number.isFinite(p.reference))layout.shapes.push({type:'line',xref:x+' domain',x0:0,x1:1,yref:y,y0:p.reference,y1:p.reference,line:{color:COLORS.comparison,width:1,dash:'dot'},layer:'below'});
         layout.annotations.push({text:p.title,x:xd[0],y:yd[1]+.01,xref:'paper',yref:'paper',xanchor:'left',yanchor:'bottom',showarrow:false});
         traces.push({type:'scatter',mode:'lines+markers',x:p.x,y:p.y,xaxis:x,yaxis:y,
@@ -1147,28 +1527,45 @@
   }
   async function calendarDistribution(host,cfg) {
     const ui=host.querySelector('.blog-chart-ui');ui.hidden=false;
-    let periods=cfg.periods;
+    const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+    let periods=cfg.periods,day=0;
+    const days=buttonGroup('Highlight a weekday','figure-choice');
+    ['All',...weekdays].forEach((label,index)=>{
+      const button=element('button','',label.slice(0,3));
+      button.type='button';button.setAttribute('aria-label',label);
+      button.setAttribute('aria-pressed',String(index===day));
+      button.onclick=()=>{
+        day=index;
+        [...days.children].forEach((child,i)=>child.setAttribute('aria-pressed',String(i===day)));
+        draw();
+      };
+      days.append(button);
+    });
+    ui.append(days);
     periodChoices(ui,['Both periods',...cfg.periods.map(p=>p.title)],index=>{
       periods=index?[cfg.periods[index-1]]:cfg.periods;draw();
     });
     const graph=element('div','blog-chart-plot');ui.append(graph);
     async function draw() {
       const mobile=host.clientWidth<550,dark=isDark(),ink=dark?'#dce3eb':'#27343d',grid=gridColor();
-      const height=mobile&&periods.length>1?416:245,traces=[],layout={autosize:true,height,
+      const height=mobile&&periods.length>1?466:266,traces=[],layout={autosize:true,height,
         margin:{l:102,r:12,t:28,b:48},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),
         font:{family:'Bricolage Grotesque, sans-serif',size:12,color:ink},hoverlabel:hoverStyle(),
         dragmode:false,showlegend:false,hovermode:'closest',
         annotations:[{text:'Annualized net return (%)',x:.5,y:0,yshift:-24,xref:'paper',yref:'paper',
           showarrow:false,yanchor:'top',font:{size:12}}]};
       graph.style.height=height+'px';
-      const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday'];
       const labels=['One portfolio','Two portfolios','Three portfolios'];
       for(const [i,period] of periods.entries()) {
         const s=i?String(i+1):'',x='x'+s,y='y'+s;
         const xd=mobile||periods.length===1?[0,1]:[i*.54,i*.54+.46],yd=mobile&&periods.length>1?(i?[0,.42]:[.58,1]):[0,1];
-        layout['xaxis'+s]={domain:xd,anchor:y,range:period.limits,tick0:0,dtick:1,fixedrange:true,
+        const plotWidth=(host.clientWidth-layout.margin.l-layout.margin.r)*(xd[1]-xd[0]);
+        const plotHeight=(height-layout.margin.t-layout.margin.b)*(yd[1]-yd[0]);
+        const span=period.limits[1]-period.limits[0];
+        const yRange=[-.48,2.88];
+        layout['xaxis'+s]={domain:xd,anchor:y,range:period.limits,tickfont:{color:tickColor()},tick0:0,dtick:1,fixedrange:true,
           gridcolor:grid,zeroline:false};
-        layout['yaxis'+s]={domain:yd,anchor:x,range:[-.48,2.48],tickvals:[2,1,0],ticktext:labels,
+        layout['yaxis'+s]={domain:yd,anchor:x,range:yRange,tickvals:[2,1,0],ticktext:labels,
           fixedrange:true,showgrid:false,zeroline:false,automargin:true,ticklabelstandoff:6,showticklabels:mobile||i===0};
         layout.annotations.push({text:period.title,x:xd[0],y:yd[1],yshift:5,xref:'paper',yref:'paper',
           showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:13}});
@@ -1176,10 +1573,35 @@
           const points=period.points.filter(point=>point.sleeves===count);
           const values=points.map(point=>point.annual_return),row=3-count;
           const color=count===3?COLORS.blend:count===2?COLORS.short:COLORS.comparison;
+          const gap=count===3?10:8;
+          const lanes=calendarLanes(values,gap*span/plotWidth);
+          const step=gap*(yRange[1]-yRange[0])/plotHeight;
+          if(day) {
+            const chosen=points.filter(p=>p.weekday===day).map(p=>p.annual_return);
+            const lo=Math.min(...chosen),hi=Math.max(...chosen),mid=(lo+hi)/2;
+            const margin=(count===3?25:50)*span/plotWidth;
+            const text=count===3?lo.toFixed(2)+'%':lo.toFixed(2)+'–'+hi.toFixed(2)+'%';
+            layout.annotations.push({text,x:Math.max(period.limits[0]+margin,Math.min(period.limits[1]-margin,mid)),
+              y:row,xref:x,yref:y,yshift:18,yanchor:'bottom',showarrow:false,bgcolor:plotSurface(),
+              font:{size:12,color:COLORS.selection}});
+          } else if(count===1) {
+            for(const extreme of [Math.min(...values),Math.max(...values)]) {
+              const point=points[values.indexOf(extreme)];
+              const fraction=(extreme-period.limits[0])/span;
+              const inset=plotWidth<210?29:38;
+              const xshift=Math.max(inset-fraction*plotWidth,Math.min(0,(1-fraction)*plotWidth-inset));
+              const day=weekdays[point.weekday-1].slice(0,3);
+              layout.annotations.push({text:day+(plotWidth<210?' · W':' · week ')+point.schedules,
+                x:extreme,y:row,xref:x,yref:y,xshift,yshift:19,yanchor:'bottom',showarrow:false,bgcolor:plotSurface(),
+                font:{size:12,color:tickColor()}});
+            }
+          }
           traces.push({type:'scatter',mode:'lines',x:[Math.min(...values),Math.max(...values)],y:[row,row],
             xaxis:x,yaxis:y,line:{color,width:1.3},opacity:.55,hoverinfo:'skip'});
-          traces.push({type:'scatter',mode:'markers',x:values,y:points.map(point=>point.position),xaxis:x,yaxis:y,
-            marker:{size:count===3?8:7,symbol:count===3?'diamond':'circle',color,line:{color:plotSurface(),width:.8}},
+          traces.push({type:'scatter',mode:'markers',x:values,y:lanes.map(lane=>row+step*lane),xaxis:x,yaxis:y,
+            marker:{size:count===3?8:7,symbol:count===3?'diamond':'circle',
+              color:day?points.map(p=>p.weekday===day?COLORS.selection:COLORS.comparison):color,
+              opacity:day?points.map(p=>p.weekday===day?1:.27):1,line:{color:plotSurface(),width:.8}},
             customdata:points.map(point=>weekdays[point.weekday-1]+' · '+(count===1?'week ':'weeks ')+point.schedules.replaceAll('+',', ')),
             hovertemplate:'%{customdata}<br>%{x:.2f}% annualized net return<extra></extra>'});
         }
@@ -1190,7 +1612,11 @@
     new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     let width=host.clientWidth;new ResizeObserver(()=>{if(width!==host.clientWidth){width=host.clientWidth;draw();}}).observe(host);
   }
-  Object.assign(api,{load,plotly,whenVisible,periodChoices});
-  function init() {document.querySelectorAll('.blog-chart').forEach(host=>whenVisible(host,()=>mount(host)));}
+  Object.assign(api,{load,plotly,whenVisible,periodChoices,playback});
+  function init() {
+    document.querySelectorAll('.blog-chart').forEach(host=>whenVisible(host,()=>mount(host)));
+    document.querySelectorAll('.sleeve-schedule').forEach(sleeveSchedule);
+    document.querySelectorAll('.matrix-product').forEach(row=>linkCovariances(row.parentElement));
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(typeof window==='undefined'?globalThis:window);

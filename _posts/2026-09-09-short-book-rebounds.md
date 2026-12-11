@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "Performance Attribution, Part 2: When the Portfolio Loses"
-description: "How the calibrated Ridge portfolio behaves in market declines, rallies and its two deepest drawdowns."
+description: "The shorts helped in the average market decline. One of the portfolio’s worst drawdowns came while the market was rising."
 permalink: /quants/short-book-rebounds.html
 toc: true
 date: 2026-09-09
@@ -73,8 +73,10 @@ Momentum earned 5.75 points in declines, and reversal 4.69 in rallies.
 ## Momentum and stock-risk tilts account for different drawdowns
 {: #two-drawdowns-with-different-causes }
 
-So far I’ve picked the dates by looking at the index. Now I pick them
-by looking at the portfolio. I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined portfolio. I also sum daily index returns over each window for the market comparison. Figure 2 shows each factor’s cumulative contribution from peak to trough.
+If I’d only looked at market declines, I’d have missed one of the
+portfolio’s two worst drawdowns. The index went *up* during it.
+
+To pick the dates from the portfolio itself, I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined portfolio. I also sum daily index returns over each window for the market comparison. Figure 2 shows each factor’s cumulative contribution from peak to trough.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="drawdowns" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-drawdowns" mobile="/assets/portfolio-attribution/calibrated/theme-drawdowns_mobile" version="1" label="Cumulative factor P&L in the two deepest Ridge drawdowns, compared with the full history." %}
