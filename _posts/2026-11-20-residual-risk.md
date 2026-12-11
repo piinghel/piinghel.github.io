@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Factor Risk Models, Part 2: Residual Risk After Sectors and Styles"
 description: "On the day NVIDIA fell 17%, an industrial stock made a better hedge than another tech stock. I looked for clues in the previous year’s returns."
 date: 2026-11-20
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Portfolio construction"]
 article_label: Factor risk · Part 2 of 2
 series_id: factor-risk
@@ -53,26 +53,44 @@ part of the risk model I change is $$R$$.
 
 ## Groups found in one year still move together in the next
 
-I use residuals from a daily fit with a market intercept, broad sectors and seven style factors. At each year-end I group stocks by their trailing 252-session residual correlations, keep each stock’s group fixed through the following year and measure the correlations again. If pairs in the same group still move together more than pairs in different groups, the grouping has picked up a relationship that lasts beyond the year used to find it.
+I start with the residuals from the daily fit in Part 1, which takes
+out the market, broad sectors and seven style factors. At the end of
+each year I group stocks by how closely their residuals
+moved together over the past 252 sessions. I then leave the groups
+alone for another 252 sessions. I can follow about 93% of the stocks
+through both windows, on average.
 
-The groups are fixed before the following year starts, so a gap in that year can’t come from fitting the same data twice. The comparison uses stocks observed in both windows, about 93% of the initial names on average.
+For each window I take the average correlation of pairs in the same
+group and subtract the average for pairs in different groups. That’s
+the gap below each matrix in Figure 1.
 
-I chose December 2021 for Figure 1 because those groups held together
-best over the next year. Pick a blue tile inside the large square just
-below the middle of the diagonal. How much of that blue is still there
-once I take out the market, sectors and styles? And a year later?
-I’ve kept all 850 stocks in the same order so you can follow the same
-tile through all three panels.
+I’d expect to see blue squares along the diagonal in the middle panel.
+I put those stocks next to each other precisely because they moved
+together. What interests me is how much of each square I can still
+make out a year later, on the right.
+
+I’ve started with December 2021 because that’s when the groups held
+up best. Look at the large square just below the middle. Then try
+December 2020.
 {: #stock-correlations }
 
 <div id="figure-1" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="correlations" source="/assets/residual-risk/correlations.json" base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="6" label="Raw returns, formation residuals, and the following year's residuals for the same 850 stocks. Average correlation falls from about 25% to near zero after removing factors. Positive residual blocks weaken but remain visible in the following year." %}
-  <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Stock correlations before and after factor removal.</span> Each tile shows the mean correlation of the stock pairs it covers. Outlines mark the December 2021 groups. All three panels keep the same 850 stocks in the same order. Colours saturate at ±40%.</p>
+  {% include blog-chart.html chart="correlations" source="/assets/residual-risk/correlations.json?v=2" base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="6" label="Stock returns, residuals and the next year’s residuals in the same stock order. For the 850 stocks grouped in December 2021, the residual correlation gap fell from 8.5 to 5 percentage points." %}
+  <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Stock correlations before and after factor removal.</span> Each year-end has its own groups, outlined in the three panels. The same stocks appear in the same order across all three. Tiles show mean pair correlations, with colours capped at ±40%.</p>
 </div>
 
-After removing the factors, average correlation fell from about 25% to near zero, but within-group correlation was still about 8.5 points above between-group correlation. The difference was about 5 points in the next 252 sessions.
+In 2021, taking out the factors brought average correlation down from
+about 25% to almost zero. Stocks in the same group were still 8.5
+percentage points more correlated than stocks in different groups.
+Over the next 252 sessions that gap was 5 points.
 
-Figure 2 puts that year alongside the other 26. Across all 27 years, the gap averaged about 5 points in the year I used to form the groups and about 2 points the following year.
+Go back just one year and the comparison changes. The December 2020
+groups started with an even wider gap, 9.1 points. A year later only
+2.9 points were left.
+
+Across all 27 year-ends, the gap averaged about 5 points in the year
+I used to form the groups and about 2 points the following year
+(Figure 2).
 
 One fairly simple explanation is that I’ve rediscovered the sectors.
 So I shuffle the group labels within each sector. That way each group

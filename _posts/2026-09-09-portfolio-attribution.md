@@ -6,7 +6,7 @@ description: "The longs earned more than the whole portfolio. I wanted to know w
 permalink: /quants/portfolio-attribution.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 1 of 2
 series_id: performance-attribution
@@ -253,4 +253,12 @@ In fact I had *less* momentum exposure on both sides after 2021. The fitted mome
 
 ## Momentum was the largest single source of risk
 
-Over the full history the longs earned more than the portfolio kept after fees, and most of it came from the market. The shorts lost money, but they took out most of the longs’ market risk. Momentum accounted for nearly a third of the combined variance, and the market and risk styles together for more than a quarter. Momentum’s P&L was too close to reversal’s for this backtest to separate them. After 2021 a smaller momentum bet paid more per unit, so the mix of what the portfolio is paid for also depends on the period.
+If I’d stopped at the P&L of each side, I’d have had a hard time
+justifying the shorts. They lost money and the longs earned more than
+the whole portfolio kept after fees. But most of what the longs earned
+came from the market, and the shorts took out most of that market risk.
+
+And if you asked me which paid better, momentum or reversal, I
+couldn’t tell you with much confidence. Ask me which one I’d keep
+an eye on and it’s momentum. It accounted for 31% of the portfolio’s
+variance, against 5% for reversal.

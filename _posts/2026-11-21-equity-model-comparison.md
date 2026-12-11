@@ -2,9 +2,9 @@
 layout: post
 interactive_charts: true
 title: "Can Tabular Foundation Models Rank Stocks?"
-description: "I was skeptical that a model trained on synthetic tables could rank stocks. I tried Kumo and TabPFN alongside Ridge and LightGBM."
+description: "My Mac has 16 GB of memory. Before I could try Kumo on stocks, I had to decide which rows to leave out."
 date: 2026-11-21
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Signals"]
 article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
@@ -279,12 +279,18 @@ For **LightGBM**, I use 350 trees per fit and skip hyperparameter tuning; other
 settings I’ve tried have given similar performance. Its forecast is the mean of
 three models.
 
-## Building the context
+## Which rows can I leave out?
+{: #building-the-context }
 
-To run Kumo on my Mac I had to shrink the table. I wanted examples from
-across the whole history and all 80 predictors for the comparison with
-Ridge and LightGBM. That left me with a choice of which rows to drop. I used the same sampling rule for TabPFN-4 as
-for Medium and Large.
+My Mac has 16 GB of memory. Even if I’d kept just one day a week
+and dropped the middle 40% of stocks on each of those days, I’d
+still have had about 760,000 rows for Kumo Small’s last run before
+2022. I put the memory requirement at about 35 GiB.
+
+I wanted to keep all 80 predictors so I could compare Kumo with Ridge
+and LightGBM. I also wanted examples from the whole history. That
+left me with a slightly odd question. If I can only show Kumo a few
+days a year, which days do I pick?
 
 ### Spacing out the dates
 
@@ -313,10 +319,8 @@ outcome, which only the context rows have, so the context no longer looks like
 the rows I score. I can’t tell from this test whether that changes the ordering
 of the forecasts or only their level.
 
-Together the two steps left 110,167 rows across 186 dates in the last Medium and
-Large fold. Memory set the spacing: weekly sampling with the same tails filter would have
-left about 760,000 rows in Small’s last fold before 2022, which I estimated would
-need about 35 GiB, more than twice the 16 GB on my Mac.
+That left 110,167 rows across 186 dates in the last Medium and Large
+fold. I used the same sampling rule for TabPFN-4.
 
 Figure 4 shows both steps with ten stocks. From day 0 to day 60, Small
 keeps three dates and Medium keeps two. The tails filter leaves six stocks
@@ -369,9 +373,11 @@ per date, so Small gets 18 labeled rows and Medium gets 12.
 
 ### Averaging over shifted dates
 
-I started sampling 13 trading days later for TabPFN-4 and left everything
-else alone. The new ranking had a correlation of
-just 0.56 with the old one. When I kept the dates and shuffled the rows
+Suppose I’d started 13 trading days later. I’d still have a perfectly
+reasonable sample of the history. Would I still get much the same ranking?
+
+I tried it with TabPFN-4. The new ranking had a correlation of just
+0.56 with the old one. When I kept the dates and shuffled the rows
 instead, the correlation was 0.95.
 
 I tried starting on days 0, 13 and 27. TabPFN-4’s mean rank IC ranged
@@ -660,7 +666,8 @@ whether the daily rank IC changes.
 
 [^raw-inputs]: [Prior Labs’ guidance on unnormalized numeric inputs](https://docs.priorlabs.ai/agentic/tutorials/mcp-claude-skills).
 
-## Takeaways
+## Would I use the whole table if I could?
+{: #takeaways }
 
 This went further than I expected, especially once I averaged TabPFN-4’s three runs.
 It had a higher mean rank IC than LightGBM over the full history, but the order
@@ -669,11 +676,14 @@ net Sharpe difference leaves room for either model to come out ahead. Kumo Mediu
 close to LightGBM on rank IC over the full history but lost ground on the
 short side and paid more in fees.
 
-Averaging was a way around my Mac’s memory limit. It improved both ranking and
-net Sharpe for every model I tried it on. I’d like to see how one run using
-the full context compares with those three runs, and whether averaging helps
-Large as much as it helped Medium. Then I’d look at how to slow the turnover
-and whether the rest of the predicted distribution adds anything to the mean.
+I’d still like to run Kumo on the whole table. But if I had the memory
+tomorrow, I’d keep the three smaller runs as a benchmark. Averaging
+them started as a way around the memory limit and improved both the
+ranking and net Sharpe for every model I tried it on.
+
+I haven’t tried it with Large yet. I’d also like to see if I can slow
+down the trading, and whether I’m missing anything by using just the
+mean of the predicted distribution.
 
 ## References
 

@@ -2,29 +2,28 @@
 layout: post
 interactive_charts: true
 title: "Removing Style Bets from a Ridge Forecast"
-description: "Taking some style out of the Ridge scores changed which stocks I held. That seems to explain more of the Sharpe gain than the smaller style bets."
+description: "Say I want less momentum in the portfolio. Do I change how much I put in each stock, or would I pick different stocks?"
 permalink: /quants/ridge-style-removal.html
 toc: true
 date: 2026-10-26
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Style removal
 ---
 
-About half of the [Ridge forecast]({% link _posts/2025-02-09-combining-predictors.md %})
-is explained by six styles: beta, residual volatility, momentum, size, liquidity
-and short-term reversal. So a large part of the ranking is a bet on things many
-stocks share. I wanted to see what happens to the portfolio's volatility and net Sharpe
-ratio when I take some of that out, and whether the effect held up over time.
+On an average day, six styles explain about half the variation in
+[Ridge scores]({% link _posts/2025-02-09-combining-predictors.md %})
+across stocks. I wanted to know how much of that I could take out
+before I started giving up too much return for the drop in volatility.
 
 In [*What the Portfolio Is Paid For*]({% link _posts/2026-09-09-portfolio-attribution.md %}),
 style exposures accounted for a good part of the Ridge portfolio's return.
 I also tested ways to [cut momentum exposure as its risk rose]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}).
-Here I subtract a fixed share of the six-style component from the Ridge
-scores in a separate backtest, then compare the result with the unadjusted
-scores in the same optimizer.
+This time I went back to the scores themselves. I took the same
+fraction of the style component out each day and ran the backtest
+again with the same optimizer.
 
-## Factor risk and idiosyncratic risk behave differently
+## What about stock number 76?
 {: #style-bets-and-stock-specific-bets-behave-differently }
 
 If I buy ten recent winners, a bad earnings report from one of them
@@ -32,53 +31,60 @@ matters less. But all ten can still lose money together when momentum
 turns. Even with 150 positions, the stocks can have more in common than
 the factor model picks up.
 
-The complication is that I earned money on some of those shared bets.
-Taking them out could cost me part of the return as well as part of the risk.
+The awkward bit is that some of those bets paid quite well. How much
+return would I give up if I took less of that risk?
 
-One way to understand and adjust those exposures is to separate the style part
-of the forecast. Giuseppe Paleologo's
-*Advanced Portfolio Management* regresses a fundamental investor's alphas on
-factor loadings and sizes positions from the residual.[^book] This is usually called factor neutralization; here I only do part of it. Numerai does something similar with machine-learning predictions, subtracting
-part of the predictions' fitted feature exposure, and a forum study shows the
-trade-off: more bias, less variance.[^numerai]
-MSCI evaluates published equity signals after neutralizing them to eight style
-factors, and the average signal's information ratio rises from 0.17 to 0.28.[^msci]
+I could put a tighter limit on momentum in the optimizer. But say a
+stock I don’t already hold ranks 76th. However useful it might be,
+the optimizer never gets to consider it. I only pass it the top 75
+as candidates for a new long position.
 
-I could take style out of the predictors or the target before fitting
-Ridge. That would change what the regression learns. I could also leave
-the ranking alone and have the optimizer limit the portfolio’s exposures
-or account for them through a factor risk model.
+So I kept the fitted Ridge model and changed the scores just before
+I picked the 75.
 
-I chose to adjust the forecasts in between. That lets me keep the same
-fitted Ridge model and still change which stocks make it onto the
-optimizer’s candidate list.
+Take two stocks, A and B, competing for that last spot. Say Ridge
+gives A a score of 0.80 and B a score of 0.60. The six styles add
+0.40 to A’s score and knock 0.20 off B’s.
 
-Figure 1 follows one score from the fitted model to the optimizer. I estimate how much of the score comes from common style exposures, subtract a fraction $$\lambda$$ of that component and pass the rest on. I vary $$\lambda$$, the removal strength, to measure what happens to portfolio risk, net return and turnover.
+In Figure 1, try taking out a quarter of the style contribution, then
+half. I’ll call the fraction I take out $$\lambda$$.
 
 <div id="figure-1" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/ridge-style-removal/removal-diagram" mobile="/assets/ridge-style-removal/removal-diagram_mobile" alt="A fraction of the fitted style contribution is subtracted from the Ridge score before the optimizer sizes the portfolio." version="4" %}
+  {% include blog-chart.html chart="scores" source="/assets/ridge-style-removal/removal-diagram.json" base="/assets/ridge-style-removal/removal-diagram" mobile="/assets/ridge-style-removal/removal-diagram_mobile" version="5" label="Two illustrative stocks competing for the last spot. At 25% removal A leads 0.70 to 0.65. At 50% B leads 0.70 to 0.60." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Where style removal enters the portfolio.</span> The optimizer receives the Ridge score after subtracting a fraction λ of its fitted style component.</p>
+<p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Who makes the cut?</span> An example with two hypothetical stocks. The other 74 places stay the same.</p>
 
-## A fundamental factor model splits the forecast into style and the rest
+At 25%, A just squeezes in. At 50%, A drops to 0.60 and B goes
+*up* to 0.70. I’ve taken half of a negative contribution out of B’s
+score. Now the optimizer gets to decide whether B is worth buying.
 
-I use the cross-sectional regression from a fundamental risk model and
-put the Ridge forecasts on the left-hand side. On each date I build a
-loadings matrix $$B$$ for the
-roughly 1,000 stocks in the universe: eleven sector loadings, 1 for the stock's
-sector and 0 otherwise, and six
-style loadings (Table 1). Then I regress the forecast on it:
+## How much of a score comes from style?
+{: #a-fundamental-factor-model-splits-the-forecast-into-style-and-the-rest }
+
+I picked 0.40 to make the arithmetic easy. How would I get that
+number for a real stock?
+
+I use the same regression I’d use to explain a day’s stock returns,
+only here I’m trying to explain the Ridge scores $$y$$. I fit it each
+day across roughly 1,000 stocks. The matrix $$B$$ has one row per
+stock, with eleven sector loadings (1 for the stock’s sector, 0 for
+the others) and six style loadings (Table 1).
 
 $$
 y = Bx + \epsilon .
 $$
 
-This is Paleologo's Procedure 6.3 with the forecast in place of the alpha
-vector. $$x$$ holds the fitted coefficient for each sector and style that day,
-and $$\epsilon$$ is the part these loadings don't explain. So $$Bx$$ is the part
-of the alpha spanned by the factors and $$\epsilon$$ the part orthogonal to them. A risk model runs the same
-regression with returns on the left, and then $$x$$ is the day's factor returns;
-the attribution articles do this for the portfolio's P&L.
+Each entry in $$x$$ tells me how much one sector or style contributes
+per unit of loading that day. I add up the contributions of the six
+styles to get A’s 0.40. I leave the sector contribution and the
+unexplained part $$\epsilon$$ alone.
+
+This is a form of factor neutralization. I adapted the calculation
+from Paleologo’s *Advanced Portfolio Management*.[^book] Numerai uses
+a similar adjustment for predictions in its tournaments.[^numerai]
+For comparison, neutralizing published equity signals to eight style
+factors raised their average information ratio from 0.17 to 0.28
+in an MSCI study.[^msci]
 
 A style loading measures how far a stock sits from the market on one characteristic. I start with the raw values in Table 1 as of that day’s close and clip outliers at five scaled median absolute deviations from the median, using 1.4826 as the scale. For beta, residual volatility, momentum, size and liquidity, I fill missing values with the capitalization-weighted mean of the available stocks. For reversal I use stocks with an observed value.
 
@@ -174,9 +180,10 @@ two stocks with the same positive return higher.
 ## The optimizer stays the same at every strength
 {: #the-optimizer-uses-stock-correlation-shrinkage }
 
-Only the scores change between removal strengths. The
-optimizer starts from 75 long and 75 short candidates with a 7%
-ex ante volatility limit and the same position, sector and beta constraints.
+Only the scores change. The optimizer starts with 75 long and 75
+short candidates. Stocks I already hold can stay on the list through
+rank 175. I keep the 7% ex ante volatility limit and the same
+position, sector and beta constraints throughout.
 The risk forecast is the one from the
 [rebalancing study]({% link _posts/2026-09-05-rebalancing-luck.md %}), and
 the reference portfolio realizes about 8.9% volatility against its 7% forecast limit. Learning the volatility multiplier from realized daily returns closes most of that gap, as I describe in [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#learned-risk-scale).
@@ -253,13 +260,16 @@ In the unadjusted portfolio, the style P&L had a Sharpe of 0.93, against
 0.49 for the idiosyncratic P&L. So the part I was cutting back had earned
 quite a good return for the risk it took.
 
-To see what the smaller style bets alone would have bought me, I kept
-the original stocks and gave them the style exposures of the 50% removal
-portfolio. Sharpe barely moved, from 1.20 to 1.19.
+I wanted to know whether I could have got the same result without
+changing stocks. So I kept the original names and gave the portfolio
+the style exposures it would have had at 50% removal. Sharpe went from
+1.20 to 1.19.
 
-When I actually took half the style component out of the scores, about
-a third of the weight ended up in different stocks. That portfolio had a
-Sharpe of 1.38. The change in names seems to matter here.
+When I let the scores decide who made the list, as in Figure 1,
+about a third of the weight ended up in different stocks. Sharpe
+went to 1.38. So I’d be careful about giving the smaller style bets
+credit for the improvement. I’d want to look at the stocks that
+changed places, and how much I put in each.
 
 ## The Sharpe gain came mostly from the earlier years
 
@@ -344,10 +354,11 @@ style out of the scores brought realized volatility closer to the 7%
 target. How much return I gave up for that reduction depended on the years
 I looked at.
 
-At 50% removal, for instance, I’d have drawn quite different conclusions
-at the end of 2018 and over the years since. I chose both the split and
-the removal strengths after looking at the history, which makes me
-reluctant to put much weight on the full-period Sharpe gain.
+If I’d stopped at the end of 2018, taking out half the style component
+would have looked pretty good. It added 0.32 to net Sharpe. From 2019
+on, the same adjustment cost 0.11. I picked both the cutoff and the
+removal strengths after seeing the results, so I wouldn’t put much
+weight on the full-period Sharpe gain.
 
 ## References
 

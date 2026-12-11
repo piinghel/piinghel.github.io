@@ -1,11 +1,13 @@
 <header class="site-header">
   <div class="wrapper">
     <div class="site-identity">
+      {% if page.layout == "home" %}<h1 class="home-title">{% endif %}
       <a class="site-title" rel="author" href="{{ "/" | relative_url }}">
         {{ site.title | escape }}
       </a>
+      {% if page.layout == "home" %}</h1>{% endif %}
       <nav class="site-nav" aria-label="Primary navigation">
-        <a class="page-link" href="{{ "/" | relative_url }}"{% if page.url == "/" or page.layout == "post" and page.navigation != false %} aria-current="{% if page.url == "/" %}page{% else %}true{% endif %}"{% endif %}>Notes</a>
+        <a class="page-link" href="{{ "/" | relative_url }}"{% if page.url == "/" or page.layout == "post" and page.navigation != false %} aria-current="{% if page.url == "/" %}page{% else %}true{% endif %}"{% endif %}>Blog</a>
         {%- for link in site.header_links -%}
           {%- assign linked_post = site.posts | where: "path", link.post | first -%}
           <a class="page-link" href="{{ linked_post.url | relative_url }}"{% if page.url == linked_post.url %} aria-current="page"{% endif %}>{{ link.label | escape }}</a>

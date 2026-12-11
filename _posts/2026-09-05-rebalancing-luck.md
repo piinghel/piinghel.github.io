@@ -6,7 +6,7 @@ toc: true
 title: "Reducing Rebalancing Luck"
 description: "The same Ridge backtest gave me three different answers, depending on which Friday I started. So I tried all three at once."
 date: 2026-09-05
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Rebalancing
 permalink: /quants/rebalancing-luck.html
@@ -238,10 +238,13 @@ In the validation period, 48% of
 the draws produced a range at least as wide as the observed 2.65 points.
 In the later period, 87% matched or exceeded the observed 3.77 points.
 
-The block length made little difference: across 21, 63 and 126 sessions,
-the frequencies were 45–55% and 87–90%, respectively. So a gap this wide is
-common even when every schedule has the same mean daily return, and its
-size alone gives me little reason to back the historical winner.
+I also tried blocks of 21 and 126 sessions. Across all three block
+lengths I got 45–55% in the validation period and 87–90% after 2021.
+
+If I’d only run the backtest that gave me 9.42%, I’d have missed
+the 5.65% sitting one Tuesday away. With gaps that wide showing up
+so often even when I give every schedule the same mean return, I
+wouldn’t pick a starting week on the back of that result.
 
 ## Smaller trades, more orders
 {: #smaller-trades-more-rebalance-cycles }

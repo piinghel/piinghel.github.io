@@ -4,7 +4,7 @@ interactive_charts: true
 title: "From Volatility Scaling to Joint Sizing"
 description: "An optimizer can spot a hedge I’d miss by sizing each stock on its own. Without some restraint it also trades a lot."
 date: 2026-08-29
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Joint sizing
 permalink: /quants/joint-sizing.html
@@ -418,9 +418,10 @@ and without the controls its advantage would be gone at about 22 bp per dollar t
 With the controls it trades less than volatility scaling, so higher costs widen
 its lead. It does run at about 160% average gross against 138% in the validation period.
 
-The sensitivity to the starting week is what I examine in
-[*Reducing Rebalancing Luck*]({% link _posts/2026-09-05-rebalancing-luck.md %}).
-I keep the sizing rule fixed there and vary how capital is spread across the schedules.
+That still leaves me with a choice I’d rather avoid. If I rebalance
+every three weeks, which week do I start on? In
+[*Reducing Rebalancing Luck*]({% link _posts/2026-09-05-rebalancing-luck.md %})
+I keep the sizing rule and try splitting the capital across all three.
 
 ## References
 

@@ -124,7 +124,13 @@
     return lanes;
   }
 
-  const api={calendarLanes,COLORS,signedColorScale,stats,path,narrowGrowthTicks,linked,additivePath,displayIndices,displayPeriods};
+  // Only the lower triangle is stored. Both axes use the same bins.
+  function stockTile(triangle,x,y) {
+    const row=Math.max(x,y);
+    return triangle[row*(row+1)/2+Math.min(x,y)];
+  }
+
+  const api={stockTile,calendarLanes,COLORS,signedColorScale,stats,path,narrowGrowthTicks,linked,additivePath,displayIndices,displayPeriods};
   if (typeof module!=='undefined') module.exports=api;
   root.BlogCharts=api;
   if (!root.document) return;
@@ -552,112 +558,242 @@
     select(0);
   }
 
-  // Edges are offsets in the original stock order. The bins differ in size.
-  function stockCorrelations(host,{edges,groups,panels}) {
+  // A single colour key for all 27 cohorts and all three windows.
+  function stockPalette(colors) {
+    const stops=colors.map(hex=>hex.slice(1).match(/../g).map(c=>parseInt(c,16)));
+    return Array.from({length:257},(_,i)=>{
+      const t=i*(stops.length-1)/256,j=Math.min(Math.floor(t),stops.length-2);
+      return 'rgb('+stops[j].map((v,k)=>Math.round(v+(stops[j+1][k]-v)*(t-j))).join(',')+')';
+    });
+  }
+
+  function paintStocks(canvas,cohort,panel,palette,limit,detail) {
+    const {edges,groups}=cohort,n=edges.length-1;
+    const offsets=edges.map(x=>Math.round(x*canvas.width/edges[n]));
+    const ctx=canvas.getContext('2d');
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++) {
+      const value=stockTile(panel.triangle,x,y);
+      const scaled=Math.max(-1,Math.min(1,value/limit));
+      ctx.fillStyle=palette[Math.round(128*(1+scaled))];
+      ctx.fillRect(offsets[x],offsets[y],offsets[x+1]-offsets[x],offsets[y+1]-offsets[y]);
+    }
+    if(!detail)return;
+    ctx.strokeStyle=isDark()?'#cedaff99':'#19365888';
+    ctx.lineWidth=1.6;
+    let start=0;
+    for(const boundary of [...groups,n]){
+      const width=offsets[boundary]-start;
+      ctx.strokeRect(start,start,width,width);
+      start=offsets[boundary];
+    }
+  }
+
+  // Match two candidates at each of the five removal settings in the article.
+  function scoreCrossing(host,{stocks,removal}) {
     const ui=host.querySelector('.blog-chart-ui');
-    const size=edges.at(-1),n=edges.length-1,limit=.4;
-    const frame=element('div','stock-frame'),stage=element('div','stock-stage');
-    const key=buttonGroup('Correlation matrices','stock-key'),controls=element('div','figure-steps');
-    const detail=element('span','step-status'),cursor=element('span','stock-cursor');
-    const scale=element('div','stock-scale');
-    const label=v=>Math.abs(v)<.0005?'≈0%':format(v,true).replace('-','−');
-    const tick=v=>element('span','',v);
-    scale.append(tick('−40%'),tick('0'),tick('+40%'));
-    const maps=[],buttons=[],readings=[];
-    let active=0,cell=null,pinned=false;
-    const date=iso=>new Date(iso).toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
-    const period=panel=>date(panel.first)+' – '+date(panel.last);
-    const select=playback(controls,()=>panels.length,index=>{
-      active=index;
-      buttons.forEach((button,i)=>{
+    const plot=element('div','score-plot');
+    const controls=buttonGroup('Style removed (λ)','score-steps');
+    const x=i=>100*i/(removal.length-1);
+    const scores=stocks.flatMap(stock=>stock.scores),top=Math.max(...scores),bottom=Math.min(...scores);
+    const y=value=>100*(top-value)/(top-bottom);
+    const decimal=value=>(value/100).toFixed(2);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 100 100');
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('aria-hidden','true');
+    for(let v=bottom;v<=top;v+=10) {
+      const tick=element('span','score-tick',decimal(v));
+      tick.style.top=y(v)+'%';
+      plot.append(tick);
+    }
+    plot.append(svg);
+    for(const stock of stocks) {
+      const color='--score-'+stock.name;
+      host.style.setProperty(color+'-light',stock.light);
+      host.style.setProperty(color+'-dark',stock.dark);
+      const line=document.createElementNS(svg.namespaceURI,'polyline');
+      line.setAttribute('points',stock.scores.map((value,i)=>x(i)+','+y(value)).join(' '));
+      line.setAttribute('stroke','var('+color+')');
+      svg.append(line);
+      const label=element('span','score-name',stock.name);
+      label.style.cssText='top:'+y(stock.scores.at(-1))+'%;color:var('+color+')';
+      plot.append(label);
+    }
+    function select(index) {
+      [...controls.children].forEach((button,i)=>{
         button.setAttribute('aria-pressed',String(i===index));
-        maps[i].classList.toggle('current',i===index);
+        button.tabIndex=i===index?0:-1;
       });
-      update();
-    },2400);
+    }
+    removal.forEach((amount,i)=>{
+      const button=element('button');
+      button.type='button';
+      button.style.left=x(i)+'%';
+      button.setAttribute('aria-label',amount+'% removed. '+stocks.map(
+        s=>s.name+' scores '+decimal(s.scores[i])).join(', '));
+      button.append(element('span','score-amount',amount+'%'));
+      for(const stock of stocks) {
+        const value=stock.scores[i],higher=value===Math.max(...stocks.map(s=>s.scores[i]));
+        const dot=element('span','score-point');
+        dot.dataset.stock=stock.name;
+        dot.style.top=y(value)+'%';
+        dot.append(element('span',higher?'score-above':'score-below',stock.name+' '+decimal(value)));
+        button.append(dot);
+      }
+      button.onclick=()=>select(i);
+      button.onkeydown=event=>{
+        const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:removal.length-1}[event.key];
+        if(next===undefined)return;
+        event.preventDefault();
+        if(controls.children[next]){select(next);controls.children[next].focus();}
+      };
+      controls.append(button);
+    });
+    select(removal.indexOf(50));
+    plot.append(controls);
+    ui.append(element('div','score-heading','Adjusted score'),plot,element('div','score-axis','Style removed (λ)'));
+    ui.hidden=false;
+    host.querySelector('.blog-chart-status').hidden=true;
+    host.querySelector('.blog-chart-fallback').hidden=true;
+  }
+
+  function stockCorrelations(host,{years,example,colors,limit}) {
+    const ui=host.querySelector('.blog-chart-ui');
+    const header=element('div','stock-header'),stamp=element('span'),detail=element('span');
+    const frame=element('div','stock-frame'),scale=element('div','stock-scale');
+    const picker=buttonGroup('Matrix shown for each year-end','stock-picker blog-chart-periods');
+    const gallery=buttonGroup('Choose a formation year','stock-years');
+    const month=new Intl.DateTimeFormat('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
+    const date=iso=>month.format(new Date(iso)).replace(' ',' ’');
+    const percent=value=>Math.abs(value)<.0005?'≈0%':format(value,true).replace('-','−');
+    let selected=years.findIndex(item=>item.year===example),view=1,palette;
+    let cell=null,pinned=false;
+    const maps=[],thumbs=[];
+    header.append(stamp,detail);
+    stamp.setAttribute('aria-live','polite');
+    frame.tabIndex=0;
+    frame.setAttribute('role','group');
+    frame.setAttribute('aria-label','Use arrow keys to inspect matching stock groups. Escape clears the selection.');
     const announcement=element('span','stock-announcement');
     announcement.setAttribute('role','status');
-    controls.append(detail,announcement);
-    for(const [i,panel] of panels.entries()) {
-      const canvas=element('canvas'),thumb=element('canvas');
-      canvas.width=canvas.height=thumb.width=thumb.height=size;
-      const button=element('button'),text=element('span'),reading=element('strong');
-      button.type='button';button.onclick=()=>select(i);
-      text.append(element('span','',panel.label),element('small','',period(panel)),reading);
-      button.append(thumb,text);key.append(button);stage.append(canvas);
-      maps.push(canvas);buttons.push(button);readings.push(reading);
-    }
-    function paint() {
-      const stops=signedColorScale();
-      scale.style.backgroundImage='linear-gradient(to right,'+stops.map(s=>s[1]).join(',')+')';
-      const colors=stops.map(([,hex])=>hex.slice(1).match(/../g).map(c=>parseInt(c,16)));
-      const palette=Array.from({length:257},(_,i)=>{
-        const t=i*(colors.length-1)/256,j=Math.min(Math.floor(t),colors.length-2);
-        return 'rgb('+colors[j].map((v,k)=>Math.round(v+(colors[j+1][k]-v)*(t-j))).join(',')+')';
-      });
-      panels.forEach((panel,i)=>{
-        const ctx=maps[i].getContext('2d');
-        panel.values.forEach((value,k)=>{
-          const x=k%n,y=Math.floor(k/n);
-          ctx.fillStyle=palette[Math.round(128*(1+Math.max(-1,Math.min(1,value/limit))))];
-          ctx.fillRect(edges[x],edges[y],edges[x+1]-edges[x],edges[y+1]-edges[y]);
-        });
-        ctx.strokeStyle=isDark()?'#9aaaa9':'#526562';ctx.lineWidth=1.6;
-        let start=0;
-        for(const boundary of [...groups,n]){
-          const width=edges[boundary]-start;
-          ctx.strokeRect(start,start,width,width);
-          start=edges[boundary];
-        }
-        buttons[i].querySelector('canvas').getContext('2d').drawImage(maps[i],0,0);
-      });
-    }
-    function update(announce=false) {
+    scale.append(element('span','','−'+limit*100+'%'),element('span','','0'),element('span','','+'+limit*100+'%'));
+
+    function read(announce=false) {
+      const {edges,panels}=years[selected];
       const interval=i=>(edges[i]+1)+'–'+edges[i+1];
-      const panel=panels[active];
-      detail.textContent=cell?'Stocks '+interval(cell.y)+' × '+interval(cell.x):period(panel);
-      stage.setAttribute('aria-label',panel.label+', '+period(panel)+'. Use the arrow keys to compare tiles. Escape clears the selection.');
-      cursor.hidden=!cell;
-      if(cell) {
-        const {x,y}=cell,pc=v=>100*v/size+'%';
+      detail.textContent=cell?'Stocks '+interval(cell.y)+' × '+interval(cell.x):edges.at(-1)+' stocks';
+      maps.forEach(({cursor,reading},i)=>{
+        cursor.hidden=!cell;
+        const panel=panels[i];
+        if(!cell){reading.textContent='Gap '+(100*panel.gap).toFixed(1)+' pts';return;}
+        const {x,y}=cell,pc=v=>100*v/edges.at(-1)+'%';
         Object.assign(cursor.style,{left:pc(edges[x]),top:pc(edges[y]),
           width:pc(edges[x+1]-edges[x]),height:pc(edges[y+1]-edges[y])});
-      }
-      panels.forEach((p,i)=>{
-        readings[i].textContent=cell?'Tile '+label(p.values[cell.y*n+cell.x]):'Mean '+label(p.mean);
+        reading.textContent='Tile '+percent(stockTile(panel.triangle,x,y));
       });
-      if(announce) {
-        const values=panels.map((p,i)=>p.label+' '+readings[i].textContent);
-        announcement.textContent=[detail.textContent,...values].join('. ');
-      }
+      if(announce)announcement.textContent=[detail.textContent,...maps.map(({reading},i)=>
+        panels[i].label+' '+reading.textContent)].join('. ');
     }
-    function pick(event) {
-      const box=stage.getBoundingClientRect();
-      const bin=f=>Math.max(0,Math.min(n-1,edges.findIndex(edge=>edge>Math.min(size-1,f*size))-1));
+
+    function inspect(event) {
+      const {edges}=years[selected],size=edges.at(-1);
+      const box=event.currentTarget.getBoundingClientRect();
+      const bin=f=>Math.max(0,edges.findIndex(edge=>edge>Math.min(size-1,f*size))-1);
       const x=bin((event.clientX-box.left)/box.width),y=bin((event.clientY-box.top)/box.height);
       const clicked=event.type==='click',same=cell?.x===x&&cell?.y===y;
       if(!clicked&&same)return;
       if(clicked)pinned=!(pinned&&same);
       cell=clicked&&!pinned?null:{x,y};
-      update(clicked);
+      read(clicked);
     }
-    stage.tabIndex=0;stage.setAttribute('role','group');
-    stage.onpointermove=event=>{if(!pinned&&event.pointerType==='mouse')pick(event);};
-    stage.onpointerleave=event=>{if(!pinned&&event.pointerType==='mouse'){cell=null;update();}};
-    stage.onclick=pick;
-    stage.onkeydown=event=>{
-      if(event.key==='Escape'){cell=null;pinned=false;update(true);return;}
+
+    function drawTriptych() {
+      const cohort=years[selected];
+      stamp.textContent='December '+cohort.year;
+      thumbs.forEach(({button},i)=>{
+        button.setAttribute('aria-pressed',String(i===selected));
+        button.tabIndex=i===selected?0:-1;
+      });
+      maps.forEach(({canvas,dates,reading},i)=>{
+        const panel=cohort.panels[i];
+        reading.title='Mean correlation '+percent(panel.mean);
+        dates.textContent=date(panel.first)+' – '+date(panel.last);
+        paintStocks(canvas,cohort,panel,palette,limit,true);
+      });
+      read();
+    }
+
+    function drawYears() {
+      [...picker.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===view)));
+      thumbs.forEach(({canvas,button},i)=>{
+        const cohort=years[i],panel=cohort.panels[view];
+        button.setAttribute('aria-label',cohort.year+', '+panel.label+', mean '+percent(panel.mean));
+        paintStocks(canvas,cohort,panel,palette,limit,false);
+      });
+    }
+
+    function selectYear(index) {
+      selected=index;
+      // The order and stock set change when the groups are formed again.
+      cell=null;pinned=false;
+      drawTriptych();
+    }
+
+    for(const [i,panel] of years[selected].panels.entries()) {
+      const column=element('div'),stage=element('div','stock-stage'),canvas=element('canvas');
+      const dates=element('span','stock-dates'),reading=element('span','stock-reading'),cursor=element('span','stock-cursor');
+      canvas.width=canvas.height=600;
+      stage.onpointermove=event=>{if(!pinned&&event.pointerType==='mouse')inspect(event);};
+      stage.onpointerleave=()=>{if(!pinned){cell=null;read();}};
+      stage.onclick=inspect;
+      stage.append(canvas,cursor);
+      column.append(element('span','stock-label',panel.label),dates,stage,reading);
+      maps.push({canvas,cursor,dates,reading});
+      frame.append(column);
+      const button=element('button','',panel.label);
+      button.type='button';
+      button.onclick=()=>{view=i;drawYears();};
+      picker.append(button);
+    }
+    frame.onkeydown=event=>{
+      if(event.key==='Escape'){cell=null;pinned=false;read(true);return;}
       const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[event.key];
       if(!delta)return;
       event.preventDefault();
-      const clamp=i=>Math.max(0,Math.min(n-1,i));
+      const clamp=i=>Math.max(0,Math.min(years[selected].edges.length-2,i));
       pinned=true;
       cell=cell?{x:clamp(cell.x+delta[0]),y:clamp(cell.y+delta[1])}:{x:0,y:0};
-      update(true);
+      read(true);
     };
-    stage.append(cursor);frame.append(stage,key);
-    ui.append(controls,frame,scale);
-    paint();select(0);
+    for(const [i,{year}] of years.entries()) {
+      const button=element('button'),canvas=element('canvas');
+      canvas.width=canvas.height=160;
+      button.type='button';
+      button.onclick=()=>{
+        selectYear(i);
+        if(header.getBoundingClientRect().top<0)header.scrollIntoView({block:'start'});
+      };
+      button.append(canvas,element('span','',year));
+      gallery.append(button);
+      thumbs.push({button,canvas});
+    }
+    gallery.onkeydown=event=>{
+      const columns=getComputedStyle(gallery).gridTemplateColumns.split(' ').length;
+      const next={ArrowLeft:selected-1,ArrowRight:selected+1,ArrowUp:selected-columns,
+        ArrowDown:selected+columns,Home:0,End:years.length-1}[event.key];
+      if(next===undefined)return;
+      event.preventDefault();
+      if(next>=0&&next<years.length){selectYear(next);thumbs[next].button.focus();}
+    };
+    function paint() {
+      const stops=isDark()?colors.dark:colors.light;
+      scale.style.backgroundImage='linear-gradient(to right,'+stops.join(',')+')';
+      palette=stockPalette(stops);
+      drawYears();
+      drawTriptych();
+    }
+    ui.append(header,frame,announcement,scale,picker,gallery);
+    paint();
     ui.hidden=false;
     host.querySelector('.blog-chart-status').hidden=true;
     host.querySelector('.blog-chart-fallback').hidden=true;
@@ -671,6 +807,7 @@
       if(data.version!==1) throw new Error('Unsupported chart version');
       const cfg=data.charts[host.dataset.chart], bars=['bars','grouped-bars'].includes(cfg.kind);
       if(cfg.kind==='training-windows'){trainingWindows(host,cfg);return;}
+      if(cfg.kind==='score-crossing'){scoreCrossing(host,cfg);return;}
       if(cfg.kind==='stock-correlations'){stockCorrelations(host,cfg);return;}
       if(cfg.kind==='rank-bars'){rankBars(host,cfg);return;}
       await plotly();

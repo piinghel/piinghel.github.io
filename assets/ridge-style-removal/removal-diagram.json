@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "charts": {
+    "scores": {
+      "kind": "score-crossing",
+      "removal": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ],
+      "stocks": [
+        {
+          "name": "A",
+          "scores": [
+            80,
+            70,
+            60,
+            50,
+            40
+          ],
+          "light": "#165ebd",
+          "dark": "#8dbafe"
+        },
+        {
+          "name": "B",
+          "scores": [
+            60,
+            65,
+            70,
+            75,
+            80
+          ],
+          "light": "#b54220",
+          "dark": "#ff9476"
+        }
+      ]
+    }
+  }
+}

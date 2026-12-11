@@ -230,30 +230,57 @@ test('calendar dots that share a lane stay at least a marker width apart',()=>{
   assert.equal(periods[1].points.find(p=>p.weekday===2&&p.sleeves===3).annual_return.toFixed(2),'7.58');
 });
 
-test('each matrix preserves the 850-stock order and the pair-weighted mean and group contrast',()=>{
+test('the last long candidate changes between 25% and 50% removal',()=>{
+  const file=path.join(__dirname,'../assets/ridge-style-removal/removal-diagram.json');
+  const {removal,stocks:[a,b]}=JSON.parse(fs.readFileSync(file)).charts.scores;
+  assert.deepEqual(removal,[0,25,50,75,100]);
+  assert.deepEqual(a.scores,removal.map(p=>80-p*40/100));
+  assert.deepEqual(b.scores,removal.map(p=>60+p*20/100));
+  assert.deepEqual(removal.map((_,i)=>a.scores[i]>b.scores[i]?a.name:b.name),['A','A','B','B','B']);
+});
+
+test('all 27 formation years preserve stock pairs, common dates and the reported contrasts',()=>{
   const data=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/residual-risk/correlations.json')));
-  const {edges,groups,panels}=data.charts.correlations;
-  assert.equal(edges[0],0);
-  assert.equal(edges.at(-1),850);
-  assert.equal(panels.length,3);
-  const sizes=edges.slice(1).map((end,i)=>end-edges[i]);
-  const group=i=>groups.filter(start=>start<=i).length;
-  const n=sizes.length;
-  for(const [index,panel] of panels.entries()){
-    assert.equal(panel.values.length,n*n);
-    const counts=[0,0],sums=[0,0];
-    panel.values.forEach((value,k)=>{
-      const row=Math.floor(k/n),col=k%n;
-      assert.equal(value,panel.values[col*n+row]);
-      assert.ok(Number.isFinite(value)&&Math.abs(value)<=1);
-      const pairs=sizes[row]*(sizes[col]-(row===col?1:0)),bucket=group(row)===group(col)?0:1;
-      counts[bucket]+=pairs;sums[bucket]+=pairs*value;
-    });
-    assert.equal(counts[0]+counts[1],850*849);
-    assert.ok(Math.abs((sums[0]+sums[1])/(850*849)-panel.mean)<1e-6);
-    if(index===0)assert.equal(Math.round(panel.mean*1000),247);
-    else assert.ok(Math.abs(sums[0]/counts[0]-sums[1]/counts[1]-[null,.084528424,.050488797][index])<1e-6);
+  const {years,example,limit,colors}=data.charts.correlations;
+  assert.equal(example,2021);
+  assert.deepEqual(years.map(c=>c.year),Array.from({length:27},(_,i)=>1998+i));
+  assert.equal(limit,.4);
+  for(const stops of Object.values(colors))assert.equal(stops.length%2,1);
+  for(const {year,edges,groups,panels} of years){
+    assert.equal(edges[0],0);
+    const stocks=edges.at(-1),sizes=edges.slice(1).map((end,i)=>end-edges[i]);
+    assert.ok(sizes.every(size=>size>1&&size<=20));
+    assert.equal(groups.length,10);
+    const group=i=>groups.filter(start=>start<=i).length;
+    const n=sizes.length;
+    const [raw,formation,forward]=panels;
+    assert.equal(raw.first,formation.first);
+    assert.equal(raw.last,formation.last);
+    assert.equal(Number(formation.last.slice(0,4)),year);
+    assert.ok(formation.last<forward.first&&forward.first<forward.last);
+    for(const panel of panels) {
+      assert.equal(panel.triangle.length,n*(n+1)/2);
+      const counts=[0,0],sums=[0,0];
+      for(let row=0;row<n;row++)for(let col=0;col<n;col++) {
+        const value=charts.stockTile(panel.triangle,col,row);
+        assert.equal(value,charts.stockTile(panel.triangle,row,col));
+        assert.ok(Number.isFinite(value)&&Math.abs(value)<=1);
+        const pairs=sizes[row]*(sizes[col]-(row===col?1:0)),bucket=group(row)===group(col)?0:1;
+        counts[bucket]+=pairs;sums[bucket]+=pairs*value;
+      }
+      assert.equal(counts[0]+counts[1],stocks*(stocks-1));
+      assert.ok(Math.abs((sums[0]+sums[1])/(stocks*(stocks-1))-panel.mean)<1e-6);
+      assert.ok(Math.abs(sums[0]/counts[0]-sums[1]/counts[1]-panel.gap)<1e-6);
+    }
+    if(year===example) {
+      assert.equal(stocks,850);
+      assert.equal(Math.round(raw.mean*1000),247);
+      assert.ok(Math.abs(formation.gap-.084528424)<1e-6);
+      assert.ok(Math.abs(forward.gap-.050488797)<1e-6);
+    }
+    if(year===2020)assert.deepEqual([formation,forward].map(p=>Math.round(p.gap*1000)),[91,29]);
   }
+  assert.equal(years.reduce((a,b)=>a.panels[2].gap>b.panels[2].gap?a:b).year,example);
 });
 
 test('the twelve expanding windows use the saved fit dates and keep the reporting split inside one forecast block',()=>{

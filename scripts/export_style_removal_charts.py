@@ -1,15 +1,20 @@
 """Figures for the Ridge style-removal article.
 
 Reads the evidence of projects/ridge_style_removal (see its README) and writes
-static light/dark/mobile SVGs plus the interactive cumulative-gap chart into assets/ridge-style-removal.
+static light/dark/mobile SVGs plus the interactive example and cumulative-gap chart into assets/ridge-style-removal.
 Statistics are computed per rebalance calendar and then averaged; only portfolio aggregates are exported.
 """
 from __future__ import annotations
+
 import datetime as dt
-from pathlib import Path
+import json
 from dataclasses import dataclass
+from pathlib import Path
+
 import matplotlib
+
 matplotlib.use("svg")
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import polars as pl
 from blog_charts import dates_with_opening_mark, series, write_chart
@@ -39,9 +44,12 @@ def palette(dark: bool) -> dict[str, str]:
             "other": "#4b565f" if dark else "#d3d9de"}
 
 
-def sharpe(frame: pl.DataFrame, arm: str) -> float:
-    """Net Sharpe per calendar, averaged over the three calendars."""
-    return sum(frame[f"{arm}_o{k}"].mean() / frame[f"{arm}_o{k}"].std() * 252 ** .5 for k in range(3)) / 3
+def daily_volatility(values: pl.Series) -> float:
+    """The equal-volatility comparison needs a positive scale on each schedule."""
+    sigma = values.std()
+    if not isinstance(sigma, float) or sigma <= 0:
+        raise ValueError(f"Invalid daily volatility for {values.name}")
+    return sigma
 
 
 def returns(data: Path) -> pl.DataFrame:
@@ -61,24 +69,49 @@ def style(ax, c: dict, mobile: bool, grid: str = "y") -> None:
         side.set_visible(False)
 
 
-def render_diagram(out: Path, dark: bool, mobile: bool) -> None:
-    """The one operation that differs between the original and adjusted book."""
+def export_score_example(out: Path) -> None:
+    """Illustrative scores, in hundredths. The same five settings drive both displays."""
+    removal = (0, 25, 50, 75, 100)
+    stocks = []
+    for name, raw, fitted, light, dark in (
+        ("A", 80, 40, "#165ebd", "#8dbafe"),
+        ("B", 60, -20, "#b54220", "#ff9476"),
+    ):
+        scores = [round(raw - fitted * fraction / 100) for fraction in removal]
+        stocks.append({"name": name, "scores": scores, "light": light, "dark": dark})
+
+    chart = {"kind": "score-crossing", "removal": removal, "stocks": stocks}
+    (out / "removal-diagram.json").write_text(
+        json.dumps({"version": 1, "charts": {"scores": chart}}, indent=2) + "\n"
+    )
+    for dark_mode in (False, True):
+        for mobile in (False, True):
+            render_diagram(out, dark_mode, mobile, stocks, removal)
+
+
+def render_diagram(
+    out: Path, dark: bool, mobile: bool, stocks: list[dict], removal: tuple[int, ...]
+) -> None:
     c = palette(dark)
-    with plt.rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "none",
-                         "svg.hashsalt": "style-removal-diagram"}):
-        fig, ax = plt.subplots(figsize=(4.6, .95) if mobile else (7.8, .85))
-        fig.set_facecolor(c["bg"])
-        ax.set(xlim=(0, 1), ylim=(0, 1))
-        ax.axis("off")
-        stages = [(0.09, "Ridge\nscore"), (.50, "Subtract λ × fitted\nstyle contribution"),
-                  (.91, "Portfolio\noptimizer")]
-        for x, label in stages:
-            ax.text(x, .5, label, ha="center", va="center", color=c["ink"],
-                    fontsize=10 if mobile else 11, linespacing=1.3)
-        for start, end in ((.19, .28), (.72, .8)):
-            ax.annotate("", xy=(end, .5), xytext=(start, .5),
-                        arrowprops={"arrowstyle": "->", "color": c["muted"], "lw": .9})
-        fig.subplots_adjust(left=.02, right=.98, bottom=.08, top=.92)
+    with plt.rc_context({"font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans", "Arial"],
+                         "svg.fonttype": "none", "svg.hashsalt": "style-removal-diagram"}):
+        fig, ax = plt.subplots(figsize=(4.3, 2.85) if mobile else (7.5, 2.7))
+        style(ax, c, mobile)
+        ax.set(xlim=(0, 100), ylim=(37, 83))
+        ax.set_xticks(removal, [f"{x}%" for x in removal])
+        ticks = range(40, 81, 10)
+        ax.set_yticks(list(ticks), [f"{y / 100:.2f}" for y in ticks])
+        ax.tick_params(pad=8, labelsize=11 if mobile else 10)
+        ax.set_xlabel("Style removed (λ)", color=c["muted"], labelpad=8, fontsize=11)
+        ax.text(0, 1.08, "Adjusted score", transform=ax.transAxes,
+                color=c["ink"], fontsize=12)
+        for stock, marker in zip(stocks, ("o", "D"), strict=True):
+            color = stock["dark" if dark else "light"]
+            ys = stock["scores"]
+            ax.plot(removal, ys, color=color, lw=1.8, marker=marker, markersize=5,
+                    markeredgewidth=1.5, markerfacecolor=c["bg"], clip_on=False)
+            ax.annotate(stock["name"], (100, ys[-1]), xytext=(10, 0),
+                        textcoords="offset points", va="center", color=color, fontsize=12)
         save(fig, svg_path(out / "removal-diagram", mobile=mobile, dark=dark), c)
 
 
@@ -189,55 +222,63 @@ def gap_series(settings: StyleRemovalFigures) -> tuple[list[str], list[dict]]:
     dates = dates_with_opening_mark(frame["date"].to_list())
     data = []
     for arm, label, role, _, dash in settings.arms:
-        diff = sum(frame[f"{arm}_o{k}"] * (frame[f"none_o{k}"].std() / frame[f"{arm}_o{k}"].std()) - frame[f"none_o{k}"]
-                   for k in range(3)) / 3
+        gaps = []
+        for schedule in range(3):
+            base = frame[f"none_o{schedule}"]
+            variant = frame[f"{arm}_o{schedule}"]
+            scale = daily_volatility(base) / daily_volatility(variant)
+            gaps.append(variant * scale - base)
+        diff = sum(gaps[1:], start=gaps[0]) / len(gaps)
         data.append(series(arm, label, role, [0.0, *diff.to_list()], additive=True, drawdown=False, dash=dash))
     return dates, data
 
 
 def export_gap_chart(assets: Path, settings: StyleRemovalFigures) -> None:
     dates, data = gap_series(settings)
-    write_chart(assets / "equal-vol-gap.json", dates, data, {"gap": dict(
-        kind="performance", series=[s["id"] for s in data], additive=True,
-        unit="Points vs no removal, equal volatility", statistics=False, zeroReference=True,
-        showWindow=False, dateLabelSpacing=10,
-        dateTicks=[dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2020-01-01", dates[-1]],
-        mobileDateTicks=[dates[0], "2005-01-01", "2015-01-01", dates[-1]],
-        start=dates[0], marker=f"{settings.split_year}-01-01", shade=[[f"{settings.split_year}-01-01", dates[-1]]],
-        episodes=[["1999–2018", dates[0], "2018-12-31"], ["2019–2026", "2018-12-31", dates[-1]]],
-        note="Sum of daily net return differences against no removal, each variant scaled to the volatility of no removal, mean of three rebalance schedules, points of capital. Shaded: 2019 onward.")})
+    write_chart(assets / "equal-vol-gap.json", dates, data, {"gap": {
+        "kind": "performance", "series": [s["id"] for s in data], "additive": True,
+        "unit": "Points vs no removal, equal volatility", "statistics": False, "zeroReference": True,
+        "showWindow": False, "dateLabelSpacing": 10,
+        "dateTicks": [dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2020-01-01", dates[-1]],
+        "mobileDateTicks": [dates[0], "2005-01-01", "2015-01-01", dates[-1]],
+        "start": dates[0], "marker": f"{settings.split_year}-01-01", "shade": [[f"{settings.split_year}-01-01", dates[-1]]],
+        "episodes": [["1999–2018", dates[0], "2018-12-31"], ["2019–2026", "2018-12-31", dates[-1]]],
+        "note": "Sum of daily net return differences against no removal, each variant scaled to the volatility of no removal, mean of three rebalance schedules, points of capital. Shaded: 2019 onward."}})
 
 
 def render_gap(out: Path, dark: bool, mobile: bool, settings: StyleRemovalFigures) -> None:
     c = palette(dark)
     dates, data = gap_series(settings)
-    x = [dt.date.fromisoformat(d) for d in dates]
+    x = mdates.date2num([dt.date.fromisoformat(d) for d in dates])
     with plt.rc_context({"font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans", "Arial"],
                          "svg.fonttype": "none", "svg.hashsalt": "style-removal-gap"}):
         fig, ax = plt.subplots(figsize=(4.4, 4.0) if mobile else (9.4, 3.9))
-        fig.set_facecolor(c["bg"]); style(ax, c, mobile)
+        fig.set_facecolor(c["bg"])
+        style(ax, c, mobile)
         ax.axhline(0, color=c["ink"], lw=0.8)
-        ax.axvspan(dt.date(settings.split_year, 1, 1), x[-1], color=c["grid"], alpha=0.55, zorder=0)
-        cumulative = {}
-        for (arm, label, _, colour, dash), s in zip(settings.arms, data):
+        ax.axvspan(mdates.date2num(dt.date(settings.split_year, 1, 1)), x[-1], color=c["grid"], alpha=0.55, zorder=0)
+        for (_, label, _, colour, dash), s in zip(settings.arms, data, strict=True):
             values = [0.0]
             for v in s["values"][1:]:
                 values.append(values[-1] + v * 100)
-            cumulative[arm] = values
             ax.plot(x, values, color=c[colour], lw=1.7, ls="--" if dash == "dash" else "-")
-            ax.text(x[-1] + dt.timedelta(days=150), values[-1], label, va="center", fontsize=10, color=c[colour])
-        ax.set_xlim(x[0], x[-1] + dt.timedelta(days=(900 if mobile else 1000)))
+            ax.text(x[-1] + 150, values[-1], label, va="center", fontsize=10, color=c[colour])
+        ax.set_xlim(x[0], x[-1] + (900 if mobile else 1000))
         ticks = (2005, 2015) if mobile else (2005, 2010, 2015, 2020)
-        ax.set_xticks([x[0], *[dt.date(y, 1, 1) for y in ticks]], [str(x[0].year), *map(str, ticks)])
+        ax.set_xticks([x[0], *mdates.date2num([dt.date(y, 1, 1) for y in ticks])],
+                      [dates[0][:4], *map(str, ticks)])
         save(fig, svg_path(out / "equal-vol-gap", mobile=mobile, dark=dark), c)
 
 
-def export(assets: Path, *, settings: StyleRemovalFigures = StyleRemovalFigures()) -> None:
+DEFAULT_FIGURES = StyleRemovalFigures()
+
+
+def export(assets: Path, *, settings: StyleRemovalFigures = DEFAULT_FIGURES) -> None:
     assets.mkdir(parents=True, exist_ok=True)
+    export_score_example(assets)
     export_gap_chart(assets, settings)
     for dark in (False, True):
         for mobile in (False, True):
-            render_diagram(assets, dark, mobile)
             for render in (render_shares, render_risk_return, render_deltas):
                 render(assets, dark, mobile, settings.data)
             render_gap(assets, dark, mobile, settings)

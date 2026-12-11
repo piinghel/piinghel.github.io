@@ -3,7 +3,7 @@ layout: post
 title: "Sizing a Low-Volatility Portfolio"
 description: "A dollar long low-volatility stocks and a dollar short high-volatility stocks left the portfolio with a beta of −1.12. I tried sizing the two sides by risk."
 date: 2024-12-15
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 interactive_charts: true
 categories: ["Signals"]
 article_label: Signals · Low volatility
@@ -20,11 +20,13 @@ Effect: Lower Risk Without Lower Return*](https://repub.eur.nl/pub/10460).
 Frazzini and Pedersen offer one explanation: investors who cannot easily borrow
 bid up stocks with more market exposure, lowering their expected returns.[^bab]
 
-Once I’ve sorted the stocks, I still have to decide how much to put on
-each side. If I buy a dollar of low-volatility stocks and short a dollar
-of high-volatility stocks, the shorts can easily dominate the portfolio.
-I compare equal weights with inverse-volatility sizing, then hedge both
-portfolios to see how much of the difference comes from market exposure.
+Here’s where I get stuck if I try to turn that into a portfolio.
+For every dollar I put in the quiet stocks, how much of the volatile
+ones should I short? A dollar sounds reasonable until I look at how
+much of the risk I’ve put on the short side.
+
+I tried equal weights and inverse-volatility sizing, then hedged both
+portfolios to see how much of the difference came from market exposure.
 
 ## Returns and risk across volatility deciles
 {: #what-the-ranking-selects }
