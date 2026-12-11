@@ -5,25 +5,25 @@
   --font-sans: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Source Serif 4", Georgia, serif;
   --font-mono: "Source Code Pro", "SFMono-Regular", Consolas, monospace;
-  --ink: #242725;
-  --muted-ink: #606663;
-  --caption-number: #686e6b;
-  --rule: #e1e5e2;
-  --accent: #22634f;
-  --accent-dark: #104d3f;
-  --soft-accent: #f3f6f4;
+  --ink: #22252a;
+  --muted-ink: #5c626c;
+  --caption-number: #656c76;
+  --rule: #dee2e8;
+  --accent: #205aaa;
+  --accent-dark: #143f80;
+  --soft-accent: #f3f5f9;
   --page-surface: #fff;
   --reading-width: 42rem;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #d5dadb;
-  --muted-ink: #a4aeb1;
-  --caption-number: #959fa2;
-  --rule: #2a3339;
-  --accent: #95ceb9;
-  --accent-dark: #bce6d6;
-  --soft-accent: #151d22;
+  --ink: #d8dbe0;
+  --muted-ink: #a6acb6;
+  --caption-number: #9ba3af;
+  --rule: #2c323b;
+  --accent: #94bbff;
+  --accent-dark: #bfd6ff;
+  --soft-accent: #181e28;
   --page-surface: #0d1117;
 }
 * { box-sizing: border-box; }

@@ -88,24 +88,29 @@ Go back just one year and the comparison changes. The December 2020
 groups started with an even wider gap, 9.1 points. A year later only
 2.9 points were left.
 
-Across all 27 year-ends, the gap averaged about 5 points in the year
-I used to form the groups and about 2 points the following year
-(Figure 2).
+I’d miss this if I just looked at the average across all pairs.
+From January 1999 to May 2026, the average trailing one-year correlation
+of stock returns ranged from 11% to 56%. For residuals it stayed within
+a tenth of a percentage point of zero.
 
 One fairly simple explanation is that I’ve rediscovered the sectors.
-So I shuffle the group labels within each sector. That way each group
-keeps exactly the same sector mix, but the stocks filling those places
-change.
+So I shuffled the group labels within each sector. That way each group
+kept exactly the same sector mix, but the stocks filling those places
+changed.
 
-The following year’s gap averages less than half a point after the
-shuffle. In all 27 years the original groups sit above the 95th
-percentile of the shuffles (Figure 2). The sector mix alone leaves
-quite a bit unexplained.
+Figure 2 shows the gap for each set of groups, first over the year
+I used to pick them and then over the following year. On average it
+fell from 4.7 to 2.1 percentage points.
 
 <div id="figure-2" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/factor-risk-sizing/residuals" mobile="/assets/factor-risk-sizing/residuals_mobile" version="1" alt="Average stock correlation varies over time while average residual correlation stays near zero. Pairs in the same group were more correlated the following year than the sector-shuffle threshold in all 27 formation years." %}
-  <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Residual groups one year later.</span> Dots show next-year within-group minus between-group correlation. Short marks give the 95th percentile after shuffling labels within sectors.</p>
+  {% include theme-svg-figure.html base="/assets/factor-risk-sizing/residuals" mobile="/assets/factor-risk-sizing/residuals_mobile" version="2" alt="Across all 27 year-ends from 1998 to 2024 the residual correlation gap narrowed the following year. The December 2021 groups kept the largest gap, 5.05 percentage points." %}
+  <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">How much of the gap lasted?</span> Each dot shows the gap when I formed the groups in December. The bar shows the gap for the same pairs over the next 252 sessions.</p>
 </div>
+
+How close did the shuffle get? For each year I took the 95th
+percentile of the next year’s gaps after shuffling. The highest
+of those 27 cutoffs was 0.12 points. Even the weakest result for
+the original groups, the ones I picked in December 2006, was 0.78 points.
 
 Most of the persistence was within sectors. Through 2021 the forward gap was about 8 points for same-sector pairs and less than 1 point for cross-sector pairs matched on industry mix. The cross-sector gap was positive in each of those 23 formation years. That points at the sector factors. The model has broad sectors, and finer industry factors would move some of this co-movement from the residuals into the factors. I haven’t tested how much.
 

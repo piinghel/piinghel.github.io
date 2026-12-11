@@ -8,10 +8,9 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
-from matplotlib.ticker import FuncFormatter, PercentFormatter
-
 from blog_charts import dates_with_opening_mark, series, write_chart
 from figure_svg import save_svg, svg_path
+from matplotlib.ticker import PercentFormatter
 
 
 def portfolio_paths(daily: Path, portfolios: tuple) -> pl.DataFrame:
@@ -31,13 +30,18 @@ def export_interactive(returns, portfolios, output):
         series(key, label, role, [0.0, *returns[key]], additive=True, visible=visible)
         for key, label, role, _, visible in portfolios
     ]
-    chart = dict(kind="performance", series=[line["id"] for line in lines], additive=True, drawdown=True,
-                 unit="Net P&L (points)",
-                 episodes=[["Validation", dates[0], "2021-12-31"],
-                           ["Later period", "2021-12-31", dates[-1]]],
-                 note="Cumulative P&L from equal capital in each schedule. The article table averages each schedule’s own statistic.")
-    write_chart(output / "performance.json", dates,
-                lines, {"performance": chart})
+    chart = {
+        "kind": "performance",
+        "series": [line["id"] for line in lines],
+        "additive": True,
+        "drawdown": True,
+        "unit": "Net P&L (points)",
+        "episodes": [["Validation", dates[0], "2021-12-31"],
+                     ["Later period", "2021-12-31", dates[-1]]],
+        "note": ("Cumulative P&L from equal capital in each schedule. "
+                 "The article table averages each schedule’s own statistic."),
+    }
+    write_chart(output / "performance.json", dates, lines, {"performance": chart})
 
 
 def render_performance(returns, portfolios, destination, *, colors, grid, mobile):
@@ -77,7 +81,47 @@ def render_performance(returns, portfolios, destination, *, colors, grid, mobile
     save_svg(fig, destination, transparent=True)
 
 
-def render_figures(returns, portfolios, pairs, clusters, output, dark, mobile):
+def render_persistence(clusters: pl.DataFrame, destination: Path, *, mobile: bool, dark: bool) -> None:
+    """Compare the same stock pairs in two windows, indexed by the year they were grouped."""
+    years = clusters["formation"].dt.year().to_numpy()
+    start = clusters["fit_contrast"].to_numpy() * 100
+    later = clusters["forward_contrast"].to_numpy() * 100
+    threshold = clusters["within_sector_upper95"].to_numpy() * 100
+    if not np.array_equal(years, np.arange(1998, 2025)):
+        raise ValueError("Expected one December observation per year from 1998 through 2024")
+    if not np.all((later > threshold) & (start > later) & (start <= 10) & (later > 0)):
+        raise ValueError("Check the gap ordering, plot limits and shuffle comparison")
+    ink, muted, grid, neutral, accent = (
+        ("#d8dbe0", "#a6acb6", "#262d36", "#a3afbf", "#ff9879") if dark else
+        ("#22252a", "#5c626c", "#e7eaef", "#6e7c8f", "#c35032")
+    )
+    style = {"font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans", "Arial"],
+             "svg.fonttype": "none", "svg.hashsalt": "factor-risk-sizing",
+             "font.size": 11 if mobile else 10.5, "text.color": ink}
+    with plt.rc_context(style):
+        fig, ax = plt.subplots(figsize=(4.1, 3.2) if mobile else (7.5, 3.55))
+        fig.subplots_adjust(left=.095 if mobile else .05, right=.958 if mobile else .982, bottom=.14, top=.74)
+        ax.set_axisbelow(True)
+        ax.spines[:].set_visible(False)
+        ax.grid(axis="y", linewidth=.65, color=grid)
+        ax.tick_params(length=0, pad=7, colors=muted)
+        ax.set_xlim(years[0] - .65, years[-1] + .65)
+        ax.set_ylim(0, 10)
+        ax.set_yticks(range(0, 11, 2))
+        ticks = [1998, 2005, 2012, 2019, 2024] if mobile else [1998, 2002, 2006, 2010, 2014, 2018, 2021, 2024]
+        ax.set_xticks(ticks)
+        ax.vlines(years, later, start, colors=neutral, alpha=.56, linewidth=.85)
+        ax.plot(years, start, marker="o", markersize=4 if mobile else 4.5,
+                color=neutral, linestyle="none", label="At year-end")
+        ax.bar(years, later, width=.6, color=accent, label="One year later")
+        fig.text(.01, .93, "Correlation gap (percentage points)", fontsize=12, ha="left")
+        fig.legend(loc="upper left", bbox_to_anchor=(.01, .875), frameon=False,
+                   borderaxespad=0, borderpad=0, ncol=2, labelcolor=ink,
+                   handlelength=.85, handleheight=.8, handletextpad=.45, columnspacing=1.5)
+        save_svg(fig, destination, transparent=True)
+
+
+def render_figures(returns, portfolios, clusters, output, dark, mobile):
     ink, blue, violet, grid = (
         ("#d3dbe4", "#68a9ed", "#b89be9", "#39434e") if dark
         else ("#283542", "#2165a6", "#7950a2", "#d8dee4")
@@ -91,34 +135,8 @@ def render_figures(returns, portfolios, pairs, clusters, output, dark, mobile):
             returns, portfolios, svg_path(output / "performance", mobile=mobile, dark=dark),
             colors=colors, grid=grid, mobile=mobile,
         )
-        fig, (upper, lower) = plt.subplots(2, 1, figsize=(4.5 if mobile else 8.4, 4.7),
-                                            layout="constrained", sharex=True)
-        for axis in [upper, lower]:
-            axis.spines[:].set_visible(False)
-            axis.tick_params(length=0, pad=4)
-            axis.grid(axis="y", color=grid, linewidth=0.6)
-            axis.set_axisbelow(True)
-        upper.plot(pairs["decision"], pairs["raw_pair_correlation"], color=blue, lw=1)
-        upper.plot(pairs["decision"], pairs["residual_pair_correlation"], color=violet, lw=1.5, ls="--")
-        for col, label, color in [("raw_pair_correlation", "Stocks", blue),
-                                  ("residual_pair_correlation", "Residuals", violet)]:
-            upper.annotate(label, (pairs["decision"][-1], pairs[col][-1]), xytext=(4, 0),
-                           textcoords="offset points", color=color, va="center", fontsize=9)
-        upper.margins(x=0)
-        upper.set_title("Average one-year pairwise correlation", loc="left")
-        upper.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-        lower.scatter(clusters["last_forward"], 100 * clusters["forward_contrast"], color=blue, s=19)
-        lower.scatter(clusters["last_forward"], 100 * clusters["within_sector_upper95"],
-                      color=ink, s=18, marker="_")
-        lower.axhline(0, color=grid, linewidth=0.7)
-        lower.set_title("Within-group minus outside, next year", loc="left")
-        lower.yaxis.set_major_formatter(FuncFormatter(lambda value, pos: f"{value:g} pp"))
-        # Leave space inside the exported figure for the two direct labels.
-        upper.set_xlim(pairs["decision"][0], pairs["decision"][-1] + timedelta(days=6*365 if mobile else 3*365))
-        lower.xaxis.set_major_locator(mdates.YearLocator(6 if mobile else 5))
-        lower.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-        destination = svg_path(output / "residuals", mobile=mobile, dark=dark)
-        save_svg(fig, destination, transparent=True)
+    render_persistence(clusters, svg_path(output / "residuals", mobile=mobile, dark=dark),
+                       mobile=mobile, dark=dark)
 
 
 def export_realized_risk(daily, portfolios, output, sessions, annualization, risk_budget):
@@ -146,9 +164,12 @@ def export_realized_risk(daily, portfolios, output, sessions, annualization, ris
              for key, label, role, dash, visible in portfolios]
     lines.append(series("budget", "Optimizer budget", "comparison", [100*risk_budget]*len(dates), dash="dot", visible=True))
     slug = "realized-risk"
-    write_chart(output / (slug + ".json"), [date.isoformat() for date in dates], lines,
-                {slug: dict(kind="values", series=[line["id"] for line in lines],
-                            unit=f"Trailing {sessions}-session net volatility (%)")})
+    chart = {
+        "kind": "values",
+        "series": [line["id"] for line in lines],
+        "unit": f"Trailing {sessions}-session net volatility (%)",
+    }
+    write_chart(output / (slug + ".json"), [date.isoformat() for date in dates], lines, {slug: chart})
     for mobile in (False, True):
         for dark in (False, True):
             ink, blue, violet, grid = (("#d3dbe4", "#68a9ed", "#b89be9", "#39434e") if dark
@@ -239,10 +260,15 @@ def main():
     export_realized_risk(args.daily, portfolios, args.output, 252, 252, .07)
     calibration = pl.read_csv(args.fixed_book_forecasts)
     pairs = pl.read_csv(args.pair_history, try_parse_dates=True).sort("decision")
-    clusters = pl.read_csv(args.clusters, try_parse_dates=True).sort("last_forward")
+    # The all-pairs comparison is now reported in the paragraph above Figure 2.
+    raw = pairs["raw_pair_correlation"].to_numpy()
+    residual = pairs["residual_pair_correlation"].to_numpy()
+    print(f"Mean pair correlations, {pairs['decision'][0]} to {pairs['decision'][-1]}: "
+          f"stocks {raw.min():.2%} to {raw.max():.2%}, residuals {residual.min():.2%} to {residual.max():.2%}")
+    clusters = pl.read_csv(args.clusters, try_parse_dates=True).sort("formation")
     for mobile in [False, True]:
         for dark in [False, True]:
-            render_figures(returns, portfolios, pairs, clusters, args.output, dark, mobile)
+            render_figures(returns, portfolios, clusters, args.output, dark, mobile)
             render_fixed_book(calibration, args.output, dark=dark, mobile=mobile)
 
 

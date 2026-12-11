@@ -25,8 +25,9 @@
 .shared-series button[data-dash="dash"]::before { border-top-style:dashed; }
 .shared-series button[data-dash="dot"]::before { border-top-style:dotted; }
 html[data-theme="dark"] .shared-series button::before { border-color:var(--series-dark); }
-.shared-series button[aria-pressed="false"] { color:var(--muted-ink); text-decoration:line-through; }
-.shared-series button[aria-pressed="false"]::before { opacity:.35; }
+.shared-series button[aria-pressed="false"] { color:var(--muted-ink); }
+.shared-series button[aria-pressed="false"]::before { border-color:currentColor; border-top-style:dotted; opacity:.65; }
+.shared-series button:hover { text-decoration:underline; text-underline-offset:.25em; }
 .regime-comparison-figure .blog-chart { margin:.25rem 0 .9rem; }
 .regime-comparison-figure .blog-chart-heading { font-weight:400; margin-bottom:.55rem; }
 @media(max-width:760px) { .regime-comparison-figure:has(.shared-series) { grid-template-columns:1fr; } }

@@ -6,16 +6,21 @@ review_ridge_stats.csv). Sharpe by momentum-risk bucket is computed from the por
 evidence exported for the public study (projects/momentum_crashes_public/outputs/evidence).
 """
 from __future__ import annotations
+
 import datetime as dt
 from pathlib import Path
-import matplotlib
-matplotlib.use("svg")
-import matplotlib.pyplot as plt
-import polars as pl
 from types import MappingProxyType
 
+import matplotlib
+
+matplotlib.use("svg")
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+import polars as pl
 from export_momentum_charts import MomentumEvidence, momentum_history
 from figure_svg import save_svg, svg_path
+
+DEFAULT_EVIDENCE = MomentumEvidence()
 
 # Lagged momentum-risk state g (WML volatility over its expanding median, floored at 1); thresholds fixed before plotting.
 # The five-session smoothing lets g decay towards 1, so "calm" allows 1e-4 (a removed share below 0.0002).
@@ -36,8 +41,9 @@ def palette(dark: bool) -> dict[str, str]:
     return {"bg": "#0d1117" if dark else "#ffffff", "ink": "#e4e7ea" if dark else "#25313a",
             "muted": "#9ba5af" if dark else "#59636e", "grid": "#37414a" if dark else "#e2e6e9",
             "base": "#a0acb4" if dark else "#606e77",
-            "cap": "#85b9aa" if dark else "#427a70", "overlay": "#89b5cc" if dark else "#426e89",
-            "learned": "#c4a36f" if dark else "#896835"}
+            "cap": "#8cb7ff" if dark else "#225bc1", "overlay": "#89b5cc" if dark else "#426e89",
+            "learned": "#ff9375" if dark else "#b44123",
+            "equal": "#c3cad4" if dark else "#343b47"}
 
 
 def render(out: Path, dark: bool, mobile: bool, *, rows=ROWS, markers=MARKER) -> None:
@@ -79,7 +85,7 @@ def render(out: Path, dark: bool, mobile: bool, *, rows=ROWS, markers=MARKER) ->
         save_svg(fig, path, facecolor=c["bg"], tight_padding=0.12)
 
 
-def sharpe_by_state(rules: tuple[str, ...] = ("baseline", "score_overlay"), *, settings: MomentumEvidence = MomentumEvidence(), buckets=BUCKETS) -> pl.DataFrame:
+def sharpe_by_state(rules: tuple[str, ...] = ("baseline", "score_overlay"), *, settings: MomentumEvidence = DEFAULT_EVIDENCE, buckets=BUCKETS) -> pl.DataFrame:
     """Net Sharpe per schedule within each state bucket, then averaged over schedules; share of trading days."""
     returns = pl.scan_parquet(settings.evidence / "schedule_returns.parquet").filter(
         pl.col("date") <= settings.end, pl.col("rule").is_in(rules)).collect().sort("date")
@@ -95,7 +101,7 @@ def sharpe_by_state(rules: tuple[str, ...] = ("baseline", "score_overlay"), *, s
                                             pl.col("sharpe").max().alias("high"), pl.col("share").mean()))
 
 
-def render_state(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvidence = MomentumEvidence(), buckets=BUCKETS) -> None:
+def render_state(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvidence = DEFAULT_EVIDENCE, buckets=BUCKETS) -> None:
     c = palette(dark)
     stats = {(r["rule"], r["bucket"]): r for r in sharpe_by_state(settings=settings, buckets=buckets).iter_rows(named=True)}
     with plt.rc_context({"font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans", "Arial"],
@@ -138,7 +144,7 @@ def render_state(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvide
         save_svg(fig, path, facecolor=c["bg"], tight_padding=0.12)
 
 
-def render_momentum_paths(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvidence = MomentumEvidence()) -> None:
+def render_momentum_paths(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvidence = DEFAULT_EVIDENCE) -> None:
     """Display gross compounded WML and the underlying stock returns from the same evidence."""
     colors = palette(dark)
     history = momentum_history(settings).lazy()
@@ -147,13 +153,13 @@ def render_momentum_paths(out: Path, dark: bool, mobile: bool, *, settings: Mome
          (("losers", "Losers", "base", "--"), ("winners", "Winners", "overlay", "-"),
           ("wml", "Long–short", "ink", "-"))),
         ("spread", settings.start, settings.later_end, settings.start - dt.timedelta(days=1),
-         (("wml", "Equal weight", "ink", "-"), ("scaled", "Portfolio scaling", "learned", "-"),
+         (("wml", "Equal weight", "equal", "-"), ("scaled", "Portfolio scaling", "learned", "-"),
           ("scaled_stock", "Stock sizing", "cap", "-"))),
     )
     with plt.rc_context({"svg.fonttype": "none", "svg.hashsalt": "momentum-history", "font.family": "DejaVu Sans"}):
         for name, first, last, opening, lines in windows:
             data = history.filter(pl.col("date").is_between(first, last)).collect()
-            dates = [opening, *data["date"]]
+            dates = mdates.date2num([opening, *data["date"]])
             if name == "spread":
                 fig, (ax, drawdown) = plt.subplots(2, 1, sharex=True,
                     figsize=(3.9, 4.6) if mobile else (7.2, 4.8),
@@ -169,26 +175,26 @@ def render_momentum_paths(out: Path, dark: bool, mobile: bool, *, settings: Mome
             for column, label, role, style in lines:
                 returns = data[column].cast(pl.Float64)
                 wealth = pl.Series([100.0, *((1 + returns).cum_prod() * 100)])
-                ax.plot(dates, wealth, color=colors[role], linestyle=style, linewidth=1.4, label=label)
+                ax.plot(dates, wealth.to_numpy(), color=colors[role], linestyle=style, linewidth=1.4, label=label)
                 if drawdown is not None:
                     loss = (wealth / wealth.cum_max() - 1) * 100
-                    drawdown.plot(dates, loss, color=colors[role], linestyle=style, linewidth=1.1)
+                    drawdown.plot(dates, loss.to_numpy(), color=colors[role], linestyle=style, linewidth=1.1)
                 else:
-                    ax.annotate(label, (last, wealth[-1]), xytext=(4, 0), textcoords="offset points",
+                    ax.annotate(label, (dates[-1], wealth[-1]), xytext=(4, 0), textcoords="offset points",
                                 va="center", color=colors[role], fontsize=9)
             if name == "rebound":
                 ticks = [opening, dt.date(2009, 4, 1), dt.date(2009, 5, 1), last]
                 labels = ["6 Mar", "1 Apr", "1 May", "29 May"]
             else:
                 for panel in fig.axes:
-                    panel.axvline(dt.date(2022, 1, 1), color=colors["muted"], linestyle=":", linewidth=1)
+                    panel.axvline(mdates.date2num(dt.date(2022, 1, 1)), color=colors["muted"], linestyle=":", linewidth=1)
                 ax.legend(loc="lower left", bbox_to_anchor=(-.03, 1.2), frameon=False,
                           fontsize=8.5, ncol=3, columnspacing=.7, handlelength=1.3,
                           labelcolor=colors["ink"])
                 ticks = [opening, dt.date(2009, 1, 1), dt.date(2022, 1, 1), last]
                 labels = [str(day.year) for day in ticks]
-            ax.set_xlim(opening, last)
-            ax.set_xticks(ticks, labels)
+            ax.set_xlim(dates[0], dates[-1])
+            ax.set_xticks(mdates.date2num(ticks), labels)
             ax.set_title("Gross wealth index (start = 100)", loc="left", fontsize=10, color=colors["ink"])
             for panel in fig.axes:
                 panel.set_facecolor(colors["bg"])
@@ -200,29 +206,31 @@ def render_momentum_paths(out: Path, dark: bool, mobile: bool, *, settings: Mome
             save_svg(fig, svg_path(out / name, mobile=mobile, dark=dark), facecolor=colors["bg"])
 
 
-def render_added(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvidence = MomentumEvidence()) -> None:
+def render_added(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvidence = DEFAULT_EVIDENCE) -> None:
     """Fallback for the same saved cumulative differences as the interactive chart."""
     c = palette(dark)
     data = pl.scan_csv(settings.holdout / "chart_added_pnl.csv", try_parse_dates=True).filter(
         pl.col("variant").is_in([rule for _, rule, _, _ in settings.display_rules])).collect()
-    start = data["date"].min() - dt.timedelta(days=1)
-    end = data["date"].max()
+    sessions = data["date"].sort()
+    start = sessions[0] - dt.timedelta(days=1)
+    end = sessions[-1]
+    split = mdates.date2num(dt.date(2022, 1, 1))
     with plt.rc_context({"font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans", "Arial"],
                          "svg.fonttype": "none", "svg.hashsalt": "momentum-added"}):
         fig, ax = plt.subplots(figsize=(4.4, 4.5) if mobile else (10, 4.8))
         fig.set_facecolor(c["bg"]); ax.set_facecolor(c["bg"])
         ax.axhline(0, color=c["ink"], lw=0.8)
-        ax.axvspan(dt.date(2022, 1, 1), end, color=c["grid"], alpha=0.55, zorder=0)
-        ax.axvline(dt.date(2022, 1, 1), color=c["muted"], lw=0.8, ls=":")
+        ax.axvspan(split, mdates.date2num(end), color=c["grid"], alpha=0.55, zorder=0)
+        ax.axvline(split, color=c["muted"], lw=0.8, ls=":")
         for key, rule, label, _ in settings.display_rules:
             frame = data.filter(pl.col("variant") == rule).sort("date")
             anchor = frame["date"][0] - dt.timedelta(days=1)
-            ax.plot([anchor, *frame["date"].to_list()], [0.0, *frame["points"].to_list()],
+            ax.plot(mdates.date2num([anchor, *frame["date"].to_list()]), [0.0, *frame["points"].to_list()],
                     label=label, color=c[key], lw=1.6)
         years = (2005, 2015) if mobile else (2005, 2010, 2015, 2020)
-        ax.set_xticks([start, *[dt.date(year, 1, 1) for year in years], end],
+        ax.set_xticks(mdates.date2num([start, *[dt.date(year, 1, 1) for year in years], end]),
                       [str(start.year), *[str(year) for year in years], str(end.year)])
-        ax.set_xlim(start, end)
+        ax.set_xlim(mdates.date2num(start), mdates.date2num(end))
         ax.set_title("Added P&L vs baseline (points)", loc="left", color=c["ink"], fontsize=11, pad=38 if mobile else 30)
 
         ax.tick_params(length=0, colors=c["muted"], labelsize=10)

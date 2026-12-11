@@ -7220,7 +7220,7 @@ L 582.534268 64.003587
 L 582.58939 64.48176
 L 582.865 64.728328
 L 582.865 64.728328
-" clip-path="url(#p99b3092cc7)" style="fill: none; stroke: #896835; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p99b3092cc7)" style="fill: none; stroke: #b44123; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="line2d_23">
     <path d="M 24.865 274.761472
@@ -9861,7 +9861,7 @@ L 582.58939 245.202523
 L 582.809878 246.017544
 L 582.865 245.602582
 L 582.865 245.602582
-" clip-path="url(#p99b3092cc7)" style="fill: none; stroke: #427a70; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p99b3092cc7)" style="fill: none; stroke: #225bc1; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="text_13">
     <text style="font-size: 11px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: start; fill: #25313a" x="24.865" y="16.998281" transform="rotate(-0 24.865 16.998281)">Added P&amp;L vs baseline (points)</text>
@@ -9880,7 +9880,7 @@ L 36.205 31.215442
      <path d="M 122.883437 31.215442
 L 130.083437 31.215442
 L 137.283437 31.215442
-" style="fill: none; stroke: #896835; stroke-width: 1.6; stroke-linecap: square"/>
+" style="fill: none; stroke: #b44123; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
     <g id="text_15">
      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: start; fill: #25313a" x="144.483437" y="34.365442" transform="rotate(-0 144.483437 34.365442)">Learned interactions</text>
@@ -9889,7 +9889,7 @@ L 137.283437 31.215442
      <path d="M 255.113125 31.215442
 L 262.313125 31.215442
 L 269.513125 31.215442
-" style="fill: none; stroke: #427a70; stroke-width: 1.6; stroke-linecap: square"/>
+" style="fill: none; stroke: #225bc1; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
     <g id="text_16">
      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: start; fill: #25313a" x="276.713125" y="34.365442" transform="rotate(-0 276.713125 34.365442)">Optimizer cap</text>

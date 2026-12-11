@@ -3,17 +3,17 @@
   'use strict';
   // Each series keeps its identity across articles and themes.
   const PALETTE = {
-    strategy:['#29322f','#d9dfdf'], long:['#3c6c89','#8dbed6'], short:['#596977','#aebbc4'],
-    comparison:['#828f97','#788690'], index:['#896835','#c4a36f'], hedged:['#736582','#b6a5c8'], cash:['#427a70','#85b9aa'],
+    strategy:['#343b47','#c3cad4'], long:['#3c6c89','#8dbed6'], short:['#596977','#aebbc4'],
+    comparison:['#828f97','#788690'], index:['#896835','#c4a36f'], hedged:['#736582','#b6a5c8'], cash:['#225bc1','#8cb7ff'],
     momentum:['#426e89','#89b5cc'], reversal:['#9b626e','#d39aaa'], low_volatility:['#736582','#b6a5c8'],
-    size:['#896835','#c4a36f'], liquidity:['#427a70','#85b9aa'], market:['#606e77','#a0acb4'], short_interest:['#27322f','#d7deda'],
+    size:['#b44123','#ff9375'], liquidity:['#575baa','#acb4ff'], market:['#606e77','#a0acb4'], short_interest:['#272d36','#d7dcea'],
     low_risk:['#426e89','#89b5cc'], beta:['#736582','#b6a5c8'], sector:['#78848a','#8a969f'], residual:['#606e77','#a0acb4'],
     blend:['#295e78','#8cbed6'],
-    selection:['#28765f','#87cdb5'],
+    selection:['#1b59b4','#92baff'],
     equity_ridge:['#68757f','#98a6ae'],
     equity_lightgbm:['#28678e','#83b8df'],
     equity_small_four:['#945614','#e9bc83'], equity_small_six:['#7b628f','#baa6d2'],
-    equity_medium:['#36786c','#8fcbba'],
+    equity_medium:['#ad4322','#ff9471'],
     equity_large:['#a06432','#e6b07f'],
     equity_rolling:['#a44f68','#db8ba6'],
     equity_tabpfn:['#202c30','#e4e9e9']};
@@ -1553,9 +1553,9 @@
       const dates=indices.map(i=>cfg.dates[i]);
       const span=Date.parse(end)-Date.parse(start),day=86400000;
       const xRange=span?[start,end]:[Date.parse(start)-day,Date.parse(end)+day];
-      const dark=isDark(),ink=dark?'#d5dfdf':'#263635',line=dark?'#a1c9c5':'#326361';
-      const pos=dark?'#2f504f':'#b9d5d0',neg=dark?'#67483f':'#e2b9a7',grid=gridColor();
-      const zero=dark?'#647a77':'#91aaa6';
+      const dark=isDark(),ink=dark?'#d8dbe0':'#272d36',line=dark?'#aac8ff':'#24599d';
+      const pos=dark?'#2a436b':'#c3d6f1',neg=dark?'#67483f':'#e2b9a7',grid=gridColor();
+      const zero=dark?'#737f92':'#949eaf';
       const cols=host.clientWidth<490?1:2,rows=Math.ceil(families.length/cols);
       const suffix=key==='risk'?'%':key==='pnl'?' pp':'';
       let low=0,high=0;

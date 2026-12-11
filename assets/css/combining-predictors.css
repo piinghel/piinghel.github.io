@@ -21,10 +21,10 @@
 .pse-heat, .pse-ic { width: 100%; }
 
 .blog-chart[data-chart="refits"] {
-  --training:#c6d9d3; --forecast:#31708f; --later:#f2f4f3;
+  --training:#c8d3e2; --forecast:#265fb2; --later:#f2f4f7;
 }
 html[data-theme="dark"] .blog-chart[data-chart="refits"] {
-  --training:#3a5957; --forecast:#87bdda; --later:#19232a;
+  --training:#3d4d67; --forecast:#94bbff; --later:#191f29;
 }
 .refit-grid,.refit-axis { margin-inline:.9rem; }
 .refit-grid { background:linear-gradient(to right,transparent var(--split),var(--later) var(--split)); padding-block:.4rem; }

@@ -6,7 +6,7 @@ description: "Momentum can keep paying for months after it gets volatile. I trie
 permalink: /quants/momentum-crashes-ridge.html
 toc: true
 date: 2026-09-30
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Momentum crashes
 github_repositories:
@@ -69,7 +69,7 @@ This only works if the last six months’ volatility says something about the ne
 [Figure 2](#figure-2) compares the two volatility-targeted rules with the original equal-weight portfolio at 100% exposure per side. These are gross factor backtests: each day applies the weights set at the prior month-end, missing stock returns count as zero, daily stock returns are clipped at −90% and +500%, and cash earns zero.
 
 <div id="figure-2" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="crash" replay=true source="/assets/momentum-crashes-ridge/crash-2009.json?v=8" base="/assets/momentum-crashes-ridge/spread" mobile="/assets/momentum-crashes-ridge/spread_mobile" version="3" label="Gross growth and drawdown of equal-weight Russell 1000 momentum and two sizing rules with a common 12% volatility target, September 1998 to May 2026." %}
+  {% include blog-chart.html chart="crash" source="/assets/momentum-crashes-ridge/crash-2009.json?v=8" base="/assets/momentum-crashes-ridge/spread" mobile="/assets/momentum-crashes-ridge/spread_mobile" version="4" label="Gross growth and drawdown of equal-weight Russell 1000 momentum and two sizing rules with a common 12% volatility target, September 1998 to May 2026." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown of long–short momentum.</span> The vertical line marks January 2022. All paths are before trading costs. Both panels reset at the start of the selected period, so select the 2009 rebound to compare losses over the same dates. The winner and loser buttons show the returns from owning either decile.</p>
 
@@ -230,7 +230,7 @@ On the 30 worst momentum days, the overlay lost 1.9 points of capital against th
   {% include theme-svg-figure.html base="/assets/momentum-crashes-ridge/sharpe-by-state" mobile="/assets/momentum-crashes-ridge/sharpe-by-state_mobile" alt="Baseline and score overlay net Sharpe ratios by momentum volatility. Calm, 1.52 and 1.51. Elevated, 1.63 and 1.74. High, 1.57 and 1.59. Extreme, 0.69 and 1.39." version="3" %}
 </div>
 <div class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/momentum-crashes-ridge/sharpe-by-rule" mobile="/assets/momentum-crashes-ridge/sharpe-by-rule_mobile" alt="Validation-period Sharpe ratio and maximum drawdown for the baseline, score overlay, learned interactions and optimizer cap, with ranges across schedules." version="4" %}
+  {% include theme-svg-figure.html base="/assets/momentum-crashes-ridge/sharpe-by-rule" mobile="/assets/momentum-crashes-ridge/sharpe-by-rule_mobile" alt="Validation-period Sharpe ratio and maximum drawdown for the baseline, score overlay, learned interactions and optimizer cap, with ranges across schedules." version="5" %}
 </div>
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Validation performance.</span> Above, Sharpe by lagged momentum volatility, with each group’s share of days. The open circle is the original portfolio and the diamond the score overlay, so a diamond farther right means a higher net Sharpe. Below, points show the three-schedule means and lines span the individual schedules. Drawdown is the magnitude of the peak-to-trough loss.</p>
@@ -246,7 +246,7 @@ The learned interactions got to a Sharpe close to the overlay’s by a different
 From January 2022 I kept the three control rules fixed. The portfolios carried their existing positions across the boundary, and Ridge continued to refit on schedule using data available at each date. [Figure 4](#figure-4) shows what each rule earned relative to baseline Ridge, starting with the first backtest trades in September 1998. A rising line means the adjusted portfolio earned more than baseline Ridge over that stretch.
 
 <div id="figure-4" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="added" source="/assets/momentum-crashes-ridge/value-added.json?v=10" base="/assets/momentum-crashes-ridge/value-added" mobile="/assets/momentum-crashes-ridge/value-added_mobile" version="5" label="Cumulative net return differences against Ridge, September 1998 to May 2026. Shading marks the period with fixed crash-control rules." %}
+  {% include blog-chart.html chart="added" source="/assets/momentum-crashes-ridge/value-added.json?v=10" base="/assets/momentum-crashes-ridge/value-added" mobile="/assets/momentum-crashes-ridge/value-added_mobile" version="6" label="Cumulative net return differences against Ridge, September 1998 to May 2026. Shading marks the period with fixed crash-control rules." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Cumulative P&amp;L relative to Ridge.</span> Lines sum daily net return differences in points of capital, averaged across schedules. Shading begins when the crash-control rules were held fixed in January 2022. Select the later period to reset the difference to zero at the end of 2021 and see what each rule added from then on.</p>
 
