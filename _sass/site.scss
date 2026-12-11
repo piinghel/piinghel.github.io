@@ -67,7 +67,7 @@ button { font: inherit; }
 .site-title {
   color: var(--ink);
   font-family: "Permanent Marker", cursive;
-  font-size: min(1.2rem, 5.6vw);
+  font-size: clamp(0rem, 5.6vw, 1.2rem);
   line-height: 1.1;
   text-decoration: none;
 }
@@ -103,7 +103,7 @@ button { font: inherit; }
   padding-inline: 1.5rem;
 }
 .notes-index .site-header .wrapper { padding-block: 1.45rem; }
-.notes-index .site-title { font-size: clamp(1.1rem, 8vw - 0.5rem, 1.65rem); }
+.notes-index .site-title { font-size: clamp(1.1rem, calc(8vw - 0.5rem), 1.65rem); }
 .notes-index .site-nav { gap: 0.2rem 0.95rem; }
 .home { max-width: var(--index-width); margin: 2.4rem auto 4rem; }
 .home-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.45rem; }
@@ -199,7 +199,7 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
 .footnotes { font-size: 0.9rem; color: var(--muted-ink); border-top: 1px solid var(--rule); padding-top: 1rem; }
 .post-content mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: 1.8rem 0; padding: 0.3rem 0; }
 // Keep display equations within a narrow phone column without shrinking the prose.
-.post-content mjx-container[display="true"] mjx-math { font-size: min(1em, 4.75vw); }
+.post-content mjx-container[display="true"] mjx-math { font-size: clamp(0em, 4.75vw, 1em); }
 .post-content table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 0.88rem; line-height: 1.5; }
 .post-content > table:not([class]) {
   margin: 1.6rem 0 2rem;
