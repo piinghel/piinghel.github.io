@@ -12,7 +12,7 @@
     selection:['#1b59b4','#92baff'],
     equity_ridge:['#68757f','#98a6ae'],
     equity_lightgbm:['#28678e','#83b8df'],
-    equity_small_four:['#945614','#e9bc83'], equity_small_six:['#7b628f','#baa6d2'],
+    equity_small_six:['#7b628f','#baa6d2'],
     equity_medium:['#ad4322','#ff9471'],
     equity_large:['#a06432','#e6b07f'],
     equity_rolling:['#a44f68','#db8ba6'],
@@ -175,7 +175,6 @@
   function chartOptions(ui,cfg) {
     const extra=element('details','blog-chart-options');
     extra.append(element('summary','',cfg.controlsInline?'Custom dates':'Explore'));
-    extra.open=Boolean(cfg.exploreOpen);
     ui.append(extra);
     const display=cfg.controlsInline?element('div','blog-chart-options'):extra;
     if(cfg.controlsInline)ui.append(display);
@@ -823,7 +822,7 @@
       }
       function theme() {
         const dark=document.documentElement.dataset.theme==='dark';
-        return {text:dark?'#dce3eb':'#27343d',grid:gridColor(),paper:dark?'#15191e':'#ffffff'};
+        return {text:dark?'#dce3eb':'#27343d',grid:gridColor()};
       }
       async function draw() {
         if(busy){pending=true;return;} busy=true;
@@ -993,12 +992,6 @@
             }
             if(cfg.band)layout.shapes=[{type:'rect',xref:'paper',yref:'y',x0:0,x1:1,y0:cfg.band[0],y1:cfg.band[1],fillcolor:t.grid,opacity:.4,line:{width:0},layer:'below'}];
             if(cfg.shade)layout.shapes=[...(layout.shapes||[]),...cfg.shade.map(([a,b])=>({type:'rect',xref:'x',yref:'paper',x0:a,x1:b,y0:0,y1:1,fillcolor:t.grid,opacity:.3,line:{width:0},layer:'below'}))];
-            for(const label of cfg.periodLabels||[]) {
-              if(label.date<range[0]||label.date>range[1])continue;
-              layout.annotations.push({x:label.date,y:label.y??.03,xref:'x',yref:'paper',
-                text:mobile?(label.mobileText||label.text):label.text,showarrow:false,xanchor:'center',yanchor:'bottom',
-                font:{size:mobile?10:11,color:t.text},bgcolor:t.paper,borderpad:2});
-            }
             if(cfg.referenceLevel!==undefined) {
               layout.shapes=[...(layout.shapes||[]),{type:'line',xref:'paper',yref:'y',x0:0,x1:1,
                 y0:cfg.referenceLevel,y1:cfg.referenceLevel,line:{color:COLORS.short,width:1},opacity:.55,layer:'below'}];
@@ -1105,9 +1098,6 @@
     const {extra,display}=chartOptions(ui,cfg);
     const full=[data.dates[0],data.dates.at(-1)];let range=[...full],leg='total',view=cfg.compareDefault?'compare':'full',busy=false,pending=false;
     let intervalType='dates';
-    let focus=cfg.focus||null;
-    let featuredOnly=Boolean(cfg.featured);
-    const expanded=new Set(focus?[focus]:[]),componentControls=new Map();
     const from=element('input'),to=element('input');from.type=to.type='date';
     for(const [input,value] of [[from,full[0]],[to,full[1]]]){input.min=full[0];input.max=full[1];input.value=value;}
     function setRange(a,b,mode='window') {
@@ -1145,22 +1135,8 @@
       select.add(new Option('Date-block interval','dates'));select.add(new Option('Factor-fit interval','fit'));
       select.onchange=()=>{intervalType=select.value;draw();};choices.append(select);
     }
-    if(cfg.featured) {
-      const themes=element('select');themes.setAttribute('aria-label','Themes to display');
-      themes.add(new Option('Themes discussed here','featured'));themes.add(new Option('All themes','all'));
-      themes.onchange=()=>{featuredOnly=themes.value==='featured';draw();};
-      choices.append(themes);
-    }
-    if(cfg.focus) {
-      const select=element('select');select.setAttribute('aria-label','Theme view');
-      select.add(new Option(all.get('total_'+cfg.focus).label,cfg.focus));select.add(new Option('All themes','all'));
-      select.onchange=()=>{focus=select.value==='all'?null:cfg.focus;expanded.clear();if(focus)expanded.add(focus);draw();};choices.append(select);
-    }
-    for(const [key,label] of [['low_risk','Low-risk components'],['activity','Trading-activity components']]) {
-      if(!cfg.components[key])continue;
-      const caption=key==='low_risk'&&cfg.replaceExpandedComponents?'Separate market, beta and residual volatility':label;
-      componentControls.set(key,checkControl(choices,caption,false,checked=>{if(checked)expanded.add(key);else expanded.delete(key);draw();}));
-    }
+    const breakdown=cfg.replaceExpandedComponents &&
+      checkControl(choices,'Separate market, beta and residual volatility',false,draw).box;
     const graph=element('div','blog-chart-plot');ui.append(graph);
     const windowLabel=element('p','blog-chart-window');windowLabel.setAttribute('aria-live','polite');ui.append(windowLabel);
     if(cfg.controlsInline)windowLabel.after(extra);
@@ -1181,13 +1157,8 @@
       try {
         const mobile=host.clientWidth<550,dark=document.documentElement.dataset.theme==='dark';
         const ink=dark?'#dce3eb':'#27343d',grid=gridColor();
-        for(const [key,{wrap,box}] of componentControls){wrap.hidden=!!focus||featuredOnly;box.checked=expanded.has(key);}
-        const baseKeys=focus?[focus]:featuredOnly?cfg.featured:cfg.series;
-        const replaceGroup=cfg.replaceExpandedComponents;
-        const keys=baseKeys.filter(k=>cfg.kind==='attribution'||k!=='cost')
-          .flatMap(k=>expanded.has(k)?(replaceGroup?cfg.components[k]:[k,...cfg.components[k]]):[k]);
-        if(cfg.kind==='attribution-regimes'&&!focus)keys.unshift('book');
-        const nested=k=>!replaceGroup&&[...expanded].some(parent=>cfg.components[parent].includes(k));
+        const keys=cfg.series.flatMap(key=>breakdown?.checked && cfg.components[key] ? cfg.components[key] : [key]);
+        if(cfg.kind==='attribution-regimes')keys.unshift('book');
         const shown=keys.map(k=>all.get(leg+'_'+k));
         const ids=indices(...range),traces=[];
         const layout={autosize:true,margin:{l:mobile?145:160,r:20,t:45,b:45},
@@ -1201,7 +1172,7 @@
                 a.slice(0,4)+'–'+b.slice(2,4),indices(a,b,null,a!==full[0])
               ]);
           const rows=shown.map((s,i)=>({
-            label:s.label,labelText:nested(keys[i])?'↳ '+s.label:cfg.components[keys[i]]?'<b>'+s.label+'</b>':s.label,
+            label:s.label,labelText:cfg.components[keys[i]]?'<b>'+s.label+'</b>':s.label,
             values:periods.map(([,days])=>metric(s,days,regimes?'return':'total'))
           }));
           const unit=regimes?'Return (% of capital per year)':'P&L (points of capital)';
@@ -1246,10 +1217,7 @@
             const extent=[0,...values,...(bounds?.flat()||[])];
             const lo=Math.min(...extent),hi=Math.max(...extent),pad=(hi-lo||1)*.12;
             layout['xaxis'+suffix]={domain:xd,anchor:y,range:[lo-pad,hi+pad],gridcolor:grid,zerolinecolor:COLORS.short,nticks:mobile?4:5,ticksuffix:kind==='risk'?'%':''};
-            const names=shown.map((s,j)=>{
-              const name=mobile?s.label.replace('Medium- and long-term return','Med./long-term<br>return'):s.label;
-              return nested(keys[j])?'↳ '+name:name;
-            });
+            const names=shown.map(s=>mobile?s.label.replace('Medium- and long-term return','Med./long-term<br>return'):s.label);
             layout['yaxis'+suffix]={domain:yd,anchor:x,type:'category',autorange:'reversed',tickvals:shown.map(s=>s.label),
               ticktext:names,showticklabels:stacked||i===0,showgrid:false,automargin:true,ticklabelstandoff:6};
             title(label,xd[0],yd[1]+.02);
