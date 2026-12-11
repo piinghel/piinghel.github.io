@@ -571,7 +571,14 @@
               for(const e of ends)layout.annotations.push({x:e.x,y:coordinate(e.y),text:e.name,xref:'x',yref:'y',xanchor:'left',yanchor:'middle',
                 xshift:6,yshift:e.px-coordinate(e.y)*perUnit,showarrow:false,font:{size:mobile?11:12,color:e.color}});
             }
-            if(cfg.marker&&range[0]<=cfg.marker&&range[1]>=cfg.marker)layout.shapes=[{type:'line',xref:'x',yref:'paper',x0:cfg.marker,x1:cfg.marker,y0:0,y1:1,line:{color:t.text,width:1,dash:'dot'}}];
+            if(cfg.marker&&range[0]<=cfg.marker&&range[1]>=cfg.marker) {
+              // Leave the panel headings clear between the two plotting areas.
+              const panels=secondary?[layout.yaxis,layout.yaxis2]:[layout.yaxis];
+              layout.shapes=panels.map(({domain:[y0,y1]})=>({
+                type:'line',xref:'x',yref:'paper',x0:cfg.marker,x1:cfg.marker,y0,y1,
+                line:{color:t.text,width:1,dash:'dot'}
+              }));
+            }
             if(cfg.band)layout.shapes=[{type:'rect',xref:'paper',yref:'y',x0:0,x1:1,y0:cfg.band[0],y1:cfg.band[1],fillcolor:t.grid,opacity:.4,line:{width:0},layer:'below'}];
             if(cfg.shade)layout.shapes=[...(layout.shapes||[]),...cfg.shade.map(([a,b])=>({type:'rect',xref:'x',yref:'paper',x0:a,x1:b,y0:0,y1:1,fillcolor:t.grid,opacity:.3,line:{width:0},layer:'below'}))];
             for(const label of cfg.periodLabels||[]) {

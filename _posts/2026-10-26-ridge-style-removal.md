@@ -6,7 +6,7 @@ description: "Where to deal with style exposure, and what happens when part of i
 permalink: /quants/ridge-style-removal.html
 toc: true
 date: 2026-10-26
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Style removal
 ---
@@ -241,9 +241,8 @@ at 1.20.
   </tbody>
 </table>
 
-Only the 50% gain has an interval clear of zero. I picked the settings on this same
-history, so the interval doesn't allow for that choice and none of them has an
-independent test.
+Only the Sharpe gain at 50% style removal has an interval clear of zero. I chose
+the removal strengths on this same history, and the intervals don’t account for that choice.
 
 Removal also trades more. Turnover rises from 24.7 to 27.2 times capital
 a year at 50%, and the net figures already pay 5 bp per dollar traded for it.
@@ -262,9 +261,8 @@ matter in this comparison.
 
 ## The Sharpe gain came mostly from the earlier years
 
-Figure 4 splits the net Sharpe difference into two periods, for the six named styles and for the statistical directions derived by principal component analysis. Before 2019 the gains at 25% to 75% style removal were positive. Since 2019 the estimates are close to zero or negative, and every
-interval spans zero, so the later years alone don't settle whether removal helps. The difference
-between the two periods is clear at 50% and above.
+Figure 4 splits the net Sharpe difference into two periods, for the six named styles and for the statistical directions derived by principal component analysis. Before 2019, net Sharpe rose at each step from 25% to 75% style removal. Since 2019 the estimates are close to zero or negative, and every
+interval spans zero, so the later years alone don't settle whether removal helps. At 50% removal, for example, the estimated Sharpe difference went from +0.32 to −0.11.
 
 <div id="figure-4" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/ridge-style-removal/delta-sharpe" mobile="/assets/ridge-style-removal/delta-sharpe_mobile" alt="Net Sharpe difference against no removal by strength with 95% intervals: positive for 25 to 75 percent before 2019, and intervals spanning zero from 2019." version="5" %}

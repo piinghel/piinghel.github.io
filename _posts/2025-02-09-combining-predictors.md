@@ -2,9 +2,9 @@
 layout: post
 interactive_charts: true
 title: "Combining Multiple Predictors: The Linear Case"
-description: "How 80 overlapping stock predictors relate, and whether learning their weights with OLS or Ridge beats equal weights."
+description: "How 80 stock predictors overlap and how weights estimated by OLS and Ridge compare with equal weights."
 date: 2025-02-09
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 categories: ["Signals"]
 article_label: Signals · Linear and Ridge regression
 permalink: /quants/combining-predictors.html
@@ -18,8 +18,7 @@ github_repositories:
 With one characteristic, I just rank stocks on it. With several, I
 need weights, and the predictors overlap. The same price move can lift both
 a six-month and a twelve-month momentum score. Fitting the weights together
-lets each estimate account for the information in the other predictors. This is
-the signal-combination problem.
+lets me estimate what each predictor adds to the others.
 
 In [*Sizing a Low-Volatility Portfolio*]({% link _posts/2024-12-15-low-volatility-sizing.md %}),
 I kept the ranking fixed and varied the position sizes. Here I change
@@ -298,7 +297,7 @@ The portfolios rebalance every three weeks, and the starting week matters more
 than it should: through 2021 Ridge's Sharpe ranges from 0.89 to 1.16 depending
 on it (Table 4). So I run three copies of each portfolio on schedules that start
 a week apart, compute each statistic on each schedule and report the average of
-the three. Returns are compounded annually, Sharpe uses a zero cash rate, and two-way
+the three. I annualize compounded returns and use a zero cash rate for Sharpe. Two-way
 turnover annualizes mean daily traded notional using 252 sessions. The growth
 paths in Figure 4 and the bootstrap intervals use the combined path instead: the
 mean daily return of the three schedules.
@@ -418,7 +417,7 @@ The learned scores trade a little more, 28× a year against 26×, and Ridge
 stays ahead of equal weights up to costs of about 28 bp per dollar traded
 (43 bp after 2021), against the 5 bp charged here.
 
-Figure 4 shows the Ridge and equal-weight paths and their drawdowns.
+Figure 4 shows where the paths diverged. The lower panel compares the losses from each portfolio’s own peak.
 
 {% include blog-chart.html id="figure-4" chart="performance" source="/assets/combining-predictors/performance.json" label="Ridge and equal-weight growth and drawdowns" %}
 
@@ -509,10 +508,10 @@ The composition moves the way Figure 1 would suggest. Volatility's share of
 the absolute weight rises from 16% at the first refit to 25% at the last, and
 short-term return's falls from 19% to 14%.
 
-Much of this stability is built into the expanding window. The second
-training window is two thirds longer than the first, while the last refit adds
-less than a tenth to its history, so late refits could not move far even if a
-relationship changed. I accepted this when I chose the expanding window (Figure 2): the weights move slowly and are easy to read, but they would be slow to follow a relationship that changed.
+Some of this stability is built into the expanding window (Figure 2). The
+second fit adds two thirds to the training history, while the last adds
+less than a tenth. That makes the later weights easier to interpret, but
+also slower to adjust when a relationship changes.
 
 ## What learning the weights buys
 

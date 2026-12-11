@@ -1,11 +1,10 @@
 ---
 layout: post
 interactive_charts: true
-toc: false
 title: "Factor Risk Models, Part 1: An Introduction"
 description: "How factor exposures become portfolio risk, and what changes in hedges and position sizing when the Ridge forecasts stay fixed."
 date: 2026-11-20
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
 article_label: Factor risk · Part 1 of 2
 series_id: factor-risk
@@ -421,7 +420,7 @@ Now each estimate picks its own positions, so holdings, size and trading all cha
 
 All three optimizers had the same 7% budget but ran different amounts of risk. After 2021 the factor target realized 7.25% and stock shrinkage 9.65%. Stock shrinkage earned more in both periods, with more risk and a bigger portfolio, so the returns don’t compare directly.
 
-I expected stock shrinkage to hold up well, and on Sharpe it did. It’s a very simple estimate: 1.22 against 1.24 for the factor target through 2021, and 0.79 against 0.66 after.
+I expected stock shrinkage to hold up well, and on Sharpe it did. Through 2021 its Sharpe was 1.22 against 1.24 for the factor target. After 2021 the figures were 0.79 and 0.66.
 
 ## Where the volatility gap came from
 {: #why-the-same-risk-budget-produced-different-volatility }

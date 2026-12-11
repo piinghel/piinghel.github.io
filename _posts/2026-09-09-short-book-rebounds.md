@@ -6,7 +6,7 @@ description: "How the calibrated Ridge portfolio behaves in market declines, ral
 permalink: /quants/short-book-rebounds.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 2 of 2
 series_id: performance-attribution
@@ -15,7 +15,7 @@ series_order: 2
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=8">
 
-Over the full calibrated Ridge backtest the shorts lost money. They can still be useful if they cushion losses on the longs. I use the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
+Over the full calibrated Ridge backtest, the shorts lost money. They can still be useful if they cushion losses on the longs. I use the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
 
 As in Part 1, I work with the combined daily P&L of the three staggered schedules, so every portfolio number below describes that one path rather than an average of per-schedule statistics. P&L is in points of fixed capital (one point is 1% of capital), and annual figures multiply the mean daily P&L by 252 sessions.
 
@@ -64,6 +64,8 @@ Next I look at the two deepest drawdowns and what each factor contributed from p
 
 The first drawdown was mostly a momentum loss. From July 2008 to September 2009 the portfolio lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers put both legs in the same momentum trade, so the shorts gave no offset on that loss. In total the shorts lost 10.75 gross points and the longs 1.17.
 
-The second drawdown came while the index was rising, and most of it was the two risk styles. From February 2020 to January 2021 the portfolio lost 11.34 net points while the index gained 18.70 points. Beta style and residual volatility together cost 8.49 points, against 1.47 earned on the market. The longs took most of the gross loss, 9.69 points. The shorts lost only 1.02 in total, a net figure that hides a larger loss on residual volatility.
+The second drawdown came in a rising market. From February 2020 to January 2021 the portfolio lost 11.34 net points while the index gained 18.70 points. Beta style and residual volatility together cost 8.49 points, against 1.47 earned on the market.
 
-So the shorts help when the market falls, but not when a style both legs share turns: momentum in the 2008–09 drawdown, and in 2020–21 the same risk styles that cushion declines. In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}), I test what happens when I reduce one of those exposures as its risk rises.
+Before fees, the longs lost 9.69 points and the shorts lost 1.02. The small loss on the shorts hides some large offsets. The market contributed 6.60 points while residual volatility cost 4.79.
+
+On average the shorts cushioned market declines. They offered much less protection when both sides lost on the same exposure, as they did on momentum in 2008–09 and on the two risk styles in 2020–21. In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}), I test what happens when I reduce one of those exposures as its risk rises.

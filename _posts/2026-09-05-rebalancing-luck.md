@@ -6,7 +6,7 @@ toc: true
 title: "Reducing Rebalancing Luck"
 description: "Staggering three Ridge portfolios lowers realized volatility and narrows the spread of returns across rebalance calendars."
 date: 2026-09-05
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Rebalancing
 permalink: /quants/rebalancing-luck.html
@@ -86,7 +86,7 @@ one week apart, so one third of the notional comes due each week.
   <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One portfolio rebalances each week.</span> Dots mark scheduled rebalances. Holidays can shift the signal and fill dates.</figcaption>
 </figure>
 
-All three schedules use the same 80 ranking predictors, rank buffer and trade
+All three schedules use the same 80 ranking predictors, rank buffer and turnover
 penalty. The backtest fills orders at the next session's close and charges
 5 bp per dollar traded. It uses the same 7% ex ante risk budget as the
 joint-sizing article, but its volatility forecast for the same holdings
@@ -103,12 +103,11 @@ $$
 
 The signed weight $$w_{i,t}^{(j)}$$ is stock $$i$$’s position in portfolio $$j$$ on day $$t$$ as a fraction of that portfolio’s notional. If two portfolios are 3% and 1.5% long a stock and the third holds none, the blend is 1.5% long. Likewise, $$r_{j,t}$$ is each portfolio’s daily net P&L per unit of its own notional. The blend’s daily return is just the average, but its volatility also depends on how closely the three portfolios move together.
 
-So there are two kinds of average in this post. For a single schedule I compute
-return, volatility, Sharpe and drawdown on its own daily P&L, and an average
-over schedules is the average of those statistics. For a blend I average the
-daily P&L first, as above, and compute the statistics on that combined path;
-an average over blends is the average of those. Returns are compounded and
-annualized, and Sharpe uses 252 sessions and a zero cash rate.
+The order matters when I calculate volatility. For a given weekday, I measure each schedule’s
+volatility first and then average the three.
+For the blend, I average the daily P&L first and measure the volatility of that
+one path. I use the same distinction for return, Sharpe and drawdown. Returns
+are compounded and annualized, and Sharpe uses 252 sessions and a zero cash rate.
 
 ## Lower volatility
 {: #staggering-the-portfolios-lowers-volatility }
@@ -132,9 +131,7 @@ the portfolios moved more closely together: their average correlation rose from
 0.80 to 0.88. With similar standalone volatilities, the formula gives
 reductions of about 7% and 4%, close to what I find.
 
-The average Sharpe in the later period went from 0.81 to 0.84: the same arithmetic return with a little
-less volatility, a slightly higher compounded return and much the same
-drawdown.
+With the same average arithmetic return and a little less volatility, the average Sharpe after 2021 rose from 0.81 to 0.84 (Table 1). The compounded return was slightly higher and the drawdown much the same.
 
 <table id="table-1" class="research-table comparison-table risk-performance-table">
   <caption><span class="caption-number">Table 1.</span> <span class="caption-title">Standalone schedules and weekday blends.</span> Averages across 15 schedules or five blends. Return, volatility and drawdown are percentages.</caption>
@@ -193,7 +190,11 @@ split each calendar's annual return $$R_{dk}$$, for weekday $$d$$ and starting w
 $$k$$, into
 
 $$
-R_{dk}-\bar R=(\bar R_d-\bar R)+(\bar R_k-\bar R)+(R_{dk}-\bar R_d-\bar R_k+\bar R),
+\begin{aligned}
+R_{dk}-\bar R
+  &= (\bar R_d-\bar R)+(\bar R_k-\bar R)\\
+  &\quad +(R_{dk}-\bar R_d-\bar R_k+\bar R),
+\end{aligned}
 $$
 
 where $$\bar R$$ is the mean over all 15 calendars, $$\bar R_d$$ the mean for a weekday

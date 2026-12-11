@@ -145,6 +145,7 @@ html[data-theme="dark"] .notes-index {
 .post-title { font-size: clamp(1.65rem, 3vw, 2.05rem); letter-spacing: -0.023em; line-height: 1.2; margin-bottom: 0.65rem; }
 .article-kicker { color: var(--accent); font-size: 0.875rem; font-weight: 600; line-height: 1.35; margin-bottom: 0.75rem; }
 .post-meta { color: var(--muted-ink); font-size: 0.875rem; line-height: 1.6; margin: 0; }
+.post-meta time, .reading-time { white-space: nowrap; }
 .article-repository-links { font-size: 0.84rem; margin: 1rem 0 0; }
 .article-repository-links a { text-decoration: none; }
 .article-body-shell { margin: 0 auto; }
@@ -304,6 +305,7 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
   .site-nav { gap: 0.2rem 0.85rem; }
   .site-nav .page-link { font-size: 0.94rem; }
   .post-header { margin-top: 2.4rem; }
+  .post-meta { font-size: 0.8125rem; }
   .post-content { font-size: 1.08rem; margin-top: 1.75rem; }
   .post-content h2 { font-size: 1.35rem; margin-top: 2.35rem; }
   .post-content h3 { font-size: 1.14rem; }

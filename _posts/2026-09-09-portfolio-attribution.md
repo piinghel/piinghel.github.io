@@ -6,7 +6,7 @@ description: "How stock characteristics and market exposure contribute to the po
 permalink: /quants/portfolio-attribution.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 1 of 2
 series_id: performance-attribution
@@ -199,9 +199,11 @@ A factor return can be pinned down fairly precisely each day and still come from
 
 The calculation treats the observed blocks as representative of the selected period and preserves dependence within blocks, so anything that persists for longer than a block is broken up. It also takes the factor returns as fitted, which leaves out the regression error from the previous section. So each interval covers one source of error, not both.
 
-Over the full history, the combined momentum variance share is 31.0%. The factor-fit interval is 30.3% to 31.7% and the date-block interval is 27.7% to 34.4%. Reversal accounts for 5.0%, with a date-block interval of 3.6% to 6.7%. To compare P&L directly, I subtract momentum from reversal inside each draw. Reversal’s observed edge over momentum is 0.50 points a year. The factor-fit interval for that difference is −0.25 to +1.25 points and the paired date-block interval is −1.9 to +3.1 points.
+Momentum accounted for 31% of the combined portfolio’s variance, against 5% for reversal. For momentum the factor-fit interval runs from 30.3% to 31.7%. Letting the dates vary gives a wider interval of 27.7% to 34.4%, still well above reversal’s 3.6% to 6.7%.
 
-Figure 2 puts each factor’s contribution to gross P&L beside its share of portfolio variance. One measures what the exposure earned, the other how much it contributed to the portfolio’s day-to-day swings. Momentum was clearly the bigger source of the portfolio’s swings; which of the two styles paid more is open. Using 42- or 63-session blocks doesn’t change that reading.
+Which style earned more is harder to tell. I subtract momentum’s P&L from reversal’s in each draw. Reversal earned 0.50 points more per year, but both intervals include zero. The factor-fit interval runs from −0.25 to +1.25 points and the paired date-block interval from −1.9 to +3.1. Using 42- or 63-session blocks doesn’t change that reading.
+
+Figure 2 puts the two comparisons side by side. Momentum and reversal sit close together on gross P&L and far apart on their shares of portfolio variance.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="themes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-pnl" mobile="/assets/portfolio-attribution/calibrated/theme-pnl_mobile" version="2" label="Annual gross P&L and variance share by factor family, with 95% date-block or factor-fit intervals for preset periods." %}

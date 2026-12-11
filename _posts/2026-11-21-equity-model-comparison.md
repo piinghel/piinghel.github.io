@@ -4,23 +4,22 @@ interactive_charts: true
 title: "Can Tabular Foundation Models Rank Stocks?"
 description: "How tabular foundation models learn from examples, and how two of them compare with Ridge and LightGBM for stock ranking."
 date: 2026-11-21
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-11
 categories: ["Signals"]
 article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
 ---
 
 TabPFN and TabICL caught my attention when they started beating tuned tree
-ensembles on some tabular benchmarks.[^new-benchmarks] Support for larger tables
-made it practical to try one on stocks. With [Ridge as a linear
+ensembles on some tabular benchmarks.[^new-benchmarks] Once these models could handle larger tables, I could try one on stocks. I was skeptical that a model pretrained
+on synthetic tables could rank stocks at all.
+
+With [Ridge as a linear
 benchmark]({% link _posts/2025-02-09-combining-predictors.md %}), I wanted to see
 how much the choice of model mattered when the predictors stayed the same.
 I compare two tabular foundation models, NVIDIA’s Kumo Tabular and Prior Labs’
 TabPFN-4, with Ridge and LightGBM, first on their stock rankings and then on what
-those rankings earn after trading costs. I was skeptical that a model pretrained
-on synthetic tables could rank stocks at all, so before the results I go through
-how these models make a prediction and what they assume. It’s an early
-experiment, and plenty is left untried.
+those rankings earn after trading costs.
 
 ## Tabular foundation models
 
@@ -35,7 +34,7 @@ I need to score new stock-dates, and the rows they came from can go.
 A tabular foundation model (TFM) such as TabPFN splits the work
 differently. It’s a neural network trained once, mostly or entirely on synthetic tables, before it ever sees my data. I hand the network the past rows with their outcomes together
 with the new rows, and the predictions come out of a single forward
-pass. So the weights hold nothing about stocks, only a method for learning from the examples in front of them. Figure 1 puts
+pass. The network uses the examples in front of it to make a prediction without updating its weights. Figure 1 puts
 the two workflows side by side.
 
 <figure id="figure-1" class="research-figure responsive-figure">
@@ -59,7 +58,7 @@ error updates the same weights whatever table it came from. Since the
 rule changes from table to table, memorising any one of them doesn’t
 help. What does help is reading the labeled rows, working out which
 relationships are plausible given them, and predicting the hidden rows
-on that basis. So the weights store no linear effect or interaction for stocks, only a way of spotting which kind the labeled rows show.
+on that basis.
 
 That’s where TabPFN’s name comes from: *prior-data fitted networks*
 (PFNs). The *prior* is the mix of tables the simulator produces, and the
@@ -210,10 +209,10 @@ well.
 
 ### Why stock ranking is a hard case on paper
 
-The stock panel doesn’t fit those assumptions well. The signal is weak: the rank
-correlation between score and outcome across stocks is about 0.05 for these
-models over the full period. That’s the weak-signal case from above, where the
-prior does most of the work. I can’t
+The stock panel doesn’t fit those assumptions well. On each signal date I measure
+the rank correlation between scores and outcomes across stocks, the rank
+information coefficient (IC). It averages about 0.05 over the full period.
+With a signal that weak I’d expect the prior to do much of the work. I can’t
 tell from the paper whether a target this weak would have passed the simulator’s
 filter. The relationships drift, and the rows aren’t independent: the network
 has no notion of time, so a row from 1999 counts as much as one from 2021 if its
@@ -309,13 +308,12 @@ Large fold. Memory set the spacing: weekly sampling with the same tails filter w
 left about 760,000 rows in Small’s last fold before 2022, which I estimated would
 need about 35 GiB, more than twice the 16 GB on my Mac.
 
-Figure 4 shows both steps on a small example, with spacings of 20 and 30 days
-where the test uses 30 and 40. Sampling every 20 trading
-days keeps four dates, and every 30 keeps three. The tails filter then
-keeps six of the ten stocks on each date, leaving 24 or 18 labeled rows.
+Figure 4 shows both steps with ten stocks. From day 0 to day 60, Small
+keeps three dates and Medium keeps two. The tails filter leaves six stocks
+per date, so Small gets 18 labeled rows and Medium gets 12.
 
 <figure id="figure-4" class="research-figure responsive-figure">
-  <div class="context-sampling" role="img" aria-label="Sampling every 20 trading days selects days 0, 20, 40 and 60. Sampling every 30 trading days selects days 0, 30 and 60. On each selected date, ten stocks are sorted by the realized prediction target. The lowest three and highest three are kept, and the middle four are skipped.">
+  <div class="context-sampling" role="img" aria-label="Sampling every 30 trading days selects days 0, 30 and 60. Sampling every 40 trading days selects days 0 and 40. On each selected date, ten stocks are sorted by the realized prediction target. The lowest three and highest three are kept, and the middle four are skipped.">
     <div aria-hidden="true">
       <div class="context-sampling-heading">Historical dates</div>
       <div class="context-sampling-dates">
@@ -323,7 +321,7 @@ keeps six of the ten stocks on each date, leaving 24 or 18 labeled rows.
         {% for tick in (0..6) %}
           <span>{{ tick | times: 10 }}</span>
         {% endfor %}
-        {% for step in (2..3) %}
+        {% for step in (3..4) %}
           <span>Every {{ step | times: 10 }}</span>
           {% for tick in (0..6) %}
             {% assign remainder = tick | modulo: step %}
@@ -371,20 +369,22 @@ each other, with mean ICs from 0.043 to 0.047, and Small’s, starting on days 0
 10 and 20 of its 30-day spacing, correlated 0.46 to 0.54, with mean ICs from 0.040
 to 0.046.
 
-So the forecasts of TabPFN-4, Medium and Small are each the mean of the
-predictions of three runs, which together see three days in every 40, or every 30
-for Small, much as LightGBM’s forecast is the mean of three models. Averaging also
-moved the forecasts toward LightGBM’s: single TabPFN-4 runs had rank correlations
-of 0.62 to 0.70 with LightGBM and their mean 0.78, for Medium 0.65 to 0.71
-against 0.81, and for Small 0.52 to 0.64 against 0.68. The three Medium runs agree with each other less than their mean
-agrees with LightGBM. So a single run behaves like a single tree: much of its
-ranking comes from which rows it happened to see, and with a signal this weak a
-different sample of dates can tip the prior toward a different rule. Averaging is
-bagging over those samples, and for each model the mean ranked better than any
-single run: 0.060 against at most 0.053 for TabPFN-4, 0.053 against 0.047 for
-Medium and 0.050 against 0.046 for Small. The averaging is a workaround for that memory limit rather than part of the method: a run that saw every date wouldn't carry this sampling noise, and with more of the data it would probably rank better too.
+So for each of TabPFN-4, Medium and Small I average the predictions of the
+three runs. Together they see three dates in every 40 for TabPFN-4 and Medium,
+and three in every 30 for Small. LightGBM’s forecast is also an average of three models.
 
-That is a different averaging from the one in the paper, whose defaults run 8
+The three Medium runs agree less with each other than their average agrees with
+LightGBM. Their individual rank correlations with LightGBM ranged from 0.65 to
+0.71, rising to 0.81 for the average. I saw the same pattern for TabPFN-4
+and Small.[^averaging]
+
+[^averaging]: The individual TabPFN-4 runs had rank correlations of 0.62 to 0.70 with LightGBM, against 0.78 for their average. For Small the range was 0.52 to 0.64, against 0.68 for the average.
+
+For all three models the average ranked stocks better than any single run.
+TabPFN-4’s mean rank IC rose from 0.053 for the best single run to 0.060.
+Averaging made the ranking less sensitive to which dates I sampled.
+
+The Kumo paper averages predictions in a different way. Its defaults use 8
 estimators for Medium and 16 for Large, each seeing the same table under a
 different transformation and column order. The architecture can’t tell apart
 features with the same marginal distribution, and every predictor here has one,
@@ -405,9 +405,9 @@ two or say whether the larger models would behave the same way.
 
 ## Ranking the whole cross-section
 
-For each signal date I take the rank correlation between the model scores and the
-realized targets across stocks, the **rank information coefficient** (IC). Figure 5
-shows its mean and standard deviation across dates and their ratio, the ICIR.
+Two models can have the same mean rank IC even if one varies much more
+from date to date. Figure 5 shows the mean and standard deviation of rank IC
+across signal dates and their ratio, the ICIR.
 
 <figure id="figure-5" class="research-figure responsive-figure">
   {% include blog-chart.html chart="rank" source="/assets/equity-model-comparison/rank-metrics.json?v=8" base="/assets/equity-model-comparison/rank-metrics" mobile="/assets/equity-model-comparison/rank-metrics_mobile" version="9" label="Bar plots for rank IC, standard deviation of IC and ICIR by model through May 2026, with selectable periods." %}
@@ -416,10 +416,11 @@ shows its mean and standard deviation across dates and their ratio, the ICIR.
 
 Over the full history TabPFN-4 had the highest mean IC, 0.060 against 0.054 for
 LightGBM. The paired 95% interval for that gap, from resampling blocks of 21
-trading days, runs from 0.003 to 0.009. Medium’s was almost the same as
-LightGBM’s, 0.053, with an interval of −0.0035 to 0.0010. Small came in at 0.050,
-level with Ridge and with Medium but below LightGBM, with an interval of −0.008 to
-−0.001 for that gap.
+trading days, runs from 0.003 to 0.009.
+
+Medium’s mean IC was close to LightGBM’s. The interval for Medium minus LightGBM
+ran from −0.0035 to 0.0010. For Small the whole interval was below zero,
+from −0.008 to −0.001.
 
 After 2021 the order changed: LightGBM had the highest mean IC, and TabPFN-4 fell
 below it, with an interval that includes zero. Medium’s IC bounced around less
@@ -518,8 +519,8 @@ side, and all but Large and TabPFN-4 at 100 and 150.
 </div>
 
 Over the full history TabPFN-4 had the highest Sharpe before fees, 2.27 against
-2.17 for LightGBM. It traded about 30% more, though, so after fees the two were
-level, at 1.97 and 1.94, with an interval of −0.19 to 0.24 for the gap.
+2.17 for LightGBM. It traded about 30% more, though, so the gap narrowed after fees.
+Net Sharpe was 1.97 against 1.94, with an interval of −0.19 to 0.24 for the difference.
 
 Medium came next after fees, at 1.70, and the interval for its gap to LightGBM,
 −0.45 to −0.01, just excludes zero. It ranked stocks about as well as LightGBM, so the
@@ -647,16 +648,18 @@ whether the daily rank IC changes.
 
 ## Takeaways
 
-This went further than I expected, especially TabPFN-4 once I averaged the predictions of its three runs. A network pretrained, as far as I can tell, on
-synthetic tables ranked stocks better than LightGBM over the full history and was
-level with it after fees, and I probably haven’t got the most out of it yet. Kumo
-learned its weights on synthetic tables too, and with only a sliver of the history
-Medium ranked stocks about as well as LightGBM, though it stayed behind after fees.
+This went further than I expected, especially once I averaged TabPFN-4’s three runs.
+It had a higher mean rank IC than LightGBM over the full history, but the order
+reversed after 2021. It also traded more, and the interval for the full-period
+net Sharpe difference leaves room for either model to come out ahead. Kumo Medium came
+close to LightGBM on rank IC over the full history but lost ground on the
+short side and paid more in fees.
 
-These are backtests on a history I’ve
-used before, with a hosted model whose training data I can’t see. I want to understand these models better, since they may become a standard tool for this kind of modelling. Averaging three runs was a way around my Mac’s memory: it took out some of the noise from sampling the dates, and it lifted every model I tried it on, in ranking and after fees. None of these models saw all the data, though, and a run on the full context would probably do better still. That’s the first thing I want to test, along with running Large the same way. After that
-I’d use the rest of the predicted distribution, since the mean is all I rank on,
-and look for a way to slow the turnover.
+Averaging was a way around my Mac’s memory limit. It improved both ranking and
+net Sharpe for every model I tried it on. I’d like to see how one run using
+the full context compares with those three runs, and whether averaging helps
+Large as much as it helped Medium. Then I’d look at how to slow the turnover
+and whether the rest of the predicted distribution adds anything to the mean.
 
 ## References
 

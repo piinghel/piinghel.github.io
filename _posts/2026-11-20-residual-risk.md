@@ -3,19 +3,22 @@ layout: post
 title: "Factor Risk Models, Part 2: Residual Risk After Sectors and Styles"
 description: "I froze groups of stocks and principal directions learned from a year of residual returns, then followed them through the next year and into a long/short portfolio."
 date: 2026-11-20
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
 article_label: Factor risk · Part 2 of 2
 series_id: factor-risk
 series_order: 2
-toc: false
 permalink: /quants/residual-risk.html
 ---
 
 On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA fell 17%. Vertiv, which builds power and cooling for NVIDIA-based data centers and is classified in Industrials, fell 30%. Workday, an HR-software company in the same technology sector as NVIDIA, rose 2%. A pair long $100 of NVIDIA and short $100 of Vertiv made $12.91 that day; the same long against a $100 Workday short lost $19.26. By sector, Workday looks like the hedge, but the shared AI exposure sat with Vertiv, in another sector.[^vertiv]
 {: .mathjax-ignore}
 
-That exposure isn't one of the model's factors, so it ends up in the residuals, and a factor model treats residuals as uncorrelated across stocks. Barra's models make the same assumption and put the burden on the factors: they should capture every shared driver, because a missing driver leaves risk that looks diversified when it isn't.[^use4] Residual correlations from the year before the selloff did point the right way: after taking out the market, sector and style moves, NVIDIA's residual correlation was 0.14 with Vertiv and −0.10 with Workday. I picked this day knowing what happened, so it illustrates the mechanism rather than testing it. [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) built the factor model. Here I keep its factors and idiosyncratic volatilities and look at what's left in the residuals: how much co-movement remains after sectors and styles, whether it lasts long enough to use, and whether using it changes the long/short portfolio.
+The model I built in [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) has no AI factor. Like Barra’s models, it treats the residuals as uncorrelated across stocks.[^use4] If two stocks share a risk the factors miss, the portfolio can look more diversified than it is.
+
+There was a clue in the year before the selloff. After taking out the market, sector and style moves, NVIDIA’s residual correlation was 0.14 with Vertiv and −0.10 with Workday. I picked this day knowing what happened, so it illustrates the mechanism rather than testing it.
+
+I keep the factors and idiosyncratic volatilities fixed and test how much of the remaining co-movement persists into the next year. Then I let the optimizer use those correlations to see what changes in the long/short portfolio.
 
 ## Residual correlation in the risk forecast
 
@@ -41,17 +44,17 @@ I use residuals from a daily fit with a market intercept, broad sectors and seve
 
 The groups are fixed before the following year starts, so a gap in that year can’t come from fitting the same data twice. The comparison uses stocks observed in both windows, about 93% of the initial names on average.
 
-Figure 1 shows the comparison for one formation year. The first two heatmaps compare stock returns and residual returns on the same dates and in the same stock order, and the third keeps that order for the next 252 sessions. A block in the same place in the last two panels means the group still moves together.
+The groups I formed in December 2021 held together best over the next year, so I use them in Figure 1. The first two heatmaps compare stock returns and residual returns on the same dates and in the same stock order, and the third keeps that order for the next 252 sessions. A block in the same place in the last two panels means the group still moves together.
 {: #stock-correlations }
 
 <div id="figure-1" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/residual-risk/matrix" mobile="/assets/residual-risk/matrix_mobile" version="6" alt="Raw returns, formation residuals, and the following year's residuals for the same 850 stocks. Average correlation falls from about 25% to near zero after removing factors. Positive residual blocks weaken but remain visible in the following year." %}
-  <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Stock correlations before and after factor removal.</span> Each tile is the correlation of one pair of stocks. The same 850 stocks and December 2021 groups appear in all three panels. Tile colours saturate at ±40%. This year had the strongest forward gap.</p>
+  <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Stock correlations before and after factor removal.</span> Each tile shows the mean correlation of the stock pairs it covers. Outlines mark the December 2021 groups. All three panels keep the same 850 stocks in the same order. Colours saturate at ±40%.</p>
 </div>
 
 After removing the factors, average correlation fell from about 25% to near zero, but within-group correlation was still about 8.5 points above between-group correlation. The difference was about 5 points in the next 252 sessions.
 
-That heatmap shows the strongest year, so Figure 2 repeats the comparison for each formation year. Across all 27 formation years, the average gap was about 5 points in the year that formed the groups and about 2 points the next year.
+Figure 2 puts that year alongside the other 26. Across all 27 years, the gap averaged about 5 points in the year I used to form the groups and about 2 points the following year.
 
 Some of what’s left could come from having stocks from the same sectors in each group. To check, I shuffle group labels within sectors, keeping each group’s sector mix. The shuffled gaps average less than half a point in the following year, and the dots for the original groups in Figure 2 sit above the 95th percentile of the shuffles in all 27 years. So the groups carry something beyond their sector mix.
 
@@ -66,7 +69,7 @@ Most of the persistence was within sectors. Through 2021 the forward gap was abo
 
 A group puts each stock in one place. Principal component analysis (PCA) instead looks for weighted combinations of stocks whose residuals move together, and these can cut across groups. I divide each stock's residuals by its own idiosyncratic volatility first, so the components describe co-movement rather than size. The first component is the combination with the largest variance. In a typical weekly fit it explained about 3% of the standardized idiosyncratic variance.
 
-What a component means for a portfolio depends on the portfolio's exposure to it. Two stocks that move together have a large common component and a smaller one that sets them against each other. A spread that is long one and short the other has no exposure to the common move, so its residual risk comes from the smaller component.
+What a component means for a portfolio depends on the portfolio's exposure to it. Two stocks that move together have a large common component and a smaller one that sets them against each other. With equal and opposite weights on the two standardized residuals, the common move cancels and the spread’s risk comes from the smaller component.
 
 A component chosen for its large variance will look strong in the window that chose it. So I hold each component's weights fixed and measure its variance over the next 252 sessions, using stocks observed in both windows. Each window is standardized by its own volatilities, so the comparison follows changes in co-movement and leaves out changes in volatility levels. Figure 3 orders the components by the variance they explained when estimated and shows how much each kept a year later, next to an industry-shuffled comparison.
 
@@ -107,7 +110,7 @@ $$
 E=\sqrt{\frac{1}{Y}\sum_{y=1}^{Y}\frac{1}{N_y}\sum_{(i,j)}\bigl(\widehat\rho_{ij,y}-\rho_{ij,y}^{\,\rm next}\bigr)^2}.
 $$
 
-Here $$\widehat\rho_{ij,y}$$ is the forecast correlation of stocks $$i$$ and $$j$$ at formation in year $$y$$, $$\rho_{ij,y}^{\,\rm next}$$ is the correlation observed over the next 252 sessions, $$N_y$$ is the number of pairs and $$Y$$ the number of years. Each year counts equally, and $$E$$ is in correlation points.
+Here $$\widehat\rho_{ij,y}$$ is the forecast correlation of stocks $$i$$ and $$j$$ at formation in year $$y$$, $$\rho_{ij,y}^{\,\rm next}$$ is the correlation observed over the next 252 sessions, $$N_y$$ is the number of pairs and $$Y$$ the number of years. Each year counts equally. I multiply $$E$$ by 100 to report the error in correlation points.
 
 Figure 4 shows the change in that error relative to predicting zero correlation, with one panel for each kind of stock pair. For pairs in the same sector and group, carrying the trailing correlation forward cut the error through 2021 from about 17 correlation points (forecasting zero) to 12.
 

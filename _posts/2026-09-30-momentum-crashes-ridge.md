@@ -6,7 +6,7 @@ description: "Three ways to make a Ridge strategy's momentum exposure depend on 
 permalink: /quants/momentum-crashes-ridge.html
 toc: true
 date: 2026-09-30
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 categories: ["Portfolio construction"]
 article_label: Portfolio construction · Momentum crashes
 github_repositories:
@@ -20,7 +20,7 @@ About fifteen of the [Ridge model’s 80 predictors]({% link _posts/2025-02-09-c
 
 ## The short side of a momentum crash
 
-At each month end I rank Russell 1000 stocks by their return over the past year, skipping the most recent month, and equal-weight the top and bottom deciles. The long–short portfolio is winners minus losers (WML). [Figure 1](#figure-1) shows what each side did in that rebound. Both groups rose, and the losers rose far more, so a short seller was on the wrong side of that rally.
+At each month end I rank Russell 1000 stocks by their return over the past year, skipping the most recent month, and equal-weight the top and bottom deciles. Each day I subtract the losers’ return from the winners’ return to get the long–short return (WML). [Figure 1](#figure-1) compounds those daily differences, so the loss over the rebound can’t be read off by subtracting the two groups’ final returns.
 
 <div id="figure-1" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/momentum-crashes-ridge/rebound" mobile="/assets/momentum-crashes-ridge/rebound_mobile" alt="Spring 2009 gross returns. Winners gained 13%, losers gained 134%, and the long–short portfolio lost 57%." version="1" %}

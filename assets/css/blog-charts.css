@@ -60,7 +60,9 @@ html[data-theme="dark"] .rank-kumo .rank-metric-bar { background:#83a7bc; }
 @container (max-width:560px) {
   .rank-metric-plots { grid-template-columns:1fr; row-gap:.9rem; --rank-row:1.6rem; }
   .rank-metric-names { display:none; }
-  .rank-metric-row,.rank-metric-axis { grid-template-columns:6.4rem minmax(0,1fr) var(--rank-values); }
+  .rank-metric-panel { display:grid; grid-template-columns:max-content minmax(0,1fr) var(--rank-values); }
+  .rank-metric-title { grid-column:1 / -1; }
+  .rank-metric-row,.rank-metric-axis { grid-column:1 / -1; grid-template-columns:subgrid; }
   .rank-metric-model { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
   .rank-metric-ticks { grid-column:2; }
 }

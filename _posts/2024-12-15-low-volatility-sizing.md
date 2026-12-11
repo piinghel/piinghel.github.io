@@ -3,7 +3,7 @@ layout: post
 title: "Sizing a Low-Volatility Portfolio"
 description: "How equal weighting and inverse-volatility sizing compare in risk, market exposure and performance."
 date: 2024-12-15
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-11
 interactive_charts: true
 categories: ["Signals"]
 article_label: Signals · Low volatility
@@ -87,9 +87,8 @@ $$
 
 Here $$L$$ is one portfolio of $$N$$ stocks, $$d=+1$$ for longs and $$-1$$ for shorts, and $$\widehat\sigma_i$$ is annualized volatility over the past 60 sessions. With 100 stocks, a 40%-volatility name starts at 0.5% of capital. The 5% floor limits how much a low volatility estimate can raise a position, and no stock starts above 4%. The second line cuts the whole portfolio proportionally if its gross weight exceeds 100%, and it never scales a portfolio up.
 
-Both portfolios use the same 20% reference volatility, so the rule also sets the
-short portfolio's size relative to the long one. With a 20% reference, the long portfolio comes in at about 97% gross, just under the
-100% limit, while the short portfolio shrinks to 34%. Total gross falls from 200% to about
+Using the same 20% reference volatility on both sides also sets their relative sizes.
+The longs come in at about 97% of capital, just under the limit, while the shorts shrink to 34%. Total gross falls from 200% to about
 131%, and the portfolio is about 63% net long in dollars. Each portfolio's
 standalone volatility is about 10%. Their daily P&L partly offsets, and the
 combined portfolio's volatility is also about 10%.
@@ -140,7 +139,7 @@ volatility in the zero-funding case. That lead is sensitive to what I charge
 for the large long index hedge. At a 3% annual funding rate, equal weighting
 falls to 4.6%. Inverse volatility is much less sensitive because its hedge is small.
 
-Figure 2 follows the portfolios through time. The dashed line is equal weighting with the index hedge.
+Figure 2 shows how much of the equal-weight portfolio’s drawdown remained even with the index hedge.
 
 <div id="figure-2" class="research-figure performance-figure responsive-figure">
   {% include blog-chart.html chart="performance" source="/assets/low-volatility-sizing/performance.json" base="/assets/low-volatility-sizing/performance_and_drawdowns" mobile="/assets/low-volatility-sizing/performance_and_drawdowns_mobile" label="Growth and drawdowns for equal-weight, inverse-volatility and equal-weight with a point-in-time Russell 1000 beta hedge" version="20" %}
@@ -200,7 +199,7 @@ lagged what its own beta implied.
 
 [^bab]: Andrea Frazzini and Lasse Heje Pedersen, *Betting Against Beta*, *Journal of Financial Economics*, 2014 ([author draft](https://w4.stern.nyu.edu/facdir/lpederse/papers/BettingAgainstBeta.pdf#page=2)). Their mechanism concerns market beta; this article ranks total volatility.
 
-[^windows]: Ex-ante beta is a stock's trailing 252-session beta; realized beta regresses daily portfolio returns on the Russell 1000.
+[^windows]: Ex ante beta is a stock's trailing 252-session beta; realized beta regresses daily portfolio returns on the Russell 1000.
 
 [^beta-check]: The hedge trades with the stocks at the next close. Costs are 5 bp per dollar traded, and delisting returns are excluded.
 
