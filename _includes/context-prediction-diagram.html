@@ -1,62 +1,19 @@
-<div class="model-sketch context-prediction">
-  <svg viewBox="0 0 380 236" role="img" aria-label="Three past rows with known outcomes on the left and one new row on the right, each drawn as a strip of three cells: momentum, volatility and outcome. The first past row has momentum +0.8, volatility −0.5 and outcome +0.6. The second has momentum −0.6, volatility +0.7 and outcome −0.4. The third has momentum +0.7, volatility −0.3 and outcome +0.5. The new row has momentum +0.7 and volatility −0.4, and its outcome cell is empty. Thick curves join it to the first and third rows, which have similar predictors, and a thin curve joins it to the second. Its predicted outcome is about +0.5.">
-    <defs>
-      <pattern id="context-prediction-hatch-past" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line class="context-prediction__hatch" x1="0" y1="0" x2="0" y2="6"/>
-      </pattern>
-      <pattern id="context-prediction-hatch-new" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line class="context-prediction__hatch context-prediction__hatch--new" x1="0" y1="0" x2="0" y2="6"/>
-      </pattern>
-    </defs>
-    <g aria-hidden="true">
-      <text class="context-prediction__heading" x="0" y="12">Past rows</text>
-      <text class="context-prediction__heading" x="246" y="12">New row</text>
-      <text class="context-prediction__label" x="22" y="32">mom.</text>
-      <text class="context-prediction__label" x="66" y="32">vol.</text>
-      <text class="context-prediction__label" x="110" y="32">outcome</text>
-
-      <path class="context-prediction__link" d="M136 55 C 190 55, 196 118, 242 118" stroke-width="5"/>
-      <path class="context-prediction__link" d="M136 118 C 180 114, 200 122, 242 118" stroke-width="1.2"/>
-      <path class="context-prediction__link" d="M136 181 C 190 181, 196 118, 242 118" stroke-width="4"/>
-
-      <g class="context-prediction__strip" transform="translate(0 40)">
-        <rect class="context-prediction__cell" x="0" y="0" width="88" height="30"/>
-        <rect class="context-prediction__cell" x="88" y="0" width="44" height="30"/>
-        <rect class="context-prediction__target" x="88" y="0" width="44" height="30" fill="url(#context-prediction-hatch-past)"/>
-        <line class="context-prediction__divider" x1="44" y1="0" x2="44" y2="30"/>
-        <line class="context-prediction__divider" x1="88" y1="0" x2="88" y2="30"/>
-        <text x="22" y="20">+0.8</text><text x="66" y="20">−0.5</text><text class="context-prediction__value" x="110" y="20">+0.6</text>
-      </g>
-      <g class="context-prediction__strip" transform="translate(0 103)">
-        <rect class="context-prediction__cell" x="0" y="0" width="88" height="30"/>
-        <rect class="context-prediction__cell" x="88" y="0" width="44" height="30"/>
-        <rect class="context-prediction__target" x="88" y="0" width="44" height="30" fill="url(#context-prediction-hatch-past)"/>
-        <line class="context-prediction__divider" x1="44" y1="0" x2="44" y2="30"/>
-        <line class="context-prediction__divider" x1="88" y1="0" x2="88" y2="30"/>
-        <text x="22" y="20">−0.6</text><text x="66" y="20">+0.7</text><text class="context-prediction__value" x="110" y="20">−0.4</text>
-      </g>
-      <g class="context-prediction__strip" transform="translate(0 166)">
-        <rect class="context-prediction__cell" x="0" y="0" width="88" height="30"/>
-        <rect class="context-prediction__cell" x="88" y="0" width="44" height="30"/>
-        <rect class="context-prediction__target" x="88" y="0" width="44" height="30" fill="url(#context-prediction-hatch-past)"/>
-        <line class="context-prediction__divider" x1="44" y1="0" x2="44" y2="30"/>
-        <line class="context-prediction__divider" x1="88" y1="0" x2="88" y2="30"/>
-        <text x="22" y="20">+0.7</text><text x="66" y="20">−0.3</text><text class="context-prediction__value" x="110" y="20">+0.5</text>
-      </g>
-
-      <g class="context-prediction__strip context-prediction__strip--new" transform="translate(246 103)">
-        <rect class="context-prediction__cell" x="0" y="0" width="88" height="30"/>
-        <rect class="context-prediction__cell" x="88" y="0" width="44" height="30"/>
-        <rect class="context-prediction__target" x="88" y="0" width="44" height="30" fill="url(#context-prediction-hatch-new)"/>
-        <line class="context-prediction__divider" x1="44" y1="0" x2="44" y2="30"/>
-        <line class="context-prediction__divider" x1="88" y1="0" x2="88" y2="30"/>
-        <rect class="context-prediction__outline" x="0" y="0" width="132" height="30"/>
-        <text x="22" y="20">+0.7</text><text x="66" y="20">−0.4</text><text class="context-prediction__value" x="110" y="20">?</text>
-      </g>
-      <path class="context-prediction__arrow" d="M356 137 L356 156 M351.5 150.5 L356 156 L360.5 150.5"/>
-      <text class="context-prediction__result" x="356" y="174">≈ +0.5</text>
-
-      <text class="context-prediction__note" x="0" y="226">Thicker line: more weight on that row</text>
-    </g>
-  </svg>
+<div class="model-sketch context-prediction" role="img" aria-label="Past rows show momentum, volatility and outcome. The first is +0.8, −0.5, +0.6. The second is −0.6, +0.7, −0.4. The third is +0.7, −0.3, +0.5. The first and third rows get more weight because their predictors resemble the new row, +0.7 and −0.4. Its forecast is about +0.5.">
+  <div class="context-grid" aria-hidden="true">
+    <div class="context-labels">Past rows</div>
+    <div class="context-labels">New row</div>
+    {% capture fields %}<span>Mom.</span><span>Vol.</span><span>Target</span>{% endcapture %}
+    <div class="context-strip context-fields">{{ fields }}</div>
+    <div class="context-strip"><span>+0.8</span><span>−0.5</span><span>+0.6</span></div>
+    <svg viewBox="0 0 100 120" preserveAspectRatio="none">
+      <path d="M0 20 C45 20 55 60 100 60"/>
+      <path d="M0 60 H100" class="weak-link"/>
+      <path d="M0 100 C45 100 55 60 100 60"/>
+    </svg>
+    <div class="context-strip"><span>−0.6</span><span>+0.7</span><span>−0.4</span></div>
+    <div class="context-strip context-fields new-fields">{{ fields }}</div>
+    <div class="context-strip new-row"><span>+0.7</span><span>−0.4</span><span>?</span></div>
+    <div class="context-strip"><span>+0.7</span><span>−0.3</span><span>+0.5</span></div>
+    <div class="context-estimate">Forecast ≈ +0.5</div>
+  </div>
 </div>

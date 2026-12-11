@@ -1,22 +1,31 @@
-<div class="model-sketch model-workflows" role="img" aria-label="Two workflows. Ridge or LightGBM: past rows with outcomes go into a fit that produces coefficients or trees, and those score the new rows. Tabular foundation model: synthetic tables go into pretraining, done once, which produces a fixed network. The past rows with outcomes and the new rows then go through that fixed network together, and one forward pass returns the predictions.">
+<div class="model-sketch model-workflows" role="img" aria-label="Ridge and LightGBM fit coefficients or trees on past rows and need only the new row at prediction time. A tabular foundation model is pretrained on synthetic tables. At prediction time it takes both the past rows with outcomes and the new row, with its weights fixed.">
+  {% capture past_rows %}
+    {% for row in (1..3) %}<span class="model-row"><i></i><i></i><i></i></span>{% endfor %}
+  {% endcapture %}
+  {% capture new_row %}<span class="model-row new-row"><i></i><i></i><i>?</i></span>{% endcapture %}
   <div aria-hidden="true">
-    <div class="model-sketch__label">Ridge or LightGBM</div>
-    <ol class="model-workflows__lane">
-      <li>Past rows with outcomes</li>
-      <li class="model-workflows__learn">Fit on those rows</li>
-      <li>Coefficients or trees</li>
-      <li>Score new rows</li>
-    </ol>
-    <div class="model-sketch__label">Tabular foundation model</div>
-    <ol class="model-workflows__lane">
-      <li>Synthetic tables</li>
-      <li class="model-workflows__learn">Pretraining, done once</li>
-      <li class="model-workflows__fixed">Fixed network</li>
-    </ol>
-    <ol class="model-workflows__lane">
-      <li>Past rows with outcomes, plus new rows</li>
-      <li class="model-workflows__fixed">One forward pass through the fixed network</li>
-      <li>Predictions for the new rows</li>
-    </ol>
+    <div class="workflow-head"><span>Training</span><span>Prediction</span></div>
+    <div class="workflow-model">Ridge or LightGBM</div>
+    <div class="workflow-pair">
+      <div>
+        <div class="model-rows">{{ past_rows }}</div>
+        Fit on the past rows
+      </div>
+      <div>
+        <div class="model-rows">{{ new_row }}</div>
+        New row alone
+      </div>
+    </div>
+    <div class="workflow-model">Tabular foundation model</div>
+    <div class="workflow-pair">
+      <div>
+        <div class="model-rows synthetic">{{ past_rows }}</div>
+        Pretrain on synthetic tables
+      </div>
+      <div>
+        <div class="model-rows">{{ past_rows }}{{ new_row }}</div>
+        New row and past rows
+      </div>
+    </div>
   </div>
 </div>

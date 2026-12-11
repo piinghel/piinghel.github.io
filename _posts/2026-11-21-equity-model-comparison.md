@@ -37,12 +37,12 @@ outcomes, then the new rows I want it to score.
 
 The network has already been trained, mostly or entirely on synthetic
 tables. It uses the examples I give it to make predictions in a single
-forward pass, leaving its weights unchanged. Figure 1 shows where the
-learning happens in each case.
+forward pass, leaving its weights unchanged. Figure 1 shows what
+I need to keep around to score one more stock.
 
 <figure id="figure-1" class="research-figure responsive-figure">
   {% include model-workflows-diagram.html %}
-  <figcaption class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Where each model learns.</span> Shaded boxes are the steps that change weights. Dashed boxes use the pretrained network as it is.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Which rows do I still need?</span> The last cell in each row is the outcome. The question mark is the one I’m trying to predict.</figcaption>
 </figure>
 
 ### Pretraining on synthetic tables
@@ -89,7 +89,7 @@ row hardly counts.
 
 <figure id="figure-2" class="research-figure responsive-figure">
   {% include context-prediction-diagram.html %}
-  <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One new row compared with three past rows.</span> The values are made up, on the same −1 to +1 scale as the predictors and target in the stock test.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">One new row compared with three past rows.</span> Thicker lines mean more weight. I made up the values using the same −1 to +1 scale as in the stock test.</figcaption>
 </figure>
 
 “Resembles” simplifies what the network does. The comparison runs
@@ -189,7 +189,7 @@ row through these stages.
 
 <figure id="figure-3" class="research-figure responsive-figure">
   {% include tabular-inference-diagram.html %}
-  <figcaption class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">From a table to a prediction.</span> The labeled rows feed into the new row’s representation. The output shows three of the predicted quantile levels.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">How Kumo uses the past rows.</span> I’ve used the same three past rows as in Figure 2. Each strip stands for a row vector. The ticks mark three of the 999 quantile levels.</figcaption>
 </figure>
 
 Kumo was pretrained on synthetic tables only. For each table the simulator
@@ -327,48 +327,28 @@ keeps three dates and Medium keeps two. The tails filter leaves six stocks
 per date, so Small gets 18 labeled rows and Medium gets 12.
 
 <figure id="figure-4" class="research-figure responsive-figure">
-  <div class="context-sampling" role="img" aria-label="Sampling every 30 trading days selects days 0, 30 and 60. Sampling every 40 trading days selects days 0 and 40. On each selected date, ten stocks are sorted by the realized prediction target. The lowest three and highest three are kept, and the middle four are skipped.">
-    <div aria-hidden="true">
-      <div class="context-sampling-heading">Historical dates</div>
-      <div class="context-sampling-dates">
-        <span>Day</span>
+  <div class="model-sketch context-sampling" role="img" aria-label="Small samples days 0, 30 and 60. Medium samples days 0 and 40. On each date, six of ten stocks remain after dropping the four middle outcomes. That gives Small 18 rows and Medium 12.">
+    <div class="sampling-grid" aria-hidden="true">
+      <span>Day</span>
+      {% for tick in (0..6) %}<span>{{ tick | times: 10 }}</span>{% endfor %}
+      <span>Rows</span>
+      {% for step in (3..4) %}
+        <span>{% if step == 3 %}Small{% else %}Medium{% endif %}</span>
+        {% assign count = 0 %}
         {% for tick in (0..6) %}
-          <span>{{ tick | times: 10 }}</span>
+          {% assign remainder = tick | modulo: step %}
+          {% if remainder == 0 %}
+            {% assign count = count | plus: 6 %}
+            <span class="sampled-stocks">{% for stock in (1..10) %}<i></i>{% endfor %}</span>
+          {% else %}
+            <span class="skipped-date"></span>
+          {% endif %}
         {% endfor %}
-        {% for step in (3..4) %}
-          <span>Every {{ step | times: 10 }}</span>
-          {% for tick in (0..6) %}
-            {% assign remainder = tick | modulo: step %}
-            <span class="context-sampling-mark{% if remainder == 0 %} kept{% endif %}"></span>
-          {% endfor %}
-        {% endfor %}
-      </div>
-    </div>
-    <div aria-hidden="true">
-      <div class="context-sampling-heading">Stocks sorted by realized target</div>
-      <div class="context-sampling-stocks">
-        <div>
-          <span>Lowest 30%</span>
-          <div class="context-sampling-marks">
-            {% for stock in (1..3) %}<span class="context-sampling-mark kept"></span>{% endfor %}
-          </div>
-        </div>
-        <div>
-          <span>Middle 40%</span>
-          <div class="context-sampling-marks">
-            {% for stock in (1..4) %}<span class="context-sampling-mark"></span>{% endfor %}
-          </div>
-        </div>
-        <div>
-          <span>Highest 30%</span>
-          <div class="context-sampling-marks">
-            {% for stock in (1..3) %}<span class="context-sampling-mark kept"></span>{% endfor %}
-          </div>
-        </div>
-      </div>
+        <strong>{{ count }}</strong>
+      {% endfor %}
     </div>
   </div>
-  <figcaption class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Which historical rows enter Kumo’s context.</span> Filled marks show the dates and stocks selected in this example.</figcaption>
+  <figcaption class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Which historical rows enter Kumo’s context.</span> Each stack is one date, with ten stocks sorted by outcome. I keep the top three and bottom three and drop the four in the middle.</figcaption>
 </figure>
 
 ### Averaging over shifted dates

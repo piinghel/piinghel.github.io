@@ -1,28 +1,28 @@
-<div class="model-sketch tabular-inference" role="img" aria-label="The input table has two labeled rows with known targets and a new row with a missing target. The model encodes the rows as vectors. Attention brings information from labeled rows into the new row’s vector. The output shows predicted quantiles for the new row.">
-  <div class="tabular-inference__flow" aria-hidden="true">
-    <div class="tabular-inference__stage">
-      <div class="model-sketch__label">Input table</div>
-      <table>
-        <thead><tr><th>Rows</th><th>x₁</th><th>x₂</th><th>Target</th></tr></thead>
-        <tbody>
-          <tr class="model-sketch__marked"><td>Labeled</td><td>•</td><td>•</td><td>●</td></tr>
-          <tr class="model-sketch__marked"><td>Labeled</td><td>•</td><td>•</td><td>●</td></tr>
-          <tr class="model-sketch__query tabular-inference__query"><td>New</td><td>•</td><td>•</td><td>?</td></tr>
-        </tbody>
-      </table>
+<div class="model-sketch tabular-inference" role="img" aria-label="Kumo encodes each past row and one new row as separate vectors. Their targets are +0.6, −0.4 and +0.5, as in the previous example. The new row attends to the past rows, then Kumo predicts 999 quantiles for the new row. The 10th, 50th and 90th are marked.">
+  <div class="inference-flow" aria-hidden="true">
+    <div class="inference-rows">
+      <span></span><span>Vectors</span><span>Target</span>
+      {% assign targets = "+0.6,−0.4,+0.5" | split: "," %}
+      {% for target in targets %}
+      <span>Past {{ forloop.index }}</span>
+      <div class="vector">{% for cell in (1..6) %}<i></i>{% endfor %}</div>
+      <span class="vector-target">{{ target }}</span>
+      {% endfor %}
+      <span class="new-row">New</span>
+      <div class="vector new-row">{% for cell in (1..6) %}<i></i>{% endfor %}</div>
     </div>
-    <div class="tabular-inference__stage">
-      <div class="model-sketch__label">Encode rows as vectors</div>
-      <div class="tabular-inference__row"><span>Labeled rows</span><span class="tabular-inference__vector"></span></div>
-      <div class="tabular-inference__attention">↓ Attention</div>
-      <div class="tabular-inference__row"><span>Rows to score</span><span class="tabular-inference__vector tabular-inference__vector--query"></span></div>
+    <div class="inference-attention">
+      <svg viewBox="0 0 100 120" preserveAspectRatio="none">
+        <path d="M0 15 C50 15 50 105 100 105"/>
+        <path d="M0 45 C50 45 50 105 100 105"/>
+        <path d="M0 75 C50 75 50 105 100 105"/>
+        <path d="M0 105 H100" class="new-row"/>
+      </svg>
+      <span>Attention</span>
     </div>
-    <div class="tabular-inference__stage">
-      <div class="model-sketch__label">Predict the new row</div>
-      <div class="tabular-inference__prediction">
-        <span>Target quantiles</span>
-        <div class="tabular-inference__quantiles"><span>10th</span><span>50th</span><span>90th</span></div>
-      </div>
+    <div class="inference-output">
+      <span>999 quantiles</span>
+      <div class="quantile-levels"><span>10th</span><span>50th</span><span>90th</span></div>
     </div>
   </div>
 </div>
