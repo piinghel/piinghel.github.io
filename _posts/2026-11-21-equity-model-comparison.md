@@ -25,17 +25,20 @@ those rankings earn after trading costs.
 
 ### Where the learning happens
 
-Each time I refit Ridge or LightGBM, it starts from scratch. I give it
-past stock-dates (one stock on one trading day) with their predictors and the outcomes that followed,
-and the fit turns those rows into coefficients or trees. That fit is
-where the learning happens. Afterwards the coefficients or trees are all
-I need to score new stock-dates, and the rows they came from can go.
+To score a stock tomorrow with Ridge, I only need its predictors and
+the coefficients I estimated. I could put the whole training set aside.
+With LightGBM I’d keep the trees. In both cases I start from
+scratch at the next refit.
 
-A tabular foundation model (TFM) such as TabPFN splits the work
-differently. It’s a neural network trained once, mostly or entirely on synthetic tables, before it ever sees my data. I hand the network the past rows with their outcomes together
-with the new rows, and the predictions come out of a single forward
-pass. The network uses the examples in front of it to make a prediction without updating its weights. Figure 1 puts
-the two workflows side by side.
+With a tabular foundation model (TFM) such as TabPFN, I still need the old
+rows when I make the prediction. Each row describes one stock on one
+trading day (a stock-date). I give the network those rows with their
+outcomes, then the new rows I want it to score.
+
+The network has already been trained, mostly or entirely on synthetic
+tables. It uses the examples I give it to make predictions in a single
+forward pass, leaving its weights unchanged. Figure 1 shows where the
+learning happens in each case.
 
 <figure id="figure-1" class="research-figure responsive-figure">
   {% include model-workflows-diagram.html %}
@@ -209,17 +212,22 @@ well.
 
 ### Why stock ranking is a hard case on paper
 
-The stock panel doesn’t fit those assumptions well. On each signal date I measure
-the rank correlation between scores and outcomes across stocks, the rank
-information coefficient (IC). It averages about 0.05 over the full period.
-With a signal that weak I’d expect the prior to do much of the work. I can’t
-tell from the paper whether a target this weak would have passed the simulator’s
-filter. The relationships drift, and the rows aren’t independent: the network
-has no notion of time, so a row from 1999 counts as much as one from 2021 if its
-predictors look alike, and stocks on the same date share that day’s market. And
-only a sliver of the history fits in the context. At the last refit Kumo’s context held about
-110,000 of the 7.34 million eligible rows, roughly 1.5%, and that’s already longer
-than any table it saw in pretraining. Ridge and LightGBM use all of them. So going in I didn’t expect much.
+The signal in the stock returns is weak. On each signal date I measure
+how closely the ranking by score matches the ranking by outcome across
+stocks. That rank correlation, the information coefficient (IC), averages
+about 0.05 over the full period. With a signal that weak I’d expect the
+prior to do much of the work. I can’t tell from the paper whether the
+target would have passed the filter.
+
+The relationships also change over time, and I don’t give the network
+the dates. If two rows look alike, it has no way of knowing that one
+comes from 1999 and the other from 2021. And a thousand stocks on the
+same day have all lived through the same market move.
+
+Then there’s the size of the table. At the last refit Ridge and LightGBM
+could use all 7.34 million eligible rows. I could fit about 110,000 into
+Kumo’s context, roughly 1.5% of the history. Even that was longer than
+any table it had seen in pretraining. Going in, I didn’t expect much.
 
 ## The stock-ranking test
 
@@ -273,18 +281,20 @@ three models.
 
 ## Building the context
 
-I wanted examples from across the history and wanted to run Kumo on my Mac, so I
-kept all 80 predictors and cut the number of rows in two steps. TabPFN-4 gets the
-same kind of context as Medium and Large.
+To run Kumo on my Mac I had to shrink the table. I wanted examples from
+across the whole history and all 80 predictors for the comparison with
+Ridge and LightGBM. That left me with a choice of which rows to drop. I used the same sampling rule for TabPFN-4 as
+for Medium and Large.
 
 ### Spacing out the dates
 
-Consecutive days carry much of the same information. Take the same
-stock on two consecutive trading days. A rolling predictor like
-one-month momentum changes as one day enters the window and one drops
-out, and the two targets share 19 of their 20 forward returns. So for Small I
-kept one date every 30 trading days, or roughly six weeks, and for Medium, Large
-and TabPFN-4 one every 40, or roughly eight weeks. At either spacing the targets
+If I keep the same stock on two consecutive days, I’m giving the
+network nearly the same example twice. One day drops out of the
+one-month momentum calculation and another comes in. The targets
+still share 19 of their 20 forward returns.
+
+For Small I kept one date every 30 trading days, or roughly six weeks.
+For Medium, Large and TabPFN-4 I kept one every 40, or roughly eight weeks. At either spacing the targets
 on neighbouring context dates no longer overlap, but the context holds fewer
 distinct market conditions, and comparing Small with the larger models changes
 the spacing along with the network.
@@ -359,15 +369,19 @@ per date, so Small gets 18 labeled rows and Medium gets 12.
 
 ### Averaging over shifted dates
 
-My Mac's memory limits each run to a sample of the dates, and a single run depends a lot on which days it gets. When I started
-TabPFN-4’s sampling 13 trading days later, with everything else the same, its
-scores had a rank correlation of only 0.56 with the first run’s, while
-reshuffling the order of the same rows mattered far less, at 0.95. Across three
-starting days, 0, 13 and 27, its mean rank IC ranged from 0.048 to 0.053. Kumo
-behaves the same way: Medium’s runs on those days correlated 0.54 to 0.61 with
-each other, with mean ICs from 0.043 to 0.047, and Small’s, starting on days 0,
-10 and 20 of its 30-day spacing, correlated 0.46 to 0.54, with mean ICs from 0.040
-to 0.046.
+I started sampling 13 trading days later for TabPFN-4 and left everything
+else alone. The new ranking had a correlation of
+just 0.56 with the old one. When I kept the dates and shuffled the rows
+instead, the correlation was 0.95.
+
+I tried starting on days 0, 13 and 27. TabPFN-4’s mean rank IC ranged
+from 0.048 to 0.053. Kumo Medium was sensitive to the same choice.
+Its three rankings correlated 0.54 to 0.61 with each other, with mean
+ICs from 0.043 to 0.047.
+
+For Small I spaced the starts ten days apart because it samples every
+30 trading days. The rankings agreed even less, with correlations of
+0.46 to 0.54 and mean ICs of 0.040 to 0.046.
 
 So for each of TabPFN-4, Medium and Small I average the predictions of the
 three runs. Together they see three dates in every 40 for TabPFN-4 and Medium,
@@ -609,7 +623,7 @@ The worry with any pretrained model is that it already knows the answer.
 On my side, at each refit the context only holds labels that had
 finished before the first date I score, and the rows carry no tickers or dates.
 
-The network’s side is harder. Kumo’s authors say they pretrained
+What I can’t check as easily is what went into pretraining. Kumo’s authors say they pretrained
 on synthetic tables only. For TabPFN-4 I found no description of the
 training data in the [technical preview](https://priorlabs.ai/technical-reports/tabpfn-4-preview).
 Prior Labs’ [security page](https://docs.priorlabs.ai/api/security.md) says in general terms that its models train only on synthetic data, without naming
@@ -626,8 +640,8 @@ they arrive would settle it.
 
 Each Kumo size ran with a single choice of date spacing and tails filter, so I
 don’t know how sensitive its results are to either. The only context without the
-tails filter is the TabPFN-4 run with more rows, which also changes the spacing. The spacing, the tails rule and the averaging were chosen on this same
-history, and the intervals don’t allow for that. Large’s place could also change
+tails filter is the TabPFN-4 run with more rows, which also changes the spacing. I chose the spacing, the tails rule and the averaging on this
+same history. The intervals don’t account for those choices. Large’s place could also change
 once it’s averaged.
 
 None of the papers tests a weak, drifting target like this one. Molnar makes the

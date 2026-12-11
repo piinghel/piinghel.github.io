@@ -25,19 +25,18 @@ I kept the ranking fixed and varied the position sizes. Here I change
 how the stocks are ranked. Volatility is one input alongside momentum,
 liquidity, size and short interest, among other characteristics.
 
-Before fitting anything, I want to get to know the predictors: what they
-measure, how much they overlap and whether their usefulness is stable. Then I
-compare weights learned by ordinary least squares (OLS) or Ridge with simply
-giving everything the same weight, and judge them by the Sharpe ratio of the
-same long–short portfolio.
+I can give each predictor the same weight, but then I’m counting that
+price move twice. I want to see how often that sort of overlap comes up
+across the 80 predictors and how stable it is. Then I let ordinary least
+squares (OLS) and Ridge set the weights. I build a long–short portfolio
+from each ranking using the same sizing rules and compare their Sharpe ratios.
 
 I use September 1998–December 2021 as the validation period and report January
-2022–May 2026 separately. The validation returns come from walk-forward
-predictions, so each model is fitted only on earlier observations. Still, I
-used those returns to choose predictors and settings, so the reported results
-also reflect those choices. Holding out the later years helps only until I use them to revise
-the design, and these years have already been looked at in related
-research. Only new data, over enough time to cover different markets, can test the design properly.
+2022–May 2026 separately. I generated the predictions walk-forward, fitting each
+model only on earlier observations. I still used the validation returns
+to choose predictors and settings. I’ve also looked at the later years in
+related research, so the more I use them to revise the design, the less
+they tell me about how it will hold up on new data.
 
 ## Setup
 {: #what-i-ask-the-model-to-predict }
@@ -61,10 +60,11 @@ rebalance. Neighbouring days share most of their forward returns, so the daily r
 aren't independent. Ranking within sectors rewards picking stocks among peers, although the
 portfolio can still take sector tilts when it selects across sectors.
 
-I use return per unit of risk because positions are sized by inverse
-volatility. The cost is that, for a given positive return, lower volatility
-raises the target, so a score can do well partly by sorting on volatility. The fitted scores do strongly favour lower-volatility
-stocks, as the decile portfolios below show.
+I chose return per unit of risk because I size positions by inverse
+volatility. That choice has a consequence for how I read the results.
+If two stocks earn the same positive return, the less volatile one gets
+the higher target. So a model can rank stocks well partly by picking out
+the less volatile ones. That’s just what shows up in the deciles below.
 
 Each predictor is ranked across the whole universe on each date and mapped in
 the same way. Ranking puts different units on one bounded scale and limits the
@@ -206,7 +206,8 @@ falls to 0.024 with a negative 2025.
 Short-term return is the exception. Its IC turns negative, at −0.016, and is
 negative in every year from 2022.
 
-A learned combination has to carry weights fitted in one decade into the next.
+That’s the risk I take when I fit the weights. The model can give
+short-term reversal a large weight just as it stops working.
 
 ## Three ways to combine them
 {: #combining-them }
@@ -515,11 +516,12 @@ also slower to adjust when a relationship changes.
 
 ## What learning the weights buys
 
-I got more from estimating the weights jointly than from tuning the penalty.
-At the light end the penalty hardly mattered. I wouldn't oversell the joint estimation, though, since the interval for its lead over equal weights starts near zero in
-both periods.
-The lightly penalized Ridge and OLS rankings had similar Sharpe ratios, and
-a heavy penalty moved the Ridge score back toward equal weights.
+I got more from estimating the weights jointly than from tuning the
+penalty. Lightly penalized Ridge and OLS gave me much the same portfolio
+Sharpe. When I pushed the penalty further, the Ridge ranking moved back
+toward equal weights. I’d be careful about the size of the gain from
+fitting the weights at all, though. In both periods the lower end of the
+interval was close to zero.
 
 The rankings also tell me what the Sharpe target is picking up. Both favoured
 larger, lower-volatility stocks, and their deciles sorted volatility more

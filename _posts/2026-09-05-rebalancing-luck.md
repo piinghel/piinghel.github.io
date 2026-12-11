@@ -39,13 +39,13 @@ and January 2022–May 2026 separately.
 ## The starting week
 {: #the-starting-week-matters }
 
-The starting week alone was enough to pull the paths apart. The three
-Friday lines in Figure 1 use the same signal and trading rule and differ
-only in the week they start. From January 2022 to May 2026 the weakest
-earned 5.73% a year after costs and the strongest 8.95%, while the three
-together earned 7.70%. Had I picked the weakest week, the entire portfolio
-would have followed that path. In the blend, that schedule carries only a third of each
-day's P&L.
+If I’d started on the weakest Friday schedule in Figure 1, I’d have
+reported a return of 5.73% a year after costs from January 2022 to May 2026.
+On the strongest, I’d have reported 8.95%. Same model, same trading
+rule, just a different starting week.
+
+Splitting the notional equally across all three gave 7.70% a year.
+I didn’t have to pick the best week in advance.
 
 <figure id="figure-1" class="research-figure rebalancing-figure responsive-figure">
   {% include blog-chart.html chart="schedules" source="/assets/rebalancing-luck/ridge-paths.json?v=4" base="/assets/rebalancing-luck/ridge-paths" mobile="/assets/rebalancing-luck/ridge-paths_mobile" label="The three Friday starting weeks finish at different levels. The equal-notional blend ends between the strongest and weakest schedules." version="3" %}
@@ -224,10 +224,9 @@ a bit for Friday even though it explained little on average.
 ## The historical spread
 {: #putting-the-spread-in-context }
 
-A calendar that wins in a backtest might have a persistent advantage.
-Before preferring it, though, I want to know how unusual the full spread
-across the fifteen standalone calendars is. So I build histories in which
-no calendar has an edge and see how wide the spread gets anyway.
+I know which calendar I’d have picked with hindsight. Before I put any
+weight on that result, I want to know how far apart the best and worst
+calendars could finish by chance.
 
 I give the 15 calendars the same mean daily return, then resample blocks
 of 63 sessions. Every calendar gets the same blocks, so the returns still
@@ -246,21 +245,21 @@ size alone gives me little reason to back the historical winner.
 ## Smaller trades, more orders
 {: #smaller-trades-more-rebalance-cycles }
 
-Staggering slices the same trading into more orders. After 2021 the average
-number of orders rose from 2,429 to 7,288 a year, with each portfolio's order
-sizes scaled to a third, so the total amount traded stayed the same on
-average. Two-way turnover, the value of purchases plus sales divided by
-portfolio notional, was 18.83 times notional a year in both cases.
+Staggering roughly tripled the number of orders after 2021, from 2,429
+to 7,288 a year on average. Each order was a third of the size it would
+have been on its own schedule, so the total amount traded barely changed.
+I measure two-way turnover by adding up purchases and sales and dividing
+by portfolio notional. After 2021 it averaged 18.83 times a year either way.
 
 At 5 bp per dollar traded, that works out to 0.94 percentage points a year
-after 2021 with or without staggering, and 1.29 points in the validation period. Smaller
-orders spread demand for liquidity across dates and may reduce market
-impact, while more orders and rebalance cycles can add ticket charges and
-operational work. Which matters more depends on order size relative to
-available liquidity and how the orders are worked. The backtest prices
-traded notional at a flat rate. A study by
-Zarattini and Pagani models how these execution trade-offs vary with account
-size.
+after 2021 with or without staggering, and 1.29 points in the validation period.
+Since I charge the same fee per dollar traded, the extra orders add
+nothing to the cost in this backtest.
+
+In practice I’d want to know how large the orders were relative to the
+liquidity available on each date. Smaller orders might move prices less,
+but there are more tickets to pay for and more rebalances to manage.
+Zarattini and Pagani model how that trade-off changes with account size.
 
 ## Weekly thirds
 {: #combining-starting-weeks-is-the-better-default }

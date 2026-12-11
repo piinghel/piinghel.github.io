@@ -15,9 +15,17 @@ series_order: 2
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=8">
 
-Over the full calibrated Ridge backtest, the shorts lost money. They can still be useful if they cushion losses on the longs. I use the same positions and trading fees as [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}) and look first at market sell-offs and rallies, then at the portfolio's two deepest drawdowns.
+The shorts lost money over the full Ridge backtest. I’m more interested
+in how much they made back when the market fell and the longs lost money.
 
-As in Part 1, I work with the combined daily P&L of the three staggered schedules, so every portfolio number below describes that one path rather than an average of per-schedule statistics. P&L is in points of fixed capital (one point is 1% of capital), and annual figures multiply the mean daily P&L by 252 sessions.
+I kept the positions and trading fees from [Part 1]({% link _posts/2026-09-09-portfolio-attribution.md %}).
+I start with the market’s declines and rallies, then look at the two
+deepest drawdowns in the portfolio itself. One of them came while the
+market was rising.
+
+As in Part 1, I combine the daily P&L of the three staggered schedules
+before calculating any of the portfolio statistics. One point is 1% of
+fixed capital. To annualize, I multiply the daily average by 252.
 
 ## When the shorts cushion the longs
 {: #market-regimes }
@@ -37,11 +45,21 @@ For a set of sessions $$S$$, the annual P&L in points is $$25200\,\lvert S\rvert
 </table>
 </div>
 
-On average the shorts more than covered long losses in declines, and the longs did the same for the shorts in rallies. The combined portfolio still lost in three declines and five rallies. To see why the offset was uneven, I break out the market and stock-risk contributions.
+Across all the days in market declines, the shorts more than covered
+the losses on the longs. In rallies the longs did the same for the shorts.
+The averages hide a few painful exceptions, though. The portfolio lost
+money in three of the 15 declines and five of the 16 rallies (Table 1).
 
 ## Market and stock-risk effects offset
 
-The offset shows up in three exposures, which Part 1 groups as the [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility). The portfolio is net long in dollars, so it tends to lose on the market when the market falls. The shorts hold higher-beta stocks with larger residual swings than the longs, so beta style and residual volatility can cushion that loss when higher-risk stocks underperform (Figure 1).
+I’m long more dollars than I’m short, so a falling market tends to cost
+the portfolio money. But the stocks I short have higher betas and more
+residual volatility than the ones I buy. When the riskier stocks fall
+further, I make some of that money back.
+
+That’s why I look at the market, beta style and residual volatility
+together in Figure 1. They make up the [market and risk styles subtotal]({% link _posts/2026-09-09-portfolio-attribution.md %}#market-beta-style-and-residual-volatility)
+in Part 1.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="regimes" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-regimes" mobile="/assets/portfolio-attribution/calibrated/theme-regimes_mobile" version="1" label="Factor P&L in market declines and strong rallies, with market, beta style and residual volatility available separately." %}
@@ -55,7 +73,8 @@ Momentum earned 5.75 points in declines, and reversal 4.69 in rallies.
 ## Momentum and stock-risk tilts account for different drawdowns
 {: #two-drawdowns-with-different-causes }
 
-Next I look at the two deepest drawdowns and what each factor contributed from peak to trough. I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined portfolio. I also sum daily index returns over each window for the market comparison. Figure 2 shows each factor’s cumulative contribution from peak to trough.
+So far I’ve picked the dates by looking at the index. Now I pick them
+by looking at the portfolio. I sum daily net P&L into $$P_t=100\sum_{s=1}^{t}R_s^{\rm net}$$ from $$P_0=0$$. Drawdown is $$P_t-\max_{0\le u\le t}P_u$$, the loss from the prior P&L peak in points of fixed capital. From a peak at $$p$$ to a trough at $$q$$, factor $$j$$ contributes $$100\sum_{t=p+1}^{q}C^B_{j,t}$$ points to the combined portfolio. I also sum daily index returns over each window for the market comparison. Figure 2 shows each factor’s cumulative contribution from peak to trough.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-2" chart="drawdowns" source="/assets/portfolio-attribution/calibrated/styles.json" base="/assets/portfolio-attribution/calibrated/theme-drawdowns" mobile="/assets/portfolio-attribution/calibrated/theme-drawdowns_mobile" version="1" label="Cumulative factor P&L in the two deepest Ridge drawdowns, compared with the full history." %}
@@ -68,4 +87,11 @@ The second drawdown came in a rising market. From February 2020 to January 2021 
 
 Before fees, the longs lost 9.69 points and the shorts lost 1.02. The small loss on the shorts hides some large offsets. The market contributed 6.60 points while residual volatility cost 4.79.
 
-On average the shorts cushioned market declines. They offered much less protection when both sides lost on the same exposure, as they did on momentum in 2008–09 and on the two risk styles in 2020–21. In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}), I test what happens when I reduce one of those exposures as its risk rises.
+I get a different answer depending on which losses I’m trying to hedge.
+The shorts cushioned the average market decline. They did little for
+the momentum loss in 2008–09, because shorting past losers added to the
+bet I was already taking on the long side. In 2020–21 both sides lost
+on the very risk styles that had helped in market declines.
+
+In [*Managing Momentum Crashes*]({% link _posts/2026-09-30-momentum-crashes-ridge.md %}),
+I test what happens when I cut the momentum exposure as its risk rises.

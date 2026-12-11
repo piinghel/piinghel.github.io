@@ -20,11 +20,11 @@ Effect: Lower Risk Without Lower Return*](https://repub.eur.nl/pub/10460).
 Frazzini and Pedersen offer one explanation: investors who cannot easily borrow
 bid up stocks with more market exposure, lowering their expected returns.[^bab]
 
-Most of that evidence comes from sorting stocks into portfolios. A long–short
-portfolio also needs position sizes, and the sizes decide how much market
-exposure it carries. I compare equal weighting with inverse-volatility sizing,
-then add a market hedge to see how much of the difference comes from market
-exposure.
+Once I’ve sorted the stocks, I still have to decide how much to put on
+each side. If I buy a dollar of low-volatility stocks and short a dollar
+of high-volatility stocks, the shorts can easily dominate the portfolio.
+I compare equal weights with inverse-volatility sizing, then hedge both
+portfolios to see how much of the difference comes from market exposure.
 
 ## Returns and risk across volatility deciles
 {: #what-the-ranking-selects }
@@ -93,11 +93,12 @@ The longs come in at about 97% of capital, just under the limit, while the short
 standalone volatility is about 10%. Their daily P&L partly offsets, and the
 combined portfolio's volatility is also about 10%.
 
-Realized beta also came out close to zero, although the rule never looks at
-beta. In this sample, the ratio of the two deciles’ volatilities was
-close to the ratio of their betas, so scaling the portfolios by volatility scaled
-their market exposures by about the same amount. I expected
-the beta to come down a lot, but not to land this close to zero.
+I expected less sensitivity to the market. What surprised me was how close
+realized beta came to zero with a rule that never looks at beta.
+Looking back at Table 1, the short portfolio had roughly three times
+the volatility of the long portfolio and almost three times its ex ante
+beta. So when I cut the shorts to about a third of the longs, the two
+market exposures almost cancelled.
 
 ## Comparing the portfolios with a beta hedge
 {: #what-improves }
@@ -187,15 +188,18 @@ where it started.
 ## Inverse-volatility sizing raised Sharpe and lowered risk
 {: #from-individual-weights-to-joint-construction }
 
-Inverse-volatility sizing reached a Sharpe ratio of about 0.7 with or without the
-hedge, against 0.44 for hedged equal weighting, though these are point estimates
-from one history. It also had less than half
-the volatility, about half the drawdown and lower turnover. Hedged equal weighting
-compounded faster, at 8.0% against 6.6% a year, when its large index hedge
-cost nothing to fund. At about 131%
-gross, the inverse-volatility portfolio's realized beta was near zero before
-hedging. Both strong rallies still hurt it, and in each the long portfolio
-lagged what its own beta implied.
+Even after I hedged both portfolios, the one sized by inverse volatility
+ran at less than half the volatility of the equal-weight portfolio. It
+also traded less and had about half the drawdown. Its Sharpe was about
+0.7 with or without the hedge, against 0.44 for hedged equal weighting.
+Those are point estimates from one history.
+
+On compounded return I’d have reached a different conclusion. With free
+financing on the index hedge, equal weighting earned 8.0% a year against
+6.6%. That comparison depends a lot on what it costs to finance the hedge.
+
+What the near-zero beta missed was how much the portfolio could still lose
+in a rally. In both rallies the longs lagged what their own beta implied.
 
 [^bab]: Andrea Frazzini and Lasse Heje Pedersen, *Betting Against Beta*, *Journal of Financial Economics*, 2014 ([author draft](https://w4.stern.nyu.edu/facdir/lpederse/papers/BettingAgainstBeta.pdf#page=2)). Their mechanism concerns market beta; this article ranks total volatility.
 

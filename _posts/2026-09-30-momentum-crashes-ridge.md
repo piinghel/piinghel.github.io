@@ -80,11 +80,23 @@ They got there with quite different positions. Portfolio scaling held about 22 c
 
 Over September 1998–May 2026, realized volatility was 12.7% for portfolio scaling and 11.3% for stock sizing. The exposure limits bound more often for stock sizing: they kept ex ante volatility below target in 155 of 333 months, against 56 for portfolio scaling.
 
-The full sample doesn’t rank the two rules. Stock sizing had the higher gross Sharpe, 0.58 versus 0.50, and the deeper maximum drawdown, 32.8% versus 29.2%. Equal weights compounded faster after 2021, at 16.1% a year against 10.1% and 10.7% for the two scaled rules.
+I find it hard to choose between the two scaled portfolios. Stock sizing
+had the higher gross Sharpe over the full sample, 0.58 against 0.50,
+but also the deeper drawdown, 32.8% against 29.2%. After 2021 I’d have
+earned more by leaving the equal-weight portfolio alone. It compounded
+at 16.1% a year against 10.1% and 10.7% for the two scaled rules.
 
 ## Scaling the whole Ridge portfolio
 
-A standalone momentum strategy has only one trade to resize. In a portfolio that combines momentum with dozens of other predictors, cutting every position will also cut the other bets. [Moreira and Muir](https://www.nber.org/papers/w22208) studied sizing by inverse variance, which reduces exposure faster than volatility targeting. [Daniel and Moskowitz](https://doi.org/10.1016/j.jfineco.2015.12.002) also allowed the expected momentum premium to change with market conditions. Both ideas give a reason to vary exposure, but the choice of *which positions* to resize still matters for Ridge.
+In a standalone momentum backtest, I can halve the bet by halving every position.
+With Ridge, halving every position also halves the bets on size,
+short interest and everything else in the ranking.
+
+[Moreira and Muir](https://www.nber.org/papers/w22208) studied sizing by
+inverse variance, which cuts exposure faster than volatility targeting.
+[Daniel and Moskowitz](https://doi.org/10.1016/j.jfineco.2015.12.002)
+also allowed the expected momentum premium to change with market conditions.
+For Ridge I still have to decide how much of the portfolio to scale back.
 
 The [Ridge portfolio]({% link _posts/2026-08-29-joint-sizing.md %}) already has a 7% annual volatility budget at rebalance. I compared two additional rules that multiply the whole portfolio’s daily net return by a single weight. The first uses the portfolio’s own volatility:
 
@@ -96,7 +108,10 @@ Here $$\widehat\sigma_{t-1}$$ is the annualized standard deviation of the portfo
 
 The second rule uses $$\ell_t=1/g_t^2$$, where $$g_t$$ measures the volatility of the long–short momentum portfolio relative to its history, as defined below. It cut realized volatility to 4.9%, with a Sharpe of 1.36. Both comparisons scale the baseline’s net daily returns and omit the additional trading costs of changing exposure. So both mostly cut risk; Sharpe is a few hundredths higher before those costs.
 
-Scaling every position also cuts exposure to the other predictors in Ridge. That matters here because even on days when momentum volatility exceeded twice its historical median, the baseline portfolio still had a positive Sharpe of 0.69. So I tried something narrower: I kept the portfolio’s risk budget and changed how much past returns could influence its holdings.
+Even on days when momentum volatility was more than twice its historical
+median, Ridge still had a Sharpe of 0.69. Cutting the whole portfolio
+meant giving up some of that return too. So I kept the risk budget
+and tried changing how much influence past returns had on the holdings.
 
 ## Three ways to reduce the momentum tilt
 
@@ -232,9 +247,20 @@ The learned interactions went the other way and added 7.42 points, of which 6.67
 
 ## What the protection bought
 
-The score overlay reduced Ridge’s losses during the 2009 and 2020 rebounds. From January 2022 through May 2026 it cost 6.5 points of capital relative to the original portfolio. It behaved like insurance, paying off in two rebounds and costing return in between. It triggers on elevated volatility, which can show up months before a reversal, while the trend is still paying.
+The trouble with using volatility to time a momentum crash is that
+momentum can keep paying for months after it gets volatile. In 2008 the
+score overlay had already cost the portfolio about 3.5 points by the
+time the 2009 rebound made it useful. It helped again in 2020, then gave up 6.5 points
+relative to Ridge from January 2022 through May 2026.
 
-The learned interactions also increased momentum exposure in calm markets. Their gains after 2021 show how they performed when momentum earned high returns, and that period provides little evidence about their protection in a crash. The whole-portfolio rules remain a useful benchmark here: their validation results show how much risk a simpler position cut removed, although the later comparison covers only the three targeted rules.
+I’d be careful about reading the later gains from the learned interactions
+as evidence of crash protection. They let Ridge take *more* momentum risk
+in calm markets, and most of the gain came in 2023 alone.
+
+Cutting the whole portfolio gave me a useful comparison for how much risk
+I could take out with a simpler rule. I only ran that comparison through
+2021, so I can’t say how it would have fared alongside the three targeted
+rules in the later period.
 
 ## References
 

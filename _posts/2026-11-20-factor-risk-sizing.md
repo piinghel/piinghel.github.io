@@ -14,17 +14,35 @@ permalink: /quants/factor-risk-sizing.html
 
 A portfolio can have no market beta and still carry a large momentum bet. Go long recent winners and short recent losers, hedge out the beta, and when momentum turns both sides can lose together. Equity market-neutral portfolios often use a factor model to see and limit such bets. It splits each stock’s return into a part it shares with other stocks (through the market, its sector and its styles) and an idiosyncratic part. The portfolio’s risk splits the same way. This has been the standard approach since Barra released its first US model in 1975.[^barra-history]
 
-To size positions I’d been using something simpler. [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#covariance-and-risk-forecasts) takes historical stock correlations and shrinks them halfway toward zero, by the same fraction for two oil stocks as for an oil stock and a bank. A factor model builds each correlation from what the two stocks share. I wanted to know what changes when I use the factor model instead, with the same Ridge forecasts.
+For sizing, I’d been using a simpler rule. In [*From Volatility Scaling to Joint Sizing*]({% link _posts/2026-08-29-joint-sizing.md %}#covariance-and-risk-forecasts)
+I took each pair’s historical correlation and cut it in half. Two oil
+stocks got the same treatment as an oil stock and a bank.
 
-This article tests one of the model’s jobs: supplying the covariance behind the volatility cap. I constrain ex ante beta to ±0.05 and net exposure to ±25%, and limit sector exposures directly, so the portfolio is close to beta neutral without being dollar neutral. The style loadings are free. Two other jobs have their own articles: [attribution]({% link _posts/2026-09-09-portfolio-attribution.md %}) and [taking style bets out of the forecast]({% link _posts/2026-10-26-ridge-style-removal.md %}).
+Here I keep the Ridge forecasts and let a factor model estimate the
+correlations from what the stocks have in common. I first check whether it
+finds better hedges among the same stocks. Then I see how much of any
+advantage survives a three-week holding period and trading costs.
 
-I start with how the model computes each number, using three stocks to check the arithmetic. Then I compare the covariance estimates three ways: hedging the same stocks, forecasting risk on fixed holdings, and trading portfolios after fees.
+I use the model to estimate the covariance matrix behind the volatility
+cap. I limit ex ante beta to ±0.05 and net exposure to ±25%, so the
+portfolio can be close to beta neutral without being dollar neutral.
+The optimizer also limits sector exposures but leaves style exposures free.
+
+Two other uses of factor models come up in the articles on [attribution]({% link _posts/2026-09-09-portfolio-attribution.md %})
+and [taking style bets out of a forecast]({% link _posts/2026-10-26-ridge-style-removal.md %}).
 
 ## Why factor models
 
 A covariance matrix for 1,000 stocks has 500,500 different numbers in it, and three years of daily returns give me 756 observations per stock. With fewer dates than stocks the sample matrix is singular. Some portfolios then appear to have no risk at all, and an optimizer will find them. A factor model gets around this by assuming that stocks move together only through a few shared drivers. Here there are 19 (the market, 11 sectors and seven styles), which leaves 190 factor covariances and one idiosyncratic variance per stock to estimate.
 
-There are other ways to make the matrix usable, and shrinkage is one of them. What a factor model adds is that the risk has names. A portfolio of 150 positions is hard to read, but I can look at its 19 exposures, hedge one of them or put a limit on it. Afterwards the same split tells me what the factors earned and what the stock picks earned. It also helps the optimizer, since with $$n$$ stocks and $$m$$ factors computing the variance of a portfolio takes about $$nm$$ operations instead of $$n^2$$.
+Shrinkage also gives me a usable covariance matrix. What I like about
+the factor model is that I can read the portfolio. It’s hard to tell
+from a list of 150 positions how much momentum I own. With 19 exposures
+in front of me, I can see the bet, hedge it or put a limit on it.
+Afterwards I can use the same split to see what each bet earned.
+
+There’s a computational saving too. With $$n$$ stocks and $$m$$ factors,
+calculating portfolio variance takes about $$nm$$ operations instead of $$n^2$$.
 
 The price is that the factors have to be the right ones. Whatever they miss counts as idiosyncratic, and the model treats it as diversifiable when it may not be.
 
@@ -332,7 +350,11 @@ Each portfolio runs as three copies a week apart, the [staggered schedule]({% li
 ## Hedges on the same stocks
 {: #comparing-the-hedges-on-the-same-stocks }
 
-The first test asks only which estimate finds the better hedges. I rank a set of stocks on the Ridge score, go long the upper half and short the lower half with equal weights $$w_0$$, and let each estimate reweight that spread:
+For the first comparison I don’t want a model to win simply by taking
+smaller positions. So I give each model the same stocks and the same
+dollars on each side. I rank the stocks on the Ridge score, buy the
+upper half and short the lower half at equal weights $$w_0$$. I then
+let each model find the lowest-risk way to hold the same total score.
 
 $$
 \begin{aligned}
@@ -344,7 +366,9 @@ $$
 \end{aligned}
 $$
 
-Every estimate has to deliver the same score with the same dollars on each side. The level of the risk estimate can’t matter here: doubling every entry of $$\Sigma$$ doubles the variance of every candidate and leaves the best one where it was.
+I could double every entry of $$\Sigma$$ and get exactly the same weights.
+Every candidate portfolio would have twice the estimated variance, so
+the one with the lowest variance would still be the same.
 
 I draw 75, 100 and 150 stocks, give every estimate the same draws, and measure gross volatility after the next close. The factor model enters with diagonal residuals and with the shrunk residual correlations $$R_\epsilon$$. Figure 2 shows how much volatility the shrunk version saved. If it finds better hedges, the marks sit below zero.
 
@@ -542,7 +566,11 @@ The factor model found better one-day hedges, most clearly when its idiosyncrati
 
 What mattered most for realized volatility was the level of the forecast. The optimizer only sees risk through the volatility cap, so stock shrinkage, which forecast 7% on a portfolio that realized 9.6%, bought more exposure than the budget intended. The refinements mostly moved the level as well. On these portfolios I trust the calibration more than any of them, although with the portfolios held fixed I can’t say which positions a refined model would have picked.
 
-Still, I wouldn’t read this as a reason to skip the factor model. Stock shrinkage gives the optimizer a covariance matrix and little else. The factor model also shows which style exposures the portfolio carries, how much of its variance is idiosyncratic and what each bet earned, and those are the numbers a market-neutral portfolio is run on.
+I’d still want the factor model when I look at the portfolio. The
+stock-shrinkage estimate can tell me how much risk I’m taking. It’s
+much harder to see how much of that risk comes from momentum, how much
+is idiosyncratic and what each bet earned. For that I use the factor
+exposures and returns.
 
 If I took it further I’d start with the industries. In [Part 2]({% link _posts/2026-11-20-residual-risk.md %}) most of the co-movement that persists is within sectors, and industry factors could pick that up, at the cost of thin groups where few stocks set the factor return. After that I’d let the optimizer use the refined covariance, together with an adjustment for the combinations it favors. I’d also question the short-term return style. With a stability of 0.08 it behaves more like a signal than a risk factor.
 

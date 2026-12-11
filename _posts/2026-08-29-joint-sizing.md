@@ -13,13 +13,16 @@ github_repositories:
     url: https://github.com/piinghel/portfolio-optimization-study
 ---
 
-Volatility scaling sizes every stock on its own, so a long and a short that hedge
-each other get the same weights as two equally volatile stocks that don't. In
-[*Sizing a Low-Volatility Portfolio*]({% link _posts/2024-12-15-low-volatility-sizing.md %})
+Suppose I’m long an oil stock and I want to add a short. I can short
+another oil stock or a bank. If the two are equally volatile, volatility
+scaling gives me the same position size either way. How well each one
+hedges the long depends on a correlation I’ve left out of the calculation.
+
+In [*Sizing a Low-Volatility Portfolio*]({% link _posts/2024-12-15-low-volatility-sizing.md %})
 and [*Combining Multiple Predictors: The Linear Case*]({% link _posts/2025-02-09-combining-predictors.md %}),
-I sized each position using the stock’s own volatility and a cap. Here I test whether sizing the stocks
-together, using estimates of how they move with each other, improves the
-portfolio after trading costs.
+I sized each stock using its own volatility and a cap. Here I let the
+optimizer take the correlations into account as well. I wanted to see
+whether that extra work was worth it after trading costs.
 
 Joint sizing comes with two well-known headaches. The optimizer can lean on combinations
 that look safer than they are, and it can trade a lot in response to small
@@ -263,13 +266,15 @@ down to 23×, below either volatility-scaled rule, for a Sharpe of 1.32. The
 lowest schedule Sharpe of either optimizer row is above the highest of either
 volatility-scaled row.
 
-That comparison isn't perfectly clean, because several things change at once
-between the second and third rows:
-correlations, 21-session instead of 60-session volatility, the volatility
-multiplier, a linear instead of logistic score, the volatility target and the
-limits. The full-shrinkage point in Figure 1 keeps all of these, plus the
-trading controls, and drops only the correlations. Its Sharpe of 1.05 is level
-with the score-weighted rule's 1.03, so most of the gain seems to come from the correlations.
+I can’t give the correlations all the credit for that improvement. Going
+from the second row to the third, I also shortened the volatility window
+from 60 sessions to 21, changed the volatility multiplier, switched from
+a logistic to a linear score and changed the risk target and limits.
+
+The cleaner comparison is at the far right of Figure 1. I kept the
+optimizer and both trading controls and set every off-diagonal correlation
+to zero. Sharpe fell to 1.05, close to the score-weighted rule’s 1.03.
+That’s why I think most of the gain came from the correlations.
 
 Figure 2 shows the volatility-scaled portfolio and the optimizer with trading controls, with growth after costs on top and each portfolio’s loss from its own peak below.
 
@@ -286,18 +291,19 @@ The gap is widest in the two large drawdowns: about 13% against 18% in 2008–09
 
 ## Trading controls
 
-At each rebalance the optimizer starts from the newly selected stocks.
-A small change in rank or covariance can trigger a replacement even
-when the expected benefit is smaller than the trading cost.
+Suppose I’m already long a stock and its rank slips from 60 to 110.
+If I give the optimizer only the top 75 names, I’ve effectively told it
+to sell the whole position. It never gets to weigh the improvement from
+buying a replacement against the cost of making both trades.
 
-Take a long stock whose rank slips from 60 to 110. The optimizer without controls drops
-it, because only the top 75 enter the new selection. With a *rank buffer*,
-existing holdings stay eligible through rank 175 (the short portfolio uses the
-matching bottom ranks). Holdings outside that range are still closed.
+With a *rank buffer*, I let the optimizer keep stocks I already hold
+through rank 175. I do the same from the bottom of the ranking for
+shorts. Beyond that cutoff I still close the position.
 
-The buffer only keeps a holding eligible; a *turnover penalty* makes keeping it
-the default. With $$w_t^{\mathrm{pre}}$$ the weights just before rebalancing
-and coefficient $$c$$, the objective becomes
+I also add a *turnover penalty* so the optimizer has to weigh the gain
+from switching stocks against the penalty on both trades. If $$w_t^{\mathrm{pre}}$$
+are the weights just before rebalancing and $$c$$ is the penalty per dollar
+traded, the objective becomes
 
 $$
 \max_{w_t}\quad

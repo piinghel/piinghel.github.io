@@ -15,21 +15,34 @@ series_order: 1
 
 <link rel="stylesheet" href="/assets/css/performance-attribution.css?v=8">
 
-A long–short portfolio earns something from the market and something from the kinds of stocks it holds. From 26 January 1999 to 27 May 2026 the calibrated Ridge portfolio made 9.07 points of fixed capital a year after trading fees. I wanted to know how that split.
+Buying recent winners and shorting recent losers are two ways of taking
+the same momentum bet. When I look at the long and short sides separately,
+it’s easy to miss how big that bet is in the combined portfolio.
 
-I take the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget) that targeted 7% annual volatility after calibrating the covariance estimates against recent realized risk, and attribute its P&L and its day-to-day swings with the seven-style factor model.
+In the [stock-shrinkage backtest]({% link _posts/2026-11-20-factor-risk-sizing.md %}#trading-with-a-calibrated-risk-budget),
+the Ridge portfolio earned 9.07 points of fixed capital a year after
+trading fees from 26 January 1999 to 27 May 2026. I wanted to know which
+bets earned that return and whether the same ones accounted for most of
+the risk.
+
+I keep the 7% annual volatility target and the covariance estimate
+calibrated to recent realized risk. I use the seven-style factor model
+to split up the P&L and the day-to-day swings in it.
 
 ## The longs carry the portfolio
 {: #the-portfolio }
 
-The longs made the money and the shorts gave some of it back. Figure 1 adds up each leg’s daily contributions in points of fixed capital. Over the full period the longs contributed 364.97 points and the shorts cost 73.80.
-
-Trading fees took another 43.72, leaving 247.45 points net. The economic case for the shorts is that they can offset losses on the longs when the market falls, and [Part 2]({% link _posts/2026-09-09-short-book-rebounds.md %}) looks at whether they did.
+If I add up the daily P&L on the longs alone, I get 364.97 points of
+fixed capital (Figure 1). The shorts gave back 73.80 points and trading
+fees took another 43.72, leaving 247.45 points net.
 
 <div class="research-figure responsive-figure">
   {% include blog-chart.html id="figure-1" chart="performance" source="/assets/portfolio-attribution/calibrated/performance.json" base="/assets/portfolio-attribution/calibrated/whole-history" mobile="/assets/portfolio-attribution/calibrated/whole-history_mobile" version="1" label="Cumulative long, short and net Ridge P&L over the full history." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Cumulative P&amp;L by leg.</span> The legs are before trading fees. The net line combines them and deducts fees. A declining short line means the shorts lost money.</p>
+
+One reason to hold the shorts anyway is that they might cushion losses
+on the longs when the market falls. I look at how often they did in [Part 2]({% link _posts/2026-09-09-short-book-rebounds.md %}).
 
 ### P&L conventions
 {: #pnl-conventions }
@@ -161,15 +174,26 @@ The longs earned most of their P&L from the market. Their largest style gains ca
 
 The market dominates risk on each leg. Combining the legs offsets much of that market risk and reinforces the momentum bet, which accounts for nearly a third of combined variance. Reversal, the short-term return style, contributed far less variance.
 
-In the combined portfolio the unexplained line accounts for 19.1% of variance, more than any line except momentum, and it earned 1.62 points a year. That could be idiosyncratic return or structure the seven styles miss, and the attribution can’t tell those apart.
+I’d be wary of calling the unexplained 1.62 points a year stock picking.
+That line also includes anything stocks have in common that the model
+misses. It accounts for 19.1% of portfolio variance, second only to
+momentum, and I can’t separate the two explanations from this regression.
 
 ### Uncertainty in P&L and risk shares
 
-Momentum accounted for much more of the portfolio’s swings than reversal, yet their annual P&L was close. Before treating either result as a property of the strategy, I ask how precisely the daily regression splits the P&L and how sensitive the comparison is to the trading dates in the backtest.
+Momentum and reversal earned similar amounts, yet momentum accounted for
+much more of the portfolio’s risk. There are two ways I could be wrong
+about that split. I might have estimated the factor returns poorly on
+any given day, or I might have picked a stretch of history that happened
+to favour one style.
 
 #### Uncertainty in the daily factor fit
 
-In §14.2 of *The Elements of Quantitative Investing*, Giuseppe Paleologo starts with a given set of stocks, factor loadings and realized returns. The fitted factor returns have estimation error. If the regression overstates a factor’s P&L by 20 basis points, the total assigned to the other pieces must fall by 20 basis points. With the other fitted factor returns held fixed, all 20 go to the residual. Reporting standard errors shows readers how precise the split is; see [The Elements of Quantitative Investing, §§14.2.2–14.2.3](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459).
+I know how much the portfolio earned each day. What I have to estimate is
+how much of it came from each factor. If I give momentum 20 basis points
+too much credit and keep the other factor returns fixed, the residual
+gets 20 basis points too little. I follow Giuseppe Paleologo’s treatment
+of that uncertainty in [*The Elements of Quantitative Investing*, §§14.2.2–14.2.3](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459).
 
 Paleologo derives the covariance of the factor-return errors for generalized least squares. Write $$X$$ for the full-rank matrix of stock loadings and $$\Omega$$ for the known covariance of the stock residuals. The covariance of the fitted factor-return error $$\widehat\theta_t-\theta_t$$ is $$(X^\top\Omega^{-1}X)^{-1}$$, and each day’s portfolio exposures turn it into a standard error for attributed P&L. I follow the same idea with the cap-based weights above. In place of a known $$\Omega$$ I estimate the covariance from each day’s fitted residuals using HC3, which allows stocks to have different residual variances and gives extra weight to residuals from stocks with high leverage in the regression.
 

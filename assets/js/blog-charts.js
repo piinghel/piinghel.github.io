@@ -18,6 +18,7 @@
     ([role,[light,dark]])=>[role,{enumerable:true,get:()=>isDark()?dark:light}]))));
   // The plot area is painted in the page colour: Plotly outlines its hover line in the plot colour,
   // and a transparent plot is treated as white, which drew a bright line in dark mode.
+  const gridColor=()=>isDark()?'#2a343e':'#e6ebed';
   const plotSurface=()=>isDark()?'#0d1117':'#ffffff';
   const signedColorScale=()=>[[0,isDark()?'#d46c6c':'#b33a3a'],[.5,isDark()?'#20282b':'#f5f4ef'],[1,isDark()?'#6aa9c8':'#2c6a8a']];
   // Plotly's default hover box is white; match it to the page in both themes.
@@ -143,6 +144,16 @@
   function controlRow(parent,caption) {
     const row=element('div','blog-chart-row'),body=element('div','blog-chart-controls');
     row.append(element('span','blog-chart-row-label',caption),body);parent.append(row);return body;
+  }
+  // Keep the main comparison in view. Custom dates are optional even for inline controls.
+  function chartOptions(ui,cfg) {
+    const extra=element('details','blog-chart-options');
+    extra.append(element('summary','',cfg.controlsInline?'Custom dates':'Explore'));
+    extra.open=Boolean(cfg.exploreOpen);
+    ui.append(extra);
+    const display=cfg.controlsInline?element('div','blog-chart-options'):extra;
+    if(cfg.controlsInline)ui.append(display);
+    return {extra,display};
   }
   function buttonGroup(label,className) {
     const group=element('div',className);
@@ -352,9 +363,7 @@
       const ui=host.querySelector('.blog-chart-ui'); ui.hidden=false;
       if(cfg.heading)ui.append(element('p','blog-chart-heading',cfg.heading));
       const initialWealth=Number(host.dataset.initialWealth)||100;
-      const extra=element(cfg.controlsInline?'div':'details','blog-chart-options');
-      if(!cfg.controlsInline)extra.append(element('summary','','Explore'));ui.append(extra);
-      if(cfg.exploreOpen)extra.open=true;
+      const {extra,display}=chartOptions(ui,cfg);
       const start=element('input'),end=element('input'); start.type=end.type='date';
       [start,end].forEach(input=>{input.min=full[0];input.max=full[1];});
       function setRange(a,b) {
@@ -384,7 +393,7 @@
       const benchmark=series.find(s=>s.role==='index');
       let show=null;
       function checkbox(label,checked,change) {
-        show??=controlRow(extra,'Show');return checkControl(show,label,checked,change).box;
+        show??=controlRow(display,'Show');return checkControl(show,label,checked,change).box;
       }
       if(benchmark&&!sharedGroup) benchmarkBox=checkbox(bars?benchmark.label:'Market',visible.get(benchmark.id),value=>{visible.set(benchmark.id,value);draw();});
       for(const s of series.filter(s=>!cfg.seriesButtons&&s!==benchmark&&(s.visible===false||cfg.showLegend===false||initialWealth===1)))optionalBoxes.set(s.id,
@@ -401,7 +410,7 @@
       }
       const graph=element('div','blog-chart-plot');ui.append(graph);
       const windowLabel=element('p','blog-chart-window');windowLabel.setAttribute('aria-live','polite');ui.append(windowLabel);
-      if(cfg.controlsBelow)windowLabel.after(extra);
+      if(cfg.controlsBelow||cfg.controlsInline)windowLabel.after(extra);
       const statisticsPanel=element('details','blog-chart-statistics');statisticsPanel.open=cfg.statisticsOpen??false;
       statisticsPanel.append(element('summary','','Window statistics'));ui.append(statisticsPanel);
       const tableWrap=element('div','blog-chart-table-wrap'); statisticsPanel.append(tableWrap);
@@ -431,7 +440,7 @@
       }
       function theme() {
         const dark=document.documentElement.dataset.theme==='dark';
-        return {text:dark?'#dce3eb':'#27343d',grid:dark?'#36404a':'#e2e7eb',paper:dark?'#15191e':'#ffffff'};
+        return {text:dark?'#dce3eb':'#27343d',grid:gridColor(),paper:dark?'#15191e':'#ffffff'};
       }
       async function draw() {
         if(busy){pending=true;return;} busy=true;
@@ -465,16 +474,18 @@
           if(initialWealth===1)plotHeight=mobile?425:470;
           if(sharedGroup)plotHeight=sharedGroup.clientWidth<550?300:335;
           const layout={autosize:true,height:plotHeight,
-            margin:{l:mobile?44:50,r:12,t:bars?26:!showLegend?28:mobile?69:57,b:33},font:{family:'Bricolage Grotesque, sans-serif',size:mobile?11.5:12,color:t.text},
+            margin:{l:mobile?46:50,r:12,t:bars?26:!showLegend?28:mobile?69:57,b:33},font:{family:'Bricolage Grotesque, sans-serif',size:12,color:t.text},
             paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),hoverlabel:hoverStyle(),hovermode:bars?'closest':'x unified',
             modebar:{color:t.text,bgcolor:'rgba(0,0,0,0)',activecolor:COLORS.strategy},
-            dragmode:'zoom',showlegend:showLegend,legend:{orientation:'h',y:1.10,yanchor:'bottom',x:0,font:{size:mobile?11:12},groupclick:'togglegroup'},
+            dragmode:'zoom',showlegend:showLegend,legend:{orientation:'h',y:1.10,yanchor:'bottom',x:0,font:{size:12},groupclick:'togglegroup'},
             xaxis:{type:bars?'category':'date',gridcolor:t.grid,showgrid:false,automargin:true,
               spikecolor:isDark()?'#8b949e':'#6e7681',spikethickness:1,spikedash:'solid'},
-            yaxis:{gridcolor:t.grid,zerolinecolor:t.grid,automargin:true},annotations:[]};
-          const color=s=>COLORS[s.role]||COLORS.comparison;
+            yaxis:{gridcolor:t.grid,zerolinecolor:t.grid,automargin:true,ticklabelstandoff:4},annotations:[]};
+          const paired=series.some(s=>s.role==='comparison')&&!series.some(s=>s.role==='long'||s.role==='short');
+          const color=s=>paired&&s.role==='strategy'?COLORS.blend:COLORS[s.role]||COLORS.comparison;
           function trace(s,x,y,extra={}) {
-            const width=cfg.emphasis ? (s.id===cfg.emphasis?2.8:1.2) : s.role==='index'?1.3:1.8;
+            const thin=s.role==='index'||(cfg.drawdown&&extra.yaxis==='y2');
+            const width=cfg.emphasis ? (s.id===cfg.emphasis?2.6:1.2) : thin?1.35:1.8;
             return {type:'scatter',mode:'lines',x,y,name:s.label,legendgroup:s.id,
               visible:visible.get(s.id)?true:'legendonly',showlegend:(s.role!=='index'&&s.visible!==false)||visible.get(s.id),
               line:{color:color(s),width,dash:s.dash||'solid'},
@@ -483,7 +494,7 @@
           function heading(text,y,yshift=0) {layout.annotations.push({text,x:0,y,yshift,xref:'paper',yref:'paper',xanchor:'left',yanchor:'bottom',showarrow:false,font:{size:13,color:t.text}});}
           if(cfg.kind==='grouped-bars') {
             const [metric,title,tickformat,hoverformat]=barMetric;
-            layout.height=280;layout.margin.t=62;layout.barmode='group';layout.bargap=.3;
+            layout.height=300;layout.margin.t=62;layout.barmode='group';layout.bargap=.24;layout.bargroupgap=.1;
             layout.yaxis.tickformat=tickformat;layout.xaxis.title={text:'Decile (1 = lowest score)',font:{size:12}};
             heading(title,1);
             const groups=[...new Set(series.map(s=>s.group))];
@@ -511,7 +522,8 @@
             layout.barmode='overlay';layout.legend.y=1.10;
           } else {
             layout.xaxis.range=range;layout.xaxis.autorange=false;
-            layout.xaxis.ticklabelstandoff=cfg.dateLabelSpacing??0;
+            layout.xaxis.ticklabelstandoff=cfg.dateLabelSpacing??4;
+            if(labelEnds&&mobile)layout.xaxis.nticks=host.clientWidth<340?3:4;
             const secondary=cfg.drawdown||cfg.contributions;
             layout.xaxis.anchor=secondary?'y2':'y';
             layout.yaxis.domain=secondary?[.43,1]:[0,1];layout.yaxis.type=cfg.log?'log':'linear';
@@ -529,7 +541,7 @@
               layout.xaxis.tickmode='array';layout.xaxis.tickvals=ticks;layout.xaxis.ticktext=ticks.map(d=>d.slice(0,4));
             }
             if(secondary) {
-              layout.yaxis2={domain:[0,.29],anchor:'x',gridcolor:t.grid,zerolinecolor:t.grid,
+              layout.yaxis2={domain:[0,.29],anchor:'x',gridcolor:t.grid,zerolinecolor:t.grid,ticklabelstandoff:4,automargin:true,
                 tickformat:cfg.additive?'.0f':cfg.drawdown?'.0%':'.0f',ticksuffix:cfg.contributions?' pp':''};
               if(cfg.contributionRange&&range[0]===full[0]&&range[1]===full[1])layout.yaxis2.range=cfg.contributionRange;
               heading(cfg.drawdown?(cfg.drawdownUnit||(cfg.additive?'Drawdown (points)':'Drawdown (%)')):'Linked portfolio contributions (pp)',.29,8);
@@ -560,16 +572,19 @@
               const ends=traces.filter(tr=>tr.yaxis!=='y2'&&tr.visible===true&&tr.y.length)
                 .map(tr=>({x:tr.x.at(-1),y:tr.y.at(-1),name:tr.name,color:tr.line.color}));
               // Leave room for the longest label so it isn't cut off at the right edge.
-              layout.margin.r=Math.max(mobile?92:128,...ends.map(e=>e.name.length*(mobile?6.6:7.4)+14));
+              layout.margin.r=Math.max(mobile?102:128,...ends.map(e=>e.name.length*(mobile?6.6:7.4)+20));
               const values=traces.filter(tr=>tr.yaxis!=='y2'&&tr.visible===true).flatMap(tr=>tr.y);
               const coordinate=y=>cfg.log?Math.log10(y):y;
               const lo=coordinate(Math.min(...values)),hi=coordinate(Math.max(...values)),plotHeight=layout.height-layout.margin.t-layout.margin.b;
-              const perUnit=plotHeight*(secondary?.57:1)/((hi-lo)*1.1||1),gap=15;
+              const perUnit=plotHeight*(secondary?.57:1)/((hi-lo)*1.1||1),gap=16;
               ends.sort((a,b)=>a.y-b.y);
               let previous=-Infinity;
               for(const e of ends){e.px=coordinate(e.y)*perUnit;if(e.px-previous<gap)e.px=previous+gap;previous=e.px;}
+              // Give each label a leader back to its endpoint and keep clusters below the heading.
+              let ceiling=hi*perUnit+3;
+              for(const e of [...ends].reverse()){e.px=Math.min(e.px,ceiling);ceiling=e.px-gap;}
               for(const e of ends)layout.annotations.push({x:e.x,y:coordinate(e.y),text:e.name,xref:'x',yref:'y',xanchor:'left',yanchor:'middle',
-                xshift:6,yshift:e.px-coordinate(e.y)*perUnit,showarrow:false,font:{size:mobile?11:12,color:e.color}});
+                ax:16,ay:coordinate(e.y)*perUnit-e.px,showarrow:true,arrowhead:0,arrowwidth:1,arrowcolor:e.color,font:{size:12,color:e.color}});
             }
             if(cfg.marker&&range[0]<=cfg.marker&&range[1]>=cfg.marker) {
               // Leave the panel headings clear between the two plotting areas.
@@ -628,7 +643,7 @@
           const fullWindow=range[0]===full[0]&&range[1]===full[1];
           const datesLabel=dates[0]+' – '+dates.at(-1);
           const scaleLabel=scaled?'Rescaled to '+volatilityLabel+' annualized volatility':'Original volatility';
-          windowLabel.hidden=cfg.showWindow===false||(!cfg.showWindow&&!volatilityTarget&&fullWindow);
+          windowLabel.hidden=cfg.showWindow===false||(!cfg.showWindow&&fullWindow);
           windowLabel.textContent=volatilityTarget?(fullWindow?scaleLabel:datesLabel+' · '+scaleLabel):datesLabel;
           windowLabel.title=!showLegend?'Choose series under Explore.':'Click a legend entry to toggle; double-click to isolate.';
           if(benchmarkBox)benchmarkBox.checked=visible.get(benchmark.id);
@@ -687,8 +702,7 @@
   async function attribution(host,data,cfg) {
     const all=new Map(data.series.map(s=>[s.id,{...s,returns:s.values.map(v=>v/data.scale)}]));
     const ui=host.querySelector('.blog-chart-ui');ui.hidden=false;
-    const extra=element(cfg.controlsInline?'div':'details','blog-chart-options');
-    if(!cfg.controlsInline)extra.append(element('summary','','Explore'));ui.append(extra);
+    const {extra,display}=chartOptions(ui,cfg);
     const full=[data.dates[0],data.dates.at(-1)];let range=[...full],leg='total',view=cfg.compareDefault?'compare':'full',busy=false,pending=false;
     let intervalType='dates';
     let focus=cfg.focus||null;
@@ -711,7 +725,7 @@
     const markPresets=rangePresets(extra,full,episodes,()=>range,setRange,{compare:drawdowns});
     dateRange(controlRow(extra,'Dates'),from,to);
     markPresets(range,view);
-    const choices=controlRow(extra,'Show');
+    const choices=controlRow(display,'View');
     if(cfg.kind==='attribution') {
       const select=element('select');for(const [key,label] of [['total','Portfolio'],['long','Long leg'],['short','Short leg']])select.add(new Option(label,key));
       select.setAttribute('aria-label','Portfolio or leg');select.onchange=async()=>{
@@ -744,11 +758,12 @@
     }
     for(const [key,label] of [['low_risk','Low-risk components'],['activity','Trading-activity components']]) {
       if(!cfg.components[key])continue;
-      const caption=key==='low_risk'&&cfg.replaceExpandedComponents?'Show market, beta and residual vol.':label;
+      const caption=key==='low_risk'&&cfg.replaceExpandedComponents?'Separate market, beta and residual volatility':label;
       componentControls.set(key,checkControl(choices,caption,false,checked=>{if(checked)expanded.add(key);else expanded.delete(key);draw();}));
     }
     const graph=element('div','blog-chart-plot');ui.append(graph);
     const windowLabel=element('p','blog-chart-window');windowLabel.setAttribute('aria-live','polite');ui.append(windowLabel);
+    if(cfg.controlsInline)windowLabel.after(extra);
     function indices(a,b,mask,excludeStart=false){return data.dates.flatMap((d,i)=>d>=a&&d<=b&&(!excludeStart||d>a)&&(!mask||mask[i])?[i]:[]);}
     function metric(s,ids,kind) {
       if(!ids.length)return null;
@@ -765,7 +780,7 @@
       if(busy){pending=true;return;}busy=true;
       try {
         const mobile=host.clientWidth<550,dark=document.documentElement.dataset.theme==='dark';
-        const ink=dark?'#dce3eb':'#27343d',grid=dark?'#36404a':'#e2e7eb';
+        const ink=dark?'#dce3eb':'#27343d',grid=gridColor();
         for(const [key,{wrap,box}] of componentControls){wrap.hidden=!!focus||featuredOnly;box.checked=expanded.has(key);}
         const baseKeys=focus?[focus]:featuredOnly?cfg.featured:cfg.series;
         const replaceGroup=cfg.replaceExpandedComponents;
@@ -811,12 +826,12 @@
               customdata:rows.map(row=>row.label),hovertemplate:'%{customdata}<br>%{x:.2f}'+(regimes?'% per year':' points')+'<extra>'+name+'</extra>'});
           });
         } else {
-          const specs=[['Gross P&L / year','return'],['Variance share','risk']];
+          const specs=[['Gross P&L (pts/yr)','return'],['Variance share','risk']];
           const windowKey=ids.length?data.dates[ids[0]]+'/'+data.dates[ids.at(-1)]:null;
           const intervalWindows=intervalType==='fit'?cfg.fitIntervals:cfg.intervals;
           const intervals=intervalWindows?.[windowKey]?.[leg];
           const stacked=host.clientWidth<295;
-          layout.height=(shown.length*(mobile?25:27)+75)*(stacked?2:1);
+          layout.height=(shown.length*30+75)*(stacked?2:1);
           layout.margin={l:mobile?115:153,r:10,t:34,b:30};
           specs.forEach(([label,kind],i)=>{
             const suffix=i?String(i+1):'',x='x'+suffix,y='y'+suffix;
@@ -826,20 +841,20 @@
             const xd=stacked?[0,1]:i?[.57,1]:[0,.43],yd=stacked?(i?[0,.43]:[.57,1]):[0,1];
             const extent=[0,...values,...(bounds?.flat()||[])];
             const lo=Math.min(...extent),hi=Math.max(...extent),pad=(hi-lo||1)*.12;
-            layout['xaxis'+suffix]={domain:xd,anchor:y,range:[lo-pad,hi+pad],gridcolor:grid,zerolinecolor:COLORS.short,nticks:mobile?3:5,ticksuffix:'%'};
+            layout['xaxis'+suffix]={domain:xd,anchor:y,range:[lo-pad,hi+pad],gridcolor:grid,zerolinecolor:COLORS.short,nticks:mobile?4:5,ticksuffix:kind==='risk'?'%':''};
             const names=shown.map((s,j)=>{
               const name=mobile?s.label.replace('Medium- and long-term return','Med./long-term<br>return'):s.label;
               return nested(keys[j])?'↳ '+name:name;
             });
             layout['yaxis'+suffix]={domain:yd,anchor:x,type:'category',autorange:'reversed',tickvals:shown.map(s=>s.label),
-              ticktext:names,showticklabels:stacked||i===0,showgrid:false,automargin:true};
+              ticktext:names,showticklabels:stacked||i===0,showgrid:false,automargin:true,ticklabelstandoff:6};
             title(label,xd[0],yd[1]+.02);
             if(!ids.length)title('No observations',xd[0],(yd[0]+yd[1])/2);
             if(bounds)traces.push({type:'scatter',mode:'lines',x:bounds.flatMap(pair=>[...pair,null]),
               y:shown.flatMap(s=>[s.label,s.label,null]),xaxis:x,yaxis:y,
-              line:{color:hue,width:1.6},hoverinfo:'skip'});
+              line:{color:hue,width:1.5},opacity:.72,hoverinfo:'skip'});
             traces.push({type:'scatter',mode:'markers',x:values,y:shown.map(s=>s.label),xaxis:x,yaxis:y,
-              marker:{size:7,color:hue,symbol:kind==='return'?'circle':'diamond'},
+              marker:{size:8,color:hue,line:{color:plotSurface(),width:.8},symbol:kind==='return'?'circle':'diamond'},
               customdata:bounds,
               hovertemplate:'%{y}<br>%{x:.2f}'+(kind==='risk'?'% of gross variance':' points per year')+
                 (bounds?'<br>95% interval [%{customdata[0]:.2f}, %{customdata[1]:.2f}]':'')+'<extra></extra>'});
@@ -878,7 +893,8 @@
       panel.append(element('div','rank-metric-title',metric.label));
       const rows=cfg.series.map(item=>{
         const row=element('div','rank-metric-row');
-        row.classList.toggle('rank-kumo',item.id.startsWith('kumo_')||item.id.startsWith('tabpfn'));
+        row.classList.toggle('rank-kumo',item.id.startsWith('kumo_'));
+        row.classList.toggle('rank-tabpfn',item.id.startsWith('tabpfn'));
         const track=element('span','rank-metric-track');
         track.setAttribute('aria-hidden','true');
         const bar=element('span','rank-metric-bar'),number=element('span','rank-metric-value');
@@ -923,7 +939,7 @@
 
     async function draw() {
       const stacked=host.clientWidth<580,dark=isDark(),height=stacked?650:275;
-      const ink=dark?'#dce3eb':'#27343d',grid=dark?'#36404a':'#e2e7eb';
+      const ink=dark?'#dce3eb':'#27343d',grid=gridColor();
       const shown=cfg.series.filter(item=>visible.get(item.id)),traces=[];
       const layout={height,margin:{l:43,r:9,t:25,b:57},
         font:{family:'Bricolage Grotesque, sans-serif',size:11.5,color:ink},
@@ -997,7 +1013,7 @@
     const breakdown=Object.keys(cfg.components||{});
     const parts=new Set(breakdown.flatMap(key=>cfg.components[key]));
     const marketBreakdown=breakdown.length
-      ?checkControl(controls,'Show market, beta and residual vol.',false,draw)
+      ?checkControl(controls,'Separate market, beta and residual volatility',false,draw)
       :null;
     const selectionStatus=element('p','blog-chart-note');
     selectionStatus.setAttribute('role','status');
@@ -1089,7 +1105,7 @@
     const graph=element('div','blog-chart-plot');ui.append(graph);
     async function draw() {
       const narrow=host.clientWidth<550,cols=host.clientWidth<300?1:2,rows=Math.ceil(cfg.panels.length/cols);
-      const dark=document.documentElement.dataset.theme==='dark',ink=dark?'#dce3eb':'#27343d',grid=dark?'#36404a':'#e2e7eb';
+      const dark=document.documentElement.dataset.theme==='dark',ink=dark?'#dce3eb':'#27343d',grid=gridColor();
       const height=rows*(narrow?134:145)+44;
       graph.style.height=height+'px';
       const layout={autosize:true,height,margin:{l:32,r:9,t:21,b:38},showlegend:false,
@@ -1137,10 +1153,10 @@
     });
     const graph=element('div','blog-chart-plot');ui.append(graph);
     async function draw() {
-      const mobile=host.clientWidth<550,dark=isDark(),ink=dark?'#dce3eb':'#27343d',grid=dark?'#36404a':'#e2e7eb';
+      const mobile=host.clientWidth<550,dark=isDark(),ink=dark?'#dce3eb':'#27343d',grid=gridColor();
       const height=mobile&&periods.length>1?416:245,traces=[],layout={autosize:true,height,
-        margin:{l:mobile?76:87,r:12,t:28,b:48},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),
-        font:{family:'Bricolage Grotesque, sans-serif',size:mobile?11:12,color:ink},hoverlabel:hoverStyle(),
+        margin:{l:102,r:12,t:28,b:48},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:plotSurface(),
+        font:{family:'Bricolage Grotesque, sans-serif',size:12,color:ink},hoverlabel:hoverStyle(),
         dragmode:false,showlegend:false,hovermode:'closest',
         annotations:[{text:'Annualized net return (%)',x:.5,y:0,yshift:-24,xref:'paper',yref:'paper',
           showarrow:false,yanchor:'top',font:{size:12}}]};
@@ -1153,17 +1169,17 @@
         layout['xaxis'+s]={domain:xd,anchor:y,range:period.limits,tick0:0,dtick:1,fixedrange:true,
           gridcolor:grid,zeroline:false};
         layout['yaxis'+s]={domain:yd,anchor:x,range:[-.48,2.48],tickvals:[2,1,0],ticktext:labels,
-          fixedrange:true,showgrid:false,zeroline:false,showticklabels:mobile||i===0};
+          fixedrange:true,showgrid:false,zeroline:false,automargin:true,ticklabelstandoff:6,showticklabels:mobile||i===0};
         layout.annotations.push({text:period.title,x:xd[0],y:yd[1],yshift:5,xref:'paper',yref:'paper',
           showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:13}});
         for(const count of [1,2,3]) {
           const points=period.points.filter(point=>point.sleeves===count);
           const values=points.map(point=>point.annual_return),row=3-count;
-          const color=count===3?(dark?'#76bda5':'#176b58'):COLORS.short;
+          const color=count===3?COLORS.blend:count===2?COLORS.short:COLORS.comparison;
           traces.push({type:'scatter',mode:'lines',x:[Math.min(...values),Math.max(...values)],y:[row,row],
             xaxis:x,yaxis:y,line:{color,width:1.3},opacity:.55,hoverinfo:'skip'});
           traces.push({type:'scatter',mode:'markers',x:values,y:points.map(point=>point.position),xaxis:x,yaxis:y,
-            marker:{size:6,color,line:{color:plotSurface(),width:.55}},
+            marker:{size:count===3?8:7,symbol:count===3?'diamond':'circle',color,line:{color:plotSurface(),width:.8}},
             customdata:points.map(point=>weekdays[point.weekday-1]+' · '+(count===1?'week ':'weeks ')+point.schedules.replaceAll('+',', ')),
             hovertemplate:'%{customdata}<br>%{x:.2f}% annualized net return<extra></extra>'});
         }

@@ -16,9 +16,15 @@ On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA f
 
 The model I built in [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) has no AI factor. Like Barra’s models, it treats the residuals as uncorrelated across stocks.[^use4] If two stocks share a risk the factors miss, the portfolio can look more diversified than it is.
 
-There was a clue in the year before the selloff. After taking out the market, sector and style moves, NVIDIA’s residual correlation was 0.14 with Vertiv and −0.10 with Workday. I picked this day knowing what happened, so it illustrates the mechanism rather than testing it.
+The year before the selloff gave me some reason to prefer Vertiv as a
+hedge. After taking out the market, sector and style moves, NVIDIA’s
+residual correlation was 0.14 with Vertiv and −0.10 with Workday.
+I picked this example knowing what happened on 27 January, though.
 
-I keep the factors and idiosyncratic volatilities fixed and test how much of the remaining co-movement persists into the next year. Then I let the optimizer use those correlations to see what changes in the long/short portfolio.
+To see whether I could have used that information ahead of time, I
+estimate the relationships in one year and follow the same stocks through
+the next. Then I let the optimizer use the residual correlations, keeping
+the factors and idiosyncratic volatilities fixed.
 
 ## Residual correlation in the risk forecast
 
@@ -36,7 +42,13 @@ $$
 
 The first sum is all a diagonal model sees. The second has a term for every pair, and its sign depends on the positions as well as the correlation: a positive $$\rho_{ij}$$ adds risk when $$i$$ and $$j$$ are on the same side and offsets it when one is long and the other short. On 27 January, even with the factor moves taken out, the short in Vertiv earned more than the long in NVIDIA lost, and the pair made $11.26 on residual returns alone. A market-neutral portfolio leans on the diagonal assumption more than most, because much of its factor risk cancels and most of what's left is idiosyncratic.
 
-Every estimate in this article changes only $$R$$, so the question is how much of the sample correlation to keep. A residual correlation estimated from one year moves around: across the four year-ends before the selloff, the NVIDIA–Vertiv residual correlation ranged from −0.03 to 0.21. So the tests below estimate residual correlations over one year and check how much of them is still there in the next, first for groups of stocks and then for principal components, before the estimates go into the portfolio.
+The awkward part is deciding how much of last year’s correlation to
+believe. At the four year-ends before the selloff, my estimate for
+NVIDIA and Vertiv ranged from −0.03 to 0.21. Even the sign changed.
+
+I start by looking for groups of stocks that keep moving together.
+Then I do the same for principal components. In both cases the only
+part of the risk model I change is $$R$$.
 
 ## Groups found in one year still move together in the next
 
@@ -56,7 +68,15 @@ After removing the factors, average correlation fell from about 25% to near zero
 
 Figure 2 puts that year alongside the other 26. Across all 27 years, the gap averaged about 5 points in the year I used to form the groups and about 2 points the following year.
 
-Some of what’s left could come from having stocks from the same sectors in each group. To check, I shuffle group labels within sectors, keeping each group’s sector mix. The shuffled gaps average less than half a point in the following year, and the dots for the original groups in Figure 2 sit above the 95th percentile of the shuffles in all 27 years. So the groups carry something beyond their sector mix.
+One fairly simple explanation is that I’ve rediscovered the sectors.
+So I shuffle the group labels within each sector. That way each group
+keeps exactly the same sector mix, but the stocks filling those places
+change.
+
+The following year’s gap averages less than half a point after the
+shuffle. In all 27 years the original groups sit above the 95th
+percentile of the shuffles (Figure 2). The sector mix alone leaves
+quite a bit unexplained.
 
 <div id="figure-2" class="research-figure responsive-figure">
   {% include theme-svg-figure.html base="/assets/factor-risk-sizing/residuals" mobile="/assets/factor-risk-sizing/residuals_mobile" version="1" alt="Average stock correlation varies over time while average residual correlation stays near zero. Pairs in the same group were more correlated the following year than the sector-shuffle threshold in all 27 formation years." %}
@@ -174,7 +194,15 @@ There is co-movement left in the residuals after sectors and styles, and some of
 
 In the portfolio, plain shrinkage of the residual correlations did about as well as the more elaborate estimates. After 2021 it earned more than diagonal residuals with a bit less volatility, and adding components on top barely moved it. So if I carry residual correlations forward at all, I'd shrink them and leave the components out.
 
-NVIDIA and Vertiv show what the groups can miss. The groups frozen in December 2024 put NVIDIA, Vertiv and Workday in three different clusters. A stock gets one label, and a link to a single business partner can matter even when other relationships decide its group. Since most of the persistent co-movement sat within sectors, I'd try finer industry factors before more residual machinery, though a cross-sector link like this one would still be left to the residuals.
+There’s a catch with the example I started with. When I formed the groups
+in December 2024, NVIDIA, Vertiv and Workday ended up in three different
+groups. Each stock gets just one label. A relationship with a single
+business partner can matter without being strong enough to put the two companies
+in the same group.
+
+Since most of the persistent co-movement was within sectors, I’d try
+finer industry factors next. I’d still have to look in the residuals
+for a link like the one between NVIDIA and Vertiv.
 
 In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage portfolio and use the factor model to see which exposures earned a return and which drove the portfolio's swings.
 

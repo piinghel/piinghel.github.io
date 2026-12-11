@@ -27,15 +27,13 @@ scores in the same optimizer.
 ## Factor risk and idiosyncratic risk behave differently
 {: #style-bets-and-stock-specific-bets-behave-differently }
 
-A stock-ranking forecast mixes two kinds of bets. Some are on characteristics
-that many stocks share: low volatility, momentum, size. Others are
-idiosyncratic, specific to a company. Both can pay, but they behave differently in a
-portfolio. When momentum turns, stocks with similar momentum exposure can move
-together, so adding more stocks with the same exposure may offer little
-protection against that shared move.
-Idiosyncratic bets can diversify, but 150 positions do not guarantee it:
-their returns can still be correlated, including through exposures the factor
-model misses. And a shared style bet can earn enough to justify its risk.
+If I buy ten recent winners, a bad earnings report from one of them
+matters less. But all ten can still lose money together when momentum
+turns. Even with 150 positions, the stocks can have more in common than
+the factor model picks up.
+
+The complication is that I earned money on some of those shared bets.
+Taking them out could cost me part of the return as well as part of the risk.
 
 One way to understand and adjust those exposures is to separate the style part
 of the forecast. Giuseppe Paleologo's
@@ -46,14 +44,14 @@ trade-off: more bias, less variance.[^numerai]
 MSCI evaluates published equity signals after neutralizing them to eight style
 factors, and the average signal's information ratio rises from 0.17 to 0.28.[^msci]
 
-There are a few places to make that choice. I could remove style from the
-predictors or the training target, adjust the forecast after fitting, or limit
-exposures when building the portfolio. Each changes a different part of the
-problem: cleaning the target changes what the model learns; adjusting the
-forecast can change which stocks are selected; portfolio limits control the
-resulting portfolio but can restrict sizing. A factor risk model can keep the
-forecast intact and account for estimated style risk in the optimizer. Here I
-adjust the forecast after fitting.
+I could take style out of the predictors or the target before fitting
+Ridge. That would change what the regression learns. I could also leave
+the ranking alone and have the optimizer limit the portfolio’s exposures
+or account for them through a factor risk model.
+
+I chose to adjust the forecasts in between. That lets me keep the same
+fitted Ridge model and still change which stocks make it onto the
+optimizer’s candidate list.
 
 Figure 1 follows one score from the fitted model to the optimizer. I estimate how much of the score comes from common style exposures, subtract a fraction $$\lambda$$ of that component and pass the rest on. I vary $$\lambda$$, the removal strength, to measure what happens to portfolio risk, net return and turnover.
 
@@ -249,15 +247,17 @@ a year at 50%, and the net figures already pay 5 bp per dollar traded for it.
 
 ### Exposures or names
 
-Removing style gives up something that paid: in the unadjusted portfolio the style
-P&L has a Sharpe ratio of 0.93, against 0.49 for the idiosyncratic P&L.
+In the unadjusted portfolio, the style P&L had a Sharpe of 0.93, against
+0.49 for the idiosyncratic P&L. So the part I was cutting back had earned
+quite a good return for the risk it took.
 
-To see whether the gain came from the style exposures or the stocks,
-I kept the unadjusted portfolio's names and gave them the 50%-removal portfolio's
-style exposures. That would have earned a Sharpe ratio of 1.19, against
-1.20 with no removal. The actual 50% portfolio earned 1.38, with about
-a third of its weight in different names. The choice of stocks seems to
-matter in this comparison.
+To see what the smaller style bets alone would have bought me, I kept
+the original stocks and gave them the style exposures of the 50% removal
+portfolio. Sharpe barely moved, from 1.20 to 1.19.
+
+When I actually took half the style component out of the scores, about
+a third of the weight ended up in different stocks. That portfolio had a
+Sharpe of 1.38. The change in names seems to matter here.
 
 ## The Sharpe gain came mostly from the earlier years
 
@@ -337,14 +337,15 @@ change which stocks make the list in the first place.
 ## Style removal changed the mix of risk
 {: #what-i-take-from-this }
 
-Removing part of the six-style component brought realized volatility closer to
-the 7% target in this portfolio. The full-period Sharpe gain was uncertain, with the strengths chosen on the
-same history, and the improvement was concentrated before 2019.
+I trust the drop in volatility more than the gain in Sharpe. Taking some
+style out of the scores brought realized volatility closer to the 7%
+target. How much return I gave up for that reduction depended on the years
+I looked at.
 
-Taking out common
-exposures can lower volatility, give up returns from styles that pay, and leave
-stocks that still move together. I trust the lower volatility more
-than the Sharpe gain, which depends on the years you look at.
+At 50% removal, for instance, I’d have drawn quite different conclusions
+at the end of 2018 and over the years since. I chose both the split and
+the removal strengths after looking at the history, which makes me
+reluctant to put much weight on the full-period Sharpe gain.
 
 ## References
 
