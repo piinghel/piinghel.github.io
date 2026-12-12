@@ -35,6 +35,7 @@ math: false
 - [Polars](https://pola.rs/)
 - [DuckLake](https://ducklake.select/)
 - [Streamlit](https://streamlit.io/)
+- [skfolio](https://skfolio.org/)
 
 ## Portfolio construction and risk
 
