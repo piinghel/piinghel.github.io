@@ -60,7 +60,11 @@ layout: base
     {%- endunless -%}
 
     <div class="post-content e-content" itemprop="articleBody">
-      {{ content }}
+      {%- assign article_body = content -%}
+      {%- for equation in site.data.equations[page.url] -%}
+        {%- assign article_body = article_body | replace: equation[0], equation[1] -%}
+      {%- endfor -%}
+      {{ article_body }}
     </div>
   </div>
 

@@ -218,7 +218,7 @@ conditional. The coefficient on the 12-month return measures its relationship
 with the target with the other inputs held fixed, neighbouring momentum
 horizons included, and its sign can differ from the 12-month return's own IC.
 That is useful when two predictors differ in a meaningful way. For example,
-$2x_1-1.8x_2=0.2x_1+1.8(x_1-x_2)$ combines a small common exposure with a
+$$2x_1-1.8x_2=0.2x_1+1.8(x_1-x_2)$$ combines a small common exposure with a
 large weight on the difference between two signals. But if the two move
 closely together, the sample contains little variation in their difference,
 and OLS can assign large, opposing coefficients that mostly fit noise.
@@ -237,7 +237,7 @@ $$
 
 The fitted score is $$a+\mathbf x_{i,t}^{\top}\boldsymbol\beta$$. The vector $$\mathbf x_{i,t}$$ contains the same 80 bounded predictor ranks, $$\boldsymbol\beta$$ gives their fitted weights, and $$n$$ counts the stock-date observations. The intercept $$a$$ is unpenalized. Setting $$c=0$$ gives OLS. Ridge shrinks most along directions in which the predictors barely
 vary, such as the difference between two nearly identical momentum horizons
-([Hastie](https://arxiv.org/abs/2006.00371) explains this view well). As $c$ grows, each coefficient becomes proportional
+([Hastie](https://arxiv.org/abs/2006.00371) explains this view well). As $$c$$ grows, each coefficient becomes proportional
 to its predictor's covariance with the target, so a heavily penalized Ridge
 weights each predictor by its own correlation, close to the
 equal-weight score.
@@ -306,15 +306,15 @@ similar predictors while preserving the ranking. I compare penalties
 on validation data using mean IC for the ranking and net Sharpe for
 the portfolio built from it.
 
-Up to $c=0.1$, validation IC and Sharpe barely move (Table 2), even though
-the coefficients shrink to less than half their OLS size. From $c=1$, Ridge
+Up to $$c=0.1$$, validation IC and Sharpe barely move (Table 2), even though
+the coefficients shrink to less than half their OLS size. From $$c=1$$, Ridge
 drifts toward the equal-weight score, its volatility rising toward 9% and its
 Sharpe falling.
 
 <table id="table-2" class="research-table comparison-table">
   <caption><span class="caption-number">Table 2.</span> <span class="caption-title">Ridge penalty on validation data.</span> September 1998–December 2021, after costs, averaged across three schedules. Coefficient length is relative to OLS (c = 0). IC IR is unannualized.</caption>
   <thead>
-    <tr><th>Penalty $c$</th><th>Coefficient size</th><th>Mean daily IC</th><th>IC IR</th><th>Volatility</th><th>Sharpe</th></tr>
+    <tr><th>Penalty \(c\)</th><th>Coefficient size</th><th>Mean daily IC</th><th>IC IR</th><th>Volatility</th><th>Sharpe</th></tr>
   </thead>
   <tbody>
     <tr><th scope="row">0</th><td>100%</td><td>0.0466</td><td>0.558</td><td>7.37%</td><td>0.99</td></tr>
@@ -326,7 +326,7 @@ Sharpe falling.
   </tbody>
 </table>
 
-I use $c=0.1$, which has the highest validation IC, the most direct measure
+I use $$c=0.1$$, which has the highest validation IC, the most direct measure
 of how well a score ranks the target; its Sharpe is within 0.01 of the best.
 It's a choice among near-equals, though: the three lightest penalties differ
 in the third decimal of IC, and OLS has the higher IC IR and the lower

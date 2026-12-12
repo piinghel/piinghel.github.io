@@ -89,7 +89,7 @@ button { font: inherit; }
 }
 .theme-toggle:hover { background: var(--soft-accent); }
 .theme-toggle-icon { font-size: 1.15rem; }
-.theme-toggle-label {
+.theme-toggle-label, .math-accessible {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -215,9 +215,10 @@ pre { overflow-x: auto; padding: 1rem; border: 1px solid var(--rule); border-rad
 pre code { padding: 0; }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
 .footnotes { font-size: 0.9rem; color: var(--muted-ink); border-top: 1px solid var(--rule); padding-top: 1rem; }
-.post-content mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: 1.8rem 0; padding: 0.3rem 0; }
-// Keep display equations within a narrow phone column without shrinking the prose.
-.post-content mjx-container[display="true"] mjx-math { font-size: clamp(0em, 4.75vw, 1em); }
+.equation { position: relative; }
+.equation > svg { overflow: visible; }
+.equation.display { display: block; margin: 1.8rem 0; }
+.equation.display > svg { display: block; margin-inline: auto; }
 .post-content table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 0.88rem; line-height: 1.5; }
 .post-content > table:not([class]) {
   margin: 1.6rem 0 2rem;

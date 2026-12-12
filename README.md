@@ -14,6 +14,19 @@ bundle install
 bundle exec jekyll serve
 ```
 
+## Equations
+
+Use paired `$$` around inline TeX. For display math put each delimiter
+on its own line. In raw HTML tables use `\(…\)` for inline math.
+Single dollar signs remain available for prices.
+
+After adding or changing equations, run `python3 scripts/render_equations.py`
+and commit `_data/equations.json` with the post. The generator uses Python
+Playwright, Chrome and a pinned MathJax script from jsDelivr. The normal
+Jekyll build embeds the resulting SVG and MathML directly in each article.
+Readers need no math script or math fonts. Run `python3 scripts/build_site.py`
+to check for leftover TeX before pushing.
+
 ## Visitor analytics
 
 Visitor statistics are available at [GoatCounter](https://piinghel.goatcounter.com/)

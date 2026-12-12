@@ -1,17 +1,1 @@
-{%- if page.layout == "post" and page.math != false -%}
-  <!-- Load the equation renderer only on article pages. -->
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['$', '$'], ['\\(', '\\)']],
-        displayMath: [['$$', '$$'], ['\\[', '\\]']]
-      },
-      options: {
-        ignoreHtmlClass: 'mathjax-ignore'
-      }
-    };
-  </script>
-  <script id="MathJax-script" async
-    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-  </script>
-{%- endif -%}
+{%- comment -%}Optional head markup. Equations are embedded in the article HTML.{%- endcomment -%}

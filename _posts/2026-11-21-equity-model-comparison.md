@@ -270,7 +270,7 @@ over the three schedules. I annualize using 252 trading days and use a zero cash
 return for Sharpe. Figure 7 instead follows the combined path: the daily P&L
 averaged across the three schedules and added up as a share of fixed capital.
 
-For **Ridge**, I use a penalty of $c=0.1$. Several predictors overlap,
+For **Ridge**, I use a penalty of $$c=0.1$$. Several predictors overlap,
 such as momentum measured over nearby horizons, and the penalty
 keeps the coefficients from growing too large as a result. I go
 into the penalty choice in
