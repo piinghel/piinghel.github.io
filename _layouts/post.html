@@ -60,8 +60,12 @@ layout: base
     {%- endunless -%}
 
     <div class="post-content e-content" itemprop="articleBody">
+      {%- assign equations = site.data.equations[page.url] -%}
+      {%- if equations -%}
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">{{ equations.glyphs }}</svg>
+      {%- endif -%}
       {%- assign article_body = content -%}
-      {%- for equation in site.data.equations[page.url] -%}
+      {%- for equation in equations.formulas -%}
         {%- assign article_body = article_body | replace: equation[0], equation[1] -%}
       {%- endfor -%}
       {{ article_body }}

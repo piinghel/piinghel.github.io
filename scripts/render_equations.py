@@ -27,7 +27,7 @@ def render(root: Path, *, renderer_url: str, integrity: str) -> None:
         page = browser.new_page()
         page.set_content(f"""
             <script>window.MathJax = {{
-              startup: {{typeset: false}}, svg: {{fontCache: 'none'}}
+              startup: {{typeset: false}}, svg: {{fontCache: 'global'}}
             }}</script>
             <script crossorigin="anonymous" integrity="{integrity}" src="{renderer_url}"></script>
         """)

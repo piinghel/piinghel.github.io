@@ -22,8 +22,8 @@ Single dollar signs remain available for prices.
 
 After adding or changing equations, run `python3 scripts/render_equations.py`
 and commit `_data/equations.json` with the post. The generator uses Python
-Playwright, Chrome and a pinned MathJax script from jsDelivr. The normal
-Jekyll build embeds the resulting SVG and MathML directly in each article.
+Playwright, Chrome and a pinned MathJax script from jsDelivr. Jekyll embeds
+each SVG symbol once per article and includes MathML for each equation.
 Readers need no math script or math fonts. Run `python3 scripts/build_site.py`
 to check for leftover TeX before pushing.
 
