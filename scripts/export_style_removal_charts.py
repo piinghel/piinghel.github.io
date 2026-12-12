@@ -25,8 +25,11 @@ SPLIT_YEAR = 2019
 
 
 # (arm, label, interactive role, static colour, dash).
-ARMS_SHOWN = (("style25", "Style 25%", "long", "style", "solid"), ("style50", "Style 50%", "size", "style50", "solid"),
-              ("pca50", "PCA 50%", "cash", "pca", "solid"))
+ARMS_SHOWN = (
+    ("style25", "Style 25%", "strategy", "ink", "solid"),
+    ("style50", "Style 50%", "cash", "style", "solid"),
+    ("pca50", "PCA 50%", "size", "pca", "dash"),
+)
 
 
 @dataclass(frozen=True)
@@ -37,11 +40,14 @@ class StyleRemovalFigures:
 
 
 def palette(dark: bool) -> dict[str, str]:
-    return {"bg": "#0d1117" if dark else "#ffffff", "ink": "#e4e7ea" if dark else "#25313a",
-            "muted": "#9ba5af" if dark else "#59636e", "grid": "#37414a" if dark else "#e2e6e9",
-            "base": "#6e7681" if dark else "#a3acb5", "style": "#3987e5" if dark else "#2a78d6", "si": "#9085e9" if dark else "#7447c9",
-            "style50": "#a8891a" if dark else "#b58900", "pca": "#2aa3c4" if dark else "#0e8fad",
-            "other": "#4b565f" if dark else "#d3d9de"}
+    return {
+        "bg": "#0d1117" if dark else "#ffffff",
+        "ink": "#c3cad4" if dark else "#343b47",
+        "muted": "#a3afbf" if dark else "#586678",
+        "grid": "#303844" if dark else "#dce2eb",
+        "style": "#8cb7ff" if dark else "#225bc1",
+        "pca": "#ff9375" if dark else "#b44123",
+    }
 
 
 def daily_volatility(values: pl.Series) -> float:
@@ -130,7 +136,7 @@ def render_shares(out: Path, dark: bool, mobile: bool, data: Path) -> None:
         ax.set(ylim=(0, 100), xlim=(years[0], years[-1]))
         ax.set_yticks((0, 50, 100), ("0%", "50%", "100%"))
         ax.set_xticks((2000, 2010, 2020) if mobile else (2000, 2005, 2010, 2015, 2020, 2025))
-        lines = [("sh_style", "Styles", "#89b5cc" if dark else "#426e89", "-"),
+        lines = [("sh_style", "Styles", c["style"], "-"),
                  ("sh_resid", "Orthogonal", c["muted"], "--"),
                  ("other", "Sector + overlap", c["muted"], ":")]
         for column, label, color, pattern in lines:
@@ -146,7 +152,7 @@ def render_risk_return(out: Path, dark: bool, mobile: bool, data: Path) -> None:
     """Realized volatility and net Sharpe ratio for every variant, mean of three schedules."""
     c = palette(dark)
     m = {r["arm"]: r for r in pl.read_csv(data / "outputs/evidence/table_metrics.csv").iter_rows(named=True)}
-    rows = [("none", "No removal", "base"), ("style25", "Style 25%", "style"), ("style50", "Style 50%", "style"),
+    rows = [("none", "No removal", "muted"), ("style25", "Style 25%", "style"), ("style50", "Style 50%", "style"),
             ("style75", "Style 75%", "style"), ("style100", "Style 100%", "style"),
             ("pca25", "PCA 25%", "pca"), ("pca50", "PCA 50%", "pca")]
     ys = list(range(len(rows)))[::-1]
@@ -162,10 +168,11 @@ def render_risk_return(out: Path, dark: bool, mobile: bool, data: Path) -> None:
         for k, (ax, (title, col, lim, ticks, fmt)) in enumerate(zip(axes, panels)):
             style(ax, c, mobile, grid="x")
             ax.axvline(m["none"][col], color=c["muted"], lw=0.8, ls=(0, (2, 3)), zorder=1)
-            for y, (arm, label, colour) in zip(ys, rows):
+            for y, (arm, _, colour) in zip(ys, rows, strict=True):
                 v = m[arm][col]
                 ax.plot([m["none"][col], v], [y, y], color=c[colour], lw=1.4, alpha=0.5, zorder=2)
-                ax.plot(v, y, "o", ms=7, color=c[colour], zorder=3)
+                marker = "D" if colour == "pca" else "o"
+                ax.plot(v, y, marker, ms=6, color=c[colour], zorder=3)
                 left = v < m["none"][col] - 1e-9
                 off = (lim[1] - lim[0]) * 0.025
                 ax.text(v - off if left else v + off, y, fmt.format(v), va="center", ha="right" if left else "left",
@@ -194,12 +201,12 @@ def render_deltas(out: Path, dark: bool, mobile: bool, data: Path) -> None:
         fig.set_facecolor(c["bg"])
         strengths = (("style25", 0), ("style50", 1), ("style75", 2), ("style100", 3))
         pca = (("pca25", 0), ("pca50", 1))
-        for ax, (key, title) in zip(axes, periods):
+        for ax, (key, title) in zip(axes, periods, strict=True):
             style(ax, c, mobile)
-            ax.axhline(0, color=c["ink"], lw=0.8, zorder=1)
+            ax.axhline(0, color=c["muted"], lw=0.8, zorder=1)
             for arm, x in strengths:
                 r = table[(arm, key)]
-                ax.vlines(x, r["lo"], r["hi"], color=c["style"], lw=2.2, zorder=2)
+                ax.vlines(x, r["lo"], r["hi"], color=c["style"], lw=1.8, zorder=2)
                 ax.plot(x, r["delta"], "o", ms=7, color=c["style"], zorder=3)
             for arm, x in pca:
                 r = table[(arm, key)]
@@ -207,8 +214,8 @@ def render_deltas(out: Path, dark: bool, mobile: bool, data: Path) -> None:
                 ax.plot(x + 0.22, r["delta"], "D", ms=6, mfc=c["bg"], mec=c["pca"], mew=1.5, zorder=3)
             ax.set_xlim(-0.5, 3.5); ax.set_xticks(range(4), ["25%", "50%", "75%", "100%"])
             ax.set_ylim(-1.45, 0.85); ax.set_yticks([-1.0, -0.5, 0, 0.5])
-            ax.set_title(title, loc="left", fontsize=11, color=c["ink"], pad=8)
-        axes[0].text(0.22, table[("pca25", "early")]["lo"] - 0.07, "PCA", ha="center", va="top", fontsize=9.5, color=c["pca"])
+            ax.set_title(f"Change in Sharpe, {title}", loc="left", fontsize=11, color=c["ink"], pad=8)
+        fig.supxlabel("Share removed", fontsize=10.5, color=c["muted"], y=-0.04)
         save(fig, svg_path(out / "delta-sharpe", mobile=mobile, dark=dark), c)
 
 
@@ -255,6 +262,7 @@ def render_gap(out: Path, dark: bool, mobile: bool, settings: StyleRemovalFigure
         fig, ax = plt.subplots(figsize=(4.4, 4.0) if mobile else (9.4, 3.9))
         fig.set_facecolor(c["bg"])
         style(ax, c, mobile)
+        ax.set_title("Net P&L difference (points of capital)", loc="left", fontsize=10.5, color=c["ink"], pad=8)
         ax.axhline(0, color=c["ink"], lw=0.8)
         ax.axvspan(mdates.date2num(dt.date(settings.split_year, 1, 1)), x[-1], color=c["grid"], alpha=0.55, zorder=0)
         for (_, label, _, colour, dash), s in zip(settings.arms, data, strict=True):
@@ -263,8 +271,8 @@ def render_gap(out: Path, dark: bool, mobile: bool, settings: StyleRemovalFigure
                 values.append(values[-1] + v * 100)
             ax.plot(x, values, color=c[colour], lw=1.7, ls="--" if dash == "dash" else "-")
             ax.text(x[-1] + 150, values[-1], label, va="center", fontsize=10, color=c[colour])
-        ax.set_xlim(x[0], x[-1] + (900 if mobile else 1000))
-        ticks = (2005, 2015) if mobile else (2005, 2010, 2015, 2020)
+        ax.set_xlim(x[0], x[-1])
+        ticks = (2005, 2015, 2025) if mobile else (2005, 2010, 2015, 2020, 2025)
         ax.set_xticks([x[0], *mdates.date2num([dt.date(y, 1, 1) for y in ticks])],
                       [dates[0][:4], *map(str, ticks)])
         save(fig, svg_path(out / "equal-vol-gap", mobile=mobile, dark=dark), c)

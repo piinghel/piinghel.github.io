@@ -12,7 +12,7 @@ series_order: 2
 permalink: /quants/residual-risk.html
 ---
 
-On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA fell 17%. Vertiv, which builds power and cooling for NVIDIA-based data centers and is classified in Industrials, fell 30%. Workday, an HR-software company in the same technology sector as NVIDIA, rose 2%. A pair long $100 of NVIDIA and short $100 of Vertiv made $12.91 that day; the same long against a $100 Workday short lost $19.26. By sector, Workday looks like the hedge, but the shared AI exposure sat with Vertiv, in another sector.[^vertiv]
+On 27 January 2025, after DeepSeek's low-cost model shook the AI trade, NVIDIA fell 17%. Vertiv, which builds power and cooling for NVIDIA-based data centers and is classified in Industrials, fell 30%. Workday, an HR-software company in the same technology sector as NVIDIA, rose 2%. A pair long $100 of NVIDIA and short $100 of Vertiv made $12.91 that day. The same long against a $100 Workday short lost $19.26. By sector, Workday looks like the hedge, but the shared AI exposure sat with Vertiv, in another sector.[^vertiv]
 {: .mathjax-ignore}
 
 The model I built in [*Factor Risk Models, Part 1*]({% link _posts/2026-11-20-factor-risk-sizing.md %}) has no AI factor. Like Barra’s models, it treats the residuals as uncorrelated across stocks.[^use4] If two stocks share a risk the factors miss, the portfolio can look more diversified than it is.
@@ -217,21 +217,16 @@ After 2021 ordinary residual shrinkage had higher net P&amp;L than diagonal resi
 
 Stock shrinkage had the highest net P&amp;L and Sharpe in both periods, at higher volatility than any of the residual estimates. That row is a different covariance model, though, and Part 1 found that most of its extra volatility came from the level of its variance forecast.
 
-## Takeaways
+## Did NVIDIA and Vertiv end up in the same group?
+{: #takeaways }
 
-There is co-movement left in the residuals after sectors and styles, and some of it lasts. Groups formed in one year were still about 2 correlation points tighter the next, more than a sector-matched shuffle gives, and most of that sat within sectors. The principal directions held up less well. They kept less than a third of their variance a year later, so keeping five of them at full strength was too much.
+No. In December 2024 I put NVIDIA, Vertiv and Workday in three different groups. So the grouping missed the very pair I started with.
 
-In the portfolio, plain shrinkage of the residual correlations did about as well as the more elaborate estimates. After 2021 it earned more than diagonal residuals with a bit less volatility, and adding components on top barely moved it. So if I carry residual correlations forward at all, I'd shrink them and leave the components out.
+That’s one drawback of giving each stock a single label. Vertiv can have a lot in common with other industrial companies and still be sensitive to what happens to NVIDIA. I’d have missed that if I’d stopped at the labels.
 
-There’s a catch with the example I started with. When I formed the groups
-in December 2024, NVIDIA, Vertiv and Workday ended up in three different
-groups. Each stock gets just one label. A relationship with a single
-business partner can matter without being strong enough to put the two companies
-in the same group.
+On average the groups did tell me something. A year later, correlations were still about 2 percentage points higher inside a group than outside it. That’s more than I got by shuffling the labels within sectors. Most of the difference came from pairs in the same sector, which is why I’d try finer industry factors next.
 
-Since most of the persistent co-movement was within sectors, I’d try
-finer industry factors next. I’d still have to look in the residuals
-for a link like the one between NVIDIA and Vertiv.
+I’m less keen on keeping the first five principal components at full strength. They carried less than a third of their variance into the following year. In the portfolio, adding them to plain shrinkage barely changed anything. After 2021, shrinking the residual correlations gave me a bit less volatility and more return than setting them all to zero. If I carry those correlations forward, I’d keep the shrinkage and leave out the components.
 
 In [*Performance Attribution*]({% link _posts/2026-09-09-portfolio-attribution.md %}#table-2), I turn to the realized P&L of the calibrated stock-shrinkage portfolio and use the factor model to see which exposures earned a return and which drove the portfolio's swings.
 

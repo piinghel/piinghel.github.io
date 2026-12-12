@@ -179,7 +179,7 @@ across 15 backtests, just one Tuesday apart. Giving each Tuesday
 schedule a third of the capital gave me 7.58%.
 
 <figure id="figure-3" class="research-figure rebalancing-figure responsive-figure">
-  {% include blog-chart.html chart="calendars" source="/assets/rebalancing-luck/ridge-calendars.json?v=7" base="/assets/rebalancing-luck/ridge-calendars" mobile="/assets/rebalancing-luck/ridge-calendars_mobile" label="Annualized net returns for 15 single schedules, 15 pairs and five three-portfolio blends in each period. After 2021, the range narrows from 5.65–9.42% for one portfolio to 7.13–8.08% for three." version="7" %}
+  {% include blog-chart.html chart="calendars" source="/assets/rebalancing-luck/ridge-calendars.json?v=7" base="/assets/rebalancing-luck/ridge-calendars" mobile="/assets/rebalancing-luck/ridge-calendars_mobile" label="Annualized net returns for 15 single schedules, 15 pairs and five three-portfolio blends in each period. After 2021, the range narrows from 5.65–9.42% for one portfolio to 7.13–8.08% for three." version="8" %}
   <figcaption class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Return dispersion across schedules and blends.</span> Each dot is one of 15 schedules, 15 same-weekday pairs or five three-portfolio blends. Lines span each group’s range; a narrower range means the calendar choice mattered less.</figcaption>
 </figure>
 

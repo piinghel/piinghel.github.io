@@ -246,7 +246,7 @@ The learned interactions got to a Sharpe close to the overlay’s by a different
 From January 2022 I kept the three control rules fixed. The portfolios carried their existing positions across the boundary, and Ridge continued to refit on schedule using data available at each date. [Figure 4](#figure-4) shows what each rule earned relative to baseline Ridge, starting with the first backtest trades in September 1998. A rising line means the adjusted portfolio earned more than baseline Ridge over that stretch.
 
 <div id="figure-4" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="added" source="/assets/momentum-crashes-ridge/value-added.json?v=10" base="/assets/momentum-crashes-ridge/value-added" mobile="/assets/momentum-crashes-ridge/value-added_mobile" version="6" label="Cumulative net return differences against Ridge, September 1998 to May 2026. Shading marks the period with fixed crash-control rules." %}
+  {% include blog-chart.html chart="added" source="/assets/momentum-crashes-ridge/value-added.json?v=11" base="/assets/momentum-crashes-ridge/value-added" mobile="/assets/momentum-crashes-ridge/value-added_mobile" version="7" label="Cumulative net return differences against Ridge, September 1998 to May 2026. Shading marks the period with fixed crash-control rules." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Cumulative P&amp;L relative to Ridge.</span> Lines sum daily net return differences in points of capital, averaged across schedules. Shading begins when the crash-control rules were held fixed in January 2022. Select the later period to reset the difference to zero at the end of 2021 and see what each rule added from then on.</p>
 

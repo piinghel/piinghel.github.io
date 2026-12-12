@@ -3,20 +3,18 @@
   'use strict';
   // Each series keeps its identity across articles and themes.
   const PALETTE = {
-    strategy:['#343b47','#c3cad4'], long:['#3c6c89','#8dbed6'], short:['#596977','#aebbc4'],
-    comparison:['#828f97','#788690'], index:['#896835','#c4a36f'], hedged:['#736582','#b6a5c8'], cash:['#225bc1','#8cb7ff'],
-    momentum:['#426e89','#89b5cc'], reversal:['#9b626e','#d39aaa'], low_volatility:['#736582','#b6a5c8'],
-    size:['#b44123','#ff9375'], liquidity:['#575baa','#acb4ff'], market:['#606e77','#a0acb4'], short_interest:['#272d36','#d7dcea'],
-    low_risk:['#426e89','#89b5cc'], beta:['#736582','#b6a5c8'], sector:['#78848a','#8a969f'], residual:['#606e77','#a0acb4'],
-    blend:['#295e78','#8cbed6'],
-    selection:['#1b59b4','#92baff'],
-    equity_ridge:['#68757f','#98a6ae'],
-    equity_lightgbm:['#28678e','#83b8df'],
-    equity_small_six:['#7b628f','#baa6d2'],
-    equity_medium:['#ad4322','#ff9471'],
-    equity_large:['#a06432','#e6b07f'],
-    equity_rolling:['#a44f68','#db8ba6'],
-    equity_tabpfn:['#202c30','#e4e9e9']};
+    strategy:['#343b47','#c3cad4'], long:['#345f91','#94bceb'], short:['#586678','#a3afbf'],
+    comparison:['#7a8696','#798698'], index:['#984534','#efa990'], hedged:['#b44123','#ff9375'], cash:['#225bc1','#8cb7ff'],
+    momentum:['#225bc1','#8cb7ff'], reversal:['#93445a','#d98b9c'], low_volatility:['#345f91','#afceff'],
+    size:['#b44123','#ff9375'], liquidity:['#695f55','#d8c9bb'], market:['#596675','#94a1b3'], short_interest:['#272d36','#d7dcea'],
+    blend:['#225bc1','#8cb7ff'], selection:['#1b59b4','#92baff'],
+    equity_ridge:['#657283','#98a5b6'],
+    equity_lightgbm:['#225bc1','#8cb7ff'],
+    equity_small_six:['#aa604e','#f8bfa9'],
+    equity_medium:['#b44123','#ff8968'],
+    equity_large:['#852c45','#db6d80'],
+    equity_rolling:['#98553e','#ffb290'],
+    equity_tabpfn:['#242a33','#eff1f4']};
   const isDark=()=>typeof document!=='undefined'&&document.documentElement.dataset.theme==='dark';
   const COLORS = Object.freeze(Object.defineProperties({},Object.fromEntries(Object.entries(PALETTE).map(
     ([role,[light,dark]])=>[role,{enumerable:true,get:()=>isDark()?dark:light}]))));
@@ -26,8 +24,8 @@
   const tickColor=()=>isDark()?'#a1adb5':'#5c6870';
   const plotSurface=()=>isDark()?'#0d1117':'#ffffff';
   const signedColorScale=()=>isDark()?
-    [[0,'#eca78d'],[.25,'#865549'],[.5,'#192126'],[.75,'#336a77'],[1,'#80bfd1']]:
-    [[0,'#a24a36'],[.25,'#e4a998'],[.5,'#f6f6f2'],[.75,'#8fbdc9'],[1,'#256a84']];
+    [[0,'#ffb18e'],[.25,'#b55437'],[.5,'#161921'],[.75,'#365da8'],[1,'#afceff']]:
+    [[0,'#b5391e'],[.25,'#f8a78a'],[.5,'#faf9f7'],[.75,'#9cc0fc'],[1,'#104ba9']];
   // Plotly's default hover box is white; match it to the page in both themes.
   function hoverStyle() {
     const dark=isDark();
@@ -186,7 +184,8 @@
     group.setAttribute('aria-label',label);
     return group;
   }
-  const seriesDash=item=>item.dash||(item.role==='equity_rolling'?'dash':'solid');
+  const DEFAULT_DASH={equity_rolling:'dash',equity_small_six:'dot',short:'dash',index:'dot'};
+  const seriesDash=item=>item.dash||DEFAULT_DASH[item.role]||'solid';
   // Both episodes compare the same portfolios, so one key controls both plots.
   function sharedSeriesKey(group,series,visible,redraw,label='Series in both episodes') {
     let key=group.querySelector('.shared-series');
@@ -732,9 +731,6 @@
       const sharedGroup=host.closest('[data-shared-series]');
       const all=new Map(data.series.map(s=>[s.id,{...s,returns:s.values.map(v=>v/data.scale)}]));
       const series=cfg.series.map(id=>all.get(id));
-      if(sharedGroup){
-        for(const s of series)if(!s.dash)s.dash={short:'dash',index:'dot'}[s.role]||'solid';
-      }
       const full=[cfg.start||data.dates[0],cfg.end||data.dates.at(-1)];
       let range=[...full], ready=false, busy=false, pending=false;
       const visible=new Map(series.map(s=>[s.id,s.visible!==false && (s.role!=='index'||cfg.benchmark===true)]));
@@ -920,6 +916,7 @@
             layout.xaxis.range=range;layout.xaxis.autorange=false;
             layout.xaxis.ticklabelstandoff=cfg.dateLabelSpacing??4;
             if(labelEnds&&mobile)layout.xaxis.nticks=host.clientWidth<340?3:4;
+            if(cfg.contributions&&mobile)Object.assign(layout.xaxis,{nticks:4,tickformat:'%b\n%Y',tickangle:0});
             const secondary=cfg.drawdown||cfg.contributions;
             layout.xaxis.anchor=secondary?'y2':'y';
             layout.yaxis.domain=secondary?[.43,1]:[0,1];layout.yaxis.type=cfg.log?'log':'linear';
@@ -1087,9 +1084,10 @@
     } catch(error) {
       host.querySelector('.blog-chart-ui').hidden=true;
       const fallback=host.querySelector('.blog-chart-fallback'),template=fallback.querySelector('template');
+      // Both rally panels share one static figure in the first panel.
       if(template)fallback.append(template.content.cloneNode(true));
-      status.textContent=template?'Interactive chart unavailable. The original figure is shown below.':'Interactive chart unavailable.';
-      status.classList.add('blog-chart-error');
+      if(template||host.closest('[data-shared-series]'))status.hidden=true;
+      else status.textContent='Interactive chart unavailable.';
     }
   }
   async function attribution(host,data,cfg) {

@@ -6,7 +6,7 @@ description: "The shorts helped in the average market decline. One of the portfo
 permalink: /quants/short-book-rebounds.html
 toc: true
 date: 2026-09-09
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Risk & attribution"]
 article_label: Performance attribution · Part 2 of 2
 series_id: performance-attribution
@@ -66,11 +66,13 @@ in Part 1.
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Factor P&amp;L in declines and strong rallies.</span> Factor contributions are gross. A negative contribution is a loss on that exposure. The portfolio observation includes trading fees.</p>
 
-In both regimes the three exposures roughly cancelled. In declines, beta style and residual volatility earned 10.38 and 6.86 annualized points, absorbing most of the 19.75-point market loss and leaving the subtotal at −2.50 points. In rallies the signs flip: the market earned 15.25 points while the two styles cost 8.12 and 4.72, leaving +2.41.
+It’s easy to miss how much is going on in that one row. Across the declines I lost 19.75 annualized points on the market. I got 10.38 back from beta style and another 6.86 from residual volatility, leaving a loss of 2.50 points after rounding.
+
+Across the rallies it went the other way. Of the 15.25 points a year I made on the market, I gave back 8.12 on beta style and 4.72 on residual volatility. That left 2.41 points.
 
 Momentum earned 5.75 points in declines, and reversal 4.69 in rallies.
 
-## Momentum and stock-risk tilts account for different drawdowns
+## When the portfolio fell and the market went up
 {: #two-drawdowns-with-different-causes }
 
 If I’d only looked at market declines, I’d have missed one of the
@@ -85,9 +87,9 @@ To pick the dates from the portfolio itself, I sum daily net P&L into $$P_t=100\
 
 The first drawdown was mostly a momentum loss. From July 2008 to September 2009 the portfolio lost 13.11 net points and the index lost 7.51 points on the same fixed-capital basis. Momentum cost 11.72 points, split almost evenly across the legs. Buying past winners and shorting past losers put both legs in the same momentum trade, so the shorts gave no offset on that loss. In total the shorts lost 10.75 gross points and the longs 1.17.
 
-The second drawdown came in a rising market. From February 2020 to January 2021 the portfolio lost 11.34 net points while the index gained 18.70 points. Beta style and residual volatility together cost 8.49 points, against 1.47 earned on the market.
+From February 2020 to January 2021 the portfolio lost 11.34 net points while the index gained 18.70 points. Beta style and residual volatility together cost 8.49 points, against 1.47 earned on the market.
 
-Before fees, the longs lost 9.69 points and the shorts lost 1.02. The small loss on the shorts hides some large offsets. The market contributed 6.60 points while residual volatility cost 4.79.
+Before fees, the longs lost 9.69 points and the shorts lost just 1.02. That last number looks small until I split it up. The market alone made the shorts 6.60 points, and residual volatility cost them 4.79.
 
 I get a different answer depending on which losses I’m trying to hedge.
 The shorts cushioned the average market decline. They did little for

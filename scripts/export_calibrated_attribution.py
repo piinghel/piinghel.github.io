@@ -5,15 +5,14 @@ import hashlib
 import json
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
-
 from attribution_intervals import chart_intervals, fit_chart_intervals
 from blog_charts import dates_with_opening_mark, series, write_chart
-from figure_svg import save_svg, svg_path
 from export_ridge_family_history import draw as draw_family_fallback
+from figure_svg import save_svg, svg_path
 from render_attribution_pnl import palette, plot_books, style_axis
 from render_attribution_themes import paired_periods, theme_overview
 
@@ -56,14 +55,15 @@ def load_books(daily_path, factors_path, arm, families):
             .alias("native")
         )
     )
-    if (checks["pnl"] - checks["native"]).abs().max() > 1e-10:
+    if ((checks["pnl"] - checks["native"]).abs() > 1e-10).any():
         raise ValueError("Factor contributions differ from native leg returns")
-    if (
+    difference = (
         daily["long_gross"]
         - daily["short_gross"]
         - daily["fees"]
         - daily["long_short_net"]
-    ).abs().max() > 1e-10:
+    )
+    if (difference.abs() > 1e-10).any():
         raise ValueError("Long, short and dated fees differ from net returns")
     views = {}
     for side, cost in (
@@ -126,15 +126,15 @@ def classify(daily, episode_path):
         )
         masks[key] = np.logical_or.reduce(windows) & ~prior
         selected = [mask & ~prior for mask in windows if (mask & ~prior).any()]
-        observations[key] = dict(
-            episodes=len(selected),
-            losses=int(
+        observations[key] = {
+            "episodes": len(selected),
+            "losses": int(
                 sum(
                     daily["long_short_net"].to_numpy()[mask].sum() < 0
                     for mask in selected
                 )
             ),
-        )
+        }
     masks["base"] = ~np.logical_or.reduce(list(masks.values()))
     if not np.all(np.vstack(list(masks.values())).sum(axis=0) == 1):
         raise ValueError("Regime days must be exclusive")
@@ -179,7 +179,7 @@ def report(
         ref = gross.filter(keep)
         factor_rows = {}
         for key in [*fields, *group, "cost"]:
-            columns = group[key] if key in group else [key]
+            columns = group.get(key, [key])
             by_leg = {}
             for side, frame in books.items():
                 values = (
@@ -203,7 +203,7 @@ def report(
             sessions=sub.height,
             **observations.get(name, {}),
         )
-    out["exposures"] = exposures.to_dicts()
+    out["exposures"] = exposures.sort("family", "view").to_dicts()
     return out
 
 
@@ -252,13 +252,13 @@ def export(output, daily, books, masks, windows, labels, components, fit_evidenc
         )
         all_rows[side] = lines
     keys = [k for k in labels if not any(k in comp for comp in components.values())]
-    view = dict(
-        series=keys,
-        components=components,
-        episodes=episodes,
-        controlsInline=True,
-        replaceExpandedComponents=True,
-    )
+    view = {
+        "series": keys,
+        "components": components,
+        "episodes": episodes,
+        "controlsInline": True,
+        "replaceExpandedComponents": True,
+    }
     charts = {
         "themes": dict(
             view,
@@ -312,15 +312,15 @@ def export(output, daily, books, masks, windows, labels, components, fit_evidenc
         perf_dates,
         performance,
         {
-            "performance": dict(
-                kind="performance",
-                series=[s["id"] for s in performance],
-                additive=True,
-                controlsInline=True,
-                episodes=[[a, (first if b == first else b), c] for a, b, c in episodes],
-                statistics=False,
-                unit="Cumulative P&L (points)",
-            )
+            "performance": {
+                "kind": "performance",
+                "series": [s["id"] for s in performance],
+                "additive": True,
+                "controlsInline": True,
+                "episodes": [[a, (first if b == first else b), c] for a, b, c in episodes],
+                "statistics": False,
+                "unit": "Cumulative P&L (points)",
+            }
         },
     )
 
@@ -389,11 +389,11 @@ def render(output, daily, notes, labels, components, annualization):
                 fig.subplots_adjust(
                     left=0.11, right=0.80 if mobile else 0.875, bottom=0.16, top=0.87
                 )
-                history = dict(
-                    long=100 * daily["long_gross"].cum_sum().to_numpy(),
-                    short=-100 * daily["short_gross"].cum_sum().to_numpy(),
-                    net=100 * daily["long_short_net"].cum_sum().to_numpy(),
-                )
+                history = {
+                    "long": 100 * daily["long_gross"].cum_sum().to_numpy(),
+                    "short": -100 * daily["short_gross"].cum_sum().to_numpy(),
+                    "net": 100 * daily["long_short_net"].cum_sum().to_numpy(),
+                }
                 style_axis(axis, colors, "Cumulative P&L (points)", 9 if mobile else 10)
                 plot_books(
                     axis,
@@ -484,35 +484,38 @@ def export_history(output, daily, books, leg_path, labels, components):
             .agg(pl.col("date").last().alias("as_of"), pl.col(cols).last())
             .drop("date")
         )
-    config = dict(
-        kind="family-history",
-        dates=rolls["total"]["as_of"].cast(pl.String).to_list(),
-        dateBounds=[daily["date"][0].isoformat(), daily["date"][-1].isoformat()],
-        families=names,
-        components=components,
-        measures={
-            "risk": "Realized variance share (%)",
-            "pnl": "Gross P&L (points)",
-            "exp": "Exposure by leg",
-        },
-        books={},
-        defaultBook="total",
-        compareExposureLegs=True,
-    )
+    dates = rolls["total"]["as_of"].cast(pl.String).to_list()
+    measures = {
+        "risk": "Realized variance share (%)",
+        "pnl": "Gross P&L (points)",
+        "exp": "Exposure by leg",
+    }
+    series_by_leg = {}
     for side, frame in rolls.items():
-        if frame["as_of"].cast(pl.String).to_list() != config["dates"]:
+        if frame["as_of"].cast(pl.String).to_list() != dates:
             raise ValueError("Monthly chart calendars differ")
-        config["books"][side] = dict(
-            label=labels_by_side[side],
-            values={
+        series_by_leg[side] = {
+            "label": labels_by_side[side],
+            "values": {
                 metric: {
                     k: frame[k + "_" + metric].round(4).to_list()
                     for k in names
                     if k + "_" + metric in frame.columns
                 }
-                for metric in config["measures"]
+                for metric in measures
             },
-        )
+        }
+    config = {
+        "kind": "family-history",
+        "dates": dates,
+        "dateBounds": [daily["date"][0].isoformat(), daily["date"][-1].isoformat()],
+        "families": names,
+        "components": components,
+        "measures": measures,
+        "books": series_by_leg,
+        "defaultBook": "total",
+        "compareExposureLegs": True,
+    }
     (output / "style-history.json").write_text(
         json.dumps(
             {"version": 1, "charts": {"family-history": config}},
@@ -531,12 +534,9 @@ def export_history(output, daily, books, leg_path, labels, components):
             draw_family_fallback(
                 rolls["total"],
                 fallback,
-                "risk",
-                "%",
                 svg_path(output / "style-history", mobile=mobile, dark=dark),
-                mobile,
-                dark,
-                True,
+                mobile=mobile,
+                dark=dark,
             )
 
 

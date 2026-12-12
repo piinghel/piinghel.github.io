@@ -22,16 +22,16 @@
 }
 .factor-return-figure,
 .matrix-calculation {
-  --factor-fill: #e2edf2;
-  --factor-line: #467590;
-  --residual-fill: #f7e9df;
-  --residual-line: #a56442;
+  --factor-fill: #e7effd;
+  --factor-line: #345f91;
+  --residual-fill: #fcece6;
+  --residual-line: #b44123;
 }
 html[data-theme="dark"] :is(.factor-return-figure, .matrix-calculation) {
-  --factor-fill: #1b2c37;
-  --factor-line: #8cbad3;
-  --residual-fill: #36261f;
-  --residual-line: #dca382;
+  --factor-fill: #1a2841;
+  --factor-line: #8cb7ff;
+  --residual-fill: #38231f;
+  --residual-line: #ff9375;
 }
 .factor-return-terms { fill: var(--factor-fill); stroke: var(--factor-line); }
 .factor-return-residual { fill: var(--residual-fill); stroke: var(--residual-line); }
@@ -360,13 +360,13 @@ html[data-theme="dark"] {
 .equity-breadth:has(#equity-breadth-150:checked) tbody[data-candidates="150"] { display: table-row-group; }
 
 .equity-correlation {
-  --correlation-positive: #3b7893;
-  --correlation-negative: #b33a3a;
+  --correlation-positive: #225bc1;
+  --correlation-negative: #b44123;
   margin-bottom: 1.4rem;
 }
 html[data-theme="dark"] .equity-correlation {
-  --correlation-positive: #79bad3;
-  --correlation-negative: #d46c6c;
+  --correlation-positive: #8cb7ff;
+  --correlation-negative: #ff9375;
 }
 .equity-correlation-grid {
   display: grid;

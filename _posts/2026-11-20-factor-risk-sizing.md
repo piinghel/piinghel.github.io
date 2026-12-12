@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Factor Risk Models, Part 1: An Introduction"
 description: "A risk model can find a good hedge and still get the volatility wrong. I tested the two jobs separately, using the same Ridge forecasts."
 date: 2026-11-20
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-12
 categories: ["Portfolio construction"]
 article_label: Factor risk · Part 1 of 2
 series_id: factor-risk
@@ -386,9 +386,9 @@ the one with the lowest variance would still be the same.
 I draw 75, 100 and 150 stocks, give every estimate the same draws, and measure gross volatility after the next close. The factor model enters with diagonal residuals and with the shrunk residual correlations $$R_\epsilon$$. Figure 2 shows how much volatility the shrunk version saved. If it finds better hedges, the marks sit below zero.
 
 <div id="figure-2" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/factor-risk-sizing/stock-draws" mobile="/assets/factor-risk-sizing/stock-draws_mobile" version="1" alt="32 stock selections at each decision. Point estimates of spread volatility favor shrunk residuals at all three stock counts. The left panel compares with stock shrinkage. The right compares with diagonal residuals." %}
+  {% include theme-svg-figure.html base="/assets/factor-risk-sizing/stock-draws" mobile="/assets/factor-risk-sizing/stock-draws_mobile" version="2" alt="Across 32 draws at each decision, shrunk residual correlations gave lower spread volatility than either stock shrinkage or diagonal residuals at all three stock counts." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Realized volatility of matched spreads.</span> The left panel compares with stock shrinkage, the right with diagonal residuals. Negative values favour shrunk residual correlations. The paired 95% intervals account for six comparisons per period.</p>
+<p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Realized volatility of matched spreads.</span> Each point shows how much annualized volatility changed when I switched from stock shrinkage or diagonal residuals to shrunk residual correlations. The paired 95% intervals account for six comparisons per period.</p>
 
 Over one session it did, against both alternatives and at all three stock counts. After 2021 the 150-stock spread ran at 3.53% with shrunk residual correlations, 3.69% with diagonal residuals and 3.87% with stock shrinkage.
 
@@ -420,7 +420,7 @@ On spreads with randomly chosen longs and shorts and equal weights, the factor t
 On a portfolio the optimizer built, the error went the other way. Figure 3 takes the stock-shrinkage portfolio and holds its positions fixed. After 2021, stock shrinkage forecast 7% for its own portfolio while the factor target forecast about 10%. Realized gross risk was 9.6%.
 
 <div id="figure-3" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/factor-risk-sizing/fixed-book" mobile="/assets/factor-risk-sizing/fixed-book_mobile" version="2" alt="On the same stock-shrinkage holdings, the two models forecast 7% and about 10% in the later period. Calibration brings both close to the 9.6% realized gross risk." %}
+  {% include theme-svg-figure.html base="/assets/factor-risk-sizing/fixed-book" mobile="/assets/factor-risk-sizing/fixed-book_mobile" version="3" alt="On the same stock-shrinkage holdings, the two models forecast 7% and about 10% in the later period. Calibration brings both close to the 9.6% realized gross risk." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Risk forecasts on identical holdings.</span> Circles show the original forecasts and diamonds the calibrated ones. For the dashed line, I average squared daily gross returns within each holding period, average across periods, then annualize the square root.</p>
 
@@ -451,7 +451,7 @@ Now each estimate picks its own positions, so holdings, size and trading all cha
 </table>
 
 <div id="figure-4" class="research-figure portfolio-path-figure responsive-figure">
-  {% include blog-chart.html chart="performance" source="/assets/factor-risk-sizing/performance.json" base="/assets/factor-risk-sizing/performance" mobile="/assets/factor-risk-sizing/performance_mobile" version="5" label="Fixed-capital net P&L and drawdown for the Ridge portfolios over the selected dates." %}
+  {% include blog-chart.html chart="performance" source="/assets/factor-risk-sizing/performance.json?v=2" base="/assets/factor-risk-sizing/performance" mobile="/assets/factor-risk-sizing/performance_mobile" version="6" label="Fixed-capital net P&L and drawdown for the Ridge portfolios over the selected dates." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Net cumulative P&amp;L and drawdown.</span> The upper panel accumulates the schedules’ mean daily net P&amp;L in points of capital. Each window starts at zero. Drawdown is the point loss from the peak within that window.</p>
 
@@ -462,14 +462,16 @@ I expected stock shrinkage to hold up well, and on Sharpe it did. Through 2021 i
 ## Where the volatility gap came from
 {: #why-the-same-risk-budget-produced-different-volatility }
 
-The same cap bought different amounts of exposure. After 2021 gross exposure averaged 123% of capital for the factor target and 156% for stock shrinkage. Figure 5 shows the volatility each portfolio ran over the preceding 252 sessions. A portfolio above the 7% line took more risk than planned.
+I gave each optimizer a 7% volatility limit. So how did I end up with 156% gross exposure on average after 2021 with stock shrinkage, and only 123% with the factor target?
+
+I went back through the monthly numbers (Figure 5). From January 2022 to May 2026, the lowest trailing volatility I could find for the stock-shrinkage portfolio was 8.9%. Even in its quietest year it ran well over budget.
 
 <div id="figure-5" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/factor-risk-sizing/realized-risk" mobile="/assets/factor-risk-sizing/realized-risk_mobile" version="2" alt="Trailing annualized volatility of the original sizing rules before the rolling calibration." %}
+  {% include blog-chart.html chart="realized-risk" source="/assets/factor-risk-sizing/realized-risk.json?v=2" base="/assets/factor-risk-sizing/realized-risk" mobile="/assets/factor-risk-sizing/realized-risk_mobile" version="3" label="Trailing annualized net volatility against the 7% forecast limit before rolling calibration." %}
 </div>
-<p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Realized volatility against the 7% forecast limit.</span> Monthly observations use 252 sessions of net returns, averaged across schedules.</p>
+<p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Realized volatility against the 7% forecast limit.</span> Once a month I calculate volatility from the last 252 daily net returns for each schedule, then average the three estimates. The last observation is 27 May 2026.</p>
 
-To separate level from correlations, I make the two models agree on one reference portfolio, the stock-shrinkage positions $$w_0$$ at each decision. With $$\Sigma_s$$ the stock-shrinkage covariance and $$\Sigma_f$$ the factor-target one, I rescale
+I wanted to know how much of that gap I could close without changing a single correlation. At each decision I make the two models agree on the risk of the stock-shrinkage positions $$w_0$$. With $$\Sigma_s$$ the stock-shrinkage covariance and $$\Sigma_f$$ the factor-target one, I rescale
 
 $$
 \widetilde\Sigma_f=\frac{w_0^\top\Sigma_s w_0}{w_0^\top\Sigma_f w_0}\,\Sigma_f .
@@ -572,18 +574,14 @@ Newey–West is meant for the move over the whole holding period, so I also scor
 
 I also looked at the factors themselves. A loading that changes completely from month to month is hard to hedge, and a correlation of at least 0.80 between one month’s loadings and the next is a common rule of thumb. Six of the seven styles average 0.96 or more. Short-term return averages 0.08, because a 21-session return is almost entirely replaced within a month. Collinearity is mild. When I regress each style on the sectors and the other styles, the variance inflation factor $$1/(1-R^2)$$ averages at most 2.8, for residual volatility.
 
-## Takeaways
+## What I’d keep the factor model for
 {: #what-changes-when-the-risk-model-changes }
 
-The factor model found better one-day hedges, most clearly when its idiosyncratic returns were allowed to be correlated. That didn’t turn into a better portfolio here. After 2021 the three-week advantage over stock shrinkage was uncertain, and with the risk level calibrated the point estimates for return and Sharpe were no higher for the factor target in either period.
+If you gave me a list of stocks and asked me to hedge them for a day, I’d use the factor model with shrunk residual correlations. Three weeks is a different question. After 2021 I couldn’t tell whether the hedge was any better over that horizon. And once I calibrated both models, the factor target didn’t beat stock shrinkage on return or Sharpe in either period.
 
-What mattered most for realized volatility was the level of the forecast. The optimizer only sees risk through the volatility cap, so stock shrinkage, which forecast 7% on a portfolio that realized 9.6%, bought more exposure than the budget intended. The refinements mostly moved the level as well. On these portfolios I trust the calibration more than any of them, although with the portfolios held fixed I can’t say which positions a refined model would have picked.
+The number I keep coming back to is 9.6%. That’s how much volatility I got on a portfolio that stock shrinkage put at 7%. I’d spend time getting that estimate right before tinkering with the half-lives. I held the positions fixed for those tests, so I still don’t know which stocks the optimizer would have picked with the refinements.
 
-I’d still want the factor model when I look at the portfolio. The
-stock-shrinkage estimate can tell me how much risk I’m taking. It’s
-much harder to see how much of that risk comes from momentum, how much
-is idiosyncratic and what each bet earned. For that I use the factor
-exposures and returns.
+Even if I used stock shrinkage for sizing, I’d still want the factor model. Say I’ve got the risk down to 7%. How much of it is momentum? How much is idiosyncratic? And did I earn anything on the momentum bet? I can get at those questions with factor exposures and returns.
 
 If I took it further I’d start with the industries. In [Part 2]({% link _posts/2026-11-20-residual-risk.md %}) most of the co-movement that persists is within sectors, and industry factors could pick that up, at the cost of thin groups where few stocks set the factor return. After that I’d let the optimizer use the refined covariance, together with an adjustment for the combinations it favors. I’d also question the short-term return style. With a stability of 0.08 it behaves more like a signal than a risk factor.
 

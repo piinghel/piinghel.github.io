@@ -67,6 +67,23 @@ test('Ridge fit intervals are centered on each plotted leg and trading window',(
   }
 });
 
+test('the risk chart keeps monthly volatility levels and the 7% budget after 2021',()=>{
+  const file=path.join(__dirname,'../assets/factor-risk-sizing/realized-risk.json');
+  const {charts:specs,dates,series,scale}=JSON.parse(fs.readFileSync(file));
+  const risk=specs['realized-risk'];
+  assert.equal(risk.kind,'values');
+  const periods=charts.displayPeriods(risk.episodes,dates,false);
+  const [label,start,end]=periods.at(-1);
+  assert.equal(label,'2022–May 2026');
+  const first=dates.findIndex(date=>date>=start);
+  assert.equal(dates[first],'2022-01-31');
+  assert.equal(end,dates.at(-1));
+  assert.equal(end,'2026-05-27');
+  const levels=id=>series.find(row=>row.id===id).values.slice(first).map(value=>value/scale);
+  assert.deepEqual(levels('budget'),Array(53).fill(7));
+  assert.equal(Math.min(...levels('shrinkage')).toFixed(1),'8.9');
+});
+
 test('one-dollar growth rebases at each opening close with readable ticks on short windows',()=>{
   const returns=[0,.1,-.2,.05];
   for(const first of [0,1,2]) {

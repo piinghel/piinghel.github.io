@@ -61,31 +61,31 @@
   },
   "/assets/equity-model-comparison/net-pnl_mobile": {
     "width": 306,
-    "height": 328
+    "height": 374
   },
   "/assets/equity-model-comparison/rank-metrics": {
     "width": 547,
-    "height": 191
+    "height": 216
   },
   "/assets/equity-model-comparison/rank-metrics_mobile": {
-    "width": 294,
-    "height": 454
+    "width": 295,
+    "height": 511
   },
   "/assets/equity-model-comparison/scheduled-decile-profile": {
     "width": 605,
-    "height": 227
+    "height": 248
   },
   "/assets/equity-model-comparison/scheduled-decile-profile_mobile": {
     "width": 306,
-    "height": 468
+    "height": 511
   },
   "/assets/factor-risk-sizing/fixed-book": {
     "width": 540,
-    "height": 324
+    "height": 374
   },
   "/assets/factor-risk-sizing/fixed-book_mobile": {
-    "width": 338,
-    "height": 324
+    "width": 330,
+    "height": 374
   },
   "/assets/factor-risk-sizing/performance": {
     "width": 605,
@@ -112,12 +112,12 @@
     "height": 230
   },
   "/assets/factor-risk-sizing/stock-draws": {
-    "width": 576,
-    "height": 216
+    "width": 540,
+    "height": 238
   },
   "/assets/factor-risk-sizing/stock-draws_mobile": {
     "width": 302,
-    "height": 366
+    "height": 403
   },
   "/assets/joint-sizing/performance-and-drawdowns": {
     "width": 1200,
@@ -157,15 +157,15 @@
   },
   "/assets/low-volatility-sizing/performance_and_drawdowns_mobile": {
     "width": 337,
-    "height": 427
+    "height": 426
   },
   "/assets/low-volatility-sizing/regime_comparison": {
-    "width": 880,
-    "height": 584
+    "width": 868,
+    "height": 577
   },
   "/assets/low-volatility-sizing/regime_comparison_mobile": {
-    "width": 389,
-    "height": 794
+    "width": 380,
+    "height": 787
   },
   "/assets/momentum-crashes-ridge/rebound": {
     "width": 518,
@@ -289,19 +289,19 @@
   },
   "/assets/ridge-style-removal/delta-sharpe": {
     "width": 571,
-    "height": 241
+    "height": 265
   },
   "/assets/ridge-style-removal/delta-sharpe_mobile": {
     "width": 291,
-    "height": 368
+    "height": 418
   },
   "/assets/ridge-style-removal/equal-vol-gap": {
-    "width": 568,
-    "height": 251
+    "width": 617,
+    "height": 263
   },
   "/assets/ridge-style-removal/equal-vol-gap_mobile": {
-    "width": 313,
-    "height": 255
+    "width": 333,
+    "height": 268
   },
   "/assets/ridge-style-removal/forecast-style-share": {
     "width": 551,

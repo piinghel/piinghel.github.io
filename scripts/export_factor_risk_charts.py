@@ -51,13 +51,11 @@ def render_performance(returns, portfolios, destination, *, colors, grid, mobile
         2, 1, figsize=(4.5 if mobile else 8.4, 4.7),
         layout="constrained", sharex=True,
     )
-    for (key, label, _, _, _), color in zip(
-        portfolios[:3], colors, strict=True,
+    for (key, label, _, _, _), color, pattern in zip(
+        portfolios[:3], colors, ("-", "--", "-."), strict=True,
     ):
         cumulative = np.r_[0.0, 100 * returns[key].cum_sum().to_numpy()]
-        growth.plot(dates, cumulative, color=color, lw=1.15)
-        if mobile and key == "factor":
-            label = "Sector and\nstyle factors"
+        growth.plot(dates, cumulative, color=color, ls=pattern, lw=1.15)
         growth.annotate(
             label, (dates[-1], cumulative[-1]), xytext=(5, 0), textcoords="offset points",
             ha="left", va="center", annotation_clip=False,
@@ -65,7 +63,7 @@ def render_performance(returns, portfolios, destination, *, colors, grid, mobile
         )
         drawdown.plot(
             dates, cumulative - np.maximum.accumulate(cumulative),
-            color=color, lw=0.8, alpha=0.85,
+            color=color, ls=pattern, lw=0.8, alpha=0.85,
         )
     for axis in (growth, drawdown):
         axis.spines[:].set_visible(False)
@@ -121,19 +119,22 @@ def render_persistence(clusters: pl.DataFrame, destination: Path, *, mobile: boo
         save_svg(fig, destination, transparent=True)
 
 
+def risk_palette(dark: bool) -> tuple[str, str, str, str]:
+    """Ink, factor target, sector and style factors, and grid."""
+    if dark:
+        return "#c3cad4", "#94bceb", "#ff9375", "#303844"
+    return "#343b47", "#345f91", "#b44123", "#dce2eb"
+
+
 def render_figures(returns, portfolios, clusters, output, dark, mobile):
-    ink, blue, violet, grid = (
-        ("#d3dbe4", "#68a9ed", "#b89be9", "#39434e") if dark
-        else ("#283542", "#2165a6", "#7950a2", "#d8dee4")
-    )
-    colors = [ink, blue, violet]
+    ink, blue, coral, grid = risk_palette(dark)
     style = {"font.size": 9 if mobile else 10, "text.color": ink, "xtick.color": ink,
              "ytick.color": ink, "axes.labelcolor": ink, "axes.titlecolor": ink,
              "svg.fonttype": "none", "svg.hashsalt": "factor-risk-sizing"}
     with plt.rc_context(style):
         render_performance(
             returns, portfolios, svg_path(output / "performance", mobile=mobile, dark=dark),
-            colors=colors, grid=grid, mobile=mobile,
+            colors=(ink, blue, coral), grid=grid, mobile=mobile,
         )
     render_persistence(clusters, svg_path(output / "residuals", mobile=mobile, dark=dark),
                        mobile=mobile, dark=dark)
@@ -162,28 +163,30 @@ def export_realized_risk(daily, portfolios, output, sessions, annualization, ris
     dates = monthly["date"].to_list()
     lines = [series(key, label, role, monthly[key].to_list(), dash=dash, visible=visible)
              for key, label, role, dash, visible in portfolios]
-    lines.append(series("budget", "Optimizer budget", "comparison", [100*risk_budget]*len(dates), dash="dot", visible=True))
+    budget_label = f"{risk_budget:.0%} budget"
+    lines.append(series("budget", budget_label, "comparison", [100*risk_budget]*len(dates), dash="dot", visible=True))
     slug = "realized-risk"
     chart = {
         "kind": "values",
         "series": [line["id"] for line in lines],
         "unit": f"Trailing {sessions}-session net volatility (%)",
+        "episodes": [["Through 2021", dates[0].isoformat(), "2021-12-31"],
+                     ["After 2021", "2022-01-01", dates[-1].isoformat()]],
     }
     write_chart(output / (slug + ".json"), [date.isoformat() for date in dates], lines, {slug: chart})
     for mobile in (False, True):
         for dark in (False, True):
-            ink, blue, violet, grid = (("#d3dbe4", "#68a9ed", "#b89be9", "#39434e") if dark
-                                       else ("#283542", "#2165a6", "#7950a2", "#d8dee4"))
-            style = {"font.size":9 if mobile else 10, "svg.fonttype":"none", "svg.hashsalt":slug,
+            ink, blue, coral, grid = risk_palette(dark)
+            style = {"font.size":10.5 if mobile else 10, "svg.fonttype":"none", "svg.hashsalt":slug,
                      "text.color":ink, "xtick.color":ink, "ytick.color":ink, "axes.titlecolor":ink}
             with plt.rc_context(style):
                 fig, ax = plt.subplots(figsize=(4.5 if mobile else 8.4, 3.8), layout="constrained")
                 for (key, label, _, _, _), color, dash in zip(
-                    portfolios[:3], (ink, blue, violet), ("-", "--", "-."), strict=True
+                    portfolios[:3], (ink, blue, coral), ("-", "--", "-."), strict=True
                 ):
                     ax.plot(dates, monthly[key].to_numpy(), lw=1.2, color=color, ls=dash, label=label)
-                ax.axhline(risk_budget*100, ls=":", color=ink, lw=1, label="Optimizer budget")
-                ax.set_title(f"Trailing {sessions}-session net volatility", loc="left")
+                ax.axhline(risk_budget*100, ls=":", color=ink, lw=1, label=budget_label)
+                ax.set_title(chart["unit"], loc="left", pad=8)
                 ax.set_ylim(bottom=0)
                 ax.set_xlim(dates[0], dates[-1])
                 ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
@@ -194,23 +197,22 @@ def export_realized_risk(daily, portfolios, output, sessions, annualization, ris
                 ax.grid(axis="y", color=grid, lw=.6)
                 ax.set_axisbelow(True)
                 fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncol=2,
-                           frameon=False, fontsize=8 if mobile else 9, labelcolor=ink)
+                           frameon=False, fontsize=9.5 if mobile else 10, labelcolor=ink, columnspacing=1.1, handlelength=1.6)
                 dest = svg_path(output / slug, mobile=mobile, dark=dark)
                 save_svg(fig, dest, transparent=True)
 
 
 def render_fixed_book(data, output, *, dark, mobile):
-    ink, before_color, after_color, grid = (
-        ("#d3dbe4", "#c0a1e6", "#78b6fb", "#3d4956") if dark
-        else ("#283542", "#79548c", "#2165a6", "#d7dde2")
-    )
-    style = {"font.size": 10, "svg.fonttype": "none", "svg.hashsalt": "ridge-fixed-book",
+    ink, _, after_color, grid = risk_palette(dark)
+    before_color = "#a3afbf" if dark else "#586678"
+    style = {"font.size": 10.5, "svg.fonttype": "none", "svg.hashsalt": "ridge-fixed-book",
              "text.color": ink, "axes.titlecolor": ink, "axes.labelcolor": ink,
              "xtick.color": ink, "ytick.color": ink}
     holdings = data.filter(pl.col("book") == "shrinkage")
     periods = (("development", "2000–2021"), ("later", "2022–May 2026"))
     with plt.rc_context(style):
-        fig, axes = plt.subplots(2, 1, figsize=(4.7 if mobile else 7.5, 4.5), layout="constrained", sharex=True)
+        fig, axes = plt.subplots(2, 1, figsize=(4.6 if mobile else 7.5, 5.2),
+                                 layout="constrained", sharex=True, gridspec_kw={"hspace": 0.1})
         bounds = holdings.select("raw", "calibrated", "realized_variance").to_numpy() * 100
         lo, hi = np.floor(bounds.min()), np.ceil(bounds.max())
         for ax, (period, heading) in zip(axes, periods, strict=True):
@@ -218,15 +220,15 @@ def render_fixed_book(data, output, *, dark, mobile):
             if len(rows) != 2 or rows["realized_variance"].n_unique() != 1:
                 raise ValueError("Fixed-book methods must share exactly one realized outcome")
             observed = 100 * rows["realized_variance"][0]
-            ax.axvline(observed, color=ink, linestyle="--", linewidth=1)
+            ax.axvline(observed, color=ink, linestyle=(0, (3, 3)), linewidth=1, zorder=0)
             ax.set_title(f"{heading}  ·  realized {observed:.2f}%", loc="left", fontsize=11)
             for y, (arm, label) in enumerate((("factor_target", "Factor target"), ("shrinkage", "Stock shrinkage"))):
                 row = rows.filter(pl.col("model") == arm)
                 if len(row) != 1:
                     raise ValueError("Missing covariance estimate in fixed-book comparison")
                 raw, corrected = 100 * row.select("raw", "calibrated").to_numpy()[0]
-                ax.plot([raw, corrected], [y, y], color=grid, linewidth=2, zorder=1)
-                ax.scatter(raw, y, marker="o", facecolor="none", edgecolor=before_color, linewidth=1.6,
+                ax.plot([raw, corrected], [y, y], color=before_color, alpha=.5, linewidth=1.5, zorder=1)
+                ax.scatter(raw, y, marker="o", facecolor="#0d1117" if dark else "white", edgecolor=before_color, linewidth=1.5,
                            s=42, label="Original forecast" if y == 0 else None, zorder=2)
                 ax.scatter(corrected, y, marker="D", color=after_color, s=27,
                            label="After calibration" if y == 0 else None, zorder=3)
@@ -253,7 +255,7 @@ def main():
     args = parser.parse_args()
     portfolios = (("shrinkage", "Stock shrinkage", "strategy", "solid", True),
                   ("factor_target", "Factor target", "long", "dash", True),
-                  ("factor", "Sector and style factors", "hedged", "dashdot", True),
+                  ("factor", "Sector + style", "hedged", "dashdot", True),
                   ("volatility", "Volatility scaling", "short", "dot", False))
     returns = portfolio_paths(args.daily, portfolios)
     export_interactive(returns, portfolios, args.output)

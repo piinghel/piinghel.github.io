@@ -17,10 +17,8 @@ matplotlib.use("svg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import polars as pl
-from export_momentum_charts import MomentumEvidence, momentum_history
+from export_momentum_charts import DEFAULT_EVIDENCE, MomentumEvidence, momentum_history
 from figure_svg import save_svg, svg_path
-
-DEFAULT_EVIDENCE = MomentumEvidence()
 
 # Lagged momentum-risk state g (WML volatility over its expanding median, floored at 1); thresholds fixed before plotting.
 # The five-session smoothing lets g decay towards 1, so "calm" allows 1e-4 (a removed share below 0.0002).
@@ -226,7 +224,8 @@ def render_added(out: Path, dark: bool, mobile: bool, *, settings: MomentumEvide
             frame = data.filter(pl.col("variant") == rule).sort("date")
             anchor = frame["date"][0] - dt.timedelta(days=1)
             ax.plot(mdates.date2num([anchor, *frame["date"].to_list()]), [0.0, *frame["points"].to_list()],
-                    label=label, color=c[key], lw=1.6)
+                    label=label, color=c["equal"] if key == "overlay" else c[key],
+                    ls="--" if key == "overlay" else "-", lw=1.6)
         years = (2005, 2015) if mobile else (2005, 2010, 2015, 2020)
         ax.set_xticks(mdates.date2num([start, *[dt.date(year, 1, 1) for year in years], end]),
                       [str(start.year), *[str(year) for year in years], str(end.year)])

@@ -112,19 +112,26 @@
     const n = data.themes.length;
     const matrix = square(periodMean(data.theme_pairs), n);
     const names = data.themes.map((t) => t.short);
-    // Phone columns use abbreviations; the rows keep the full short names.
     const narrow = heatEl.clientWidth <= 560;
-    const abbrev = { 'Med./long ret.': 'M/L', 'Short-term ret.': 'ST', Volatility: 'Vol.', Trading: 'Trad.', 'Mkt corr.': 'Corr.', 'Short int.': 'SI' };
+    const columnLabels = narrow
+      ? { 'Med./long ret.': 'M/L', 'Short-term ret.': 'ST', Volatility: 'Vol', Trading: 'Trd',
+          'Mkt corr.': 'Mkt', 'Short int.': 'SI' }
+      : { 'Med./long ret.': 'Med./long<br>return', 'Short-term ret.': 'Short-term<br>return',
+          'Mkt corr.': 'Market<br>corr.', 'Short int.': 'Short<br>interest' };
     const trace = {
-      type: 'heatmap', x: names, y: names, z: matrix, zmin: -1, zmax: 1, colorscale: colorscale(), colorbar,
+      type: 'heatmap', x: names, y: names, z: matrix, zmin: -1, zmax: 1, colorscale: colorscale(),
+      colorbar: { ...colorbar, x: 0.5, xanchor: 'center', len: narrow ? 0.78 : 0.5, y: narrow ? -0.07 : -0.09 },
       xgap: 1, ygap: 1,
       customdata: data.themes.map((a) => data.themes.map((b) => `${a.name} · ${b.name}`)),
       hovertemplate: '<b>ρ = %{z:.2f}</b><br>%{customdata}<extra></extra>',
     };
-    const layout = Object.assign(baseLayout(narrow ? 360 : 440), {
-      margin: { l: 92, r: 10, t: 6, b: 60 },
-      yaxis: { autorange: 'reversed', ticks: '', showgrid: false, zeroline: false, color: cssVar('--ink') },
-      xaxis: { ticks: '', showgrid: false, zeroline: false, tickangle: 0, color: cssVar('--ink'), tickvals: names, ticktext: narrow ? names.map((n) => abbrev[n] || n) : names },
+    const margin = { l: 98, r: 10, t: 6, b: narrow ? 64 : 82 };
+    const gridHeight = Math.min(390, heatEl.clientWidth - margin.l - margin.r);
+    const layout = Object.assign(baseLayout(gridHeight + margin.t + margin.b), {
+      margin,
+      yaxis: { autorange: 'reversed', ticks: '', ticklabelstandoff: 6, showgrid: false, zeroline: false, color: cssVar('--ink') },
+      xaxis: { ticks: '', showgrid: false, zeroline: false, tickangle: 0, color: cssVar('--ink'),
+        tickvals: names, ticktext: names.map(name => columnLabels[name] || name), ticklabelstandoff: 3, tickfont: {size: narrow ? 11 : 12} },
     });
     return { traces: [trace], layout };
   }
@@ -150,7 +157,8 @@
     let traces;
     if (theme < 0) {
       traces = data.themes.map((t, k) => line(t.short, (i) => data.theme_ic.values[i][k], {
-        trace: { name: t.short, visible: state.visible.has(k) ? true : 'legendonly', line: { color: themeColor(k), width: 2 } },
+        trace: { name: t.short, visible: state.visible.has(k) ? true : 'legendonly',
+          line: { color: themeColor(k), width: 1.8, dash: ['reversal','low_volatility','market'].includes(roles[k]) ? 'dash' : 'solid' } },
       }));
     } else {
       // Thin lines are the theme's predictors; the heavy line is its composite.
@@ -166,11 +174,13 @@
     const pad = 0.05 * (Math.max(...values) - Math.min(...values));
     const range = [Math.min(...values) - pad, Math.max(...values) + pad];
     const grid = cssVar('--rule');
-    // The legend sits above the plot; on a phone it wraps to four rows and needs the room.
-    const top = theme >= 0 ? 10 : icEl.clientWidth <= 560 ? 96 : 50;
+    const narrow = icEl.clientWidth <= 560;
+    const top = theme >= 0 ? 10 : narrow ? 96 : 50;
     const layout = Object.assign(baseLayout(theme < 0 ? 270 + top : 340), {
       margin: { l: 40, r: 12, t: top, b: 30 },
-      showlegend: theme < 0, legend:{orientation:'h',x:0,y:1.02,yanchor:'bottom'},
+      showlegend: theme < 0,
+      legend: { orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom',
+        entrywidthmode: 'fraction', entrywidth: narrow ? 0.5 : 0.25, font: {size: icEl.clientWidth < 330 ? 11 : 12} },
       hovermode: theme < 0 ? 'x unified' : 'closest',
       xaxis: { range: [x[0], x[x.length - 1]], showgrid: false, linecolor: grid, ticks: '', spikecolor: cssVar('--muted-ink'), spikethickness: 1, spikedash: 'solid', showspikes: theme < 0 },
       yaxis: { range, fixedrange: true, gridcolor: grid, zerolinecolor: cssVar('--muted-ink') },

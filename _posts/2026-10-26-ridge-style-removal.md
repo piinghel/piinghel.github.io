@@ -50,7 +50,7 @@ In Figure 1, try taking out a quarter of the style contribution, then
 half. I’ll call the fraction I take out $$\lambda$$.
 
 <div id="figure-1" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="scores" source="/assets/ridge-style-removal/removal-diagram.json" base="/assets/ridge-style-removal/removal-diagram" mobile="/assets/ridge-style-removal/removal-diagram_mobile" version="5" label="Two illustrative stocks competing for the last spot. At 25% removal A leads 0.70 to 0.65. At 50% B leads 0.70 to 0.60." %}
+  {% include blog-chart.html chart="scores" source="/assets/ridge-style-removal/removal-diagram.json" base="/assets/ridge-style-removal/removal-diagram" mobile="/assets/ridge-style-removal/removal-diagram_mobile" version="6" label="Two illustrative stocks competing for the last spot. At 25% removal A leads 0.70 to 0.65. At 50% B leads 0.70 to 0.60." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 1.</span> <span class="caption-title">Who makes the cut?</span> An example with two hypothetical stocks. The other 74 places stay the same.</p>
 
@@ -173,7 +173,7 @@ large style share is the forward Sharpe target, which ranks the less volatile of
 two stocks with the same positive return higher.
 
 <div id="figure-2" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/ridge-style-removal/forecast-style-share" mobile="/assets/ridge-style-removal/forecast-style-share_mobile" alt="The style share ranges from 40% to 65% of forecast variance. The part orthogonal to styles and sectors accounts for most of the remainder." version="5" %}
+  {% include theme-svg-figure.html base="/assets/ridge-style-removal/forecast-style-share" mobile="/assets/ridge-style-removal/forecast-style-share_mobile" alt="The style share ranges from 40% to 65% of forecast variance. The part orthogonal to styles and sectors accounts for most of the remainder." version="6" %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Components of Ridge forecast variance.</span> Annual averages of daily cross-sectional variance shares.</p>
 
@@ -228,7 +228,7 @@ and 1.41 at 75%. At full removal the return gives way and the Sharpe ratio is ba
 at 1.20.
 
 <div id="figure-3" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/ridge-style-removal/risk-return" mobile="/assets/ridge-style-removal/risk-return_mobile" alt="Volatility and net Sharpe ratio for each variant: volatility falls with every step of style removal, and the Sharpe ratio rises to 1.38 at 50% and 1.41 at 75% before falling back to 1.20 at full removal." version="4" %}
+  {% include theme-svg-figure.html base="/assets/ridge-style-removal/risk-return" mobile="/assets/ridge-style-removal/risk-return_mobile" alt="Volatility and net Sharpe ratio for each variant: volatility falls with every step of style removal, and the Sharpe ratio rises to 1.38 at 50% and 1.41 at 75% before falling back to 1.20 at full removal." version="5" %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 3.</span> <span class="caption-title">Portfolio volatility and net Sharpe by removal strength.</span> Three-schedule means, January 1999–April 2026. The dotted line marks the unadjusted portfolio.</p>
 
@@ -277,7 +277,7 @@ Figure 4 splits the net Sharpe difference into two periods, for the six named st
 interval spans zero, so the later years alone don't settle whether removal helps. At 50% removal, for example, the estimated Sharpe difference went from +0.32 to −0.11.
 
 <div id="figure-4" class="research-figure responsive-figure">
-  {% include theme-svg-figure.html base="/assets/ridge-style-removal/delta-sharpe" mobile="/assets/ridge-style-removal/delta-sharpe_mobile" alt="Net Sharpe difference against no removal by strength with 95% intervals: positive for 25 to 75 percent before 2019, and intervals spanning zero from 2019." version="5" %}
+  {% include theme-svg-figure.html base="/assets/ridge-style-removal/delta-sharpe" mobile="/assets/ridge-style-removal/delta-sharpe_mobile" alt="Net Sharpe difference against no removal by strength with 95% intervals: positive for 25 to 75 percent before 2019, and intervals spanning zero from 2019." version="6" %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 4.</span> <span class="caption-title">Net Sharpe difference before and after 2019.</span> Zero means the adjusted and unadjusted portfolios had the same net Sharpe. Each mark is one removal strength. Circles mark the six styles, diamonds PCA. Lines give paired 95% block-bootstrap intervals against the unadjusted portfolio.</p>
 
@@ -293,7 +293,7 @@ Figure 5 follows the same comparison through time, with each variant put at the 
 less and kept most of it.
 
 <div id="figure-5" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="gap" source="/assets/ridge-style-removal/equal-vol-gap.json?v=5" base="/assets/ridge-style-removal/equal-vol-gap" mobile="/assets/ridge-style-removal/equal-vol-gap_mobile" version="4" label="Cumulative net return against no removal at equal volatility for style 25% and 50% and PCA 50%, 1999 to April 2026, with 2019 onward shaded." %}
+  {% include blog-chart.html chart="gap" source="/assets/ridge-style-removal/equal-vol-gap.json?v=6" base="/assets/ridge-style-removal/equal-vol-gap" mobile="/assets/ridge-style-removal/equal-vol-gap_mobile" version="5" label="Cumulative net return against no removal at equal volatility for style 25% and 50% and PCA 50%, 1999 to April 2026, with 2019 onward shaded." %}
 </div>
 <p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Cumulative net return difference at equal volatility.</span> Each strategy is retrospectively scaled to the unadjusted portfolio’s full-period volatility. Net differences are summed in points of capital. A rising line means the adjustment earned more at that common risk level. Shading starts in 2019.</p>
 

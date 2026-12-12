@@ -442,18 +442,11 @@ ranks fixed.
 
 <p class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Ridge coefficients across refits.</span> The ten largest mean absolute coefficients appear first; Explore lets you choose from all 80. Each column averages three training fits and is dated by the start of its prediction block.</p>
 
-The largest coefficient in absolute value is negative and belongs to the 10/21-day MACD, a trend measure whose own IC is close to zero and whose information is split between the last month and the two before.
-Positive weights on the 126-day Sharpe ratio and the 12-month return favour
-long, steady trends, so together these weights lean against the most recent move,
-the same contrast between short and long horizons that Figure 1 shows between
-the two return themes.
+If I’d picked predictors one by one on their IC, I’d have had little reason to keep the 10/21-day MACD. Its average IC through 2021 was just 0.0006. Yet it gets the largest weight in Figure 5 by mean absolute value, with a minus sign.
 
-Elsewhere the weights mostly follow the predictors' own ICs. Short interest
-relative to the day's volume, Amihud illiquidity and 5-day average true range
-get negative weights, as their own ICs suggest. Share turnover and two-year
-market-cap variability are the exceptions. They get positive weights although
-their own ICs are negative: holding correlated neighbours fixed, their
-conditional effect differs from their effect alone.
+Why put such a large negative weight on a trend measure? Look at the other rows in Figure 5. Ridge puts positive weights on the 126-day Sharpe ratio and the 12-month return. Taken together, the weights favour long, steady trends and lean against the most recent move. The MACD picks up some of the last month’s return and some of the two months before it.
+
+There are two other rows I’d have got wrong looking at IC alone. Share turnover and two-year market-cap variability both have negative ICs, yet both get positive weights once I hold the other predictors fixed. Short interest relative to the day’s volume, Amihud illiquidity and 5-day average true range get the negative weights I’d expect.
 
 Ridge shifts a little weight between the return themes. Medium- and long-term
 return takes about 36% of the absolute weight, a little more than its 33%

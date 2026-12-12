@@ -148,7 +148,7 @@ falls to 4.6%. Inverse volatility is much less sensitive because its hedge is sm
 Figure 2 shows how much of the equal-weight portfolio’s drawdown remained even with the index hedge.
 
 <div id="figure-2" class="research-figure performance-figure responsive-figure">
-  {% include blog-chart.html chart="performance" source="/assets/low-volatility-sizing/performance.json" base="/assets/low-volatility-sizing/performance_and_drawdowns" mobile="/assets/low-volatility-sizing/performance_and_drawdowns_mobile" label="Growth and drawdowns for equal-weight, inverse-volatility and equal-weight with a point-in-time Russell 1000 beta hedge" version="20" %}
+  {% include blog-chart.html chart="performance" source="/assets/low-volatility-sizing/performance.json" base="/assets/low-volatility-sizing/performance_and_drawdowns" mobile="/assets/low-volatility-sizing/performance_and_drawdowns_mobile" label="Growth and drawdowns for equal-weight, inverse-volatility and equal-weight with a point-in-time Russell 1000 beta hedge" version="21" %}
 </div>
 
 <p class="figure-caption"><span class="caption-number">Figure 2.</span> <span class="caption-title">Growth and drawdown after trading costs.</span> The lower panel measures how far each portfolio has fallen from its own peak. The dashed line adds a Russell 1000 hedge to the equal-weighted portfolio. Table 2 gives the hedged inverse-volatility results.</p>
@@ -163,7 +163,7 @@ before costs while the market rose about 52%. In the second, April 2025 to May
 2026, it lost about 12% while the market rose about 39%.
 
 <div id="figure-3" class="research-figure regime-comparison-figure responsive-figure" data-shared-series>
-  {% include blog-chart.html chart="rally-a" source="/assets/low-volatility-sizing/episodes.json" base="/assets/low-volatility-sizing/regime_comparison" mobile="/assets/low-volatility-sizing/regime_comparison_mobile" label="Panel A: dot-com rally and reversal, with linked portfolio contributions" version="22" %}
+  {% include blog-chart.html chart="rally-a" source="/assets/low-volatility-sizing/episodes.json" base="/assets/low-volatility-sizing/regime_comparison" mobile="/assets/low-volatility-sizing/regime_comparison_mobile" label="Panel A: dot-com rally and reversal, with linked portfolio contributions" version="23" %}
   <section class="blog-chart" data-source="{{ '/assets/low-volatility-sizing/episodes.json' | relative_url }}" data-chart="rally-b" aria-label="Panel B: April 2025–May 2026 rally, with linked portfolio contributions">
     <div class="blog-chart-ui" hidden></div>
     <p class="blog-chart-status" role="status"></p>
@@ -190,21 +190,16 @@ beta implied, and the shortfall of about 6 points came from the long portfolio.
 The dot-com loss was temporary: by April 2001 the portfolio was back to roughly
 where it started.
 
-## Inverse-volatility sizing raised Sharpe and lowered risk
+## How much would I short?
 {: #from-individual-weights-to-joint-construction }
 
-Even after I hedged both portfolios, the one sized by inverse volatility
-ran at less than half the volatility of the equal-weight portfolio. It
-also traded less and had about half the drawdown. Its Sharpe was about
-0.7 with or without the hedge, against 0.44 for hedged equal weighting.
-Those are point estimates from one history.
+I started with a dollar long and a dollar short. With inverse-volatility sizing I ended up short about 35 cents for every dollar long. That’s quite a change for a rule that just looks at how much each stock moves.
 
-On compounded return I’d have reached a different conclusion. With free
-financing on the index hedge, equal weighting earned 8.0% a year against
-6.6%. That comparison depends a lot on what it costs to finance the hedge.
+Hedging the two portfolios left me with much the same reason to prefer inverse volatility. It had about half the drawdown of equal weighting, less than half the volatility and lower turnover. Its Sharpe was about 0.7 with or without the hedge, against 0.44 for hedged equal weighting.
 
-What the near-zero beta missed was how much the portfolio could still lose
-in a rally. In both rallies the longs lagged what their own beta implied.
+Which one earned more? That depends on what I charge for financing the hedge. With free financing, hedged equal weighting compounded at 8.0% a year against 6.6% for inverse volatility. At a 3% funding rate the 8.0% fell to 4.6%.
+
+What would still bother me is the dot-com rally. A beta of −0.055 went with a loss of about 38% before costs. In both rallies the longs did worse than their own beta suggested.
 
 [^bab]: Andrea Frazzini and Lasse Heje Pedersen, *Betting Against Beta*, *Journal of Financial Economics*, 2014 ([author draft](https://w4.stern.nyu.edu/facdir/lpederse/papers/BettingAgainstBeta.pdf#page=2)). Their mechanism concerns market beta; this article ranks total volatility.
 

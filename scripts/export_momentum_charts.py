@@ -5,12 +5,16 @@ the Ridge continuation, including the initial return in each series.
 Only portfolio aggregates are exported.
 """
 from __future__ import annotations
+
 import datetime as dt
-from dataclasses import dataclass
+import itertools
 import math
+from dataclasses import dataclass
 from pathlib import Path
+
 import polars as pl
 from blog_charts import dates_with_opening_mark, series, write_chart
+
 
 @dataclass(frozen=True)
 class MomentumEvidence:
@@ -26,7 +30,7 @@ class MomentumEvidence:
     name_cap: float = 0.04
     leg_cap: float = 1.0
     display_rules: tuple[tuple[str, str, str, str], ...] = (
-        ("overlay", "score_overlay", "Score overlay", "long"),
+        ("overlay", "score_overlay", "Score overlay", "strategy"),
         ("learned", "learned_interactions", "Learned interactions", "size"),
         ("cap", "optimizer_cap", "Optimizer cap", "cash"),
     )
@@ -89,7 +93,10 @@ def momentum_history(settings: MomentumEvidence) -> pl.DataFrame:
     return history
 
 
-def export(assets: Path, *, settings: MomentumEvidence = MomentumEvidence()) -> None:
+DEFAULT_EVIDENCE = MomentumEvidence()
+
+
+def export(assets: Path, *, settings: MomentumEvidence = DEFAULT_EVIDENCE) -> None:
     wml = momentum_history(settings)
     dates = dates_with_opening_mark(wml["date"].to_list())
     paths = [
@@ -99,45 +106,52 @@ def export(assets: Path, *, settings: MomentumEvidence = MomentumEvidence()) -> 
         series("winners", "Winners", "long", [0.0, *wml["winners"]], visible=False),
         series("losers", "Losers", "short", [0.0, *wml["losers"]], visible=False, dash="dash"),
     ]
-    write_chart(assets / "crash-2009.json", dates, paths, {"crash": dict(
-        kind="performance", series=[item["id"] for item in paths],
-        seriesButtons=True, showLegend=False, drawdown=True, referenceLevel=100,
-        dateTicks=[dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2022-01-01", "2026-01-01"],
-        mobileDateTicks=[dates[0], "2009-01-01", "2022-01-01", "2026-01-01"],
-        episodes=[["Validation", dates[0], settings.end.isoformat()],
+    write_chart(assets / "crash-2009.json", dates, paths, {"crash": {
+        "kind": "performance", "series": [item["id"] for item in paths],
+        "seriesButtons": True, "showLegend": False, "drawdown": True, "referenceLevel": 100,
+        "dateTicks": [dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2022-01-01", "2026-01-01"],
+        "mobileDateTicks": [dates[0], "2009-01-01", "2022-01-01", "2026-01-01"],
+        "episodes": [["Validation", dates[0], settings.end.isoformat()],
                   ["Later", settings.end.isoformat(), dates[-1]],
                   ["2009 rebound", "2009-03-06", "2009-05-29"],
                   ["2020", "2019-12-31", "2020-12-31"],
                   ["2021", "2020-12-31", "2021-12-31"],
                   ["2022", "2021-12-31", "2022-12-30"],
                   ["2026 to May", "2025-12-31", dates[-1]]],
-        marker="2022-01-01", unit="Gross wealth index (start = 100)")})
+        "marker": "2022-01-01", "unit": "Gross wealth index (start = 100)"}})
 
+    export_added(assets, settings)
+
+
+def export_added(assets: Path, settings: MomentumEvidence) -> None:
     # Differencing the verified cumulative path preserves the original three-schedule
     # denominator, including zero cash before each schedule's first genuine trade.
     saved = pl.scan_csv(settings.holdout / "chart_added_pnl.csv", try_parse_dates=True).filter(
         pl.col("variant").is_in([rule for _, rule, _, _ in settings.display_rules])).collect()
-    added, dates = [], None
+    added = []
+    dates: list[str] = []
     for key, rule, label, role in settings.display_rules:
         frame = saved.filter(pl.col("variant") == rule).sort("date")
         current = dates_with_opening_mark(frame["date"].to_list())
-        if dates is not None and dates != current:
+        if dates and dates != current:
             raise ValueError("Calendars differ")
         dates = current
         points = [0.0, *frame["points"].to_list()]
-        values = [0.0, *[(b - a) / 100 for a, b in zip(points, points[1:])]]
-        added.append(series(key, label, role, values, additive=True, drawdown=False))
-    write_chart(assets / "value-added.json", dates, added, {"added": dict(
-        kind="performance", series=[s["id"] for s in added], additive=True,
-        unit="Added P&L vs baseline (points)", statistics=False, zeroReference=True,
-        showWindow=False, dateLabelSpacing=10,
-        dateTicks=[dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2020-01-01", "2026-01-01"],
-        mobileDateTicks=[dates[0], "2009-01-01", "2022-01-01", "2026-01-01"],
-        seriesButtons=True, showLegend=False,
-
-        start=dates[0], marker="2022-01-01", shade=[["2022-01-01", dates[-1]]],
-        episodes=[["Validation", dates[0], "2021-12-31"], ["Test: 2022–2026", "2021-12-31", dates[-1]]],
-        note="Daily net return differences against Ridge, summed in points of capital and averaged across three schedules. Shading begins in January 2022.")})
+        values = [0.0, *[(b - a) / 100 for a, b in itertools.pairwise(points)]]
+        added.append(series(key, label, role, values, additive=True, drawdown=False,
+                            dash="dash" if key == "overlay" else "solid"))
+    if not dates:
+        raise ValueError("Choose at least one rule for the comparison with Ridge")
+    write_chart(assets / "value-added.json", dates, added, {"added": {
+        "kind": "performance", "series": [s["id"] for s in added], "additive": True,
+        "unit": "Added P&L vs baseline (points)", "statistics": False, "zeroReference": True,
+        "showWindow": False, "dateLabelSpacing": 10,
+        "dateTicks": [dates[0], "2005-01-01", "2010-01-01", "2015-01-01", "2020-01-01", "2026-01-01"],
+        "mobileDateTicks": [dates[0], "2009-01-01", "2022-01-01", "2026-01-01"],
+        "seriesButtons": True, "showLegend": False,
+        "start": dates[0], "marker": "2022-01-01", "shade": [["2022-01-01", dates[-1]]],
+        "episodes": [["Validation", dates[0], "2021-12-31"], ["Test: 2022–2026", "2021-12-31", dates[-1]]],
+        "note": "Daily net return differences against Ridge, summed in points of capital and averaged across three schedules. Shading begins in January 2022."}})
 
 
 if __name__ == "__main__":

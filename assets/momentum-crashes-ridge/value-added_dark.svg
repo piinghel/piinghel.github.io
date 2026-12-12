@@ -9,7 +9,7 @@
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.10.7, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -2854,7 +2854,7 @@ L 582.368902 201.537908
 L 582.58939 202.728223
 L 582.865 203.417699
 L 582.865 203.417699
-" clip-path="url(#p99b3092cc7)" style="fill: none; stroke: #89b5cc; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p99b3092cc7)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #c3cad4; stroke-width: 1.6"/>
    </g>
    <g id="line2d_22">
     <path d="M 24.865 274.761472
@@ -9871,7 +9871,7 @@ L 582.865 245.602582
      <path d="M 21.805 31.215442
 L 29.005 31.215442
 L 36.205 31.215442
-" style="fill: none; stroke: #89b5cc; stroke-width: 1.6; stroke-linecap: square"/>
+" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #c3cad4; stroke-width: 1.6"/>
     </g>
     <g id="text_14">
      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Arial', sans-serif; text-anchor: start; fill: #e4e7ea" x="43.405" y="34.365442" transform="rotate(-0 43.405 34.365442)">Score overlay</text>

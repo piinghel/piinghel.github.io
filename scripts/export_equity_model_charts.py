@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from itertools import accumulate
 from pathlib import Path
 from statistics import stdev
+from typing import TypedDict
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
@@ -119,6 +120,12 @@ def export(
     export_rank(report, profiles_path.parent, models=models, periods=periods)
 
 
+class RankPeriod(TypedDict):
+    label: str
+    dates: int
+    values: dict[str, dict[str, float]]
+
+
 def export_rank(
     report: Path,
     output: Path,
@@ -138,7 +145,7 @@ def export_rank(
             raise ValueError(f"Duplicate rank result for {key}")
         rank_rows[key] = row
 
-    period_data = []
+    period_data: list[RankPeriod] = []
     for period in periods:
         results = {model: rank_rows[period, model] for model, *_ in models}
         dates = {int(result["dates"]) for result in results.values()}
@@ -197,14 +204,17 @@ def render_rank_fallbacks(
     for mobile in (False, True):
         for dark in (False, True):
             ink, rule = ("#dce3eb", "#52606d") if dark else ("#27343d", "#bcc4cb")
-            accent = "#83a7bc" if dark else "#63849a"
-            colors = [accent if model else "#83909b" for model in is_kumo]
-            text_size = 9 if mobile else 9.5
+            accent = "#ff9375" if dark else "#b44123"
+            colors = [
+                ink if label.startswith("TabPFN") else accent if kumo else "#83909b"
+                for label, kumo in zip(labels, is_kumo, strict=True)
+            ]
+            text_size = 10.5 if mobile else 10
             with plt.rc_context({"svg.hashsalt": "stock-rank-metrics", "font.size": text_size}):
                 figure, axes = plt.subplots(
                     len(panels) if mobile else 1,
                     1 if mobile else len(panels),
-                    figsize=(4.1, 6.3) if mobile else (7.6, 2.65),
+                    figsize=(4.1, 7.1) if mobile else (7.6, 3.0),
                     sharey=True,
                     layout="constrained",
                 )
@@ -233,17 +243,11 @@ def export_pnl(
     output: Path,
     *,
     models: tuple[tuple[str, str, str, str, str], ...] = (
-        ("ridge", "Ridge", "equity_ridge", "#596877", "#aab3bf"),
-        ("lightgbm", "LightGBM", "equity_lightgbm", "#2262ab", "#81b4f3"),
-        ("kumo_small", "Small 6w", "equity_small_six", "#5c55a3", "#b9b0fa"),
-        (
-            "kumo_medium",
-            "Kumo Medium",
-            "equity_medium",
-            "#397744",
-            "#a9ccaa",
-        ),
-        ("kumo_small_roll3", "Small rolling", "equity_rolling", "#9c3d58", "#e3a2b3"),
+        ("ridge", "Ridge", "equity_ridge", "#657283", "#98a5b6"),
+        ("lightgbm", "LightGBM", "equity_lightgbm", "#225bc1", "#8cb7ff"),
+        ("kumo_small", "Small 6w", "equity_small_six", "#aa604e", "#f8bfa9"),
+        ("kumo_medium", "Kumo Medium", "equity_medium", "#b44123", "#ff8968"),
+        ("kumo_small_roll3", "Small rolling", "equity_rolling", "#98553e", "#ffb290"),
     ),
     periods: tuple[str, ...] = ("1999–2021", "1999–2011", "2012–2021", "2017–2021"),
     initially_hidden: tuple[str, ...] = ("kumo_small_roll3",),
@@ -359,24 +363,25 @@ def render_pnl_fallbacks(
     for mobile in (False, True):
         for dark in (False, True):
             ink, grid = ("#e4e7ea", "#313843") if dark else ("#25313a", "#dce3ea")
-            style = {"font.size": 9.5, "svg.hashsalt": "equity-model-net-pnl"}
+            style = {"font.size": 10.5 if mobile else 9.5, "svg.hashsalt": "equity-model-net-pnl"}
             with plt.rc_context(style):
                 figure, (equity, drawdown) = plt.subplots(
                     2,
                     1,
-                    figsize=(4.25, 4.55) if mobile else (6.7, 4.55),
+                    figsize=(4.25, 5.2) if mobile else (6.7, 4.55),
                     layout="constrained",
                     sharex=True,
                     height_ratios=(2, 1),
                 )
                 for label, light, night, pnl in portfolios:
                     color = night if dark else light
-                    equity.plot(dates, pnl, label=label, color=color, linewidth=1.7)
+                    pattern = ":" if label in {"Kumo Small", "Small 6w"} else "-"
+                    equity.plot(dates, pnl, label=label, color=color, linewidth=1.7, ls=pattern)
                     loss = [
                         value - peak
                         for value, peak in zip(pnl, accumulate(pnl, max), strict=True)
                     ]
-                    drawdown.plot(dates, loss, color=color, linewidth=1.1)
+                    drawdown.plot(dates, loss, color=color, linewidth=1.1, ls=pattern)
                 for axis, title in (
                     (equity, pnl_unit),
                     (drawdown, drawdown_unit),

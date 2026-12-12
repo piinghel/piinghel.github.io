@@ -403,20 +403,14 @@ volatility scaling closely, which has no beta limit at all.
 This is the same bias as in Figure 1: the rebalance-time estimate understates the
 portfolio's beta by about 0.06.
 
-## Joint sizing lowered risk and turnover once trading was controlled
+## Was the optimizer worth it?
+{: #joint-sizing-lowered-risk-and-turnover-once-trading-was-controlled }
 
-With the trading controls, joint sizing lowered volatility and turnover in both
-periods. In the validation period it also had the higher Sharpe, 1.32 against 0.98, and
-most of that seems to come from the correlations: shrink them away and it falls
-back to 1.05. After 2021 I’m less convinced. Net return was lower, the Sharpe
-gain depended on the rebalance schedule, and the paired interval included zero.
-Realized beta also ran above the rebalance-time estimate for months at a time.
+I’d keep the trading controls even if I changed my mind about the correlations. Without the controls the optimizer traded more than volatility scaling. At about 22 bp per dollar traded, that extra trading would have eaten up its advantage. With the controls it traded less, so raising the fee actually widened the gap in its favour.
 
-Joint sizing adds complexity and, without controls, turnover. The optimizer needs a
-covariance estimate, a shrinkage choice, a risk multiplier and a set of limits,
-and without the controls its advantage would be gone at about 22 bp per dollar traded.
-With the controls it trades less than volatility scaling, so higher costs widen
-its lead. It does run at about 160% average gross against 138% in the validation period.
+What convinced me that the correlations helped through 2021 was switching them off. Net Sharpe fell from 1.32 to 1.05, close to the 0.98 I got with volatility scaling. With the correlations in, I ran less risk even though I held larger positions overall, about 160% gross against 138%.
+
+After 2021 I still got lower volatility and turnover, but I earned less. Which rule had the better Sharpe depended on the rebalance schedule, and the paired interval included zero. I’d also want to get to the bottom of why realized beta spent so long above the estimate.
 
 That still leaves me with a choice I’d rather avoid. If I rebalance
 every three weeks, which week do I start on? In
