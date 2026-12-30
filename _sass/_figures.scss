@@ -359,7 +359,8 @@ html[data-theme="dark"] {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.equity-comparison-table { table-layout: fixed; }
+.equity-breadth .research-table-scroll { margin: 0; }
+.equity-breadth .equity-comparison-table { min-width: 0; table-layout: fixed; }
 .research-table.equity-comparison-table :is(th, td) { padding: 0.32rem 0; vertical-align: middle; }
 .equity-period { position: relative; display: inline-block; padding-block: 0.3rem; }
 .equity-period:has(select:not([hidden])) { padding-right: 1rem; }
