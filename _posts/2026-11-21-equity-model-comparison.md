@@ -13,7 +13,7 @@ permalink: /quants/equity-model-comparison.html
 Which stocks would Kumo have ranked highest on 8 January 1999?
 I can reconstruct the table I gave it to answer that question,
 right down to the stocks I left out. I can’t do the same for
-the data that went into its weights.
+[the data that went into its weights](#could-the-models-have-seen-this-data).
 
 With [Ridge]({% link _posts/2025-02-09-combining-predictors.md %})
 I’m quite happy to use a recent linear algebra library to fit a
@@ -27,11 +27,11 @@ curious how much of that would carry over to stock returns,
 where LightGBM has been a hard benchmark to beat.
 
 I gave NVIDIA’s Kumo Tabular and Prior Labs’ TabPFN-4 the same 80
-predictors I’d used for Ridge and LightGBM. I wanted to know how
-well they ranked stocks and how much of any improvement survived
-trading fees. The distinction matters here. I score about a thousand
-stocks at a time, but the optimizer usually gets just the top and
-bottom 75 as candidates for new positions.
+predictors I’d used for Ridge and LightGBM. I wanted to know
+[how well they ranked stocks](#ranking-the-whole-cross-section)
+and [how much of any improvement survived trading fees](#table-3).
+I score about a thousand stocks at a time, but the optimizer usually
+gets just the top and bottom 75 as candidates for new positions.
 
 ## Tabular foundation models
 
@@ -258,9 +258,10 @@ on that date. The models are trying to identify which stocks are
 likely to do best against their sector peers. I describe the predictors and
 target in more detail in
 [*Combining Multiple Predictors: The Linear Case*]({% link _posts/2025-02-09-combining-predictors.md %}#what-i-ask-the-model-to-predict).
-I need one number per stock to rank on. For TabPFN-4 I use the point
-forecast returned by the regression API. For Kumo I average the predicted
-quantiles.
+
+To rank the stocks I need one score per stock. For TabPFN-4 I use
+the point forecast returned by the regression API. For Kumo I average
+the predicted quantiles.
 
 $$
 s_{i,t}=\frac{1}{K}\sum_{k=1}^{K}\widehat q_{i,t}(\tau_k).
@@ -299,10 +300,10 @@ I’d tried gave similar results.
 ## Which rows can I leave out?
 {: #building-the-context }
 
-My Mac has 16 GB of memory. Even if I’d kept just one day a week
-and dropped the middle 40% of stocks on each of those days, I’d
-still have had about 760,000 rows for Kumo Small’s last run before
-2022. I put the memory requirement at about 35 GiB.
+My Mac has 16 GB of memory. For Kumo Small’s last refit before 2022,
+I estimated I’d need about 35 GiB even if I kept just one day a week
+and dropped the middle 40% of stocks on each of those days. That
+would still have left about 760,000 rows.
 
 I could have cut the number of predictors or used a shorter history.
 I wanted to keep the inputs comparable with LightGBM, and I was
@@ -394,21 +395,24 @@ For Small I spaced the starts ten days apart because it samples every
 30 trading days. The rankings agreed even less, with correlations of
 0.46 to 0.54 and mean ICs of 0.040 to 0.046.
 
-For Small, Medium and TabPFN-4 I average the three scores for each stock
-before ranking it. Medium and TabPFN-4 each see three dates in every
-40, with the same stocks on each date. Small sees three dates in every
-30. These starting days determine which examples the network sees.
-The three rebalancing schedules determine when the portfolio trades.
+For Small, Medium and TabPFN-4 I average the three scores for each
+stock before ranking it. Medium and TabPFN-4 each see the same three
+dates out of every 40, with the same stocks on each date. Small sees
+three dates out of every 30.
+
+There are two sets of dates here. The three starting days determine
+which historical examples the network sees. The three rebalancing
+schedules determine when the portfolio trades.
 
 A stock can appear in all three samples on different dates.
 Two observations 13 trading days apart share seven of the 20
 daily returns in the target. I get more coverage by averaging,
 but the three runs are far from independent.
 
-The three Medium runs agree less with each other than their average agrees with
-LightGBM. Their individual rank correlations with LightGBM ranged from 0.65 to
-0.71, rising to 0.81 for the average. I saw the same pattern for TabPFN-4
-and Small.[^averaging]
+The average gave me a ranking closer to LightGBM’s than any
+single run did. For Medium, the individual runs had rank correlations
+of 0.65 to 0.71 with LightGBM. For the average it was 0.81. I saw
+the same pattern for TabPFN-4 and Small.[^averaging]
 
 [^averaging]: The individual TabPFN-4 runs had rank correlations of 0.62 to 0.70 with LightGBM, against 0.78 for their average. For Small the range was 0.52 to 0.64, against 0.68 for the average.
 
@@ -615,8 +619,8 @@ volatility and rescaled to 7%.
 
 ## How similarly the models trade
 
-How often do the models agree on which stocks to buy and sell?
-Table 4 compares the rankings and the portfolios. For the rankings
+Do similar rankings lead to similar returns? Table 4 compares
+the rankings and the portfolios. For the rankings
 I calculate the correlation across stocks on each signal date and
 average those correlations. For the portfolios I correlate daily
 returns after fees.
@@ -626,10 +630,10 @@ returns after fees.
   {% include equity-correlation-matrices.html %}
 </div>
 
-Medium and TabPFN-4 sit closest to LightGBM on both measures, and
-closest to each other, at 0.82 on rankings. That fits with them picking up
-some of the nonlinear structure the trees find, although a correlation between
-rankings can’t show which structure it is.
+Medium and TabPFN-4 were closest to LightGBM on both measures.
+Their rankings were even closer to each other, with a correlation
+of 0.82. All three models use the same predictors, so the agreement
+alone tells me little about which relationships they learned.
 
 ## More rows and more trading with TabPFN-4
 {: #tabpfn-4 }
@@ -673,9 +677,12 @@ of the 17 fell outside the top 100. Four fell outside the top 150.
 
 Across all 86 dates, the average rank correlation was 0.95.
 Even so, the two top 75 lists shared just 56.5 stocks on average.
-That means 18.5 names from the first list dropped out of the
-second. At the bottom of the ranking, 16 names dropped out on
-average.
+So 18.5 stocks dropped out of the top 75 on average. At the
+other end of the ranking, 16 dropped out of the bottom 75.
+
+That 18.5 is close to the 18.9 I got earlier when I left one
+sample out of the average. Here both runs used a single sample
+and every observation was the same.
 
 I checked that I’d matched the scores back to the right stocks
 and dates. There were no ties at the top 75 cutoff. These lists
