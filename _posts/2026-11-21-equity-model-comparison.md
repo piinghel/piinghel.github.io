@@ -369,18 +369,9 @@ first date forward by 13 trading days and asked TabPFN-4 to score
 exactly the same stocks. Across the three folds I checked first,
 the two rankings had an average correlation of just 0.56.
 
-I also tried a much smaller change. In the last fold I kept every
-observation and shuffled both the historical rows and the stocks
-to be scored. The average rank correlation between the two runs
-was 0.95. That sounds reassuring until I look at the 75 highest
-scores. Across 86 dates, an average of 18.5 stocks dropped out
-of that list.
-
-I can verify that the two requests contained the same rows.
-I can’t check that the server used identical weights for both.
-I also used a different shuffle for each starting day, so the
-first comparison mixes the choice of dates with the order of
-the rows.
+I changed two things at once. I moved the starting day and
+shuffled the rows again. Even with the dates held fixed, the
+two [TabPFN-4 rankings](#tabpfn-4-row-order) differed.
 
 I tried starting on days 0, 13 and 27. TabPFN-4’s full-period mean rank IC ranged
 from 0.048 to 0.053. Kumo Medium was sensitive to the same choice.
@@ -662,6 +653,46 @@ for Small, where that correlation started at 0.43. It did little
 for TabPFN-4. At the same turnover penalty, the foundation models
 traded 28 to 36 times capital a year against about 24.5 for
 LightGBM. I haven’t tried raising the penalty for TabPFN-4.
+
+## Does the order of the rows matter for TabPFN-4?
+{: #tabpfn-4-row-order }
+
+I’d expect a stock to get the same score whether it’s the first
+row I send to TabPFN-4 or the last.
+
+I had two runs on the last fold with the same 110,167 historical
+examples and the same 84,243 stock-dates to score. Both used one
+estimator and the same model seed. I’d shuffled both tables
+differently for each run.
+
+On 4 October 2024, the first signal date in that fold, I ranked
+984 stocks. Of the 75 highest-ranked stocks in the first run,
+17 dropped out of the top 75 in the second. I wondered whether
+a few stocks were swapping places around the cutoff. Eleven
+of the 17 fell outside the top 100. Four fell outside the top 150.
+
+Across all 86 dates, the average rank correlation was 0.95.
+Even so, an average of 18.5 stocks dropped out of the top 75
+and 16 out of the bottom 75. I checked that I’d matched the
+scores back to the right stocks and dates. There were no ties
+at the top 75 cutoff. The optimizer can leave a candidate out,
+so I can’t translate those counts directly into turnover.
+
+[TabPFN issue #800](https://github.com/PriorLabs/TabPFN/issues/800)
+describes a related puzzle. With the local regressor, scoring
+nine rows together gave slightly different predictions from
+scoring them one at a time. In a [follow-up test](https://github.com/PriorLabs/TabPFN/issues/800#issuecomment-4903444425)
+the difference disappeared in double precision. In my case
+both requests to the hosted model had exactly the same dimensions.
+I don’t know whether the same explanation applies.
+
+The control I’m missing is a second call with the rows in
+exactly the same order. I’d start there, then shuffle just the
+historical examples, then just the stocks to score. I can verify
+what I sent to Prior Labs. I can’t verify that the two calls
+used identical weights. That leaves me unsure how much of the
+difference came from row order. It also leaves open whether
+other models would behave the same way.
 
 ## Could the models have seen this data?
 
