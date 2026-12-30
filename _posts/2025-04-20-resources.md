@@ -3,7 +3,7 @@ layout: post
 title: "Resources"
 description: "Writers, papers, and software I return to."
 date: 2025-04-20
-last_modified_at: 2026-12-12
+last_modified_at: 2026-12-30
 categories: ["Resources"]
 article_label: Resources · Research and software
 permalink: /quants/resources.html
@@ -14,6 +14,7 @@ navigation: false
 
 - [Chip Huyen](https://huyenchip.com/blog/) — I liked [*Designing Machine Learning Systems*](https://huyenchip.com/books/). *AI Engineering* is next on my list.
 - [Max Halford](https://maxhalford.github.io/blog/) — I like how [*Will agents replace scripts?*](https://maxhalford.github.io/blog/will-agents-replace-scripts/) starts with a Slack thread about logging hours.
+- Probabl — [Articles](https://www.probabl.ai/blog/) and [videos](https://www.youtube.com/@probabl_ai) on scikit-learn and model validation. Their [comparison of tabular foundation models](https://www.probabl.ai/blog/tfms-gradient-of-openness/) shows which teams share their weights, training code and data.
 - [Bryan Kelly](https://www.bryankellyacademic.org/) — Academic research on machine-learning asset pricing.
 - [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — I keep coming back to [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459).
 - [Gautier Marti](https://marti.ai/)
