@@ -1,0 +1,51 @@
+{% assign results = site.data.equity_portfolio_breadth %}
+{% assign periods = results.first.periods %}
+<p id="table-3" class="table-caption"><span class="caption-number">Table 3.</span> <span class="caption-title">Portfolio performance by model.</span> All figures are annualized. Returns are compounded.</p>
+<div class="equity-options" hidden>
+  <label>Measure
+    <select name="metric" aria-controls="equity-results">
+      <option value="4">Sharpe after fees</option>
+      <option value="1">Sharpe before fees</option>
+      <option value="2">Return after fees</option>
+      <option value="0">Return before fees</option>
+      <option value="3">Volatility after fees</option>
+      <option value="5">Two-way turnover</option>
+    </select>
+  </label>
+  <fieldset>
+    <legend>Candidates per side</legend>
+    {% for breadth in results %}
+    <input type="radio" name="equity-breadth" id="equity-breadth-{{ breadth.count }}" value="{{ forloop.index0 }}"{% if forloop.first %} checked{% endif %} aria-controls="equity-results">
+    <label for="equity-breadth-{{ breadth.count }}">{{ breadth.count }}</label>
+    {% endfor %}
+  </fieldset>
+</div>
+<p class="equity-static">Sharpe after fees, 75 candidates per side.</p>
+<table id="equity-results" class="research-table comparison-table equity-comparison-table" aria-labelledby="table-3">
+  <thead>
+    <tr>
+      <th scope="col">Model</th>
+      {% for column in periods limit: 2 %}
+      {% assign current = forloop.index0 %}
+      <th scope="col">
+        <span class="equity-period">
+        <span>{{ column.label | escape }}</span>
+        <select name="period" aria-label="Period {{ forloop.index }}" aria-controls="equity-results" hidden>
+          {% for period in periods %}
+          <option value="{{ forloop.index0 }}"{% if forloop.index0 == current %} selected{% endif %}>{{ period.label | escape }}</option>
+          {% endfor %}
+        </select>
+        </span>
+      </th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in periods[0].rows %}
+    {% assign other = periods[1].rows | where: "model", row.model | first %}
+    <tr><th scope="row">{{ row.model | escape }}</th><td>{{ row.metrics[4] }}</td><td>{{ other.metrics[4] }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<script type="application/json" id="equity-portfolio-data">{{ results | jsonify }}</script>
+<script defer src="{{ '/assets/js/equity-portfolio-table.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
