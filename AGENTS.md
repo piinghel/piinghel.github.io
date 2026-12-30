@@ -1,9 +1,17 @@
-# Website contribution guide
+# Research blog
 
-A Jekyll site of concise, technically serious research notes. Apply the
-`quant-blog-style` skill (`.agents/skills/quant-blog-style/`) when writing or
-editing; its `references/voice.md` and `references/displays.md` hold the writing
-and display rules. This file holds the site's own rules.
+Start with `git status --short --branch`. Never stage, revert or overwrite
+someone else’s work. Preserve evidence bundles and reproducible inputs.
+Keep scratch files and caches out of Git. Leave
+`.DS_Store` alone. Ask before deleting tracked files or changing site settings
+unless the user already authorized that work.
+
+- [README](README.md) covers previews, article order, chart sources and checks.
+- [Quant blog style](.agents/skills/quant-blog-style/SKILL.md) covers writing,
+  figures and tables. Use it for article and presentation edits.
+- Keep unfinished posts unpublished. A push to `main` triggers GitHub Pages.
+  Review the complete outgoing diff and keep previews and private material
+  out of public commits.
 
 ## Content
 
@@ -50,9 +58,8 @@ and display rules. This file holds the site's own rules.
   provenance and sector-classification caveats out of articles. Resolve
   defects before publishing results. No sell-side reports, proprietary
   identifiers or licensed data.
-- Portfolios that rebuild a published baseline are checked with
-  `tools/book_parity.py` before they're written up. A portfolio at a different
-  risk level says so once, as realized volatility.
+- Check rebuilt baselines with `tools/book_parity.py` in the parent research
+  workspace. Report a different risk level once, as realized volatility.
 - Preserve an article's framing and quantitative claims unless the evidence is
   checked first. Keep Resources mostly links.
 - Low-volatility article: keep the decile bar plot beside the decile
@@ -60,42 +67,29 @@ and display rules. This file holds the site's own rules.
   performance and drawdown; its rally figure is 2 by 2 (dot-com left, April
   2025–May 2026 right; indexed growth above linked gross contributions), with no
   AI or growth-factor cause without holdings-level attribution.
-- Article order follows the author's request; adjust dates to fit it. Keep the
-  homepage (newest first, `home_after`) and Previous/Next
-  (`_data/reading_order.yml`) consistent. Never show unfinished articles. Add
+- Respect the requested article order and dates. Use `home_after` for homepage
+  continuations and `_data/reading_order.yml` for Previous/Next. Update
   `last_modified_at` when content changes.
 
-## Figures
+## Site changes
 
-- Introduce each figure by number just before it. Captions below figures and
-  above tables carry the interpretation; no titles inside images.
-- Keep figures minimal: short horizontal panel headings, units kept, direct
-  labels beside lines instead of legends, labels clear of data.
-- Use the shared interactive chart helper with reproducible light and dark SVG
-  fallbacks from one composition per viewport. Stack panels on phones when
-  needed; keep scales, definitions and table structure the same at every width.
-- Regenerate figures from their sources; never hand-edit generated SVGs.
-
-## Site structure and concurrent work
-
-- Front matter owns title, description, category and permalink. Link articles
-  with `{% link _posts/<file>.md %}`. Keep permalink and asset slugs aligned with
-  post filenames, and rename exporters, callers and tests in the same change.
-  Preserve SVG hash salts.
-- Layouts own page structure, includes shared components, Sass shared styling;
-  article CSS only what is specific to the article. Keep classic Sass `@import`.
-- Check git status first. Never stage, revert or overwrite another agent's
-  uncommitted work, and never touch `.DS_Store`. Keep edits narrowly scoped; no
-  scratch scripts or caches in the repository. Ask before deleting tracked files
-  or changing site settings. Remove retired code at its source, without aliases
-  or redirects, and preserve evidence bundles and reproducible inputs.
+- Keep filenames, permalinks, assets, exporters and tests in sync. Link posts
+  with `{% link _posts/<file>.md %}`. Retire obsolete paths without redirects
+  or aliases.
+- Keep page structure in layouts, shared components in includes and shared
+  styles in Sass. Keep classic Sass `@import`.
+- Introduce figures by number just before they appear. Put captions below
+  figures and above tables. Keep units and labels visible at phone width.
+  Regenerate themed SVGs from source, preserve hash salts and review the
+  dimensions file after changing vector exports.
 
 ## Verification and delivery
 
-Run `python3 scripts/build_site.py`, `python3 -m unittest discover -s tests`,
-`node --test tests/blog_charts.test.cjs` and `git diff --check`; after changing
-vector exports, run `python3 scripts/check_site.py --update-dimensions` and
-review the diff. Then commit and push `main` and check the live page.
+On the author’s Mac, `~/.local/bin` links Node, npm and npx to the `blog-node`
+Conda environment. Keep `sqlite` and `libsqlite` on matching conda-forge
+builds. Verify SQLite opens from Node and Python after environment changes.
 
-Node comes from the conda env `blog-node`, linked into `~/.local/bin`. If `node`
-is missing, restore the links to `~/anaconda3/envs/blog-node/bin/{node,npm,npx}`.
+Run the [site checks](README.md#checks-and-drafts) before committing.
+For a release, push the reviewed changes to `main`. Check the Pages run for
+that commit and verify the affected public URLs. Report validation, deployment
+and the live result separately if they disagree.

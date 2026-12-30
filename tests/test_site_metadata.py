@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from check_site import check_source, check_site, check_post_output
+from check_site import check_post_output, check_site, check_source
 
 
 class SiteMetadataTests(unittest.TestCase):
@@ -28,9 +28,14 @@ class SiteMetadataTests(unittest.TestCase):
         (self.root / "_data/reading_order.yml").write_text(yaml.safe_dump(identities))
 
     def post(self, identity, body="", **changes):
-        data = dict(title="Title", description="Description", article_label="Research",
-                    categories=["Research"], date=identity[7:17],
-                    permalink=f"/quants/{Path(identity).name[11:-3]}.html")
+        data = {
+            "title": "Title",
+            "description": "Description",
+            "article_label": "Research",
+            "categories": ["Research"],
+            "date": identity[7:17],
+            "permalink": f"/quants/{Path(identity).name[11:-3]}.html",
+        }
         data.update(changes)
         (self.root / identity).write_text("---\n" + yaml.safe_dump(data) + "---\n" + body)
 

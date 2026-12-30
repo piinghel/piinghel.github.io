@@ -51,10 +51,12 @@ def statistics(returns: list[float], annualization: int = 252) -> dict:
         peak = max(peak, growth)
         drawdown = min(drawdown, growth / peak - 1)
     volatility = stdev(returns) * math.sqrt(annualization)
-    return dict(annual_return=growth ** (annualization / len(returns)) - 1,
-                volatility=volatility,
-                sharpe=mean(returns) * annualization / volatility if volatility else None,
-                drawdown=drawdown)
+    return {
+        "annual_return": growth ** (annualization / len(returns)) - 1,
+        "volatility": volatility,
+        "sharpe": mean(returns) * annualization / volatility if volatility else None,
+        "drawdown": drawdown,
+    }
 
 
 def series(key: str, label: str, role: str, returns: list[float], **options) -> dict:
@@ -87,6 +89,18 @@ def write_chart(
         for item in series_data
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(dict(version=1, scale=scale, annualization=annualization,
-                                   dates=dates, series=encoded, charts=charts),
-                               separators=(",", ":"), allow_nan=False) + "\n")
+    path.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "scale": scale,
+                "annualization": annualization,
+                "dates": dates,
+                "series": encoded,
+                "charts": charts,
+            },
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        + "\n"
+    )

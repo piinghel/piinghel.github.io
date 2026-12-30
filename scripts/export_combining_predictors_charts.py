@@ -6,8 +6,13 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import polars as pl
-
-from blog_charts import market_series, returns_from_wealth, series, statistics, write_chart
+from blog_charts import (
+    market_series,
+    returns_from_wealth,
+    series,
+    statistics,
+    write_chart,
+)
 
 
 def export(article: Path, assets: Path, market: Path) -> None:
@@ -25,10 +30,22 @@ def export(article: Path, assets: Path, market: Path) -> None:
     paths.append(market_series(market, dates))
     episodes = [["1998–2021", anchor, "2021-12-31"], ["After 2021", "2021-12-31", dates[-1]],
                 ["2008–09", "2007-12-31", "2009-12-31"], ["2020–21", "2019-12-31", "2021-12-31"]]
-    write_chart(assets / "performance.json", [anchor, *dates], paths, {
-        "performance": dict(kind="performance", series=[s["id"] for s in paths], log=True,
-                            drawdown=True, marker="2022-01-03", episodes=episodes,
-                            note="Compounded mean daily net P&L across three schedules; zero-cash Sharpe. Table 4 reports per-schedule statistics.")})
+    write_chart(
+        assets / "performance.json",
+        [anchor, *dates],
+        paths,
+        {
+            "performance": {
+                "kind": "performance",
+                "series": [s["id"] for s in paths],
+                "log": True,
+                "drawdown": True,
+                "marker": "2022-01-03",
+                "episodes": episodes,
+                "note": "Compounded mean daily net P&L across three schedules; zero-cash Sharpe. Table 4 reports per-schedule statistics.",
+            }
+        },
+    )
     bars = []
     calendar = None
     expected = pl.scan_csv(article / "deciles/decile_metrics.csv").collect()
@@ -49,16 +66,26 @@ def export(article: Path, assets: Path, market: Path) -> None:
                     if abs(result[metric] - row[metric]) > 1e-6:
                         raise ValueError(f"Decile metric mismatch: {score}, {decile}, {period}, {metric}")
             bars.append(series(f"{score}_{decile}", f"{label} · {decile}", role, values, group=label, category=str(decile)))
+    if not calendar:
+        raise ValueError("No decile dates to export")
     # The bar chart includes its start date. Performance windows start at the
     # opening NAV mark, so each decile window starts on the following session.
     decile_episodes = [
-        [label, next(day for day in calendar if day > start), end]
-        for label, start, end in episodes
+        [label, next(day for day in calendar if day > start), end] for label, start, end in episodes
     ]
-    write_chart(assets / "deciles.json", calendar, bars, {
-        "deciles": dict(kind="grouped-bars", series=[s["id"] for s in bars],
-                        episodes=decile_episodes,
-                        note="Before costs. Daily decile returns averaged across three schedules; zero-cash Sharpe.")})
+    write_chart(
+        assets / "deciles.json",
+        calendar,
+        bars,
+        {
+            "deciles": {
+                "kind": "grouped-bars",
+                "series": [s["id"] for s in bars],
+                "episodes": decile_episodes,
+                "note": "Before costs. Daily decile returns averaged across three schedules; zero-cash Sharpe.",
+            }
+        },
+    )
 
 
 if __name__ == "__main__":

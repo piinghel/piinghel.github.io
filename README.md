@@ -4,15 +4,57 @@ Source for [piinghel.github.io](https://piinghel.github.io/), a Jekyll site for
 research notes on systematic strategies, machine learning, and portfolio
 construction.
 
-Layouts, includes and styles are maintained directly in this repository.
-The Gemfile declares Jekyll and the feed/SEO plugins; no theme gem is needed.
-
 ## Local preview
+
+Use Ruby with Bundler, Python 3.12 and Node.js. The [validation
+workflow](.github/workflows/validate.yml) records the CI versions. Install
+dependencies once in the project environment.
 
 ```bash
 bundle install
-bundle exec jekyll serve
+python3 -m pip install -r requirements-checks.txt -r requirements-figures.txt
+bundle exec jekyll serve --host 127.0.0.1
 ```
+
+Open [the local site](http://127.0.0.1:4000/). To include drafts and
+unpublished posts locally, serve them in a separate output directory.
+
+```bash
+bundle exec jekyll serve --host 127.0.0.1 --drafts --unpublished --destination _site_drafts
+```
+
+The normal build omits drafts. Files pushed to a public repository remain
+readable on GitHub even if Jekyll excludes them from the site.
+
+## Checks and drafts
+
+Run these commands from the repository root before committing.
+
+```bash
+python3 scripts/build_site.py
+python3 -m unittest discover -s tests
+node --test tests/blog_charts.test.cjs
+git diff --check
+```
+
+For changes to the Python tools, check both import roots. The tests import
+the same modules that the standalone scripts use.
+
+```bash
+ruff check scripts tests
+ty check --python "$(command -v python3)" --config 'environment.root = [".", "scripts"]' .
+```
+
+The build validates the source catalogue, runs Jekyll and checks the rendered
+pages, links, navigation, equations and SVGs. After changing vector exports,
+run `python3 scripts/check_site.py --update-dimensions` first and review
+`_data/figure_dimensions.json`.
+
+A push to `main` starts two independent runs in [Actions](https://github.com/piinghel/piinghel.github.io/actions).
+**Validate site** builds the site, runs both test suites and checks the diff.
+Ruff and ty run locally. **Pages build and deployment** publishes the branch.
+Check the deployed commit and verify the changed page. An older version can
+remain online while a new build is queued.
 
 ## Equations
 
@@ -38,59 +80,17 @@ tracker is published and do not recover earlier visits.
 To exclude your own visits, follow GoatCounter's
 [browser exclusion instructions](https://www.goatcounter.com/help/skip-dev).
 
-## Article URLs
+## Articles and navigation
 
-Every article lives at `/quants/<slug>.html`, where the slug matches the title and the
-post file name. Keep only canonical URLs: retired article and asset URLs return
-404. Do not add redirects, compatibility aliases or legacy stubs. Asset folders
-use the article slug, and exporters and reproduction commands use the same path.
-
-## Article reading order
-
-`_data/reading_order.yml` is the authoritative sequence used by Previous/Next links.
-Entries are source post paths, so permalink changes do not change membership.
-The homepage lists posts newest first, with explicit `home_after` source paths
-placing continuations beside their prerequisite, and the publication date and topic on
-every entry; posts published on the same day list the latest part first (Part 2,
-then 1). Resources (`navigation: false`) stays in the header rather than the list.
-Previous/Next links follow the sequence from
-its beginning. Place new articles beside their prerequisites and follow-ups;
-keep numbered series consecutive, in part order. Publication dates and RSS
-remain chronological.
-The validator rejects missing or repeated sequence entries;
-assign their editorial position before publishing. The post layout uses
-`_includes/ordered-posts.html`; the homepage sorts by publication date. The attribution parts stay together
-in `_data/reading_order.yml`; `series_id` and `series_order` identify the series
-without changing publication dates.
-
-## Checks and drafts
-
-The normal build excludes drafts. Use `--drafts --unpublished` for a local preview.
-
-```bash
-python3 -m pip install -r requirements-checks.txt
-python3 scripts/build_site.py
-python3 -m unittest discover -s tests
-node --test tests/blog_charts.test.cjs
-git diff --check
-```
-
-The checker validates local links and fragments, SVG XML references, matching
-theme dimensions, image descriptions, and exclusion of development
-files. It also checks post slugs, URL collisions, obsolete output, navigation and
-homepage membership, series order and source references in this guide and AGENTS.
-The build wrapper checks source metadata before Jekyll writes output, then checks
-the rendered pages. GitHub Pages uses a branch build; its plugin whitelist
-does not run this Python validator. Run the full local checks before pushing.
-The Validate site workflow repeats them on pushes and pull requests. It reports
-failures independently of Pages; branch-build deployment is not gated by it.
-After regenerating figures, run
-`python3 scripts/check_site.py --update-dimensions` to refresh their intrinsic
-sizes before rebuilding the site.
-
-Jekyll remains deliberate: the site needs static articles, equations, SVGs,
-stable permalinks, and RSS. The local build already serves those requirements;
-a framework migration would not strengthen the research.
+- A post’s front matter owns its title, description, category and permalink.
+  Match the slug in `/quants/<slug>.html` to the post filename and asset folder.
+  Link between articles with Liquid source links. Retired URLs return 404.
+- The homepage sorts by publication date, newest first. Same-day series show
+  the later part first. Use `home_after` for an explicit continuation.
+  Resources uses `navigation: false` and appears in the header.
+- [Reading order](_data/reading_order.yml) controls Previous/Next links.
+  Include each listed article once, keep series consecutive in reading order
+  and use `series_id` and `series_order` for numbered parts. RSS stays chronological.
 
 ## Figure sources
 
@@ -174,12 +174,10 @@ The attribution exporter computes date-block bounds from the plotted daily
 series. The Ridge study’s fit interval evidence is checked against the exact
 portfolio and leg ledgers before its aggregate bounds are included.
 
-Regenerate the reference with:
+Regenerate the low-volatility reference charts from completed runs.
 
 ```bash
 python3 scripts/export_low_volatility_sizing_charts.py --baseline /path/to/completed/run --hedge /path/to/completed/hedge
-python3 -m unittest discover -s tests
-node --test tests/blog_charts.test.cjs
 ```
 
 Before committing, reconcile full-window values, inspect desktop/phone and both
@@ -213,9 +211,15 @@ for byte), run the renderer from this directory, then
 | | 2 and 4 | `scripts/export_momentum_charts.py`; SVG fallbacks from `scripts/render_momentum_figures.py` |
 | Style removal | all | `scripts/export_style_removal_charts.py` from the `projects/ridge_style_removal` evidence |
 | Factor risk | Part 1 Figures 3–5, Part 2 residual figure | `scripts/export_factor_risk_charts.py` (`--daily`, `--pair-history`, `--clusters`, `--fixed-book-forecasts`, `--output`) from the factor-risk-model study |
-| Stock-ranking models | all | `scripts/export_equity_model_charts.py` (`--report`, `--profiles`, `--correlations`, `--books`, `--period`) |
+| Residual risk | Stock correlation explorer | `scripts/export_stock_correlations.py` packs annual matrix tiles into `assets/residual-risk/correlations.json` |
+| Stock-ranking models | Charts | `scripts/export_equity_model_charts.py` (`--report`, `--profiles`, `--correlations`, `--books`, `--period`) |
 
-The momentum figures use portfolio-level development evidence in
+The stock-ranking tables read `_data/equity_model_correlations.json` and
+`_data/equity_portfolio_breadth.json`. The latter feeds
+`_includes/equity-portfolio-table.html` and `assets/js/equity-portfolio-table.js`.
+Check the period comparison and all six measures at phone and desktop widths.
+
+The momentum figures use portfolio-level evidence in
 `projects/momentum_crashes_public/outputs/evidence` and the verified Ridge
 continuation's daily momentum deciles and relative portfolio P&L in
 `data/runs/momentum_crash_holdout_20261001`. The stock-sized momentum leg uses
@@ -258,7 +262,7 @@ reports are historical, not interchangeable with the current article's runs.
 
 | Material | Location | Reproduction scope |
 | --- | --- | --- |
-| Site and regression figure sources | This repository | Renderers and public aggregate JSON; the CSV inputs described in the evidence README remain in the private research checkout |
+| Site and regression figure sources | This repository | Renderers and public aggregate JSON. The evidence directory contains aggregate CSVs excluded from the site build. Security-level inputs remain private |
 | Low-volatility sizing | [low-vol-to-portfolio](https://github.com/piinghel/low-vol-to-portfolio) | Independent sizing example; full runner needs its configured inputs and dependencies |
 | Optimizer methods and evidence | [portfolio-optimization-study](https://github.com/piinghel/portfolio-optimization-study) | One-rebalance control example and figures from included portfolio results |
 | Rebalance tranching | [rebalance-tranching](https://github.com/piinghel/rebalance-tranching) | Mixture calculations, examples and figures from included daily portfolios |
@@ -278,17 +282,10 @@ comparison.
 | `_sass/`, `assets/css/`, `assets/js/` | Shared presentation and browser behaviour |
 | `scripts/` and `tests/` | Figure exports, reproducible renderers and validation |
 
-Use Liquid source links between articles. Rename a source file, its asset folder
-and all exporter/documentation callers together; remove retired URLs and names
-instead of adding compatibility aliases. Inspect
-callers before removing unused material, and preserve the documented evidence
-bundle and `assets/css/style.scss` entry point. Read AGENTS before concurrent work.
+See [AGENTS.md](AGENTS.md) for contribution rules and the
+[style guide](.agents/skills/quant-blog-style/SKILL.md) for writing and display
+conventions. The Claude skill link points to the same guide.
 
-The repository’s [Quant Blog Style skill](.agents/skills/quant-blog-style/SKILL.md) records the house conventions for
-prose, figures, captions, tables and mobile presentation. Invoke it as
-`$quant-blog-style` when preparing future posts.
-
-`_sass/site.scss` owns layout, typography, tables, and theme tokens;
-`_sass/_figures.scss` owns figure sizing. `.compact-table` is the narrow-table
-style shared across articles. Dense figures and tables scroll within the
-article on narrow screens. Keep one shared composition for both themes.
+`assets/css/style.scss` is the stylesheet entry point. `_sass/site.scss` owns
+layout, typography, tables and theme tokens. `_sass/_figures.scss` owns figure
+sizing. Check wide tables and heatmaps for local scrolling on small screens.

@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from types import MappingProxyType
-from collections.abc import Mapping
 
 import numpy as np
 import polars as pl

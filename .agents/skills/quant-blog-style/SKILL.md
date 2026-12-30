@@ -25,12 +25,9 @@ construction articles, centre the allocation problem, exposures and risk
 trade-offs. Introduce study-specific definitions and conventions where they
 matter to the comparison.
 
-The editing rules in the repository's `AGENTS.md` apply throughout and are
-not repeated here: personal-research framing applied quietly, no summary in
-any form, balanced conclusions, short footnotes, no "noise" hedging, internal
-workflow kept out of public text, and one rule for the evaluation design
-(explained once, in the modelling article; no recurring test-period
-disclaimers, including footnotes).
+Follow the [site guide](../../../AGENTS.md) for research framing, reporting
+periods, terminology and publication. Keep the introduction, explanation
+and closing judgment connected to the question the author is asking.
 
 Use “research baseline” or name the model being compared rather than “incumbent”
 in this author's articles. Avoid “current model” when it could suggest a model
@@ -120,9 +117,8 @@ Widen an individual figure only to make a particular comparison legible.
 On phones, keep related panels in the same view when their labels fit. Keep comparison tables in their shared
 `research-table` / `comparison-table` styles.
 
-Preserve the original homepage. Each entry uses the same article title,
-date, topic and short description beneath the “Research notes” heading.
-Keep all figures and captions inside articles.
+Check the title, date, topic and description on the homepage against the
+article metadata. Keep figures and captions inside articles.
 
 Restart numbering in each article. Use “Figure 1.” and “Table 1.” as independent sequences in reading order. Give each display a matching HTML
 anchor such as `figure-3` or `table-1` so a reader can open it directly. Put the figure's one
@@ -151,12 +147,8 @@ and complete exports. Check labels against data lines as well as other labels;
 verify the last observation, legends and direct labels lie inside the export.
 Do not treat a successful build as visual verification.
 
-Use the repository's build and test commands in `AGENTS.md`. When vector
-exports change, run `python3 scripts/check_site.py --update-dimensions` to
-refresh `_data/figure_dimensions.json` and review that diff; the build's
-`scripts/check_site.py` step fails while the dimensions are stale. For a
-launch, check the lead note on the homepage, the article and its captions in
-both themes and at phone width, then verify the public URL after publication when publication is in scope.
+Follow the [site checks](../../../README.md#checks-and-drafts). For a release,
+verify the homepage entry and public article after the deployment completes.
 
 ## Basis
 

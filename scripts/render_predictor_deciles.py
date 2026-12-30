@@ -9,9 +9,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from blog_charts import statistics
-from matplotlib.ticker import PercentFormatter
-
 from figure_svg import save_svg, svg_path
+from matplotlib.ticker import PercentFormatter
 
 
 @dataclass(frozen=True)

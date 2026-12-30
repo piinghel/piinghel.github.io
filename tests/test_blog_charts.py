@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+
 import polars as pl
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -85,10 +86,9 @@ class ChartExportTests(unittest.TestCase):
         self.assertEqual(points["values"], [0.02, -0.01])
 
     def test_rejects_missing_calendar_rows(self):
-        with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaises(ValueError):
-                write_chart(Path(temp) / "test.json", ["2025-01-01", "2025-01-02"],
-                            [series("test", "Test", "strategy", [0])], {})
+        with tempfile.TemporaryDirectory() as temp, self.assertRaisesRegex(ValueError, "calendar"):
+            write_chart(Path(temp) / "test.json", ["2025-01-01", "2025-01-02"],
+                        [series("test", "Test", "strategy", [0])], {})
 
     def test_decile_full_window_matches_article(self):
         root = Path(__file__).resolve().parents[1]

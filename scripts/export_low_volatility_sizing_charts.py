@@ -9,7 +9,6 @@ import argparse
 from pathlib import Path
 
 import polars as pl
-
 from blog_charts import dates_with_opening_mark, series, statistics, write_chart
 
 
@@ -87,33 +86,73 @@ def main():
         ["Post-2021", "2022-01-01", "2026-05-27"],
         ["2025–26 rally", "2025-04-03", "2026-05-27"],
     ]
+    performance_ids = ["strategy", "equal", "hedged", "index"]
+    rally_ids = ["gross", "index", "long", "short"]
     charts = {
-        "performance": dict(kind="performance", series=["strategy", "equal", "hedged", "index"],
-                            drawdown=True, log=True, benchmark=False, episodes=episodes,
-                            note="After costs · growth from 100 at the selected start. Annual return compounds; Sharpe assumes zero cash return. 252 sessions/year."),
-        "rally-a": dict(kind="performance", series=["gross", "index", "long", "short"],
-                        heading="A · Dot-com rally, then reversal", statisticsOpen=False,
-                        growthRange=[60, 170], contributionRange=[-30, 20],
-                        start="1998-10-08", end="2001-04-03", benchmark=True, contributions=True,
-                        episodes=[episodes[0]], marker="2000-03-09",
-                        note="A · Dot-com rally, then reversal. Before costs; 100 at the first visible close. Portfolio contributions link daily P&L to the preceding strategy value, in percentage points."),
-        "rally-b": dict(kind="performance", series=["gross", "index", "long", "short"],
-                        heading="B · April 2025–May 2026 rally", statisticsOpen=False,
-                        growthRange=[60, 170], contributionRange=[-30, 20],
-                        start="2025-04-03", end="2026-05-27", benchmark=True, contributions=True,
-                        note="B · April 2025–May 2026 rally. Before costs; 100 at the first visible close. Portfolio contributions are not standalone investment returns."),
+        "performance": {
+            "kind": "performance",
+            "series": performance_ids,
+            "drawdown": True,
+            "log": True,
+            "benchmark": False,
+            "episodes": episodes,
+            "note": "After costs · growth from 100 at the selected start. Annual return compounds; Sharpe assumes zero cash return. 252 sessions/year.",
+        },
+        "rally-a": {
+            "kind": "performance",
+            "series": rally_ids,
+            "heading": "A · Dot-com rally, then reversal",
+            "statisticsOpen": False,
+            "growthRange": [60, 170],
+            "contributionRange": [-30, 20],
+            "start": "1998-10-08",
+            "end": "2001-04-03",
+            "benchmark": True,
+            "contributions": True,
+            "episodes": [episodes[0]],
+            "marker": "2000-03-09",
+            "note": "A · Dot-com rally, then reversal. Before costs; 100 at the first visible close. Portfolio contributions link daily P&L to the preceding strategy value, in percentage points.",
+        },
+        "rally-b": {
+            "kind": "performance",
+            "series": rally_ids,
+            "heading": "B · April 2025–May 2026 rally",
+            "statisticsOpen": False,
+            "growthRange": [60, 170],
+            "contributionRange": [-30, 20],
+            "start": "2025-04-03",
+            "end": "2026-05-27",
+            "benchmark": True,
+            "contributions": True,
+            "note": "B · April 2025–May 2026 rally. Before costs; 100 at the first visible close. Portfolio contributions are not standalone investment returns.",
+        },
     }
-    write_chart(args.output / "performance.json", dates_with_opening_mark(dates),
-                [series(key, label, role, [0.0] + frame["return"].to_list(), **options)
-                 for key, label, role, frame, options in frames if key in charts["performance"]["series"]],
-                {"performance": charts["performance"]})
-    episode_indices = [i for i, d in enumerate(dates)
-                       if "1998-10-08" <= d.isoformat() <= "2001-04-03"
-                       or "2025-04-03" <= d.isoformat() <= "2026-05-27"]
-    write_chart(args.output / "episodes.json", [dates[i].isoformat() for i in episode_indices],
-                [series(key, label, role, [frame["return"][i] for i in episode_indices], **options)
-                 for key, label, role, frame, options in frames if key in charts["rally-a"]["series"]],
-                {key: charts[key] for key in ["rally-a", "rally-b"]})
+    write_chart(
+        args.output / "performance.json",
+        dates_with_opening_mark(dates),
+        [
+            series(key, label, role, [0.0] + frame["return"].to_list(), **options)
+            for key, label, role, frame, options in frames
+            if key in performance_ids
+        ],
+        {"performance": charts["performance"]},
+    )
+    episode_indices = [
+        i
+        for i, d in enumerate(dates)
+        if "1998-10-08" <= d.isoformat() <= "2001-04-03"
+        or "2025-04-03" <= d.isoformat() <= "2026-05-27"
+    ]
+    write_chart(
+        args.output / "episodes.json",
+        [dates[i].isoformat() for i in episode_indices],
+        [
+            series(key, label, role, [frame["return"][i] for i in episode_indices], **options)
+            for key, label, role, frame, options in frames
+            if key in rally_ids
+        ],
+        {key: charts[key] for key in ["rally-a", "rally-b"]},
+    )
     deciles = []
     saved_deciles = pl.scan_csv(args.baseline / "decile_metrics.csv").collect()
     for i in range(1, 11):
@@ -131,9 +170,19 @@ def main():
         raise ValueError("Equal-weight universe calendar mismatch")
     deciles.append(series("equal_universe", "Equal-weight universe", "hedged", equal["return"].to_list(), visible=False, tick="EW"))
     deciles.append(series("index", "Russell 1000", "index", frames[4][3]["return"].to_list(), tick="R1000"))
-    write_chart(args.output / "deciles.json", [d.isoformat() for d in dates], deciles,
-                {"deciles": dict(kind="bars", series=[s["id"] for s in deciles], episodes=episodes,
-                                 note="Before costs · daily returns on the selected dates, inclusive. Annual return compounds; volatility and zero-cash Sharpe use 252 sessions/year. Decile 1: lowest volatility; decile 10: highest. EW: all eligible stocks, equal weights at each three-week rebalance. R1000: Russell 1000.")})
+    write_chart(
+        args.output / "deciles.json",
+        [d.isoformat() for d in dates],
+        deciles,
+        {
+            "deciles": {
+                "kind": "bars",
+                "series": [s["id"] for s in deciles],
+                "episodes": episodes,
+                "note": "Before costs · daily returns on the selected dates, inclusive. Annual return compounds; volatility and zero-cash Sharpe use 252 sessions/year. Decile 1: lowest volatility; decile 10: highest. EW: all eligible stocks, equal weights at each three-week rebalance. R1000: Russell 1000.",
+            }
+        },
+    )
     print("Equal-weight universe", statistics(equal["return"].to_list()))
     for key, label, _, frame, _ in frames[:4]:
         print(label, statistics(frame["return"].to_list()))

@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from collections import Counter
-from datetime import date
 import xml.etree.ElementTree as ET
+from collections import Counter
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -18,6 +18,7 @@ import yaml
 def read_posts(root: Path) -> dict[str, dict]:
     """Load published source identities; URLs are attributes, never identifiers."""
     posts = {}
+    today = datetime.now(UTC).astimezone().date().isoformat()
     for path in sorted((root / "_posts").glob("*.md")):
         parts = path.read_text(encoding="utf-8").split("---", 2)
         if len(parts) != 3 or parts[0].strip():
@@ -25,7 +26,7 @@ def read_posts(root: Path) -> dict[str, dict]:
         metadata = yaml.safe_load(parts[1])
         if metadata.get("published", True) is False:
             continue
-        if str(metadata.get("date", path.name[:10]))[:10] > date.today().isoformat():
+        if str(metadata.get("date", path.name[:10]))[:10] > today:
             continue
         posts[path.relative_to(root).as_posix()] = {**metadata, "body": parts[2]}
     return posts
