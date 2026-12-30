@@ -2,7 +2,13 @@
 {% assign periods = results.first.periods %}
 <p id="table-3" class="table-caption"><span class="caption-number">Table 3.</span> <span class="caption-title">Portfolio performance by model.</span> All figures are annualized. Returns are compounded.</p>
 <div class="equity-options" hidden>
-  <label>Measure
+  <fieldset class="equity-view" aria-label="Table view">
+    <input type="radio" name="equity-view" id="compare-periods" value="periods" checked aria-controls="equity-results">
+    <label for="compare-periods">Compare periods</label>
+    <input type="radio" name="equity-view" id="all-measures" value="all" aria-controls="equity-results">
+    <label for="all-measures">All measures</label>
+  </fieldset>
+  <label class="equity-measure">Measure
     <select name="metric" aria-controls="equity-results">
       <option value="4">Sharpe after fees</option>
       <option value="1">Sharpe before fees</option>
@@ -10,6 +16,13 @@
       <option value="0">Return before fees</option>
       <option value="3">Volatility after fees</option>
       <option value="5">Two-way turnover</option>
+    </select>
+  </label>
+  <label class="equity-window" hidden>Period
+    <select name="window" aria-controls="equity-results">
+      {% for period in periods %}
+      <option value="{{ forloop.index0 }}">{{ period.label | escape }}</option>
+      {% endfor %}
     </select>
   </label>
   <fieldset>
@@ -23,7 +36,7 @@
 <p class="equity-static">Sharpe after fees, 75 candidates per side.</p>
 <table id="equity-results" class="research-table comparison-table equity-comparison-table" aria-labelledby="table-3">
   <thead>
-    <tr>
+    <tr class="equity-dates">
       <th scope="col">Model</th>
       {% for column in periods limit: 2 %}
       {% assign current = forloop.index0 %}
@@ -38,6 +51,15 @@
         </span>
       </th>
       {% endfor %}
+    </tr>
+    <tr class="equity-metrics" hidden>
+      <th scope="col">Model</th>
+      <th scope="col">Gross<br>Sharpe</th>
+      <th scope="col">Net<br>Sharpe</th>
+      <th scope="col">Gross<br>return</th>
+      <th scope="col">Net<br>return</th>
+      <th scope="col">Net<br>volatility</th>
+      <th scope="col">Turnover</th>
     </tr>
   </thead>
   <tbody>

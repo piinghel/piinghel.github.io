@@ -54,6 +54,7 @@
     };
     updateScrollAccess();
     window.addEventListener("resize", updateScrollAccess);
+    article.addEventListener("change", updateScrollAccess);
     article.querySelectorAll("img").forEach((image) => {
       image.addEventListener("load", updateScrollAccess, { once: true });
     });

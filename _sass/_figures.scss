@@ -326,6 +326,7 @@ html[data-theme="dark"] {
 .equity-breadth .table-caption { margin: 0 0 0.8rem; }
 .equity-options:not([hidden]) {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.4rem;
@@ -345,6 +346,7 @@ html[data-theme="dark"] {
 }
 .equity-options select { display: block; border-bottom: 1px solid var(--ink); }
 .equity-options fieldset { display: flex; gap: 0.45rem; border: 0; margin: 0; padding: 0; }
+.equity-options .equity-view { width: 100%; gap: 1.2rem; margin-bottom: 0.3rem; }
 .equity-options legend { padding: 0; }
 .equity-options input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 .equity-options fieldset label {
@@ -379,6 +381,17 @@ html[data-theme="dark"] {
 .equity-period select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .equity-period:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 .research-table.equity-comparison-table td { padding-right: 1rem; }
+.equity-breadth .equity-comparison-table.show-metrics { min-width: 35rem; table-layout: auto; }
+.equity-comparison-table.show-metrics :is(td, th) { padding: 0.32rem 0.3rem; }
+.equity-comparison-table.show-metrics thead th { vertical-align: bottom; }
+.equity-comparison-table.show-metrics th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--page-surface);
+  padding-left: 0;
+  max-width: 8rem;
+}
+.equity-comparison-table.show-metrics :is(td, th):last-child { padding-right: 0; }
 @media (max-width: 540px) {
   .post-content .equity-comparison-table, .equity-options:not([hidden]) { font-size: 0.8rem; }
   .equity-period { font-size: 0.76rem; }
