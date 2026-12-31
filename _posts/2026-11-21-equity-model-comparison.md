@@ -250,10 +250,10 @@ Why ranks? Take a stock with 30% volatility. In a quiet market
 it might be one of the most volatile stocks I can buy. At other
 times it might sit right in the middle. The rank gives the model
 that comparison directly, though it loses the size of the gaps
-between stocks. TabPFN-4 can also take predictors in their original
-units.[^raw-inputs] I haven’t tested which works better here.
-
-[^raw-inputs]: [Prior Labs’ guidance on unnormalized numeric inputs](https://docs.priorlabs.ai/agentic/tutorials/mcp-claude-skills).
+between stocks. For TabPFN-4 I could also have used the predictors
+[in their original units](https://docs.priorlabs.ai/improving-performance).
+I kept the ranks to give every model the same inputs. I haven’t
+tested which representation works better for TabPFN-4.
 
 For the target, I take each stock’s Sharpe ratio over the following
 20 trading days and rank it on the same scale within its sector
