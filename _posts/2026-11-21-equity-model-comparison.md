@@ -2,7 +2,7 @@
 layout: post
 interactive_charts: true
 title: "Can Tabular Foundation Models Rank Stocks?"
-description: "I can reconstruct the table I gave Kumo to rank stocks in 1999. What could the network already have known?"
+description: "How do Kumo Tabular and TabPFN-4 compare with Ridge and LightGBM on stock rankings and portfolio returns after trading costs?"
 date: 2026-11-21
 last_modified_at: 2026-12-31
 categories: ["Signals"]
@@ -10,31 +10,21 @@ article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
 ---
 
-Which stocks would Kumo have ranked highest on 8 January 1999?
-I can reconstruct the table I gave it to answer that question,
-right down to the stocks I left out. I can’t do the same for
-[the data that went into its weights](#could-the-models-have-seen-this-data).
+TabPFN and TabICL caught my attention when they started beating tuned tree
+ensembles on some tabular benchmarks.[^new-benchmarks] Once these models could handle larger tables, I could try one on stocks. I was skeptical that a model pretrained
+on synthetic tables could rank stocks at all.
 
-With [Ridge]({% link _posts/2025-02-09-combining-predictors.md %})
-I’m quite happy to use a recent linear algebra library to fit a
-regression on old data. I can trace every coefficient back to the
-observations I used. With a pretrained network, part of the fit
-comes with the software.
+With [Ridge as a linear
+benchmark]({% link _posts/2025-02-09-combining-predictors.md %}), I wanted to see
+how much the choice of model mattered when the predictors stayed the same.
+I compare two tabular foundation models, NVIDIA’s Kumo Tabular and Prior Labs’
+TabPFN-4, with Ridge and LightGBM, first on their stock rankings and then on what
+those rankings earn after trading costs.
 
-On some tabular benchmarks, TabPFN and TabICL were already
-doing better than tuned tree ensembles.[^new-benchmarks] I was
-curious how much of that would carry over to stock returns,
-where LightGBM has been a hard benchmark to beat.
-
-I gave NVIDIA’s Kumo Tabular and Prior Labs’ TabPFN-4 the same 80
-predictors I’d used for Ridge and LightGBM. I wanted to know
-[how well they ranked stocks](#ranking-the-whole-cross-section)
-and [how much of any improvement survived trading fees](#table-3).
-
-I score about a thousand stocks at a time. I usually give the
-optimizer the top and bottom 75 as candidates for new positions.
-Two rankings can look very similar and still disagree on a
-quarter of those names.
+There’s a wrinkle in calling this a walk-forward test. I can check which
+stock returns I gave each model when I asked it to rank stocks in January
+1999. Both networks were trained years later, and I know much less
+about what went into their weights.
 
 ## Tabular foundation models
 
