@@ -4,7 +4,7 @@ interactive_charts: true
 title: "Can Tabular Foundation Models Rank Stocks?"
 description: "I can reconstruct the table I gave Kumo to rank stocks in 1999. What could the network already have known?"
 date: 2026-11-21
-last_modified_at: 2026-12-30
+last_modified_at: 2026-12-31
 categories: ["Signals"]
 article_label: Signals · Tabular models
 permalink: /quants/equity-model-comparison.html
@@ -30,8 +30,11 @@ I gave NVIDIA’s Kumo Tabular and Prior Labs’ TabPFN-4 the same 80
 predictors I’d used for Ridge and LightGBM. I wanted to know
 [how well they ranked stocks](#ranking-the-whole-cross-section)
 and [how much of any improvement survived trading fees](#table-3).
-I score about a thousand stocks at a time, but the optimizer usually
-gets just the top and bottom 75 as candidates for new positions.
+
+I score about a thousand stocks at a time. I usually give the
+optimizer the top and bottom 75 as candidates for new positions.
+Two rankings can look very similar and still disagree on a
+quarter of those names.
 
 ## Tabular foundation models
 
@@ -47,7 +50,7 @@ row is a stock on a particular date, with its predictors and the
 outcome over the following 20 trading days. I then ask the network
 to predict the missing outcomes for a new set of stocks.
 
-I don’t update the network weights when I give it those examples.
+The network weights stay fixed while it uses those examples.
 Figure 1 shows what I need to keep from each fit.
 
 <figure id="figure-1" class="research-figure responsive-figure">
@@ -149,11 +152,11 @@ historical examples every time I want a forecast.
     <tr><th scope="col"></th><th scope="col">Ridge</th><th scope="col">LightGBM</th><th scope="col">Tabular foundation model</th></tr>
   </thead>
   <tbody>
-    <tr><th scope="row">Where it learns</th><td>The fit on my rows</td><td>The fit on my rows</td><td>Pretraining on synthetic tables, then inside the forward pass</td></tr>
+    <tr><th scope="row">Where it learns</th><td>The fit on my rows</td><td>The fit on my rows</td><td>Pretraining, then in-context learning during the forward pass</td></tr>
     <tr><th scope="row">Kept for prediction</th><td>80 coefficients</td><td>A set of trees</td><td>The fixed weights and the context rows</td></tr>
     <tr><th scope="row">Assumes</th><td>Linear, small coefficients</td><td>Splits on the predictors, added up over trees</td><td>Relationships like the simulator’s, and new rows that look like the context</td></tr>
     <tr><th scope="row">What I choose</th><td>The penalty</td><td>Trees, depth, learning rate</td><td>Which rows enter the context</td></tr>
-    <tr><th scope="row">Scale</th><td>Millions of rows cheaply</td><td>Millions of rows cheaply</td><td>Cost grows with the square of the context rows</td></tr>
+    <tr><th scope="row">Scale</th><td>Millions of rows cheaply</td><td>Millions of rows cheaply</td><td>Full attention compares pairs of context rows</td></tr>
     <tr><th scope="row">Output</th><td>A point forecast</td><td>A point forecast</td><td>A set of quantiles</td></tr>
   </tbody>
 </table>
@@ -172,10 +175,9 @@ Accuracy generally improved with size in the
 particularly from Medium to Large on tables with 1,000 to
 100,000 rows.
 
-I send the rows to Prior Labs for [TabPFN-4](https://priorlabs.ai/blog-posts/tabpfn-4).
-The service accepts up to 10 million rows. I can save the inputs
-and the forecasts, but I can’t save a copy of the network that
-produced them. I also know less about its design.
+For [TabPFN-4](https://priorlabs.ai/blog-posts/tabpfn-4) I sent the
+rows to Prior Labs. I could save the inputs and the forecasts.
+I couldn’t save a copy of the network that produced them.
 
 Kumo builds on TabICL and TabICLv2. Figure 3 follows one stock
 through the network. Kumo first turns each cell into a vector.
@@ -238,7 +240,8 @@ in pretraining.
 ## The stock-ranking test
 
 The daily panel has 7.82 million rows from January 1995 through
-May 2026, one row per stock-date. Every model uses the same 80 predictor columns, including
+May 2026, one row per stock-date. Every model uses the same 80
+predictor columns, including
 measures of momentum, volatility and liquidity. On each date, I
 rank each predictor across the stock universe and put the ranks
 on a −1 to +1 scale.
@@ -276,9 +279,11 @@ Ridge and LightGBM and update the historical examples for Kumo and
 TabPFN-4. At each refit I only use rows whose 20-day outcomes are
 already known. I call the stretch of dates scored by one fit a *fold*.
 
-Every model scores the same 1.39 million stock-dates from 1999
-through 27 May 2026. I show January 2022 onward separately so I can
-see how the comparison changed in the most recent years.
+Every model scored the same 1.39 million stock-dates. I have
+1,429 signal dates from January 1999 to May 2026. By the end
+of the backtest on 27 May, I could measure the full 20-day
+outcome for 1,421 of them. I report the years after 2021
+separately.
 
 I use three staggered [rebalancing schedules]({% link _posts/2026-09-05-rebalancing-luck.md %}),
 each trading every three weeks. I calculate return, volatility,
@@ -318,11 +323,11 @@ network nearly the same example twice. One day drops out of the
 one-month momentum calculation and another comes in. The targets
 still share 19 of their 20 forward returns.
 
-For Small I kept one date every 30 trading days, or roughly six weeks.
-For Medium, Large and TabPFN-4 I kept one every 40, or roughly eight weeks. At either spacing the targets
-on neighbouring context dates no longer overlap, but the context holds fewer
-distinct market conditions, and comparing Small with the larger models changes
-the spacing along with the network.
+I kept one date every 30 trading days for Kumo Small and one
+every 40 for Medium, Large and TabPFN-4. At either spacing,
+neighbouring dates in a sample have no forward returns in common.
+The price I pay is that the network sees fewer market conditions.
+Comparing Small with Medium also changes the sampling frequency.
 
 ### Keeping the tails
 
@@ -342,8 +347,8 @@ That changes the distribution the network sees. For this application
 I can live with a change in the scale of the forecasts if the ranking
 survives. I haven’t isolated the effect of this filter on the ranking.
 
-With the same starting day, Medium, Large and TabPFN-4 saw the same
-110,167 rows across 186 dates at the last refit.
+For the sample starting on day 0, Medium, Large and TabPFN-4
+all saw the same 110,167 rows across 186 dates at the last refit.
 
 Figure 4 shows both steps with ten stocks. From day 0 to day 60, Small
 keeps three dates and Medium keeps two. The tails filter leaves six stocks
@@ -380,65 +385,44 @@ Suppose I keep days 0, 40, 80 and so on. If I start on day 13,
 I get days 13, 53, 93 and so on. The network now sees a different
 set of historical examples. The stocks I ask it to score stay the same.
 
-I tried this with TabPFN-4. Across the first three folds I checked,
-the two rankings had an average correlation of just 0.56. I’d also
-shuffled the rows again, so I couldn’t attribute the whole difference
-to the choice of dates. I’ll come back to [what happened when I kept
-every observation and changed the order](#tabpfn-4-row-order).
+How much should it matter which day I start on? Across the first
+three folds I checked with TabPFN-4, the two rankings had an
+average correlation of just 0.56. I’d also shuffled the rows again.
+That gave me a second question I could check separately.
+[What if I kept every row and changed the order?](#tabpfn-4-row-order)
 
-Across three starting days, 0, 13 and 27, TabPFN-4’s full-period mean
-rank IC ranged from 0.048 to 0.053. For Kumo Medium the range was
-0.043 to 0.047. The three Medium rankings had pairwise correlations
-of 0.54 to 0.61.
+For Medium, Large and TabPFN-4 I used the same three starting
+days, 0, 13 and 27. On each pass the three models got the same
+historical stock-dates. I averaged each model’s three forecasts
+for a stock before ranking it. For Small, which samples every
+30 trading days, I started on days 0, 10 and 20.
 
-For Small I spaced the starts ten days apart because it samples every
-30 trading days. The rankings agreed even less, with correlations of
-0.46 to 0.54 and mean ICs of 0.040 to 0.046.
+These shifts change what the network sees. The three rebalancing
+schedules change when the portfolio trades. I use the same
+averaged forecasts on all three schedules.
 
-For Small, Medium and TabPFN-4 I average the three scores for each
-stock before ranking it. Medium and TabPFN-4 each see the same three
-dates out of every 40, with the same stocks on each date. Small sees
-three dates out of every 30.
+Kumo Large illustrates what averaging bought me. Its three samples
+gave mean rank ICs of 0.0455, 0.0484 and 0.0474. Ranking the stocks
+by their average forecast gave an IC of **0.0548**, higher than
+any of the three. I saw the same pattern over the full history
+for Small, Medium and TabPFN-4.
 
-There are two sets of dates here. The three starting days determine
-which historical examples the network sees. The three rebalancing
-schedules determine when the portfolio trades.
+The choice of dates still matters. For each of the 1,429 signal
+dates I left one sample out of the average and counted how many
+stocks dropped out of the top 75. I did this for each sample in
+turn. On average, 16.5 names dropped out for Medium, 16.6 for Large
+and 18.9 for TabPFN-4.
 
-A stock can appear in all three samples on different dates.
-Two observations 13 trading days apart share seven of the 20
-daily returns in the target. I get more coverage by averaging,
-but the three runs are far from independent.
+Matching the number of samples makes the comparison fairer.
+It doesn’t tell me whether a fourth would still change the ranking.
+A stock can appear in all three samples, and two observations
+13 trading days apart share seven daily returns in the target.
 
-The average gave me a ranking closer to LightGBM’s than any
-single run did. For Medium, the individual runs had rank correlations
-of 0.65 to 0.71 with LightGBM. For the average it was 0.81. I saw
-the same pattern for TabPFN-4 and Small.[^averaging]
-
-[^averaging]: The individual TabPFN-4 runs had rank correlations of 0.62 to 0.70 with LightGBM, against 0.78 for their average. For Small the range was 0.52 to 0.64, against 0.68 for the average.
-
-Over the full history each average beat all three of its members
-on mean rank IC. For TabPFN-4 the best single run scored 0.053
-and the average scored 0.060. After 2021 the individual ICs
-ranged from 0.024 to 0.043 and the average scored 0.041.
-
-How much does the third sample still matter? On each of the 1,429
-signal dates I took the 75 highest scores, dropped one sample
-from the average and counted how many stocks fell out of the list.
-I repeated this for each of the three samples. On average, 16.5
-stocks dropped out for Medium and 18.9 for TabPFN-4. At the bottom
-of the ranking the figures were 16.2 and 16.9. These are candidates
-for a trade. The optimizer can leave them out.
-
-Matching the number of samples makes for a fairer comparison.
-I’d hesitate to say that three are enough when leaving one out
-changes a quarter of TabPFN-4’s top 75.
-
-The Kumo paper averages over a different source of variation.
-Its defaults use 8 estimators for Medium and 16 for Large. Each
-sees the same table with a different transformation and column
-order. I ran one estimator per sample. I don’t know how much
-that costs me in accuracy. A Kumo run takes two to six hours
-on my Mac, so Large is still a single run.
+There’s another way to average. Kumo’s default ensemble changes
+the transformation and column order of the same table. The
+defaults are eight estimators for Medium and sixteen for Large.
+I used one estimator per sample throughout. Each additional
+Large sample took about seven hours on my Mac.
 
 ### Expanding or rolling
 
@@ -460,38 +444,34 @@ from date to date. Figure 5 shows the mean and standard deviation of rank IC
 across signal dates and their ratio, the ICIR.
 
 <figure id="figure-5" class="research-figure responsive-figure">
-  {% include blog-chart.html chart="rank" source="/assets/equity-model-comparison/rank-metrics.json?v=8" base="/assets/equity-model-comparison/rank-metrics" mobile="/assets/equity-model-comparison/rank-metrics_mobile" version="10" label="Bar plots for rank IC, standard deviation of IC and ICIR by model through May 2026, with selectable periods." %}
+  {% include blog-chart.html chart="rank" source="/assets/equity-model-comparison/rank-metrics.json?v=9" base="/assets/equity-model-comparison/rank-metrics" mobile="/assets/equity-model-comparison/rank-metrics_mobile" version="11" label="Bar plots for rank IC, standard deviation of IC and ICIR by model through May 2026, with selectable periods." %}
   <figcaption class="figure-caption"><span class="caption-number">Figure 5.</span> <span class="caption-title">Rank metrics by period.</span> Each metric keeps the same scale across periods.</figcaption>
 </figure>
 
-Over the full history TabPFN-4 had the highest mean IC, 0.060 against 0.054 for
-LightGBM. The paired 95% interval for that gap, from resampling blocks of 21
-trading days, runs from 0.003 to 0.009.
+Over the full history TabPFN-4 had the highest mean IC, 0.060
+against 0.054 for LightGBM. The paired 95% interval for the
+difference runs from 0.003 to 0.009. I resample blocks of
+21 trading days, drawing the same dates for both models.
 
-Medium’s mean IC was close to LightGBM’s. The interval for Medium minus LightGBM
-ran from −0.0035 to 0.0010. For Small the whole interval was below zero,
-from −0.008 to −0.001.
+After 2021 the order reversed. LightGBM had the highest mean IC
+and the interval for its difference with TabPFN-4 included zero.
+For TabPFN-4, even the choice between averaging and using one
+sample looks different in that period. The average scored 0.041
+and the first sample scored 0.043.
 
-After 2021 LightGBM had the highest mean IC. The interval for
-TabPFN-4’s gap to LightGBM included zero. Medium’s IC varied less
-from date to date than Ridge’s, so its ICIR was higher, 0.42
-against 0.34. Small’s mean IC was 0.036. For the rolling version
-it was negative.
-
-Figure 5 puts one Large run next to the average of three Medium runs.
-On that comparison Large’s mean IC was 0.007 lower over the full period,
-with an interval of −0.010 to −0.004.
+### Does the larger model help?
 {: #does-the-larger-model-help}
 
-To see what the larger network bought me, I went back to one run
-per model with exactly the same rows. Mean IC was 0.0446 for Medium,
-0.0455 for Large and 0.0530 for TabPFN-4. The 95% interval for Large
-minus Medium ran from −0.0014 to 0.0033.
+With the same three samples, Large ranked stocks a little better
+than Medium over the full period. Mean IC rose from 0.0525 to
+0.0548. The gain was smaller than the one I got by averaging
+Large’s forecasts across starting dates.
 
-The small difference in favour of Large also hides a reversal.
-Through 2021 Large was ahead of Medium by 0.0024. After 2021 it
-trailed by 0.0071. I’d like to know whether that reversal survives
-a change of starting day.
+The distinction matters once I split the history. Through 2021
+Large had the higher mean IC. After 2021 Medium had the higher
+one. And even over the full period, a higher IC needn’t mean
+a better portfolio. Most stocks contribute to the correlation
+without ever becoming candidates for a trade.
 
 ## Return and risk by score decile
 
@@ -504,14 +484,16 @@ test for Ridge in
 [*Combining Multiple Predictors*]({% link _posts/2025-02-09-combining-predictors.md %}#figure-3).
 
 <figure id="figure-6" class="research-figure decile-profile-figure responsive-figure">
-  {% include blog-chart.html chart="profiles" source="/assets/equity-model-comparison/deciles.json?v=7" base="/assets/equity-model-comparison/scheduled-decile-profile" mobile="/assets/equity-model-comparison/scheduled-decile-profile_mobile" version="13" label="Return, volatility and Sharpe by stock score decile from 1999 through May 2026, with selectable periods and models." %}
+  {% include blog-chart.html chart="profiles" source="/assets/equity-model-comparison/deciles.json?v=8" base="/assets/equity-model-comparison/scheduled-decile-profile" mobile="/assets/equity-model-comparison/scheduled-decile-profile_mobile" version="14" label="Return, volatility and Sharpe by stock score decile from 1999 through May 2026, with selectable periods and models." %}
   <figcaption class="figure-caption"><span class="caption-number">Figure 6.</span> <span class="caption-title">Return, volatility and Sharpe by score decile.</span> Deciles are equal weighted and before costs. Decile 10 holds the highest scores.</figcaption>
 </figure>
 
-Over the full history, LightGBM’s top decile earned about 18% a year
-and its bottom decile was roughly flat. For Small rolling, even the
-lowest-scoring stocks earned about 9% a year, which left much less
-room for a long–short spread.
+LightGBM and TabPFN-4 earned close to 18% a year in the top
+decile over the full history. The bigger difference was at the
+bottom. LightGBM’s lowest decile was roughly flat, while
+TabPFN-4’s lost 2.2% a year. That’s useful if I can short those
+stocks. For rolling Small even the lowest decile earned about
+9% a year.
 
 ## Returns after portfolio construction
 
@@ -544,60 +526,71 @@ The turnover penalty affects which trades the optimizer chooses. I charge
 fees on the trades it makes. Two-way turnover is the total value of purchases
 and sales in a year divided by fixed capital.
 
-Table 3 opens with Sharpe after fees for the full backtest and
-the years after 2021. Kumo Large uses one sample, while Kumo
-Medium and TabPFN-4 each average three. At 75 candidates per
-side I can compare all seven models. At 100 and 150 I have
-results for all except Large and TabPFN-4.
+Table 3 starts with net Sharpe for the full history and the
+years after 2021. Choose **All measures** to put returns,
+volatility and turnover alongside Sharpe. At 100 and 150
+candidates per side I keep the forecasts fixed and give the
+optimizer a longer list to choose from.
 
 <div id="portfolio-breadth" class="equity-breadth">
   {% include equity-portfolio-table.html %}
 </div>
 
-At 75 candidates per side, TabPFN-4 had a Sharpe of 2.27 before
-fees over the full history, against 2.17 for LightGBM. It also
-traded about 30% more. After fees the gap shrank to 0.03,
-with a Sharpe of 1.97 for TabPFN-4 and 1.94 for LightGBM.
-The 95% interval for the difference runs from −0.19 to 0.24.
-I’d have a hard time choosing between them on that evidence.
+### What averaging changed for Large
 
-Medium’s mean rank IC was close to LightGBM’s, but its net Sharpe
-was 1.70. The interval for the difference, −0.45 to −0.01, just
-excludes zero. I went back to the daily P&L to see where the gap
-came from.
+With just the sample starting on day 0, Large had a net Sharpe
+of 1.29 at 75 candidates per side. With the three-sample average it rose
+to **1.67**. The paired 95% interval for the increase runs
+from 0.17 to 0.57.
 
-I annualized the mean daily differences so the pieces would add up.
-The long portfolios earned about the same. Medium lost an extra
-1.1 percentage points of capital a year on the short side and paid
-another 0.3 points in fees. Averaging had already halved the loss
-on Medium’s short side relative to a single run.
+Annual return after fees rose from 9.6% to 13.7%. How much
+of that came from trading less? Two-way turnover fell from
+35.5 to 29.0 times capital a year.
 
-Small gained the most from averaging. Its net Sharpe went from
-1.05 to 1.64 as two-way turnover fell from 43 to 36 times capital
-a year. Before fees it drew level with Medium, which traded only
-28 times capital.
+To separate the gains, I used the mean daily P&L on fixed
+capital instead of compounding returns as in Table 3. On that
+basis lower fees accounted for just 0.5 of the 3.7 percentage
+points gained per year. The longs earned more and the shorts
+lost less, in roughly equal measure.
 
-After 2021 Medium had the highest net Sharpe, 1.16 against 1.04
-for LightGBM. The advantage came from the long side. With less
-than four and a half years of returns, the interval for the
-difference runs from −0.34 to 0.58. TabPFN-4 trailed both, again
-with intervals that include zero.
+After 2021 net Sharpe rose from 0.42 to 0.76. With less than
+four and a half years of returns, the estimate is much less
+precise. The interval for the increase runs from −0.06 to 0.74.
 
-It’s easy to misread the gap between Large and Medium in Table 3.
-Over the full history, Large’s net Sharpe was 1.29 against 1.70
-for Medium. The interval for the difference ran from −0.65 to −0.15.
-When I gave both models a single sample with exactly the same rows,
-the gap narrowed to −0.10, with an interval of −0.33 to 0.14.
-That leaves me much less sure what the extra parameters bought me.
+### What the larger network bought me
 
-Even the order of Medium and LightGBM after 2021 depends on how
-many names the optimizer gets. LightGBM edged ahead at 100 and 150
-candidates per side. The intervals include zero at all three widths.
+Comparing one sample for Large with three for Medium made
+the smaller network look much better. With three each, their
+net Sharpe ratios were 1.67 and 1.70 at 75 candidates per side.
+The interval for Large minus Medium runs from −0.22 to 0.16.
 
-Over the full history LightGBM had a higher net Sharpe than Medium
-at every width. Medium in turn had a higher net Sharpe than Ridge
-at every width in both periods. Ridge has a lower turnover penalty,
-so that comparison also reflects a difference in trading rules.
+TabPFN-4’s net Sharpe was 0.30 higher than Large’s over the
+full history, with a 95% interval of 0.13 to 0.47.
+
+Most of that advantage came early. Through 2021 the gap was
+0.35. After that it fell to 0.06, with an interval of −0.39
+to 0.50.
+
+### What survived the extra trading
+
+Against LightGBM, TabPFN-4’s advantage was much smaller.
+Before fees the two Sharpe ratios were 2.27 and 2.17.
+TabPFN-4 traded about 30% more.
+
+After fees I get **1.97 for TabPFN-4 and 1.94 for LightGBM**.
+The interval for the difference runs from −0.19 to 0.24.
+That leaves quite a bit of room for either model to be better.
+
+Widening the candidate list makes the full backtest look
+better for both. After 2021 it has opposite effects. Going
+from 75 to 150 candidates per side takes LightGBM’s net Sharpe
+from 1.04 to 1.24. TabPFN-4’s falls from 0.82 to 0.73.
+
+At all three widths, both Medium and LightGBM had higher net
+Sharpes than Large and TabPFN-4 after 2021. Which of the first
+two came out ahead depended on the width. Medium had the higher
+estimate at 75, LightGBM at 100 and 150. The intervals for
+their differences include zero at all three widths.
 
 ## How the P&L built up
 
@@ -607,33 +600,37 @@ That lets me see when the portfolios pulled apart and how much
 they lost along the way.
 
 <figure id="figure-7" class="research-figure portfolio-path-figure responsive-figure">
-  {% include blog-chart.html chart="pnl" source="/assets/equity-model-comparison/net-pnl.json?v=10" base="/assets/equity-model-comparison/net-pnl" mobile="/assets/equity-model-comparison/net-pnl_mobile" version="10" label="Cumulative net P&L and drawdown through May 2026, rescaled to 7% annualized volatility by default." %}
+  {% include blog-chart.html chart="pnl" source="/assets/equity-model-comparison/net-pnl.json?v=11" base="/assets/equity-model-comparison/net-pnl" mobile="/assets/equity-model-comparison/net-pnl_mobile" version="11" label="Cumulative net P&L and drawdown through May 2026, rescaled to 7% annualized volatility by default." %}
   <figcaption class="figure-caption"><span class="caption-number">Figure 7.</span> <span class="caption-title">Cumulative P&amp;L and drawdown after fees.</span> The portfolios use 75 candidates per side. Both panels show percentages of fixed capital. Each path is rescaled to 7% annualized volatility in the selected window. Clear the checkbox for the original paths. Kumo Small rolling is under <strong>Explore</strong>.</figcaption>
 </figure>
 
-TabPFN-4 and LightGBM finished with the highest cumulative P&L over the full
-history. At matched volatility, Medium finished well ahead of Ridge, but its
-worst drawdown was deeper, 18.5% of capital against 15.1%, and came in April and
-May 1999. In 2022–May 2026 Medium finished ahead of LightGBM both at its original
-volatility and rescaled to 7%.
+At matched volatility, TabPFN-4 finished just ahead of LightGBM
+over the full history. The largest drawdown cost 17.6% of capital
+for TabPFN-4 against 11.5% for LightGBM.
+
+Medium, Large and TabPFN-4 all reached the bottom of their worst
+drawdown on the same day, 25 May 1999. In the years after 2021,
+Medium finished ahead of LightGBM both at its original volatility
+and rescaled to 7%.
 
 ## How similarly the models trade
 
-Do similar rankings lead to similar returns? Table 4 compares
-the rankings and the portfolios. For the rankings
-I calculate the correlation across stocks on each signal date and
-average those correlations. For the portfolios I correlate daily
-returns after fees.
+Table 4 compares the rankings and the portfolios at 75 candidates
+per side. I calculate the rank correlation across stocks
+on each signal date, then average across dates. For portfolio returns I
+calculate the correlation of daily returns after fees within
+each schedule, then average the three correlations.
 
 <div role="group" aria-labelledby="table-4">
   <p id="table-4" class="table-caption"><span class="caption-number">Table 4.</span> <span class="caption-title">Correlations between models, 1999–May 2026.</span></p>
   {% include equity-correlation-matrices.html %}
 </div>
 
-Medium and TabPFN-4 were closest to LightGBM on both measures.
-Their rankings were even closer to each other, with a correlation
-of 0.82. All three models use the same predictors, so the agreement
-alone tells me little about which relationships they learned.
+Medium and Large had the most similar rankings, with an average
+correlation of 0.85. Large and TabPFN-4 were close behind at 0.84.
+Yet on an average date the latter two agreed on just 43 of the
+top 75 stocks. A correlation across a thousand stocks can hide
+a fair amount of disagreement about which ones to buy.
 
 ## More rows and more trading with TabPFN-4
 {: #tabpfn-4 }
@@ -645,49 +642,62 @@ was 1.88. It’s tempting to conclude that the extra data didn’t
 help. I changed the spacing, dropped the tails filter and ran
 the model only once. I can’t tell which of those changes mattered.
 
-I was also curious why TabPFN-4 traded so much. I compared the
-rankings at consecutive rebalances, about three weeks apart.
-Their average correlation was 0.58 for TabPFN-4 and 0.66 for
-LightGBM. For Kumo it ranged from 0.51 to 0.63.
+One clue to the higher turnover is how much the rankings change
+between rebalances. Three weeks apart, the average rank correlation
+was 0.58 for TabPFN-4 and 0.66 for LightGBM. This comparison mixes
+changes in the predictors with any variation in how the network
+scores them.
 
-Averaging made the rankings more stable for Medium and particularly
-for Small, where that correlation started at 0.43. It did little
-for TabPFN-4. At the same turnover penalty, the foundation models
-traded 28 to 36 times capital a year against about 24.5 for
-LightGBM. I haven’t tried raising the penalty for TabPFN-4.
-
-## Does the order of the rows matter for TabPFN-4?
+## Same stocks, different row order
 {: #tabpfn-4-row-order }
 
-I’d expect a stock to get the same score whether it’s the first
-row I send to TabPFN-4 or the last.
+Moving a stock from the first row of a table to the last
+leaves its predictors unchanged. I’d expect its score to stay
+the same too. I had two saved TabPFN-4 requests I could compare.
 
-Earlier I moved the starting date, which changed the historical
-examples. Here I kept every observation. I had two runs on the last
-fold with the same 110,167 historical examples and the same 84,243
-stock-dates to score. Both used one estimator and the same model seed.
-I changed the order of the rows in both tables, keeping each stock’s
-predictors and any known outcome together.
+Both used the same 110,167 historical examples and the same
+84,243 stock-dates to score. I’d shuffled both tables, keeping
+each stock’s predictors and known outcome together. The model
+seed and number of estimators were the same.
 
-On 4 October 2024, the first signal date in that fold, I ranked
-984 stocks. Of the 75 highest-ranked stocks in the first run,
-17 dropped out of the top 75 in the second. I wondered whether
-a few stocks were swapping places around the cutoff. Eleven
-of the 17 fell outside the top 100. Four fell outside the top 150.
+On 4 October 2024 I ranked 984 stocks. Of the 75 highest-ranked
+stocks in the first request, **17 dropped out** in the second.
+Eleven fell outside the top 100. Four fell outside the top 150.
+That’s more than a few stocks swapping places at the cutoff.
 
-Across all 86 dates, the average rank correlation was 0.95.
-Even so, the two top 75 lists shared just 56.5 stocks on average.
-So 18.5 stocks dropped out of the top 75 on average. At the
-other end of the ranking, 16 dropped out of the bottom 75.
+I then ran Kumo Large locally with the exact two row orders
+I’d sent to TabPFN-4. I matched every prediction back to its
+stock and date. Table 5 counts a stock once if it was in the
+first list and missing from the second. There were no ties at
+any cutoff.
 
-That 18.5 is close to the 18.9 I got earlier when I left one
-sample out of the average. Here both runs used a single sample
-and every observation was the same.
+<div class="research-table-scroll">
+<table id="table-5" class="research-table comparison-table compact-table">
+  <caption><span class="caption-number">Table 5.</span> <span class="caption-title">Stocks replaced per list, averaged over 86 signal dates.</span> Both runs use the same observations from the last fold. The dates run from 4 October 2024 to 22 May 2026.</caption>
+  <thead>
+    <tr><th scope="col">List</th><th scope="col">Kumo Large</th><th scope="col">TabPFN-4</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Top 75</th><td>0</td><td>18.53</td></tr>
+    <tr><th scope="row">Top 100</th><td>0</td><td>22.44</td></tr>
+    <tr><th scope="row">Top 150</th><td>0</td><td>29.49</td></tr>
+    <tr><th scope="row">Bottom 75</th><td>0</td><td>16.01</td></tr>
+    <tr><th scope="row">Bottom 100</th><td>0</td><td>19.65</td></tr>
+    <tr><th scope="row">Bottom 150</th><td>0</td><td>26.19</td></tr>
+  </tbody>
+</table>
+</div>
 
-I checked that I’d matched the scores back to the right stocks
-and dates. There were no ties at the top 75 cutoff. These lists
-are the optimizer’s starting point. It can leave stocks out,
-so the counts alone tell me little about actual turnover.
+Kumo’s scores moved slightly, but the same stocks made each
+list on every date. I also compared each shuffle with the
+original, unshuffled Kumo run. Across all 86 dates, just one
+stock dropped out of the top 75 in each comparison.
+
+For TabPFN-4 the two rankings had a mean correlation of 0.95.
+Even so, nearly a quarter of the top 75 changed on an average
+date. The lists differed on all 86 dates. I haven’t measured
+how often the optimizer would have traded those stocks or how
+much the returns would have changed.
 
 [TabPFN issue #800](https://github.com/PriorLabs/TabPFN/issues/800)
 describes a related puzzle. With the local regressor, scoring
@@ -697,15 +707,21 @@ the difference disappeared in double precision. In my case
 both requests to the hosted model had exactly the same dimensions.
 I don’t know whether the same explanation applies.
 
-The control I’m missing is a second call with the rows in
-exactly the same order. I’d start there, then shuffle just the
-historical examples, then just the stocks to score. I can verify
-what I sent to Prior Labs. I can’t verify that the two calls
-used identical weights. That leaves me unsure how much of the
-difference came from row order. It also leaves open whether
-other models would behave the same way.
+The two hosted requests finished about 19 minutes apart.
+I can reconstruct exactly what I sent. I can’t verify that
+the weights or the numerical settings were identical.
+I changed the order of both tables at once, so I can’t
+separate the effect of one from the other.
+
+I’d first repeat the identical request against a fixed model
+version. Then I’d shuffle the historical rows alone, followed by
+the rows to score alone. Until then I can’t say how much of the
+difference the shuffle caused.
 
 ## Could the models have seen this data?
+
+The row-order check tells me about reproducibility. It tells
+me nothing about whether future information entered the fit.
 
 Suppose I’d estimated a set of Ridge coefficients on data through
 2026 and used them to rank stocks in 1999. It wouldn’t help to
@@ -717,8 +733,8 @@ Take a stock ten trading days before a refit. Half its 20-day
 return still lies ahead. Even deciding whether to keep that stock
 in the tails would use future information. I only consider rows
 whose return window ended before the first date I score. Then I
-apply the filter. I also checked that I could reconstruct the
-inputs to all 42 TabPFN-4 fits byte for byte.
+apply the filter. I could also reconstruct the inputs to all 42
+TabPFN-4 fits in the three-sample comparison byte for byte.
 
 That gets me as far as the context. Both networks came out
 after the last return in this backtest. What information had
@@ -760,35 +776,34 @@ and changing only the later rows.
 ## How far the results go
 
 I chose the spacing, the tails rule and the averaging on this
-same history. The intervals hold those choices fixed. They also
-hold the sampled dates fixed, so they don’t tell me how much
-the result would move if I started on three other days.
+same history. The intervals show how the estimates change when
+I resample blocks of trading days. They hold the settings fixed,
+so they don’t account for how I chose them or tell me what I’d
+get with three other starting days.
 
 I’d apply the same standard to LightGBM. I can check the dates
 on the observations that went into each fit. If I use the
 backtest to choose a setting, I still need new observations
 to tell me whether it helped.
 
-## Would I use the whole table if I could?
+## Which model would I take forward?
 {: #takeaways }
 
-Before spending more time on a bigger table, I’d like to know
-how much the choice of rows matters for Large. Two more runs
-would give me the same three starting days for Medium, Large
-and TabPFN-4. I could compare them one sample at a time, then
-average each model’s scores and give the optimizer 75, 100 and
-150 candidates per side.
+If I were choosing between Medium and Large, I’d take Medium.
+Averaging across starting dates made a substantial difference
+for Large. Once both models had the same examples, I got very
+little for the extra computation.
 
-For now I’d keep LightGBM as the benchmark. TabPFN-4’s lead on
-rank IC reversed after 2021. Over the full history, after paying
-for the extra trading, I’m left with a difference in Sharpe of
-0.03. With LightGBM I can also put a date on the end of each
-training sample.
+I’d keep LightGBM as the benchmark. TabPFN-4 ranked stocks
+better over the full history, but trading costs absorbed most
+of its small lead in Sharpe. After 2021 even the ranking
+advantage changed sign. With LightGBM I can also put a date on
+the last observation that went into the fit.
 
-For the networks, I’d fix the sampling and trading rules, save
-each forecast before the next return comes in and record the
-model version whenever I can. I’d still have questions about what
-went into the weights. At least I’d know the forecast came first.
+For the networks, I’d fix the sampling and trading rules, record
+the model version whenever I can and save each forecast before
+the return comes in. I’d still have questions about what went
+into the weights. At least I’d know the forecast came first.
 
 ## References
 
