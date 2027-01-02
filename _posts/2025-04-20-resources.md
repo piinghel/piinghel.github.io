@@ -3,7 +3,7 @@ layout: post
 title: "Resources"
 description: "Writers, papers, and software I return to."
 date: 2025-04-20
-last_modified_at: 2026-12-30
+last_modified_at: 2027-01-02
 categories: ["Resources"]
 article_label: Resources · Research and software
 permalink: /quants/resources.html
@@ -19,6 +19,7 @@ navigation: false
 - [Giuseppe Paleologo · Gappy](https://linktr.ee/paleologo) — I keep coming back to [*Advanced Portfolio Management*](https://www.wiley.com/en-us/advanced-portfolio-management-a-quant%27s-guide-for-fundamental-investors-p-9781119789802) and [*The Elements of Quantitative Investing*](https://www.wiley.com/en-nl/the-elements-of-quantitative-investing-p-9781394265459).
 - [Gautier Marti](https://marti.ai/)
 - [Rob Carver · This Blog is Systematic](https://qoppac.blogspot.com/) — His post on [true backtesting](https://qoppac.blogspot.com/2026/11/introducing-true-backtesting.html).
+- [Owen Lamont · Owenomics](https://www.acadian-asset.com/investment-insights/owenomics) — A stock should move on an [earnings surprise](https://www.acadian-asset.com/investment-insights/owenomics/earnings-day-volatility-is-a-feature-not-a-bug). Whether it moved too far is a separate question.
 - [Open Source Quant](https://osquant.com/)
 - [CalmCode](https://calmcode.io/)
 - [fast.ai](https://www.fast.ai/)
